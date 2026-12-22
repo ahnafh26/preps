@@ -1,3 +1,3 @@
 # Preps
 
-Study project.
+Study project. gang
