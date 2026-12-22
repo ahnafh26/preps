@@ -4,6 +4,21 @@
 
 An initial visual concept for Ontario university students. Course and university examples are illustrative.
 
+## From a shared link to studying
+
+![Preps landing, signup, and onboarding concept](preps-joining-flow.png)
+
+1. Open a shared link to the public landing page.
+2. Join with Google or email, with verification when required.
+3. Choose an Ontario university.
+4. Select courses.
+5. Reach a new-user dashboard with lessons and practice exams.
+6. Start a lesson or browse practice exams.
+
+StudyFetch reference inspected: its public [homepage](https://www.studyfetch.com/) links to a [signup page](https://www.studyfetch.com/auth/signup) offering Google or email signup. Its authenticated onboarding was not inspected. The university selection, course selection, and dashboard shown here are proposed Preps screens.
+
+Joining image generated with the built-in image generation tool. Prompt direction: a six-screen high-fidelity Preps journey board beginning with a friend's shared link, followed by a public marketing page, signup, Ontario university selection, course selection, new-user dashboard, and first learning session. Use original navy and teal branding and distinguish the lesson and practice-exam paths. Do not show note uploads, a document marketplace, or fabricated user statistics. Preserve the earlier learning flow image as a separate concept.
+
 ## Core flow
 
 1. Choose a university and course.
