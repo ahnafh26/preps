@@ -1,0 +1,134 @@
+# Assignment 2
+
+## MGFD10 Investments
+### Winter 2022
+
+Yoshio Nozawa
+
+Due February 10
+
+In this assignment, you are going to form portfolios of stocks based on size, the book-to-market
+ratio and past 11 month returns. Download the data cross_section_us_cx_ps.csv from the
+following link.
+
+*   XLSX file: https://www.dropbox.com/s/qxjxeqfdntqq1pj/cross_section_us_cx_ps_v1%
+    20xlsx.zip?dl=0
+*   CSV file: https://www.dropbox.com/s/2e8dqrvsa607dhu/cross_section_us_cx_ps_v1%
+    20csv.zip?dl=0
+
+This data set gives you the following data items for stocks in the S&P500 index from 1963.
+
+*   `datem`: date of observations
+*   `dateidx`: index that corresponds to each date (which makes our spreadsheet construction
+    easier)
+*   `permno`: stock identifier
+*   `exchcd`: exchange code (NYSE:1, AMEX:2, NASDAQ:3)
+*   `mveq`: market value of a stock in the month
+*   `ret`: monthly return on a stock (in the decimal form)
+*   `mom`: returns from t − 11 to t − 1 recorded in t + 1.
+*   `size`: size of a stock (i.e., market value of the stock in a previous month)
+*   `beme`: book-to-market ratio of a stock
+
+---
+
+The return predictors (mom, size, beme) are already lagged so you can calculate a portfolio
+return in (say) April 2021 using the predictor variable recorded in April 2021. (They are actually
+observed in March 2021 or before, but I lagged the data to make the job easy for you).
+
+The goal of this exercise is to form five portfolios sorted by size, B/M and momentum, and
+evaluate the average returns. You are welcome to use Python or R, which are a lot easier if you
+know the basics. (If you use Python or R, you can directly go to Q4 and just report your results.)
+Below, I write the instruction for Excel users. For Excel users, I also posted "how to" video here.¹
+The information is exactly the same as the explanation below, but some of you might find it helpful
+to see an example.
+
+1.  Let's begin with a warm-up exercise by taking just one month. Just copy the data for the
+    first month (July 1963) to another spreadsheet to get an idea how it works.
+    (a) Pick one predictor among size, mom or beme. Then, for each stock, calculate the
+        percentile ranking in terms of the predictor variable. I use `percentrank.inc` function.
+        For example, if there are 100 stocks and the book-to-market is in Column L. Then, the
+        percentile rank of a stock in the 7th row is calculated as `percentrank.inc(L1:L100,L7)`.
+        You might put a $ sign to make it easy to copy to other cells.
+
+        *Excel tip:* A $ sign is important in Excel. If you copy a cell that contains an equation
+        `=A4` to a cell right below, the equation automatically changes to `=A5`. If you use a $ sign
+        and type `=$A$4`, then copying it to another cell does not change the formula.
+
+    (b) The percentile rank ranges from 0 to 1. Since we want to form 5 portfolios, let's convert
+        it to the values ranging from 1 to 5. Simply multiplying and rounding up will work
+        for most observations. Just type `roundup(H7*5,0)` (where H7 is the location of the
+        percentile rank for the stock) and you will see the results are mostly from 1 to 5. For
+        example, an observation in the 80th to 100th percentile gets the value of 5, so it will join
+        Portfolio 5.
+
+    (c) There is one problem in this procedure as the observation with the minimum value
+        gets the portfolio number 0. To add this observation to Portfolio 1, I use `max(1,`
+        `roundup(H7*5,0))`. Then, all observations will join one of the five portfolios.
+
+    (d) Finally, we can calculate portfolio returns. To do this, we take average of stock returns if
+        the stock is in particular portfolio. We use `averageif` function to do this. If a return is
+        recorded in Column F and Portfolio numbers (i.e., the value from 1 to 5 you calculated
+        in the previous step) are in Column P, then you get a return on Portfolio (say) 3 by
+        `averageif(P1:P100,4,F1:F100)`. Do this for all portfolios from 1 to 5 and record those
+        values. These are the equal-weighted return on the five portfolios in the first month.
+
+¹ https://utoronto.zoom.us/rec/share/IMxIgx316odLsGrjQ854n-sCVXST4aVd5WraITATJE-pKa_
+9GHitmnso8pTY3OHG.-umwBF1PpSL_COqe?startTime=1643223568000 (Passcode: Q7h&9#u=w3)
+
+---
+
+[Figure: Screenshot of Excel's "Calculation Option" settings, showing "Manual" selected]
+
+Warning: Before you move on to the next steps, make sure to select 'manual' in 'Calculation
+Option'. (See Figure 1.) To do this, go to 'File', select 'Options', and then select 'Formulas'.
+By selecting manual, the excel calculates the formula only when you hit F9, which makes the
+software faster. Unfortunately, Excel is not designed to handle the data set of this size (even
+though this is a "small sample" in the world of finance...), it becomes VERY slow as you add
+more formulas. By going manual, you can reduce the pain of waiting a bit.
+
+2.  Once we get the idea, the remaining task is to repeat it for all months. You do not want to
+    do this manually. The key is to identify the range of the cell (in the previous example, it was
+    L1:L100) automatically for each month. This is not easy because in every month, we have a
+    different number of stocks.
+
+    I took the following steps to identify the dynamic range for each month.
+    (a) First, create a column which lists the date index from 1 ..., (the largest value of 'dateidx').
+        For example, if there are 500 months, then in Column S, I record 1,...,500.
+    (b) Next, find the row when a particular month starts. I use `match` function to do this.
+        Suppose 'dateidx' is in Column C and there are 15,000 observations. Then, `match(S1,`
+        `C1:C15000,0)` returns the row for the first observation for a month in S1. I record this
+        to cell T1.
+    (c) We also find the last row for the month by `match(S1,C1:C15000,1)` recorded in cell U1.
+    (d) Then, we concatenate the row number with column value. In our case, we can write
+        `concatenate("L",T1)`, which returns the address of the first cell. Similarly, `concatenate("L",`
+        `U1)`, which returns the address of the first cell. I record those in cell V1 and W1, re-
+        spectively.
+    (e) Lastly, convert this range by `V1&":"&W.lIf it works, then the cell should display L1:L100`
+        as we want. Of course, the point of doing this (rather than manually typing
+        L1:L100)
+        is to automate this for other months. You can apply this code to all values of dateidx
+        just by copying and pasting. In doing so, always make sure to use $ sign as appropriate.
+
+3.  Now we established that the observation in the first month sits in range L1:L100. Now we want to
+    copy this to all stocks in each month. How? Here, `vlookup` function comes in handy. For
+    example, suppose dateidx in Step 2(a) is in $1:$500, and the dynamic address calculated
+    in Step 2(e) is in X1:X500. Then for each observation in C1: C15000, you can get the corre-
+    sponding range by `vlookup (C211,S1:X500,6).` (Here '6' refers to the location of column
+    X
+    in range S1:X500.) Then, apply the procedure in Step 1 and get the percentile rank for each
+    stock, and you can calculate portfolio returns every month for every portfolio!
+
+4.  After you are done, report the average, standard deviation, standard errors, t-statistics of the
+    average returns for each portfolio from 1 to 5, for each characteristic (size, beme, and mom).
+    If a return in the decimal form looks too small, you should multiply those by 100 and report
+    percentage returns.
+
+5.  Furthermore, take the difference between 5 and 1 every month and report the same statistics
+    for the long-short portfolio (5-1). Comment on whether the high-minus-low strategy generates
+    significant profits or not.
+
+6.  Is the long-short strategy an arbitrage opportunity? To see this, let's calculate the fraction
+    of months you lose money. For example, if you find that on average Portfolio 5 performs
+    better than Portfolio 1, count how many months Portfolio 1 performs better than Portfolio 5
+    (i.e., you lose money by going long on P5 and short on P1). Divide this number by the total
+    number of months. Do you earn a sure profit every single month?

@@ -1,0 +1,165 @@
+# **OntarioTech UNIVERSITY**
+
+**Faculty of Engineering & Applied Science**
+
+**METE 4200U Industrial Automation**
+
+**LABORATORY REPORT**
+
+LAB REPORT 3: Lab Project 3 Liquid Tank Control Logic Using WinSPS-S7 and Simulation
+using Factory IO
+
+LAB CRN & GROUP NUMBER #: CRN: 75042 GROUP:
+
+| # | Surname | LAB GROUP MEMBERS | | |
+|---|---|---|---|---|
+|   |       | Name | ID | Signature/Initials |
+| 2 |       |       |    |                  |
+| 3 |       |       |    |                  |
+
+**Remarks:**
+
+*   If one in group cheats, the entire group will be responsible for it.
+*   Plagiarism and dishonesty will not be tolerated.
+*   The group member(s), who don't sign the report, will be considered "not contributed" and given "zero"
+    for the report.
+*   This cover sheet should be fully completed.
+*   All reports should be submitted as directed by the Lab Instructor during the lab session.
+
+***
+
+# **Table of Contents**
+
+Abstract 3
+Introduction 3
+Procedure 3
+Discussion of Results 4
+Conclusions 6
+Nomenclature 7
+References 9
+
+***
+
+**Abstract**
+
+This lab experiment's goal was to teach students how to write a LAD program to control the
+filling and discharging of an industrial liquid tank. In Factory IO, students will create the
+industrial simulation scene. Students will create a control logic in the WinSPSS7 portal and
+upload it to the Target PLC Simulator. The students used the lab manual, the WinSPS-S7 manual,
+and the Factory I/O step manual to create their simulations. The students completed the
+simulation procedure by following the instructions in the lab handbook and receiving assistance
+from the lab teacher to resolve any potential coding issues.
+
+**Introduction**
+
+The previous two labs taught students new PLC and software fundamentals. The goal of this lab
+project is to use Factory IO to create a controlling and discharging operation for a liquid tank,
+which includes a box sorting simulation scene. Students will create control logic for the box
+sorting station using the WinSPS-S7 gateway and the S7-PLC Mask. The control logic must be
+performed to achieve these tasks in two modes: manual and automatic.
+
+**Procedure**
+
+*   Go to Factory IO and build the simulation scene that consisted of:
+    *   Tank with fill valve, drain/discharge valve, flowmeter, liquid level sensor
+    *   1x Push Button for filling process
+        https://docs.factoryio.com/manual/parts/operators/#push-buttons
+    *   1x Push Button for draining/discharge
+        https://docs.factoryio.com/manual/parts/operators/#push-buttons
+    *   1x Emergency Stop Button
+        https://docs.factoryio.com/manual/parts/operators/#emergency-stop
+    *   1x Selector Switch for Auto or Manual mode
+    *   2x Pilot Lights to indicate filling and draining in Auto Mode.
+    *   2x digital display readouts
+    *   1x Electrical Control Panel with column
+*   Had to switch the 2 digital displays readouts to configure integers
+*   Click on the actuator and sensor tags and rename them
+
+***
+
+**Results and Discussion**
+
+[Figure: Network 1 Part 1 of the PLC ladder logic showing Auto Mode and Manual Mode rungs with various contacts and coils]
+
+[Figure: Network 1 Part 2 of the PLC ladder logic showing Manual Mode and Auto Mode rungs with contacts and coils for filling and draining valves]
+
+[Figure: Network 1 Part 3 of the PLC ladder logic showing Basic Mode and Auto Mode rungs with contacts and coils for the fill valve and a "FILED Auto" coil]
+
+[Figure: Network 1 Part 4 of the PLC ladder logic showing internal relay logic]
+
+[Figure: Network 1 Part 5 of the PLC ladder logic showing an ENO contact and an OUT coil connected to a timer input]
+
+[Figure: Network 2 of the PLC ladder logic showing Manual Mode and "E-Stop" rungs with contacts and coils for drain button and "Drain LED man"]
+
+The group simulation did not work, due to command error that was unknown in the PLC ladder.
+This was how the simulation was supposed to work, during manual mode, when the selector
+switch is turned to manual; the operator should be able to fill the tank by pressing and holding
+the fill button (manual). When the Fill Button is pressed, the fill button light is supposed to
+illuminate until the push button is released. Then by pressing the drain Button, the operator
+should be able to drain the tank manually. When the drain button (manual) is pressed, the
+draining indicator (manual) should have been illuminated until the push button is released.
+
+Finally if the emergency stop button is pressed, the filling and draining processes are stopped.
+In automatic mode the simulation is supposed to work like this; when the selector switch is set to
+auto and the emergency stop button is not pushed, fill the tank with a timer until the water level
+is at 200 cm. The filling indicator should have been turned on as long as the fill valve is turned
+on. After the tank has been filled to the desired level, when the fill valve is turned off, use a
+timer to drain the tank, when the drain valve is turned on. As long as the Drain valve is turned
+on, the draining indicator should be turned on. When the tank is completely empty, the draining
+should have been stopped. The filling and draining cycle should have been repeated until the
+selector switch is set to manual mode or the emergency button is pressed. Use digital readouts to
+display fill and drain time, as well as timer run down time.
+Since there is no feedback on the water level, the solution that the group came up with, is to
+add a digital display with additional water level sensor to monitor the water level. There were
+some errors that happened during the simulation, mainly when running the PLC ladder, it did not
+work due to an error. Since that error could not be resolved the whole simulation could not run.
+
+**Conclusion**
+
+The goal of this lab was to teach students how to control the filling and discharging of an
+industrial liquid tank scene using Factory I/O and WinSPS-S7 software. The team successfully
+built the network and automation line. The simulation, however, failed due to a command error.
+By overcoming those obstacles and attempting to identify the errors, the group has gained a
+better understanding of reading the ladder and applying new ladder logic programming in
+WinSPS-S7 and Factory I/O.
+
+***
+
+**Nomenclature**
+
+[Diagram: Normally Closed contact symbol] : Normally Closed contact
+[Diagram: Coil symbol] : Coil
+[Diagram: Normally Open contact symbol] : Normally Open contact
+[Diagram: Timer block symbol] : Timer
+[Diagram: Divide Integer block symbol] : Divide Integer
+
+*   Timer 1: QW 100
+*   Timer 2: QW 102
+*   Auto Mode: I 0.0
+*   Manual Mode: I 0.1
+*   Fill Button: I 0.2 (Fill Button Non-Momentary Button)
+*   Drain Button: I 0.3 (Drain Button Non-Momentary Button)
+*   E-Stop: I 0.4 (Emergency Stop)
+*   Dr_LED Auto : Q 0.0 (Pilot light LED for Draining Auto)
+*   FilLED Auto: Q 0.1 (Fill LED Auto Mode)
+*   DraLED Man: Q 0.2 (Drain LED Manual)
+*   FiLED Man: Q 0.3(Fill LED Manual)
+*   Fill Valve: Q 0.4
+*   Drain Valve: Q 0.5
+
+***
+
+**References**
+
+*   Controlsystemsandautomation.com. (n.d.). Retrieved March 03, 2023, from
+    https://www.controlsystemsandautomation.com/
+*   SIOS. (n.d.). Retrieved March 03, 2023, from
+    https://support.industry.siemens.com/cs/document/109759862/simatic-s7-s7-1200-programmable-
+    controller?lc=en-sk
+*   Winplc7 - Advantech (n.d.). Retrieved March 07 2023, from
+    https://advdownload.advantech.com/productfile/Downloadfile2/1-PB5OM/ADAMWinPLC7-En
+    glisch.pdf
+*   Games, R. (n.d.). Manual¶. Manual - FACTORY I/O. Retrieved March 07, 2023, from
+    https://docs.factoryio.com/manual/
+*   Shahid, H. (2021, January 5). Lab Project 3 Liquid Tank Control Logic Using WinSPS-S7 and
+    Simulation using Factory IO.

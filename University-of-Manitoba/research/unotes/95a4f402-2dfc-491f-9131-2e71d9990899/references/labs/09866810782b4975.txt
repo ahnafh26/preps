@@ -1,0 +1,61 @@
+# COMP 3820 - Introduction to bioinformatics algorithms
+## Winter 2023
+### Assignment 1: Knuth-Morris-Pratt
+
+Due date: Feb 9th, at 2:30 pm
+
+You will find on UMLearn, under Content / Assignments / Assignment 1, the complete genomic sequence of *Sorangium cellulosum* in fasta format (*Sorangium cellulosum.fasta*). You have to submit on UMLearn before Feb 9th, at 2:30 pm:
+
+* your code;
+* a text file containing the answers to the questions asked in this document.
+
+This assignment can be completed individually or in a team of (no more than) 2. If you choose to work as a team of 2, only one submission on UMLearn (by one member of the team) is required, but you have to put both names in the code (commented at the beginning of the file) and also in the text file.
+
+The online academic honesty declaration checklist has to be completed on UMLearn to submit this assignment (otherwise the submission folder will be invisible).
+
+## 1 Implementing the brute-force exact pattern matching algorithm (2 points)
+
+Implement in a method the naive brute-force approach seen in class to search for all the occurrences of a given pattern in a given DNA sequence. Your method will receive two parameters: a pattern and a sequence. It will return the number of matches found.
+
+## 2 Implementing Knuth-Morris-Pratt (4 points)
+
+Implement in a method the version of Knuth-Morris-Pratt that we have seen in class (any other implementation of Knuth-Morris-Pratt than the one seen in class will result in a score of 0 for this section). Similarly to the previous method, this method will receive 2 parameters (pattern and sequence) and return the number of occurrences of the pattern in the sequence.
+
+## 3 Program input/output and code quality/readability (1 point)
+
+Your program must accept 2 command-line arguments and an optional 3rd argument in this order:
+
+1.  the fasta file
+2.  the pattern to search in the genome
+3.  an optional parameter determining which algorithm to use. If this 3rd argument is missing, KMP will be used by default. Otherwise, if this 3rd argument is -b, then the brute-force algorithm will be used.
+
+Your program will then use the corresponding algorithm to find the number of occurrences of the given pattern in both the forward and reverse complement strands of the input fasta file (the sequence in the file represents the forward strand).
+
+Your program will also calculate and output how much time is needed to find all the matches in both the forward and reverse complement strands. You can import the "time" module (import time) and use the time.time() method to get a time stamp. Do not count the time that it takes to produce the reverse complement sequence in your calculations (just the actual searching time).
+
+To help you, here is how to run the program and the expected output when searching for ATG in the file Sorangium-cellulosum.fa, using the brute-force approach¹:
+
+```bash
+>python A1.py Sorangium_cellulosum.fasta ATG -b
+Searching for pattern: ATG in the sequence Sorangium_cellulosum.fasta using
+the brute force algorithm...
+Total number of matches in forward strand = 111821
+Total number of matches in reverse complement strand = 112579
+Completed the search in 21.340357303619385 seconds.
+```
+
+¹Note that your code will be tested using a set of different inputs.
+
+## 4 Questions (3 points)
+
+1.  The GC-content is an important statistic that is often calculated on genomes. It is simply the percentage of guanines (G) and cytosines (C) in the genome. In other words, it is equal to $(G+C)/(A+C+G+T) * 100$. Knowing that the genome of *Sorangium cellulosum* is 13,033,779 bps long, you can easily calculate the GC-content using the program that you have just built. It is actually possible to get the GC-content in only one run of the program.
+    *   (a) What is the single query that you have to make to get both the total number of Cs and Gs at the same time? Why does it work?
+    *   (b) What is the GC-content of this genome?
+
+2.  Using your program, search for the following pattern in the *Sorangium cellulosum* genome: AACGTT.
+    *   (a) Are you seeing anything special with the number of matches that you are getting? If you notice something interesting, explain what it is.
+    *   (b) If your answer to the previous questions was yes, can you explain why this is happening (or is it just a coincidence)?
+
+3.  When you test the two different algorithms with different patterns on the *Sorangium cellulosum* genome, you can see that the duration of the search varies. Of course there is a natural variation in the actual runtimes when you run the same search multiple times in a row (maybe approximately $\pm 0.5$ seconds). However there are some patterns that can be searched significantly faster than others with KMP (compared to the brute-force approach).
+    *   (a) Find a pattern that runs significantly (i.e. more than just 1-2 seconds) faster using the KMP algorithm. Hint: you can try patterns that contain only the same type of nucleotide.
+    *   (b) Based on your understanding of how KMP works, and based on what you now know of the *Sorangium cellulosum* genome, explain why that pattern that you mentioned above can be searched more quickly with KMP.

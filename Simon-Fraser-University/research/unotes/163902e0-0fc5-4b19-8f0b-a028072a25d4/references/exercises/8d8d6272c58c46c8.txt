@@ -1,0 +1,219 @@
+# MATH308 D100, Spring 2016
+## 25. The assignment problem
+(based on notes from Dr. J. Hales)
+
+Ladislav Stacho
+SFU Burnaby
+
+---
+
+## The Balanced Assignment Problem
+
+Minimize
+$$ C = \sum_{i=1}^{n} \sum_{j=1}^{n} x_{ij} c_{ij} $$
+subject to
+$$ \sum_{j=1}^{n} x_{ij} = 1, \quad i = 1, 2, \dots, n $$
+$$ \sum_{i=1}^{n} x_{ij} = 1, \quad j = 1, 2, \dots, n $$
+$$ x_{ij} \ge 0, \quad \text{for all } i, j \quad (x_{ij} \in \{0, 1\}) $$
+
+[Image: A matrix labeled M1, M2, ..., Mn across the top and W1, W2, ..., Wn down the side. The cells contain '0's and '1's. A red arrow points to the matrix labeled "solution".]
+
+* Equal number of warehouses and markets.
+* All demands equal to 1.
+* All supplies equal to 1.
+
+---
+
+[Image: A matrix labeled M1, M2, ..., Mn across the top and W1, W2, ..., Wn down the side. The cells contain costs c_ij. The last column contains '1's, and the last row contains '1's, with an 'n' in the bottom right corner.]
+
+* All basic feasible solutions are degenerate.
+* The transportation algorithm is often not very effective.
+* Later we develop more effective algorithm.
+
+[Handwritten text on the right side of the page:]
+VAM results in n+n-1 circled
+cells (basis), of which
+n - are 1's } degenerate
+n-1 - are 0's } solution
+
+---
+
+## Example 1 (with transportation algorithm)
+Solve the following assignment problem
+
+[Image: A series of six matrices showing steps of the transportation algorithm with circled numbers and markings. One matrix is labeled "STOP VAM".]
+
+---
+
+## START TA:
+
+[Image: Three matrices showing initial states of the transportation algorithm with various assignments and values.]
+
+[Handwritten text to the right of the first matrix set:]
+smallest giver on this
+cycle is 0, so we get
+no improvement in value,
+only solution will change:
+degenerate iteration!
+
+[Image: Two matrices showing further steps of the transportation algorithm.]
+
+[Handwritten text to the right of the second matrix set:]
+all entries ≥ 0, STOP
+TA, optimal sol:
+$x_{11} = 1, x_{22} = 1, x_{33} = 1$
+all other $x_{ij} = 0$.
+$C_{min} = 5+8+8 = 21$
+
+[Handwritten text below the matrices:]
+TA will go over many degenerate iterations.
+We develop a better method.
+
+---
+
+## Example 1 (with some observations)
+Solve the following assignment problem
+
+[Image: A 3x3 matrix with costs.]
+
+We would like to fulfill the assignment
+with a smallest entry in each row and
+column. Let us subtract these entries
+from remaining entries.
+
+1. iteration
+[Image: Two matrices showing a matrix with zeros and a matrix with lines covering zeros.]
+
+Cover all 0s with min. number of ver./hor. lines
+Continue subtracting the smallest entry (but
+now only those which are not crossed)
+If the minimum number of lines needed to
+cover the 0s is equal to n DONE
+Optimal solution will be an "permutation set
+of 0s"
+
+2. iteration
+[Image: Two matrices showing a matrix with zeros and a matrix with lines and asterisks indicating assignments.]
+
+The rest of the alg. is how
+to choose solution: *.
+$x_{13}=1, x_{21}=1, x_{32}=1$
+$C_{min} = 7+7+7=21$
+
+---
+
+## Definition (Permutation Set of Zeros)
+
+Let T be a tableau of a balanced assignment problem. A permutation set of zeros Z is a subset
+of 0-cells of T such that every row and every column of T contains exactly one 0-cell of Z.
+
+[Image: Three matrices showing different arrangements of zeros and asterisks, with captions below indicating whether they are permutation sets of zeros.]
+
+* no
+permutation
+set of 0's
+* must choose
+last row must always
+contain at least
+two *.
+
+* permutation
+set of 0's
+This is unique
+in this tableau
+
+* } permutation
+set of 0's
+
+---
+
+## The Hungarian Algorithm
+
+0. Given an initial balanced assignment tableau ($n \times n$).
+
+1. Convert all $C_{ij}$'s to non-negative integers by application of the following steps
+(i) (Nonnegativity) If $C_{ij} < 0$ for some $i$ and $j$, then compute $k_1 = \max \{|C_{ij}| : C_{ij} < 0\}$
+and $C_{ij} \rightarrow C_{ij} + k_1$ for every entry $C_{ij}$.
+(ii) (Integrality) If $C_{ij} \in \mathbb{Q} \setminus \mathbb{Z}$ (non-integral rational) for some $i$ and $j$, then compute
+$k_2 = \text{lcm} \{q_{ij} : C_{ij} = p_{ij}/q_{ij}\}$
+and $C_{ij} \rightarrow C_{ij} \cdot k_2$ for every entry $C_{ij}$.
+
+2. Subtract the smallest entry in each row from every entry of the row; subtract the smallest
+entry in each column from every entry of the column to obtain the reduced tableau.
+
+3. Draw a minimum number $k$ of horizontal and/or vertical lines (extending the length and
+width of the tableau respectively) that cover all 0-entries in the reduced tableau.
+
+4. If $k = n$, STOP; an optimal solution corresponds to this permutation set of zeros when all cells are replaced with their original entries from Step 0.
+If $k < n$, choose the smallest uncovered entry. Subtract this entry from all uncovered entries
+(including itself) and add this entry to all double-covered entries (intersections of vertical
+and horizontal lines). Single-covered entries remain unchanged. Thus obtain a new reduced
+tableau; go to Step 3.
+
+---
+
+## HA demonstration
+Solve the following assignment problem
+
+[Image: A series of matrices and calculations showing the steps of the Hungarian Algorithm.]
+
+[Handwritten text below the matrices:]
+optimal sol.: $x_{12} = x_{21} = x_{33} = 1$ all remaining $x_{ij} = 0$
+$C_{min} = -\frac{2}{3} -1 + 1 = -\frac{2}{3}$. $P_1 \rightarrow J_2, P_2 \rightarrow J_1, P_3 \rightarrow J_3$.
+
+---
+
+## Example 1 (with Hungarian algorithm)
+Solve the following assignment problem
+
+[Image: A series of matrices and calculations showing the steps of the Hungarian Algorithm.]
+
+[Handwritten text on the right side of the first matrix:]
+-1 from
+every uncover.
+→
++1 to every
+doubly cover.
+
+[Below the final matrices:]
+sol. 1:
+$J_1 - P_1$
+$J_2 - P_2$
+$J_3 - P_3$
+$A_{min} = 5+8+8$
+$= 21$
+
+sol. 2:
+$J_1 - P_3$
+$J_2 - P_1$
+$J_3 - P_2$
+$A_{min} = 7+7+7$
+$= 21$
+
+---
+
+## Example
+A company wants to assign four workers to four jobs. A rating of each worker for each job is (on
+a scale 0-10) given by the following tableau
+
+We transform this problem to minimization.
+
+[Image: A table with "max." in the top left, followed by a 4x4 matrix of numbers labeled J1, J2, J3, J4 across the top and P1, P2, P3, P4 down the side.]
+
+min:
+[Image: A series of matrices showing the transformation and steps of the Hungarian Algorithm for a maximization problem converted to minimization.]
+
+[Handwritten text at the bottom:]
+perm. set
+of 0's
+
+---
+
+[Image: The initial "original tableau" with circled numbers.]
+
+solution:
+$J_1 - P_4$
+$J_2 - P_2$
+$J_3 - P_1$
+$J_4 - P_3$
+$A_{max} = 7 + 8 + 7 + 5 = 27$.

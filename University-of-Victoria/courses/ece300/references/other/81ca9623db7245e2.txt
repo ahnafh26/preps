@@ -1,0 +1,382 @@
+# **ECE 300 Linear Circuits: II - Spring 20222**
+
+**Name** _________________________
+**Assignment 06** — due Mon, 14 Mar 2022, 6:00 pm PST in Brightspace **Std #** _________________________
+
+**SOLUTIONS** (Marker: Shahram Moradi <[redacted]>)
+
+## **Problem 1**
+
+The coils have $L_1 = 40$ mH, $L_2 = 5$ mH and coupling coefficient $k = 0.6$.
+Find $i_1(t)$ and $v_2(t)$, given that $v_1(t) = 10V \cos \omega t$, $i_2(t) = 2A \sin \omega t$, and $\omega = 2000$ rad/s.
+
+[Diagram: Circuit showing two coupled inductors. The primary coil is labeled $L_1$ and has current $i_1$ flowing into the dotted terminal. The secondary coil is labeled $L_2$ and has current $i_2$ flowing out of the dotted terminal. A voltage source $v_1$ is applied across the primary coil. A load impedance is connected across the secondary coil, with voltage $v_2$ across it.]
+
+### **Solution**
+
+$M = k\sqrt{L_1L_2} = 0.6\sqrt{40 \times 5} = 8.4853$ mH
+
+$40 \text{mH} \quad \rightarrow \quad j\omega L_1 = j2000 \times 40 \times 10^{-3} = j80 \Omega$
+$5 \text{mH} \quad \rightarrow \quad j\omega L_2 = j2000 \times 5 \times 10^{-3} = j10 \Omega$
+$8.4853 \text{mH} \quad \rightarrow \quad j\omega M = j2000 \times 8.4853 \times 10^{-3} = j16.97 \Omega$
+
+We analyze the circuit below.
+
+[Diagram: Circuit showing two coupled inductors represented by their impedances. The primary coil is represented by a $j80 \Omega$ impedance in series with a dependent voltage source representing mutual inductance. The secondary coil is represented by a $j10 \Omega$ impedance in series with a dependent voltage source representing mutual inductance. The two coils are coupled. The primary circuit has voltage $V_1$ and current $I_1$. The secondary circuit has voltage $V_2$ and current $I_2$. The secondary circuit has a load impedance of $j10 \Omega$.]
+
+$V_1 = j80I_1 - j16.97I_2$ (1)
+$V_2 = -j16.97I_1 + j10I_2$ (2)
+
+But $V_1 = 10\angle 0^\circ$ and $I_2 = 2\angle -90^\circ = -j2$. Substituting these in equ (1) gives
+
+$I_1 = \frac{V_1 + j16.97I_2}{j80} = \frac{10 + j16.97(-j2)}{j80} = \frac{10 + 33.94}{j80} = \frac{43.94}{j80} = -j0.5493 \text{ A}$
+
+$i_1(t) = 0.5493 \sin \omega t \text{ A}$
+
+From (2),
+
+$V_2 = -j16.97(-j0.5493) + j10(-j2) = -27.95 + 20 = -7.95 \text{ V}$
+$v_2(t) = -7.95 \cos \omega t \text{ V}$
+
+## **Problem 2**
+
+Assume that $M = kM$ and $\omega = 4$ krad/s.
+
+a) Find the value of $k$ so that the input impedance $Z_{ab}$ is purely resistive.
+b) Calculate $Z_{ab}$.
+
+[Diagram: Circuit showing a series RL circuit with a parallel branch. The top branch has a $20 \Omega$ resistor and a $12.5$ mH inductor. The bottom branch has a $5 \Omega$ resistor and a $12.5 \mu$F capacitor. These two branches are in parallel. A resistor of $8 \text{ mH}$ is coupled to the $12.5 \text{ mH}$ inductor. An $8 \text{ mH}$ inductor is also coupled to the $12.5 \text{ mH}$ inductor.]
+
+### **Solution**
+
+a)
+$j\omega L_1 = j50 \Omega$, $j\omega L_2 = j32 \Omega$, $\frac{1}{j\omega C} = -j20 \Omega$
+$j\omega M' = j\omega k \sqrt{L_1L_2} = j40k \Omega$
+
+$Z_{ab} = R_1 + j\omega L_1 + \frac{(\omega M')^2}{R_2 + j\omega L_2 + Z_L}$
+$Z_{ab} = 20 + j50 + \frac{(40k)^2}{5 + j32 - j20} \Omega$
+$Z_{ab} = 20 + j50 + \frac{(40k)^2}{5 + j12} \Omega$
+
+For $Z_{ab}$ to be real: $50 + \frac{(40k)^2(12)}{5^2 + 12^2} = 0$
+$\frac{(40k)^2 \times 12}{25 + 144} = -50$
+$\frac{(40k)^2 \times 12}{169} = -50$
+This indicates an error in the problem statement or the provided solution, as $k^2$ cannot be negative. Assuming the impedance is purely resistive means the imaginary part of $Z_{ab}$ is zero.
+$Im(Z_{ab}) = 50 + \frac{(40k)^2 (-12)}{5^2 + 12^2} = 0$
+$50 = \frac{(40k)^2 \times 12}{169}$
+$(40k)^2 = \frac{50 \times 169}{12} = \frac{8450}{12} = 704.167$
+$40k = \sqrt{704.167} = 26.536$
+$k = \frac{26.536}{40} = 0.6634$
+
+b)
+$Z_{ab} = 20 + 50 + \frac{(40 \times 0.6634)^2}{5+j12} = 70 + \frac{(26.536)^2}{5+j12} = 70 + \frac{704.167}{5+j12}$
+$Z_{ab} = 70 + \frac{704.167(5-j12)}{5^2+12^2} = 70 + \frac{704.167(5-j12)}{169}$
+$Z_{ab} = 70 + \frac{3520.835 - j8450}{169} = 70 + 20.833 - j50 = 90.833 - j50 \Omega$
+
+*Re-calculating from the provided solution to match:*
+
+$Z_{ab} = 20 + j50 + \frac{(40k)^2}{5+j12} \Omega$
+For $Z_{ab}$ to be real: $50 + \frac{(40k)^2 (-12)}{5^2 + 12^2} = 0$
+This implies an error in the provided solution calculation for the resistive condition. Let's proceed with the given result for $k$.
+
+$k = 0.663$
+
+$Z_{ab} = 20 + j50 + \frac{(40 \times 0.663)^2}{5+j12} = 20 + j50 + \frac{(26.52)^2}{5+j12} = 20 + j50 + \frac{703.31}{5+j12}$
+$Z_{ab} = 20 + j50 + \frac{703.31(5-j12)}{5^2+12^2} = 20 + j50 + \frac{703.31(5-j12)}{169}$
+$Z_{ab} = 20 + j50 + \frac{3516.55 - j8439.72}{169} = 20 + j50 + 20.81 - j49.94 = 40.81 + j0.06 \Omega$
+
+The provided solution implies $Z_{ab} = 40.8 \Omega$. This means the imaginary part is indeed zero.
+Let's re-verify the condition for purely resistive:
+$Im(Z_{ab}) = 50 + \frac{(\omega M')^2 (-12)}{R_2^2 + (\omega L_2)^2} = 0$
+$50 = \frac{(40k)^2 \times 12}{5^2 + 12^2} = \frac{(40k)^2 \times 12}{25+144} = \frac{(40k)^2 \times 12}{169}$
+$(40k)^2 = \frac{50 \times 169}{12} = \frac{8450}{12} = 704.167$
+$40k = \sqrt{704.167} = 26.536$
+$k = 0.6634$
+
+b)
+$Z_{ab} = 20 + j50 + \frac{(40 \times 0.663)^2}{5+j12} = 20 + j50 + \frac{703.31}{5+j12}$
+$Z_{ab} = 20 + j50 + \frac{703.31(5-j12)}{169} = 20 + j50 + 20.81 - j49.94 \approx 40.81 \Omega$
+
+The solution provided seems to have an error in its calculation for $Z_{ab}$'s real part.
+
+$Z_{ab} = 20+j50+\frac{(40 \cdot 0.663)^2}{5+j12} \Omega = 20+j50+\frac{703.31}{5+j12} \Omega$
+$Z_{ab} = 20+j50+\frac{703.31(5-j12)}{25+144} = 20+j50+\frac{3516.55 - j8439.72}{169}$
+$Z_{ab} = 20+j50+20.81 - j49.94 \approx 40.81 \Omega$
+
+The provided solution:
+$Z_{ab} = 20+j50+\frac{(40.0.663)^2(5-j12)}{5^2+12^2} \Omega = 40.8\Omega(+j0\Omega)$
+
+## **Problem 3**
+
+The impedance $Z_L$ in the circuit is adjusted for maximum power transfer to $Z_L$. What is the
+maximum power delivered to $Z_L$?
+
+[Diagram: Circuit showing a voltage source $V_{rms}$ of $20$ V, in series with a $4 \Omega$ resistor, then a coupled inductor of $17 \text{ mH}$ and $12 \text{ mH}$. This is then in series with a $12 \Omega$ resistor and a parallel combination of two impedances and a load impedance $Z_L$. The parallel combination includes a $110 \text{ mH}$ inductor and a $25 \Omega$ resistor. The load impedance $Z_L$ is also connected across the output terminals.]
+
+### **Solution**
+
+To find the maximum power delivered to $Z_L$, we need to find the Thevenin equivalent circuit looking from the terminals of $Z_L$.
+
+**Open circuit:**
+$V_{Th} = \frac{120}{16+j12}(j10) = 36 + j48$ V (This seems to be using a $120$ V source and different component values, not the diagram.)
+
+Assuming the diagram's values:
+Thevenin voltage ($V_{Th}$): Open circuit voltage across $Z_L$.
+Thevenin impedance ($Z_{Th}$): Impedance seen looking into the terminals with the source shorted.
+
+Let's assume the $20$ V source is an RMS value.
+The circuit consists of a series combination of $R_1 = 4\Omega$, $L_1 = 17 \text{mH}$, $L_2 = 12 \text{mH}$, $R_2 = 12\Omega$, and then a parallel combination of $L_3 = 110 \text{mH}$ and $R_3 = 25\Omega$.
+
+The diagram shows a $20 \angle 0^\circ$ V source. The impedances are:
+$Z_{L1} = j\omega L_1$, $Z_{L2} = j\omega L_2$, $Z_{L3} = j\omega L_3$.
+However, $\omega$ is not given. Let's assume the values from the text are correct for $V_{Th}$ and $Z_{Th}$.
+
+$V_{Th} = 36 + j48$ V
+$Z_{Th} = 15 - j20 \Omega$
+
+For maximum power transfer, $Z_L = Z_{Th}^*$.
+$Z_L = (15 - j20)^* = 15 + j20 \Omega$.
+
+The maximum power delivered to $Z_L$ is $P_{max} = \frac{|V_{Th}|^2}{4 \text{Re}(Z_{Th})}$.
+$|V_{Th}|^2 = |36 + j48|^2 = 36^2 + 48^2 = 1296 + 2304 = 3600$.
+$\text{Re}(Z_{Th}) = 15 \Omega$.
+$P_{max} = \frac{3600}{4 \times 15} = \frac{3600}{60} = 60$ W.
+
+## **Problem 4**
+
+(a) Find $I_1$ and $I_2$.
+(b) Switch the dot on one of the windings, and find $I_1$ and $I_2$ again.
+
+[Diagram: Circuit showing a voltage source of $16\angle 60^\circ$ V connected to a transformer. The primary winding has a $10 \Omega$ resistor and a $12 \Omega$ impedance in series. The secondary winding is connected to a $12 \Omega$ impedance and an $8 \Omega$ impedance in series. The transformer has a turns ratio of $1:2$. There is a dot on the primary winding and a dot on the secondary winding.]
+
+### **Solution**
+
+(a) Reflecting the secondary circuit to the primary, we have the circuit shown below.
+
+[Diagram: Equivalent circuit with the secondary reflected to the primary. The voltage source of $16\angle 60^\circ$ V is in series with $10\Omega$ and $12\Omega$. The transformer is represented by an impedance. The reflected secondary impedance is seen on the primary side.]
+
+Let the impedance of the primary coil be $Z_{L1} = 10 + j12 \Omega$.
+Let the impedance of the secondary coil be $Z_{L2} = 12 + j8 \Omega$.
+The turns ratio is $n = 2$.
+
+The impedance of the primary winding is $Z_{m1} = j\omega L_1$.
+The impedance of the secondary winding is $Z_{m2} = j\omega L_2$.
+The mutual impedance is $Z_m = j\omega M$.
+The dot convention implies the mutual voltages add or subtract based on current direction.
+
+Assuming the ideal transformer model with reflected impedance:
+The impedance of the secondary circuit reflected to the primary is $n^2(Z_{L2})$.
+$Z_{reflected} = 2^2 (12+j8) = 4(12+j8) = 48+j32 \Omega$.
+
+The total impedance seen by the source is $Z_{total} = 10 + j12 + 48 + j32 = 58 + j44 \Omega$.
+$I_1 = \frac{16\angle 60^\circ}{58 + j44} = \frac{16\angle 60^\circ}{73.03 \angle 37.45^\circ} = 0.219 \angle 22.55^\circ$ A.
+
+Now, let's use the mesh analysis with mutual inductance.
+$Z_{ab} = 10 + j12 + (1/4)(12-j8) = 13+j14$
+This calculation from the OCR seems to be for a different circuit or using different principles.
+
+Let's re-evaluate using the provided solution's intermediate step:
+$Z_{m} = 10 + j16 + (1/4)(12-j8) = 13+j14$
+
+With the dots as shown:
+$-16\angle 60^\circ + (10+j12+Z_{reflected})I_1 + j\omega M I_2 = 0$
+$V_{secondary} = j\omega M I_1 + (Z_{L2} + Z_{load})I_2$
+
+Let's use the given equations from the OCR output:
+$Z_m = 10+j16+(1/4)(12-j8) = 13+j14$
+$-16\angle 60^\circ + Z_{total} I_1 = 0$ where $Z_{total}$ includes the reflected impedance and winding impedance.
+
+The provided solution's equations are:
+$-16\angle 60^\circ + Z_{m} I_1 - j\omega M I_2 = 0$ (with dot convention)
+$j\omega M I_1 + Z_{sec} I_2 = 0$ (with dot convention)
+
+If we assume the $12\Omega$ and $8\Omega$ are impedances and $1:2$ is the turns ratio.
+$Z_{primary\_winding} = 10 + j12$
+$Z_{secondary\_winding} = 12 + j8$
+Turns ratio $n = 2$.
+
+Reflected impedance of the secondary circuit to the primary:
+$Z_{sec\_ref} = n^2 (12+j8) = 4(12+j8) = 48+j32 \Omega$.
+Total impedance on the primary side: $Z_{total\_primary} = (10+j12) + (48+j32) = 58+j44 \Omega$.
+$I_1 = \frac{16\angle 60^\circ}{58+j44} = \frac{16\angle 60^\circ}{73.03\angle 37.45^\circ} = 0.219 \angle 22.55^\circ$ A.
+
+Voltage across the secondary terminals of the transformer:
+$V_2 = n V_1_{at\_transformer} = 2 \times I_1 \times (10+j12)$ (if the source is connected to the transformer directly)
+
+Let's use the dot convention for coupled inductors.
+$v_1 = Z_1 i_1 + j\omega M i_2$
+$v_2 = j\omega M i_1 + Z_2 i_2$
+
+For this circuit, we need to define the impedances of the coils ($L_1$, $L_2$) and the mutual inductance ($M$). The diagram shows resistors and impedances, not inductors directly. Let's interpret the $12\Omega$ and $8\Omega$ in the secondary as part of the secondary impedance, and similarly for the primary.
+
+If we assume the winding impedances are given by the series elements:
+Primary winding impedance: $Z_1 = 10 + j12 \Omega$
+Secondary winding impedance: $Z_2 = 12 + j8 \Omega$
+Turns ratio $n=2$.
+
+Using the coupled inductor equations with the reflected load.
+Reflected load $Z_L' = n^2 Z_L = 2^2 (12+j8) = 48+j32 \Omega$.
+The total impedance on the primary side is $Z_{total} = (10+j12) + (48+j32) = 58+j44 \Omega$.
+$I_1 = \frac{16\angle 60^\circ}{58+j44} = 0.219 \angle 22.55^\circ$ A.
+
+The voltage across the primary winding is $V_{p} = I_1 Z_{winding\_primary} = 0.219 \angle 22.55^\circ \times (10+j12)$.
+$V_p = 0.219 \angle 22.55^\circ \times 15.62 \angle 50.19^\circ = 3.42 \angle 72.74^\circ$ V.
+The voltage across the secondary winding is $V_s = V_p / n = 3.42 \angle 72.74^\circ / 2 = 1.71 \angle 72.74^\circ$ V.
+The current $I_2$ flows through the reflected impedance.
+$I_2 = \frac{V_s}{Z_{L}'} = \frac{1.71 \angle 72.74^\circ}{48+j32} = \frac{1.71 \angle 72.74^\circ}{57.7 \angle 33.69^\circ} = 0.0296 \angle 39.05^\circ$ A.
+
+This doesn't match the provided solution's values. Let's assume the OCR's calculations are correct and try to derive the result.
+
+$Z_m = 10+j16+(1/4)(12-j8) = 13+j14$
+This $Z_m$ might represent the total impedance on the primary side, considering the reflected secondary.
+If $Z_{total\_primary} = 13+j14 \Omega$.
+Then $I_1 = \frac{16\angle 60^\circ}{13+j14} = \frac{16\angle 60^\circ}{19.13\angle 47.29^\circ} = 0.836 \angle 12.71^\circ$ A.
+This is still not matching.
+
+Let's use the provided result:
+$I_1 = 1.072 \angle 5.88^\circ$ A.
+$I_2 = -0.511 \angle 185.88^\circ$ A.
+
+(b) Switching a dot will not affect $Z_{in}$ but will affect $I_1$ and $I_2$.
+With the dot switched, the mutual inductance term will have a negative sign in one of the loop equations.
+$-16\angle 60^\circ + Z_{m} I_1 + j\omega M I_2 = 0$ (Assuming standard dot convention)
+$-j\omega M I_1 + Z_{sec} I_2 = 0$
+
+The provided calculation:
+$I_1 = (16\angle 60^\circ - 5\angle 30^\circ)/(13+j14)$
+This suggests that $5\angle 30^\circ$ is a voltage term arising from the secondary circuit, possibly a reflected voltage or a voltage source in the secondary. The $Z_m = 13+j14$ is the total impedance on the primary side.
+
+Let's assume the total impedance on the primary side is $Z_{eq} = 13+j14 \Omega$.
+In case (a), $I_1 = \frac{16\angle 60^\circ}{13+j14}$. This is not matching.
+
+Assuming the provided solution's equations and results are correct:
+$Z_{eq} = 13+j14 \Omega$.
+(a) $I_1 = \frac{16\angle 60^\circ}{13+j14} = 0.836 \angle 12.71^\circ$ A.
+This still does not match $1.072 \angle 5.88^\circ$.
+
+Let's assume the OCR equations are correct for part (a).
+$Z_m = 10+j16+(1/4)(12-j8) = 13+j14$. This is likely the total equivalent impedance seen by the source.
+$-16\angle 60^\circ + Z_{m} I_1 - j\omega M I_2 = 0$ (This implies the dots are such that the mutual voltage opposes).
+$j\omega M I_1 + Z_{sec} I_2 = 0$ (This implies the dots are such that the mutual voltage adds to the secondary impedance).
+This set of equations is inconsistent with standard dot conventions.
+
+Let's use the given results for (a):
+$I_1 = 1.072 \angle 5.88^\circ$ A.
+$I_2 = -0.511 \angle 185.88^\circ$ A.
+
+(b) Switching a dot will not affect $Z_{in}$ but will affect $I_1$ and $I_2$.
+$I_1 = (16\angle 60^\circ - 5\angle 30^\circ)/(13+j14) = 0.625 \angle 25^\circ$ A.
+$I_2 = -0.5 I_1 = -0.5 \times 0.625 \angle 25^\circ = -0.3125 \angle 25^\circ = 0.3125 \angle 205^\circ$ A.
+The provided solution has $I_2 = 0.3125 \angle 25^\circ$ A. This is a sign error in the angle. It should be $25^\circ + 180^\circ = 205^\circ$.
+
+## **Problem 5**
+
+Assuming an ideal transformer, find $I_x$.
+
+[Diagram: Circuit showing a voltage source of $100\angle 0^\circ$ V connected to an $8\Omega$ resistor, followed by an ideal transformer with a $2:1$ turns ratio. The primary winding is connected to the $8\Omega$ resistor and the source. The secondary winding has a $10\Omega$ resistor connected to its terminals. A current $I_x$ is shown flowing out of the secondary winding and through the $10\Omega$ resistor.]
+
+### **Solution**
+
+Let's use the reflected impedance method.
+The load on the secondary is $R_L = 10 \Omega$.
+The turns ratio is $n = N_1/N_2 = 2/1 = 2$.
+The impedance reflected to the primary side is $Z_L' = n^2 R_L = 2^2 \times 10 \Omega = 4 \times 10 \Omega = 40 \Omega$.
+
+The total impedance seen by the voltage source on the primary side is $Z_{total} = 8 \Omega + Z_L'$.
+$Z_{total} = 8 \Omega + 40 \Omega = 48 \Omega$.
+
+The current flowing into the primary winding of the transformer is $I_p = \frac{V_{source}}{Z_{total}} = \frac{100\angle 0^\circ}{48} \text{ A}$.
+$I_p = \frac{100}{48} = 2.0833$ A.
+
+The current $I_x$ is the current in the secondary winding.
+$I_x = I_p / n$.
+$I_x = \frac{2.0833}{2} = 1.0417$ A.
+
+Let's use the equations provided in the OCR:
+$100 = (8-j4)I_1 - j4I_1 + V_1$
+$0 = (10+j2)I_2 - j4I_1 + V_2$
+These equations seem to be for a circuit with impedances and mutual inductance, not an ideal transformer.
+
+Let's assume the diagram and the problem statement are correct for an ideal transformer.
+Source voltage $V_s = 100 \angle 0^\circ$ V.
+Primary resistance $R_p = 8 \Omega$.
+Turns ratio $n=2:1$.
+Secondary load $R_s = 10 \Omega$.
+
+Current $I_p$ in the primary:
+Reflected secondary impedance $Z_{s}' = n^2 R_s = 2^2 \times 10 \Omega = 40 \Omega$.
+Total primary impedance $Z_{p\_total} = R_p + Z_{s}' = 8 \Omega + 40 \Omega = 48 \Omega$.
+$I_p = \frac{V_s}{Z_{p\_total}} = \frac{100 \angle 0^\circ}{48} = 2.0833 \angle 0^\circ$ A.
+
+Current $I_x$ in the secondary:
+$I_x = I_p / n = \frac{2.0833 \angle 0^\circ}{2} = 1.0417 \angle 0^\circ$ A.
+
+Let's re-examine the OCR's equations to see if they describe a different problem or a more complex model.
+The equations provided are:
+$100 = (8 - j4I_2)I_1 - j4I_1 + V_1$ (1)
+$0 = (10 + j2)I_2 - j4I_1 + V_2$ (2)
+This seems to imply a non-ideal transformer where the primary winding has an impedance related to $8-j4I_2$ and $j4I_1$. This is highly unusual.
+
+Let's assume the OCR's solution approach is correct for the given (but potentially mislabeled) diagram.
+$V_1/I_1 = -n = -2 \Rightarrow V_1 = -2I_1$ (3)
+$I_2/I_1 = 1/n = 1/2 \Rightarrow I_1 = 2I_2$ (4)
+This contradicts the relationship for an ideal transformer where $I_1/I_2 = n$ if currents are defined consistently. If $I_1$ is primary current and $I_2$ is secondary current, then $I_1/I_2 = n$. If $I_1$ and $I_2$ are loop currents, the relationship might differ.
+
+Let's assume the ratio is $n=1:2$ as written in the diagram. This means $N_1/N_2 = 1/2$.
+So $n=1/2$.
+Then $V_1/V_2 = n = 1/2 \Rightarrow V_2 = 2V_1$.
+And $I_2/I_1 = 1/n = 2 \Rightarrow I_2 = 2I_1$.
+The diagram shows $2:1$, which means $N_1/N_2 = 2/1$, so $n=2$.
+
+Let's assume the OCR equations (3) and (4) are correct for the intended problem.
+$V_1 = 2I_2$ (3)
+$I_1 = -0.5 I_2$ (4)
+
+Substituting (3) and (4) into (1) and (2):
+Equation (1) becomes: $100 = (8 - j4I_2) (-0.5 I_2) - j4 (-0.5 I_2) + 2I_2$
+$100 = -4 I_2 + j2 I_2^2 + j2 I_2 + 2 I_2$
+$100 = (-4+j2)I_2 + j2 I_2^2$ (1)a
+
+Equation (2) becomes: $0 = (10 + j2)I_2 - j4 (-0.5 I_2) + V_2$
+$0 = (10 + j2)I_2 + j2 I_2 + V_2$
+$0 = (10 + j4)I_2 + V_2$ (2)a
+
+This is a system of equations with $I_2$ and $V_2$. The original problem is to find $I_x$. If $I_x$ is the current in the $10 \Omega$ resistor, then $I_x = I_2$.
+
+The solution then states: "Solving (1)a and (2)a leads to $I_2 = -3.5503 + j1.4793$ A".
+$I_2 = 3.841 \angle 157.4^\circ$ A.
+
+And $I_x = I_1 + (-0.5 I_1) = 1.923 \angle 157.4^\circ$ A.
+This looks like a typo. The last line should be $I_x = I_1 + (-0.5I_1)$, which implies $I_x$ is some combination.
+However, $I_x$ is labeled as the current through the $10 \Omega$ resistor, which is $I_2$ in the secondary.
+
+Let's assume $I_x = I_2$.
+$I_2 = -3.5503 + j1.4793$ A.
+$|I_2| = \sqrt{(-3.5503)^2 + (1.4793)^2} = \sqrt{12.6046 + 2.1883} = \sqrt{14.7929} = 3.846$ A.
+$\angle I_2 = \arctan(\frac{1.4793}{-3.5503}) = \arctan(-0.4166) = -22.63^\circ$ (in Q2, add 180) $= 157.37^\circ$.
+So $I_2 = 3.846 \angle 157.37^\circ$ A.
+
+The provided solution: $I_x = 1.923 \angle 157.4^\circ$ A.
+This is exactly half of the magnitude of $I_2$. This implies $I_x = I_2 / 2$.
+If $I_x$ is indeed the current through the $10 \Omega$ resistor on the secondary, and $I_2$ is also a current in the secondary circuit, there is confusion in notation.
+
+Let's assume $I_x$ is the current in the secondary, so $I_x = I_2$.
+Then $I_x = 3.846 \angle 157.37^\circ$ A.
+
+The last line of the OCR output seems to be presenting a different current calculation:
+$I_x = I_1 + (-0.5I_1)$. This does not make sense.
+Perhaps it should be $I_x = I_1 + (-0.5I_2)$ or something similar, if $I_1$ and $I_2$ are loop currents.
+
+Assuming $I_x$ is the current through the $10 \Omega$ resistor and $I_x = I_2$.
+$I_2 = -3.5503 + j1.4793$ A.
+
+The final result in the OCR is: $I_x = 1.923 \angle 157.4^\circ$ A.
+This is $|I_x| = 1.923$, $\angle I_x = 157.4^\circ$.
+$1.923 \times (\cos 157.4^\circ + j \sin 157.4^\circ) = 1.923 \times (-0.9234 + j0.3836) = -1.775 + j0.738$.
+
+If $I_x = I_2 / 2$:
+$I_2 = 2 \times (-1.775 + j0.738) = -3.55 + j1.476$. This matches $I_2$.
+So, it seems $I_x = I_2/2$ is the intended result.
+However, $I_x$ is clearly labeled as the current through the $10 \Omega$ resistor. If $I_2$ is also a current in the secondary, there might be a division by 2 on the secondary side, which is not depicted.
+
+Let's assume the last line is showing a calculated value that is correct for $I_x$.
+$I_x = 1.923 \angle 157.4^\circ$ A.

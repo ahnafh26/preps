@@ -1,0 +1,1635 @@
+# **Lecture notes, notes for final**
+**Numerical Analysis I (Simon Fraser University)**
+
+---
+
+## MACM 316 FINAL NOTES
+
+### CHAPTER 1
+
+*   **TAYLOR POLYNOMIAL & SERIES:**
+    *   SUPPOSE $f \in C^{n}[a, b]$, THAT $f^{(n)}$ EXISTS ON $[a, b]$.
+        FOR EVERY $x \in [a, b]$, THERE EXISTS A NUMBER $\xi(x)$ BETWEEN $x_0$ & $x$ WITH
+        $$f(x) = P_n(x) + R_n(x)$$
+        WHERE
+        $$P_n(x) = \sum_{k=0}^{n} \frac{f^{(k)}(x_0)}{k!}(x-x_0)^k$$
+        (N^{TH} TAYLOR POLYNOMIAL)
+        &
+        $$R_n(x) = \frac{f^{(n+1)}(\xi(x))}{(n+1)!}(x-x_0)^{n+1}$$
+        (TRUNCATION ERROR)
+    *   (SEE SOLUTION TO QUESTION 99 OF CHAPTER 1.1 IN ASSIGNMENT 1 FOR AN EXAMPLE OF HOW TO USE TRUNCATION ERROR)
+
+*   **TO CONVERT FROM BINARY MACHINE NUMBERS TO DECIMAL FORM:**
+    $$(-1)^s 2^{C-1023} (1+f)$$
+
+*   **FOR n-DIGIT CHOPPING:**
+    $y = 0.d_1 d_2 \dots d_n d_{n+1} d_{n+2} \rightarrow f(y) = 0.d_1 d_2 \dots d_n$
+
+*   **FOR n-DIGIT ROUNDING:**
+    $y = 0.d_1 d_2 \dots d_n d_{n+1} d_{n+2}$
+    *   If $d_{n+1} \ge 5$, ADD 1 TO $d_n$, & CHOP OFF PAST $d_n$.
+    *   If $d_{n+1} < 5$, DIRECTLY CHOP OFF PAST $d_n \rightarrow$
+    $f(y) = 0.d_1 d_2 \dots d_n$
+
+*   **ABSOLUTE/ACTUAL ERROR [E(x)]:**
+    $$|p - p^*|$$
+    WHERE $p$ IS THE ACTUAL VALUE & $p^*$ IS THE FLOATING POINT APPROXIMATION, & $p \neq 0$
+
+*   **RELATIVE ERROR:**
+    $$\frac{E(x)}{|p|} = \frac{|p-p^*|}{|p|}$$
+    WHERE $p$ IS THE ACTUAL VALUE & $p^*$ IS THE FLOATING POINT APPROXIMATION, & $p \neq 0$
+
+*   **TO FIND AN ERROR TO ACCURACY $10^{-6}$:**
+    $$|R_n(x)| < 10^{-6} \rightarrow \text{SOLVE FOR } n$$
+    (SEE SOLUTION TO QUESTION 2 IN ASSIGNMENT 1)
+
+### CHAPTER 2
+
+*   **FOR QUADRATIC FORMULA:**
+    IF $b > 0 \rightarrow x_1 = \frac{-b - \sqrt{b^2-4ac}}{2c}$
+    $x_2 = \frac{-2c}{b + \sqrt{b^2-4ac}}$
+
+    IF $b < 0 \rightarrow x_1 = \frac{-b + \sqrt{b^2-4ac}}{2c}$
+    $x_2 = \frac{-2c}{b - \sqrt{b^2-4ac}}$
+
+*   **FINDING A ROOT, OR SOLUTION, OF AN EQUATION OF THE FORM $f(x)=0$.**
+
+    #### 2.1
+
+    *   **BISECTION METHOD:**
+        *   START ON AN INTERVAL $[a, b]$, ACCORDING TO INTERMEDIATE VALUE THEOREM THERE EXISTS A VALUE $c \in [a, b]$ SUCH THAT $f(c) = 0$.
+        *   THE ALGORITHM IS:
+            $$p_1 = \frac{a_1 + b_1}{2} = \frac{a+b}{2}$$
+        *   IF $f(p_1) = 0$, THEN $p = p_1$, & WE ARE DONE
+        *   IF $f(p_1) \neq 0$, THEN $f(p_1)$ HAS THE SAME SIGN AS $f(a)$ OR $f(b)$.
+        *   IF $f(p_1)$ & $f(a_1)$ HAVE THE SAME SIGN, $p \in (p_1, b_1)$. SET $a_2 = p_1$ & $b_2 = b_1$.
+        *   IF $f(p_1)$ & $f(a_1)$ HAVE OPPOSITE SIGNS, $p \in (a_1, p_1)$. SET $a_2 = a_1$ & $b_2 = p_1$.
+
+    [Figure: Graph of a curve crossing the x-axis between 'a' and 'b', with points indicating the midpoint calculation]
+    $\frac{a+b}{2}$ UNTIL THE ROOT IS REACHED
+
+    *   **PROS:** ALWAYS CONVERGES $\rightarrow$ USED AS FIRST STEP
+    *   **CONS:** RELATIVELY SLOW TO CONVERGE
+
+    *   **THEOREM FOR APPROXIMATION ERROR:**
+        *   IF $f \in C[a, b]$ & $f(a) \cdot f(b) < 0$, B.M. $\exists p \in (a,b)$ APPROXIMATING A ZERO $p$ OF $f$ WITH
+            $$|p_n - p| \le \frac{b-a}{2^n}, \text{ WHEN } n \ge 1$$
+        *   THIS IS ONLY A BOUND FOR APPROXIMATION ERROR & IT MIGHT BE ONLY CONSERVATIVE
+
+    #### 2.2
+
+    *   **FIXED-POINT ITERATION**
+        *   A "FIXED POINT" FOR A FUNCTION IS A NUMBER AT WHICH THE VALUE OF THE FUNCTION DOESN'T CHANGE WHEN THE FUNCTION IS APPLIED.
+        *   THE NUMBER "P" IS A FIXED POINT FOR A GIVEN FUNCTION $g$ IF
+            $$g(p) = p$$
+            WHERE WE LOOK FOR THE POINT WHERE $y = g(x)$ & $y = x$ INTERSECT
+
+    *   IF THE FUNCTION IS OF THE FORM
+        $$f(x) = x - g(x)$$
+        WHERE THE FUNCTION $g$ HAS A FIXED POINT AT "P", THE ABOVE FUNCTION HAS A ROOT AT "P".
+        *   FOR THIS METHOD, WE WANT TO FIND THE POINT WHERE $y = g(x)$ & $y = x$ INTERSECT, & THE SLOPE OF $g(x)$ MUST BE FLAT AT THE POINT OF INTERSECTION.
+        *   LET $g \in C[a,b]$ BE SUCH THAT $g(x) \in [a,b]$ FOR ALL $x \in [a, b]$. SUPPOSE ALSO THAT $g'$ EXISTS ON $(a,b)$ & THAT A CONSTANT $0 \le K < 1$ EXISTS WITH
+            $$|g'(x)| \le K, \text{ FOR ALL } x \in (a,b)$$
+        THEN FOR ANY NUMBER $p_0$ IN $[a,b]$, THE SEQUENCE DEFINED BY
+        $$p_n = g(p_{n-1}), \quad n \ge 1$$
+        CONVERGES TO THE UNIQUE FIXED POINT $p$ IN $[a,b]$.
+        *   IF $g$ SATISFIES THE ABOVE, THEN BOUNDS FOR THE ERROR INVOLVED IN USING $p_n$ TO APPROXIMATE $p$ ARE GIVEN BY
+            $$|p_n - p| \le K^n \text{max}\{\rho_0 - a, b - p_0\}$$
+            &
+            $$|p_n - p| \le \frac{K^{n-1}}{1-K} |p_1 - p_0|, \text{ FOR ALL } n \ge 1$$
+        *   IF GIVEN AN INTERVAL USE THE MIDPOINT OF THAT INTERVAL AS THE INITIAL POINT
+
+#### 2.3
+
+*   **NEWTON'S METHOD:**
+    *   FOR $\{p_n\}_{n=0}^{\infty}$
+        $$p_n = p_{n-1} - \frac{f(p_{n-1})}{f'(p_{n-1})}, \quad n \ge 1$$
+        GIVES NEWTON'S METHOD
+    *   NEWTON'S METHOD WILL TAKE A LONG TIME TO CONVERGE IF THE MULTIPLICITY OF THE FUNCTION IS GREATER THAN ONE (IF THE FUNCTION CROSSES/TOUCHES THE X-AXIS MORE THAN ONCE). SEE QUESTION 16 OF CHAPTER 2.3 FOR AN EXAMPLE OF THIS.
+
+*   **SECANT METHOD:**
+    $$p_n = p_{n-1} - \frac{f(p_{n-1})(p_{n-1} - p_{n-2})}{f(p_{n-1}) - f(p_{n-2})}$$
+    GIVES SECANT METHOD. USE IT IF $f'(p_{n-1}) = 0$.
+
+#### 2.4
+
+*   **ORDER OF CONVERGENCE:**
+    *   SUPPOSE $\{p_n\}_{n=0}^{\infty}$ IS A SEQUENCE THAT CONVERGES TO $p$, WITH $p_n \neq p$ FOR ALL $n$. IF POSITIVE CONSTANTS $\lambda$ & $\alpha$ EXIST WITH
+        $$\lim_{n \to \infty} \frac{|p_{n+1} - p|}{|p_n - p|^\alpha} = \lambda$$
+        THEN $\{p_n\}_{n=0}^{\infty}$ CONVERGES TO $p$ OF ORDER $\alpha$, WITH ASYMPTOTIC ERROR CONSTANT $\lambda$.
+
+### CHAPTER 3
+
+#### 3.1
+
+*   **N^{TH} LAGRANGE INTERPOLATING POLYNOMIAL**
+    *   GIVEN BY:
+        $$f(x_k) = P(x_k), \text{ FOR EACH } k = 0, 1, \dots, n$$
+        WHERE
+        $$P_n(x) = \sum_{k=0}^{n} f(x_k) L_{n,k}(x), \quad k = 0, 1, \dots, n$$
+        AND
+        $$L_{n,k}(x) = \prod_{i=0, i \neq k}^{n} \frac{(x-x_i)}{(x_k - x_i)}, \quad i = 0, 1, \dots, n$$
+        WHERE $i \neq k$ SPECIFIES SKIPPING THAT ENTRY IN THE PRODUCT (SEE EXAMPLE 2 PAGE 110).
+
+*   **CONSTRUCTING AN INTERPOLATING POLYNOMIAL**
+    *   GIVEN BY:
+        $$f(x) = P_n(x), \quad n = \text{DEGREE}$$
+        WHERE
+        $$P_n(x) = \sum_{i=0}^{n} a_i x^i, \quad i = 0, 1, \dots, n$$
+    SEE ASSIGNMENT 2, QUESTION 26
+
+#### 3.3
+
+*   **DIVIDED DIFFERENCES**
+    *   CREATE A TABLE WITH THE FIRST COLUMN FOR $x$, THE SECOND COLUMN FOR $f(x)$, AND THE REMAINING COLUMNS FOR EACH SUBSEQUENT DIVIDED DIFFERENCE.
+    *   THE FIRST DIVIDED DIFFERENCE IS:
+        $$f[x_i, x_{i+1}] = \frac{f(x_{i+1}) - f(x_i)}{x_{i+1} - x_i}$$
+    *   THE SECOND DIVIDED DIFFERENCE IS:
+        $$f[x_i, x_{i+1}, x_{i+2}] = \frac{f[x_{i+1}, x_{i+2}] - f[x_i, x_{i+1}]}{x_{i+2} - x_i}$$
+    *   THE K^{TH} DIVIDED DIFFERENCE IS:
+        $$f[x_i, x_{i+1}, \dots, x_{i+k}] = \frac{f[x_{i+1}, \dots, x_{i+k}] - f[x_i, \dots, x_{i+k-1}]}{x_{i+k} - x_i}$$
+    *   THIS PROCESS ENDS AT THE SPECIFIED DIVIDED DIFFERENCE OR ONCE NO MORE CAN BE MADE (SEE ASSIGNMENT 4, EXERCISE 2).
+
+#### 3.5
+
+*   **CUBIC SPLINE INTERPOLATION**
+    *   FUNCTION DEFINED ON $[a, b]$ & NODES $a=x_0 < x_1 < \dots < x_n = b$.
+        A CUBIC SPLINE INTERPOLANT $S$ FOR $f$ IS A FUNCTION THAT SATISFIES:
+        1.  $S(x)$ IS A CUBIC POLYNOMIAL DENOTED $S_j(x)$ ON THE SUBINTERVAL $[x_j, x_{j+1}]$ FOR EACH $j=0, 1, \dots, n-1$.
+        2.  $S_j(x_j) = f(x_j)$ & $S_j(x_{j+1}) = f(x_{j+1})$ FOR EACH $j=0, 1, \dots, n-1$.
+        3.  $S'_{j}(x_{j+1}) = S'_{j+1}(x_{j+1})$
+        4.  $S''_{j}(x_{j+1}) = S''_{j+1}(x_{j+1})$
+    GO TO PAGE 146. SEE Nov. 14^{TH} TUTORIAL NOTES.
+
+### CHAPTER 4
+
+#### 4.1
+
+*   **DIFFERENCE FORMULAS:**
+    *   $f'(x) \approx \frac{f(x+h) - f(x)}{h}$ (FORWARD DIFFERENCE)
+    *   $f'(x) \approx \frac{f(x) - f(x-h)}{h}$ (BACKWARD DIFFERENCE)
+    *   $f'(x) \approx \frac{f(x+h) - f(x-h)}{2h}$ (CENTERED DIFFERENCE)
+
+#### 4.2
+
+*   **RICHARDSON'S EXTRAPOLATION FORMULA**
+    $$ \text{TRUE VALUE} \approx \frac{(4 \cdot \text{APPROX. VALUE with } h/2) - (\text{APPROX. VALUE with } h)}{3} $$
+    WHERE THE APPROXIMATE VALUE IS CALCULATED USING THE CENTERED DIFFERENCE FOR EACH STEP SIZE.
+
+#### 4.3
+
+*   **TRAPEZOIDAL RULE:**
+    $$\int_{a}^{b} f(x) dx = \frac{b-a}{2} [f(x_0) + f(x_1)] - \frac{b-a}{12}h^2 f''(\xi), \quad h=\frac{b-a}{2}$$
+
+*   **MIDPOINT RULE:**
+    $$\int_{a}^{b} f(x) dx = 2h f(\frac{a+b}{2}) + \frac{h^3}{3} f''(\xi), \quad h=\frac{b-a}{2}$$
+
+#### 4.4
+
+*   **SIMPSON'S RULE:**
+    $$\int_{a}^{b} f(x) dx = \frac{b-a}{6} [f(a) + 4f(c) + f(b)] - \frac{(b-a)}{90}h^4 f^{(4)}(\xi), \quad h=\frac{b-a}{2}$$
+
+*   **COMPOSITE TRAPEZOIDAL RULE:**
+    $$\int_{a}^{b} f(x) dx = \frac{b-a}{2n} [f(a) + 2\sum_{j=1}^{n-1} f(x_j) + f(b)] - \frac{b-a}{12}h^2 f''(\xi), \quad h=\frac{b-a}{n}, x_j = a+jh$$
+
+*   **COMPOSITE MIDPOINT RULE:**
+    $$\int_{a}^{b} f(x) dx = 2h \sum_{j=0}^{n-1} f(x_j) + \frac{b-a}{2} h^2 f''(\xi), \quad h=\frac{b-a}{2}, x_j = a+(j+\frac{1}{2})h$$
+
+*   **COMPOSITE SIMPSON'S RULE:**
+    $$\int_{a}^{b} f(x) dx = \frac{b-a}{3n} [f(a) + 2\sum_{j=1}^{n/2-1} f(x_{2j}) + 4\sum_{j=1}^{n/2} f(x_{2j-1}) + f(b)] - \frac{b-a}{180} h^4 f^{(4)}(\xi)$$
+    $$h=\frac{b-a}{n}, x_j = a+jh$$
+
+#### 4.5
+
+*   **ROMBERG INTEGRATION:**
+    *   $R_{n,0} = \frac{1}{2}(b-a)(f(a)+f(b))$
+    *   $R_{n,k} = \frac{1}{2^k-1} (4^k R_{n-1,k-1} - R_{n-2,k-1})$
+    *   $R_{n,k} = \frac{4^k R_{n-1,k-1} - R_{n-1, k-1}}{4^k - 1}$
+    *   $R_{n, k} = \frac{1}{4^k-1} (4^k R_{k-1, n-1} - R_{k-1, n-2})$
+    *   $R_{n,n} = \frac{4^n R_{n-1,0} - R_{n-1,1}}{4^n-1}$
+    *   $R_{k,m} = \frac{4^k R_{k-1, m} - R_{k-1, m-1}}{4^k-1}$
+    *   $R_{n, m} = \frac{1}{4^m - 1} (4^m R_{m-1, n} - R_{m-1, n-1})$
+    *   $R_{k,n} = \frac{4^k R_{k-1,n} - R_{k-1,n-1}}{4^k-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{m,n} = \frac{4^n R_{m-1,n} - R_{m-1,n-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{m-1,n} - R_{m-1,n-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,m} = \frac{4^m R_{m-1, k} - R_{m-1, k-1}}{4^m-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1,k} - R_{n-1,k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1,k} - R_{n-1,k-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1,k} - R_{n-1,k-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k, n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n - 1}$
+    *   $R_{m, n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n - 1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m - 1}$
+    *   $R_{k, n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n - 1}$
+    *   $R_{m, n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n - 1}$
+    *   $R_{k, n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1,k} - R_{n-1,k-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k, n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1,k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n - 1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m - 1}$
+    *   $R_{k, n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m - 1}$
+    *   $R_{k, n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m - 1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1,k} - R_{n-1,k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1,k} - R_{n-1,k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1,k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m, n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k, n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1,k} - R_{n-1,k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1,k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1,k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1,m} - R_{n-1,m-1}}{4^n-1}$
+    *   $R_{n,m} = \frac{4^m R_{m-1,n} - R_{m-1,n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1}$
+    *   $R_{m,n} = \frac{4^n R_{n-1, m} - R_{n-1, m-1}}{4^n-1}$
+    *   $R_{n, m} = \frac{4^m R_{m-1, n} - R_{m-1, n-1}}{4^m-1}$
+    *   $R_{k,n} = \frac{4^n R_{n-1, k} - R_{n-1, k-1}}{4^n-1

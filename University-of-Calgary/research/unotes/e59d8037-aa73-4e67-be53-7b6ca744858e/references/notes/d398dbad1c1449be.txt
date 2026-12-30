@@ -1,0 +1,150 @@
+# **MULTIPLE COMPARISONS**
+
+## Multiple Comparisons are
+
+Is tests Suitable for the simultaneous testing of several hypotheses
+Concerning the equality of three or more population means
+* tells us which groups differ (when comparing to each other)
+
+We Can't conduct a series of t tests because we run into
+familywise error rate
+is probability of making a type 1 error (false claims) when performing
+a series of paired comparisons.
+
+```mermaid
+graph LR
+    group1 --> compare --> group2
+    group2 --> compare --> group3
+    group1 --> compare --> group3
+```
+
+The probability of making one type 1 error is 0.05 in 1 group
+is 0.14
+
+Instead, P(type 1 error) + P(type 1 error) + P(1 type 1 error)
+is P(No type 1 errors) = (1 - 0.05)(1 - 0.05)(1 - 0.05) =
+1 - 0.85 = 0.14
+
+## Tukey procedure
+
+* tells us which population means are Sig. different
+μ₁ = μ₂ ≠ μ₃
+
+```mermaid
+graph LR
+    μ1 --> Mismatch --> μ2
+    μ2 --> Mismatch --> μ3
+```
+
+Allows paired comparisons
+* Compares absolute mean diff with Critical range.
+* uses Q table.
+
+Q = critical value from Studentized Range distribution using dfD
+and k = # of Means (groups) in a set.
+
+**1. Critical range** = $Q \sqrt{\frac{MSW}{n}}$ = 3.532 $\sqrt{\frac{3.85}{2}}$ = 2.44
+* find Q using dfD and # of Samples on the table
+
+**2. Calculate differences of the mean**
+
+$\bar{X_1} - \bar{X_2}$ = 6 - 4 = 2
+$\bar{X_1} - \bar{X_3}$ = 6 - 2.750 = 3.25
+$\bar{X_2} - \bar{X_3}$ = 4 - 2.750 = 1.25
+
+Compare with Critical Range
+2.44
+
+group 1 and 3 have the most difference, which means
+it has the most significant effect
+
+***
+
+Basically, Multiple Comparisons Control family wise error rates
+
+**What test Can we use?**
+
+Fischer's
+Liberal ----> Tukey ----> Bonferroni ----> Scheffe
+Conservative
+
+Tukey, tells which are different. μ₁ = μ₂ ≠ μ₃ or μ₁ ≠ μ₂ = μ₃
+* done after rejection of equal means in ANOVA.
+
+Allows for paired Comparisons
+* Compares absolute mean and critical means like t-test.
+
+Q = critical value from table
+dfD = (N-K) and k = # of Means (group) in set.
+n = Sample Size per group.
+
+Critical Range = $Q \sqrt{\frac{MSW}{n}}$ = 2.44 (example)
+
+**3 group design:** Absolute value
+|$X_1 - X_2$| = 2 < 2.44
+|$X_1 - X_3$| = 3.25 -> this is the only one bigger than Q
+|$X_2 - X_3$| = 1.25 < 2.44 which means this group is different.
+
+If the diff is bigger than Q then there's a difference
+
+**Example:**
+
+A researcher wishes to study whether the mean time to finish
+dinner differs as a function of the amount of studying one
+has to do that night.
+
+She recruits 30 Students to participate.
+① 10 with 0 exams (no studying)
+② 10 with 1 exam (little bit of studying)
+③ 10 with 2 exams (a lot of studying)
+
+She feeds them all the same dinner and measures the time
+it takes to finish eating them.
+
+|             | 0 exams next day | 1 exam next day | 2 exams next day |
+| :---------- | :--------------- | :-------------- | :--------------- |
+| $n_i$       | 10               | 10              | 10               |
+| $\bar{X}$   | 24.2             | 27.1            | 30.2             |
+| $s_i^2$     | 21.54            | 18.64           | 17.76            |
+
+***
+
+$H_0$: μ = μ₂ = μ₃
+$H_a$: At least 1 mean is different
+α = 0.05
+$df_n$ = K-1
+$df_D$ = N-K
+
+**① $MS_W = \frac{SS_W}{df_D} = \frac{\sum(n_i - 1)s_i^2}{N-K}$**
+$MS_W = \frac{(10-1)21.54 + (10-1)18.64 + (10-1)17.76}{27}$
+$MS_W = \frac{193.86 + 167.76 + 159.84}{27}$
+$MS_W = 19.313$
+
+**② $MS_B = \frac{SS_B}{df_n} = \frac{\sum n_i(\bar{X_i} - \bar{X})^2}{K-1}$**
+$\bar{X} = \frac{24.2 + 27.1 + 30.2}{3}$ = 27.166
+
+**③ $MS_B = \frac{10(24.2 - 27.166)^2 + 10(27.1 - 27.166)^2 + 10(30.2 - 27.166)^2}{2}$**
+$MS_B = \frac{47.9715 + 0.04356 + 92.05156}{2}$
+$MS_B = 90.033$
+
+**④ F Stat: $\frac{MS_B}{MS_W} = \frac{90.033}{19.313}$ = 4.662**
+
+**⑤ F critical: 4.57**
+
+**⑥** Because F Observed is greater than F Crit. we reject the
+null hypothesis. we conclude at least ONE group is different
+from each other... But which one?
+
+**⑦ Critical Range = $Q \sqrt{\frac{MS_W}{n}}$**
+Q = # of groups / and N-K
+= 3.442 $\sqrt{\frac{19.31}{10}}$
+= 4.780
+average # of people in all 3 groups
+
+**⑧**
+124.2 - 27.11 = 7.1 > 4.78
+Significant 2 exams take
+difference Longer to
+124.2 - 30.21 = 3.25 > 4.78
+eat.
+27.1 - 30.21 = 3.1 < 4.78

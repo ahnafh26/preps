@@ -1,0 +1,136 @@
+# Entity Relationship (ER) model
+
+ER Model - High level conceptual representation of Database solution
+
+Based on 2 main Concepts:
+
+1.  Entities - *Distinguishable* object described by *attributes*
+    Represented by a rectangle in ER model
+
+2.  Relationship: Association/interactions among *Entities*
+    *Example: Employee works for Employer*
+
+[Diagram showing three boxes connected by a diamond shape. The left box is labeled "Employee (Entity)", the diamond is labeled "Works (relationship)", and the right box is labeled "Employer (Entity)".]
+
+## ER Diagram Notations
+
+[Diagram showing various shapes and their corresponding labels for ER diagram components.]
+
+*   Entity (Rectangle)
+*   Weak Entity (Double Rectangle)
+*   Relationship (Diamond)
+*   Identifying Relationship (Double Diamond)
+*   Attribute (Oval)
+*   Multivalued Attribute (Double Oval)
+*   Derived Attribute (Dashed Oval)
+*   Composite Attribute (Oval containing other ovals)
+*   Key Attribute (Oval with underlined text)
+
+## Relationship Type and Relationship Set
+
+Relationship: describes the Association/interactions among entities
+
+*Example: Employee works for Employer*
+*Instructor teaches course*
+*Instructor advises Student*
+
+[Diagram showing three boxes connected by a diamond shape. The left box is labeled "Employee (Entity)", the diamond is labeled "Works for (relationship)", and the right box is labeled "Employer (Entity)".]
+
+Relation Type R, is an association among n entity types E1, E2, .... En, where n ≥ 2
+
+Relationship Sets R defines association among n individual entities (e₁, e₂, ..., en) and each entity in eⱼ, is a member of the entity set Eᵢ where 1 ≤ j ≤ n. Relationship Sets is the current state of relationship type in the database
+
+** Like Entity type Vs Entity Set; Relationship set is an extension of relationship type
+
+*diamond shape represents relationship type in ER diagram and connected by straight line to the rectangles representing participating entities*
+
+Note that the relationship type is not shown with an arrow. The name should be typically be readable from left to right and top to bottom
+
+## Relationship Degree
+
+Relationship Degree: Number of participating entity types
+
+*   **Binary Relationship (Degree two):** relationship between two entities
+    *Example: Employee works for Employer*
+
+    [Diagram showing three boxes connected by a diamond shape. The left box is labeled "Employee (Entity)", the diamond is labeled "works for (relationship)", and the right box is labeled "Employer (Entity)".]
+
+*   **Ternary Relationship (Degree three):** relationship among three entities
+    *Example: Contractor works on Project supervised by Employee*
+
+    [Diagram showing four boxes connected by diamonds. The top left box is labeled "Employee (Entity)". Below it is a box labeled "Contractor (Entity)". To the right of the Contractor box is a diamond labeled "Works on". To the right of the diamond is a box labeled "Project (Entity)".]
+
+*   **Role Name:** Identifies the role plays by participating entities
+    *Example: Employee works for Employer;*
+    *employee is the worker and employer is the business owner or Company*
+
+*   **Recursive Relationship**: both Participating entities are the same. The same entity in two distinct roles
+    Also called a *self-referencing relationship type*.
+    *Example: Course prerequisite is a course*
+    *Manager is an employee*
+
+    [Diagram showing two separate ER diagrams. The left diagram shows a box labeled "Course" connected by a diamond labeled "prerequisite" to another box labeled "Course". The right diagram shows a box labeled "Employee" connected by a diamond labeled "Manage" to another box labeled "Employee".]
+
+## Constraints on relationship - Cardinality
+
+*   **Cardinality ratio:** Maximum Number of relationship instance that an entity can participate in
+
+*   **Participation Constraint:** Minimum Number of relationship instance that an entity can participate in
+
+    Participation constraint may be:
+    *   Optional or zero Participation: not existence dependent
+    *   Mandatory (Total) Participation is existence dependent
+
+    *Example: A professor may not teach any course*
+    *Example : dependant must be related to an Employee*
+    *An employee must be hired by a department*
+    *A department must have at least one employee*
+
+*   **Existence Dependence:** An instance of an entity cannot exist without the existence of other related entity
+    *   Generally, weak entity is existence dependent on the identifying entity
+    *   Example course section is existence dependent on course
+    *   Dependant is existence dependent on employee
+
+[Diagram showing multiple ER relationships with cardinality notations.]
+
+*   Manager (1) --manages--> (1) Department
+*   Course (1) --has--> (N) Course_section
+*   Employee (N) --Works_for--> (1) Department
+*   Instructor (M) --teaches--> (N) Courses
+*   Professor (M) --teaches--> (N) Courses
+*   Employee (N) --Works_for--> (1) Department
+
+## Subclass and Superclass
+
+**Subclasses (Subtypes):** Meaningful subgroups (subtypes) of an entity type
+    ✓ Need to be represented due to their significance to Business and database application
+    Example: EMPLOYEE entity type may be further classified into professional groups
+    *   ENGINEERS, ACCOUNTANT, PROGRAMMERS, PROJECT MANAGER
+
+**Superclass (Supertype):** is an entity type with two or more subtypes
+    ✓ Example: EMPLOYEE is a superclass and
+    Engineers, Accountant Programmer and Project manager are Subclasses
+
+**Superclass/Subclass Relationship :** A relationship between a superclass and any of its subclasses
+    ✓ An entity that is member of a subclass inherits :
+        *   All attributes of the entity as a member of the superclass
+        *   All relationships of the entity as a member of the superclass
+
+## SPECIALIZATION AND GENERILIZATION
+
+✓ **Specialization:** The process of defining a set of subclasses of a superclass based upon some distinguishing characteristics of the entities in the superclass.
+    *Example: { ENGINEER, ACCOUNTANT, PROGRAMMER} is a specialization of EMPLOYEE based upon Professional classification. {SALARIED_EMPLOYEE, HOURLY EMPLOYEE} is a specialization of EMPLOYEE based upon Payroll classification*
+
+✓ **Local or specific attributes:** Attributes that apply only to Entity of a particular subclass
+    *Example: Eng_type (Civil, Electrical, Mechanical etc.) is specific to ENGINEER subclass*
+
+✓ **Specific Relationship:** A relationship that applies only to a particular subclass
+    *Example: MANAGES relationship applies only to PROJECT MANAGER Subclass of EMPLOYEE*
+
+**Generalization :** The process of defining a generalized entity type from a given entity types
+    *   It is the reverse of the specialization process
+    *   Entities with common features are generalized into a single entity
+    *   Original entities become subclasses of the generalized entity
+    *   The generalized Entity is known as the Superclass
+
+[Diagram showing a generalized EMPLOYEE entity with attributes like SIN, Name, Age, Address, DOB, Job, Title. From EMPLOYEE, four branches lead to subclasses: PROJECT MANAGER, ENGINEER, ACCOUNTANT, and PROGRAMMER. ENGINEER has an attribute "Eng_Type". PROJECT MANAGER has a relationship "MANAGES" to a PROJECT entity.]

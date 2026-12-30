@@ -1,0 +1,301 @@
+# MSE 893
+# Lab 2 report
+
+Bodies moving though Water
+
+Osama Al-Humaimidi, 301210159
+10-1-2021
+
+# Contents
+
+* Table of figures .......................................................................................................... 1
+* List of tables .............................................................................................................. 1
+* Abstract .................................................................................................................... 2
+* Introduction .............................................................................................................. 2
+* Part A - Sinking sphere calculations .......................................................................... 2
+* Part B - Aquatic animal calculations .......................................................................... 5
+* Part C - Sinking sphere simulations in ProteusDS ...................................................... 8
+* Part D - Aquatic animal simulations in ProteusDS ...................................................... 8
+* Part E - Simulation of whale tail movement ............................................................ 10
+* Conclusion ............................................................................................................... 11
+
+## Table of figures
+
+* Figure 1: Sphere free body diagram .................................................................................. 3
+* Figure 2: Sphere Velocity vs Time plot ........................................................................... 3
+* Figure 3: Sphere Forces vs Velocity plot ........................................................................ 4
+* Figure 4: Sphere Forces vs Time plot ............................................................................. 4
+* Figure 5: Approximate values of near surface Cp and Cf for the killer whale model ........ 5
+* Figure 6: Approximate values of near surface Cw for the killer whale model.................. 5
+* Figure 7: Coefficients vs Velocity for the killer whale model .......................................... 7
+* Figure 8: Coefficients vs Reynolds number for the killer whale model .......................... 7
+* Figure 9: Effects of changing coefficient values on velocity for sinking sphere ............ 8
+* Figure 10: Killer whale model in ProteusDS .................................................................. 9
+* Figure 11: Killer whale dimensions approximations ........................................................ 9
+* Figure 12: Adding tail to the killer whale model ............................................................ 11
+* Figure 13: Tail flapping motion for the killer whale model ............................................ 11
+
+## List of tables
+
+* Table 1: Coefficients, Forces and Reynolds number for killer whale model at all given speeds......... 6
+
+## Abstract
+
+A body moving through water will always experience various forces that act against it's motion such as
+drag forces due to skin friction and pressure, as well as damping forces for boding near the surface. All
+these forces must be taken into account while doing rigid body motion calculations to ensure accurate
+theoretical modelling.
+
+Due to the nature of fluid mechanics, there will be uncertainties associated with theoretical modelling
+which will lead to severe errors if we overly simplify our model, thus we can also get better modelling
+results using analytical simulation tools to visualize our theoretical model and help build more accurate
+simulations.
+
+## Introduction
+
+In this lab we will conduct experiments to investigate the effect of various forces on bodies
+moving through water. We will first start by doing theoretical calculation and then we will move
+on to create a simulation of the models created in the first part and understand the reason for
+the differences that might come up between the two. These differences will show the
+uncertainty associated with viscous drag force calculations. Lastly, we will explore the rigid
+body linking feature in ProteusDS to create more flexible models.
+
+## Part A - Sinking sphere calculations
+
+In this section we will investigate the effects of all hydrodynamic drag, added mass and added
+damping forces on a sinking sphere inside the ocean.
+
+We know the equation of motion of a rigid body in a fluid is
+$$m \frac{du}{dt} = F_D + F_{MA} + F_{buoyancy} + F_{damping} + F_{weight}$$
+Where
+$$ F_{MA} = \frac{1}{2} \rho V C_a \frac{du}{dt} $$
+$$ F_{buoyancy} = -\rho V g $$
+$$ F_{damping} = -\frac{1}{2} \rho V C_d \left| u \right| u $$
+$$ F_{weight} = -mg $$
+is the force due to added
+mass; $\rho$ is the force due to
+dampin is the force of buoyancy,
+is the fasennosau
+of weight, negative negative since since it it it points points down. down. Since the sphere is underwater, thus the force due to
+added damping will become zero, and in order to calculate terminal velocity, acceleration will
+become zero and in turn the force due to added mass will be zero as well. The final equation of
+motion for the sinking sphere will be
+$$ \frac{1}{2} \rho V C_d \left| u \right| u = mg - \frac{1}{2} \rho V g $$
+Solving for u we will have
+$$ u = \sqrt{\frac{2(mg - \frac{1}{2} \rho V g)}{\rho V C_d}} $$
+
+For a sphere in turbulent fluid we have
+
+* Total drag coefficient Cd = 0.2, Cd,friction = 0.006, Cd,pressure = 0.194
+* Added damping coefficient = 0 since the sphere is underwater
+* Added mass coefficient Ca = 0.5
+* Characteristic area A₁= $\pi r^2$
+* Sphere density $\rho_{sphere}$ = 1500 kg/m³
+* Sphere radius = 1m
+* Volume of the sphere = (4/3)*$\pi r^3$
+
+Plugging in all known values and solving for (u) we get u = 7.78
+m/s
+
+[Figure: Sphere free body diagram showing forces acting on the sphere]
+
+The values of Cd,friction and Cd,pressure were obtained from figure 7.12 in White - Fluid Mechanics
+textbook.
+
+The following are plots of each of the forces acting on the sphere plotted against velocity and
+time, as well as a plot of velocity against time. For the velocity against time plot the velocity
+appears to be negative, that's because the ball is moving downwards, since we chose the
+downward motion to be negative according to our free body diagram.
+
+[Chart: Plot of velocity (m/s) vs. time, showing velocity decreasing from 0 to approximately -8 m/s and then stabilizing.]
+**Figure 2: Sphere Velocity vs Time plot**
+
+As we can see, the velocity maxes out at about 7.78 m/s, which is similar to the value calculated
+above. In the following plot we see how all data points become closer to each other as they
+approach velocity of 7.78 m/s which means that all forces stabilize at that point as the sphere
+sinks further into the ocean.
+
+[Chart: Plot of forces (N) vs. velocity (m/s), showing F drag, F buoyancy, and F weight stabilizing around 40000 N, and F added mass stabilizing around 0 N.]
+**Figure 3: Sphere Forces vs Velocity plot**
+
+And lastly, the forces vs time plot shows how the forces stabilize at about the same time the
+velocity reaches 7.78 m/s
+
+[Chart: Plot of forces (N) vs. time, showing F drag, F buoyancy, and F weight stabilizing around 40000 N, and F added mass stabilizing around 0 N.]
+**Figure 4: Sphere Forces vs Time plot**
+
+Increasing or decreasing the added mass coefficient Ca by +/- 10% doesn't have a drastic effect
+on the system, the only effect is that it very slightly slows down or speeds up the velocity
+reaching the terminal value, but changing the drag coefficient by Cd +10% will reduce the
+terminal velocity to about 7.419 m/s while reducing it by -10% will increase the terminal
+velocity to 8.2 m/s.
+
+## Part B - Aquatic animal calculations
+
+For this part, the killer whale model is used to perform theoretical calculations as well as
+ProteusDS simulations later on in the experiment.
+
+The following coefficient values were obtained from Figure 3(a) and (c) from the paper linked in
+the lab manual. To approximate the values for Cf, Ca and Cw, LoggerPro was used to give the best
+estimation of each of the values needed
+
+[Chart: Bar chart showing approximate values of near surface Cp and Cf for the killer whale model across different velocities.]
+**Figure 5: Approximate values of near surface Cp and Cf for the killer whale model**
+
+[Chart: Line graph showing approximate values of near surface Cw for the killer whale model, Manta ray, and Swordfish against velocity.]
+**Figure 6: Approximate values of near surface Cw for the killer whale model**
+
+| Velocity (m/s) | Friction drag coefficient Cf | Friction force Ffrec (N) | Pressure drag coefficient Cp | Pressure force Fpres (N) | Total drag coefficient Cd | Drag Force Fa (N) | Wave drag (added damping) Coefficient Cw | Wave drag force Fw (N) | Form drag coefficient Cfo | Form drag force From (N) | Added damping | Reynolds Number Re |
+| :----------- | :------------------------- | :----------------------- | :------------------------- | :----------------------- | :---------------------- | :---------------- | :------------------------------------- | :--------------------- | :---------------------- | :----------------------- | :------------ | :----------------- |
+| 0.5          | 0.009912                   | 1.035410618              | 0.07225                    | 7.5472576                | 0.082162                | 8.582668196       | 0.002693407                            | 0.281354135            | 0.069556593             | 7.265903444              |               | 4.70E+05           |
+| 1            | 0.007489                   | 3.129213121              | 0.04009                    | 16.751256                | 0.047579                | 19.88046883       | 0.005501427                            | 2.298723142            | 0.034588573             | 14.45253257              |               | 9.40E+05           |
+| 1.5          | 0.005951                   | 5.594789877              | 0.03458                    | 32.510138                | 0.040531                | 38.10492833       | 0.010773628                            | 10.12874885            | 0.023806372             | 22.38138961              |               | 1.41E+06           |
+| 2            | 0.005744                   | 9.60032056               | 0.02775                    | 46.380379                | 0.033494                | 55.98069931       | 0.009684804                            | 16.18684213            | 0.018065196             | 30.19353662              |               | 1.88E+06           |
+| 2.5          | 0.004626                   | 12.08083514              | 0.02159                    | 56.382454                | 0.026216                | 68.46328881       | 0.00544412                             | 14.21736319            | 0.01614588              | 42.16509049              |               | 2.35E+06           |
+| 3            | 0.004196                   | 15.77935697              | 0.01674                    | 62.951963                | 0.015307337             | 57.56433036       |                                        |                        |                         |                          |               | 2.82E+06           |
+| 3.5          | 0.003971                   | 20.32578315              | 0.0141                     | 72.17163                 | 0.018071                | 92.49741305       | 0.000343839                            | 1.759959906            | 0.013756161             | 57.56433036              |               | 3.29E+06           |
+| 4            | 0.003311                   | 22.13555806              | 0.01344                    | 89.852582                | 0.016751                | 111.9881405       | 0.001661889                            | 11.11049519            | 0.011778111             | 78.74208721              |               | 3.76E+06           |
+
+**Table 1: Coefficients, Forces and Reynolds number for killer whale model at all given speeds**
+
+Forces were calculated as follows
+
+Friction drag force:
+$$ F_{drag, friction} = C_f \frac{1}{2} \rho u^2 A_{wet} $$
+where $A_{wet}$ is the wetted area near surface = 0.8153m $^2$
+
+Pressure drag force:
+$$ F_{drag, pressure} = C_p \frac{1}{2} \rho u^2 A_{front} $$
+
+Wave drag (added damping) force:
+$$ F_{wave drag} = C_w \frac{1}{2} \rho u^2 A_{side} $$
+
+Form drag force:
+$$ F_{form drag} = C_{form} \frac{1}{2} \rho u^2 A_{front} $$
+
+Added damping:
+$$ F_{added damping} = C_{added} \frac{1}{2} \rho \frac{du}{dt} V $$
+
+And Reynolds number is calculated as given per
+$$ Re = \frac{\rho u L_0}{\mu} $$
+Where:
+* $\rho$ is water density = 1025kg/m$^3$
+* u is velocity
+* $L_0$ is characteristic length = 1m
+* $\mu$ is dynamic fluid viscosity = 0.00109 for sea water at 20°C (from engineeringtoolbox.com)
+
+The following plots show the coefficients plotted against velocity as well as the Reynolds
+number
+
+[Chart: Line graph showing friction drag coef Cf, pressure drag coef Cp, total drag coef Cd, and Wave drag (aded damping) Coef Cw against Velocity.]
+**Figure 7: Coefficients vs Velocity for the killer whale model**
+
+[Chart: Line graph showing friction drag coef Cf, pressure drag coef Cp, total drag coef Cd, and Wave drag (aded damping) Coef Cw against Re.]
+**Figure 8: Coefficients vs Reynolds number for the killer whale model**
+
+All coefficient will start to go lower in value as the animal's speed increases due to the inversely
+proportional relationship between drag coefficient and velocity, wave drag is an exception at
+the beginning until it reaches about 1.5 m/s then it starts following the same pattern as the rest
+of the coefficients.
+
+Since velocity and Reynolds number are directly proportional, we can see that the coefficients
+vs velocity and coefficients vs Reynolds number plots are almost identical.
+
+## Part C - Sinking sphere simulations in ProteusDS
+
+In this section, the sphere from part A is simulated in ProteusDS to compare the theoretical
+velocity values with the simulated ones. The same changes to $C_d$ and $C_a$ were applied (ie
+increase and decrease both by 10%).
+
+The simulated velocity under regular conditions was around 7.89 m/s which is very close to the
+theoretical value. By increasing and decreasing the $C_a$ value by 10% (0.22 and 0.18), the
+terminal velocity value decreased to 7.52 m/s at $C_a$ = 0.22 and increased to 8.32 m/s at $C_d$ =
+0.18. changing the added mass coefficient by +/- 10% didn't change the velocity value but it
+slightly changed how fast the velocity reached the terminal value, where it was faster to reach
+terminal velocity at $C_a$ = 0.45 compared to 0.55. the following figure shows a comparison
+between the coefficient changes
+
+[Chart: Line graph showing velocity against time for a sinking sphere with different values of Cd and Ca.]
+**Figure 9: Effects of changing coefficient values on velocity for sinking sphere**
+
+## Part D - Aquatic animal simulations in ProteusDS
+
+In this section we will be simulating the killer whale model in ProteusDS. The killer whale was
+simplified using ellipsoid rigid bodies to mimic an actual killer whale as seen in the following
+figure. The tail was omitted and will be added in the next section.
+
+[Image montage: Several views of a simplified killer whale model in ProteusDS, appearing as an ellipsoid with fins and a tail attachment point. One view shows the whale underwater.]
+**Figure 10: Killer whale model in ProteusDS**
+
+In the model we used the ellipsoid feature for wings and fin since they have smoother features
+compared to cuboid or cylinder.
+
+The dimensions of the killer whale were approximated using logger pro using the given
+dimensions in the paper
+
+[Image: A diagram showing a killer whale with various dimensions and labels, likely derived from measurements.]
+**Figure 11: Killer whale dimensions approximations**
+
+## Part E - Simulation of whale tail movement
+
+After implementing the quadratic and linear matrix for coefficients we obtained a value of
+about -38.5N for combined drag forces at 1.5 m/s, the negative sign means that the force is
+acting in the opposite direction of the aquatic animal. Since the quadratic and linear
+coefficients matrix does not accept unitless values, we had to combine $C_d$, $\mu$ and $A_f$ to create a
+new coefficient C' and use it in the matrix for surge damping (combined friction and pressure
+drag force). The difference between the calculated drag force value in part B and the simulation
+is due to major geometric differences between the accurate killer whale model in the paper and
+overly simplified model in ProteusDS.
+
+To estimate the power the aquatic animal needs to move at 1.5 m/s we can simply use the
+power formula
+$$ P = F \cdot v $$
+Since the animal is moving at a constant velocity, the acceleration would be zero. Solving for P
+we get about 57.75 watts, which is the power needed for the animal to move at a constant 1.5
+m/s
+
+Simulating the tail to mimic accurate real-life motion is difficult, since the killer whale model is
+overly simplified, but compromises were made to ensure that the movement is relatively close
+to reality.
+
+In order to make the tail move, first we have to create a separate rigid body object which will
+become the tail. A better practice would be to set all peripheral body members to be separate
+rigid bodies, but for simplicity, only the tail is set separately since it's the body member needed
+to be simulated in this task. After that we set the location of the tail to be at the rear end of the
+killer whale body. A few adjustments might be needed to ensure close to real life positioning of
+the tail and not look separate from the main body.
+
+The next step would be to create a joint connection using "Articulated Body Algorithm (ABA)"
+to connect the tail rigid body as the follower to follow the movement of the main body which is
+the master. We set the master to the main body and follower to the tail in during the creation
+of the connection (ABA). Within the ABA connection properties, we add some joint stiffness to
+the connection by changing the "KJoint" parameter to 20 N/m to ensure that the joint doesn't
+go past the top side of the end of the whale body. After that we set the type of the connection
+in the connection window to revolute by setting the "Joint" parameter to 1, and setting the tail
+to revolute around the Y axis by setting the "FollowerJointAxis" parameter to 1. Since whales
+use about the rear half of their bodied to move the tail and propel themselves, thus the
+location of the joint should be a little bit behind the center of the body, this way we can
+properly simulate the motion of the tail.
+
+Lastly, we need to set the initial state of the tail by changing the "State generation method" to
+ABA in the tail's state window, as well as changing the angle to about 4-5 degrees.
+
+The following figures shows the implemented tail for the killer whale model as well as the tail
+flapping motion
+
+[Image: A screenshot from ProteusDS showing a simplified killer whale model with a tail attached.]
+**Figure 12: Adding tail to the killer whale model**
+
+[Image montage: Three screenshots from ProteusDS showing a killer whale model with its tail flapping in the water.]
+**Figure 13: Tail flapping motion for the killer whale model**
+
+## Conclusion
+
+In this lab, we conducted experiments regarding the effects of various forces on bodies moving
+through water, either near surface or underwater. In the first part we applied theoretical
+knowledge of drag and damping effects on a sphere and an aquatic animal moving through
+water and calculated all the forces acting on their bodies. After that we created a ProteusDS
+simulation for both the sinking sphere and the killer whale model and we concluded that our
+theoretical calculations ware close to the simulated models. The differences between the
+theoretical model and simulation are due to differences in geometry of the shapes designed in
+ProteusDS which are overly simplified, compared to the theoretical model.

@@ -1,0 +1,82 @@
+# SIMULINK SOLAR PV AND WIND PROJECT
+
+**Nnaemeka Obiajulu**
+
+**MECG 7470- Renewable Energy**
+
+## Executive Summary
+
+This project accesses the wind and solar resource available in Winnipeg using 49 years of meteorological data to determine the energy generated from a 350 kW wind turbine and a 100 kW solar array respectively. Analysis showed that fitting the wind distribution to a Weibull pdf gives a shape factor of 1.31 and a scale parameter of 6.86. The capacity factor of the tilt up wind turbine at a hub height 50m was found to be 0.21. The average wind speed for the Weibull distribution was calculated to be 6.32 m/s. Further analysis was done to compare the LCOE and energy generated from MATLAB modelling to that of the RETScreen program. The results gotten shows the energy accuracy was within 1% while the LCOE was around 7% accurate.
+
+## Assumptions
+
+i. For data analysis of the wind project missing values of wind speed were assumed to be speeds in the preceding hour.
+ii. The data analysis of the solar resource assessment excludes 12 leap years to provide for easier averaging and more similar basis of comparison.
+
+## WIND TURBINE MODELLING
+
+### i. Methodology
+
+#### Turbine Selection
+
+| Specification       | Carter Wind turbine Model 300 |
+| :------------------ | :---------------------------- |
+| Model               | 350 KW                        |
+| Rated Power         | 13.41 m/s                     |
+| Rated speed         | 1.79 m/s                      |
+| Cut in speed        | 13.41 m/s                     |
+| Cut out speed       | 30.48 m                       |
+| Blade diameter      | 50 m                          |
+| Hub height          | Tubular/tilt up               |
+| Tower type          |                               |
+
+### ii. Results
+
+The meterological data was analyzed over 49 years and fitted to a weibull distribution, at a height of 50m considering the surface roughness of the farm land area as 0.05. The results gotten from the analysis is as summarized below:
+
+| Parameter                           | Value   |
+| :---------------------------------- | :------ |
+| K (shape parameter)                 | 1.31    |
+| c (scale parameter)                 | 6.86    |
+| Mean velocity (Weibull distribution) | 6.32 m/s |
+| Weighted average velocity           | 8.42 m/s |
+| Variance                            | 23.54   |
+| Most probable velocity (Weibull)    | 2.31 m/s |
+| Most probable velocity (Discrete)   | 5.07 m/s |
+| Average power delivered by turbinw  | 74.82   |
+| Capacity Factor                     | 0.21    |
+
+[Figure: Probability distribution and cumulative distribution curves for wind velocities in Winnipeg over 49 years.]
+
+As the actual wind distribution did not actually fit very well to the Weibull pdf, a discrete analysis was done to also get the average and most probable wind speeds. These values were relatively higher than that obtained from the Weibull distribution.
+
+## SOLAR PV MODELLING
+
+### i. Methodology
+
+Within the period of 49 years in the meterological data, 12 leap years were excluded to enable easier comparison and averaging. The steps taken to arrive at the annual power generated and LCOE similar to that of Retscreen are outlined below:
+
+i. The analysis was done on an hourly basis using the global horizontal irradiance, diffused horizontal irradiance provided on the meterological data. The solar time, azimuth, zenith, and incidence angles were calculated for all hours of the year.
+ii. The values gotten as highlighted above were used to calculate the total radiation on the tilted plane of the PV using the formula:
+$$ \cos \theta_{i} = \cos \theta_{z} \cos \beta + \sin \theta_{z} \sin \beta \cos(\phi - \phi_{z}) $$
+iii. The power generated was calculated considering the tilt, efficiency and radiation on the tilted surface.
+iv. The power generated for 2D tracking was estimated by setting the azimuth and zenith of the sun same as the azimuth and inclination of the solar PVs all year sound and also making the angle of incidence 0.
+v. The LCOE was calculated for a 100% debt ratio, debt term of 10 years and 2% electricity escalation rate over a 25 year period.
+
+As can be seen below, results of the matlab model closely matches that of Retscreen in terms of annual energy generation and LCOE. For some specific angles for panels faced to the equator, the results are listed below for easier comparison.
+
+### ii. Results
+
+| PV inclination (°) | MATLAB Energy (MWh/yr) | MATLAB LCOE ($/MWh) | RETScreen Energy (MWh/yr) | RETScreen LCOE ($/MWh) | Accuracy Energy (%) | Accuracy LCOE (%) |
+| :----------------- | :--------------------- | :------------------ | :------------------------ | :--------------------- | :------------------ | :---------------- |
+| 0                  | 128.7                  | 115.81              | 127.9                     | 107.76                 | -0.62549            | -7.4703           |
+| 20                 | 150.1                  | 95.87               | 148.9                     | 92.59                  | -0.80591            | -3.5425           |
+| 40                 | 159.0                  | 89.09               | 158.5                     | 86.98                  | -0.31546            | -2.42585          |
+| 46                 | 159.1                  | 89.03               | 159.0                     | 86.71                  | -0.06289            | -2.67559          |
+| 60                 | 154.6                  | 92.7                | 155.6                     | 88.59                  | 0.642674            | -4.63935          |
+
+Furthermore, the 2D tracking system in RETScreen yielded an annual energy of 217MWh/yr while that from the MATLAB modelling gave 202MWh/yr.
+
+## Conclusion
+
+The results shows that Winnipeg has a very good average speed and higher capacity factor at a height of 50m. Also, it can be concluded that the MATLAB modelling of the solar project very closely matches that of the RETScreen. The accuracy of the LCOE can also be improved as further research is still being carried out to determine the exact algorithm used by RETScreen for the estimation.

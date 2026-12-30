@@ -1,0 +1,256 @@
+# **Assignment 3**
+March 7, 2023
+
+## 1A
+[20]:
+```R
+data <- read.csv("Diamond.csv")
+str(data)
+# Depth^2
+data$Depth2 <- data$Depth^2
+# TotalPrice
+lm.model <- lm(TotalPrice~Depth+Depth2, data = data)
+summary(lm.model)
+```
+
+'data.frame': 351 obs. of 6 variables:
+$ Carat : num 1.08 0.31 0.31 0.32 0.33 0.33 0.35 0.35 0.37 0.38 ...
+$ Color : chr "E" "F" "H" "F" ...
+$ Clarity : chr "VS1" "VVS1" "VS1" "VVS1" ...
+$ Depth : num 68.6 61.9 62.1 60.8 60.8 61.5 62.5 62.3 61.4 60 ...
+$ PricePerCt: num 6693 3159 1755 3159 4759 ...
+$ TotalPrice: num 7229 [redacted] 1570 ...
+
+Call:
+lm(formula = TotalPrice ~ Depth + Depth2, data = data)
+
+Residuals:
+Min 1Q Median 3Q Max
+-9323 -4251 -2676 2134 45513
+
+Coefficients:
+Estimate Std. Error t value Pr(>|t|)
+(Intercept) -28406.783 112211.790 -0.253 0.800
+Depth [redacted].222 0.229 0.819
+Depth2 -3.233 24.869 -0.130 0.897
+
+Residual standard error: 7616 on 348 degrees of freedom
+Multiple R-squared: 0.04748, Adjusted R-squared: 0.042
+F-statistic: 8.673 on 2 and 348 DF, p-value: 0.0002111
+
+[ ]: # Regression Model= -28406.783 + 766.3969 * Depth - 3.233 * Depth^2
+
+## 1B
+[8]:
+```R
+lm.model <- lm(TotalPrice~Carat+Depth, data = data)
+summary(lm.model)
+```
+
+Call:
+lm(formula = TotalPrice ~ Carat + Depth, data = data)
+
+Residuals:
+Min 1Q Median 3Q Max
+-9234.7 -1223.7 -274.3 1161.0 16368.6
+
+Coefficients:
+Estimate Std. Error t value Pr(>|t|)
+(Intercept) 1059.24 1918.36 0.552 0.581
+Carat 15087.01 320.96 47.006 < 2e-16 ***
+Depth -134.94 30.92 -4.364 1.68e-05 ***
+---
+Signif. codes: 0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 2809 on 348 degrees of freedom
+Multiple R-squared: 0.8704, Adjusted R-squared: 0.8696
+F-statistic: 1168 on 2 and 348 DF, p-value: < 2.2e-16
+
+[ ]: # Regression Model= 1059.24 + 15087.01 * Carot - 134.94 * Depth
+
+## 1C
+[10]:
+```R
+lm.model <- lm(TotalPrice~Carat+Depth+Carat:Depth, data = data)
+summary(lm.model)
+```
+
+Call:
+lm(formula = TotalPrice ~ Carat + Depth + Carat * Depth, data = data)
+
+Residuals:
+Min 1Q Median 3Q Max
+-8254.4 -1311.5 -157.2 1131.8 14513.9
+
+Coefficients:
+Estimate Std. Error t value Pr(>|t|)
+(Intercept) 31171.41 4219.58 7.387 1.13e-12 ***
+Carat -11827.73 3436.47 -3.442 0.000648 ***
+Depth -598.18 65.47 -9.137 < 2e-16 ***
+Carat:Depth 408.45 51.96 7.861 4.84e-14 ***
+---
+Signif. codes: 0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 2592 on 347 degrees of freedom
+Multiple R-squared: 0.89, Adjusted R-squared: 0.889
+F-statistic: 935.7 on 3 and 347 DF, p-value: < 2.2e-16
+
+[ ]: # Regression Model= 31171.41 - 11827.73 * Carot - 598.18 * Depth + 408.45 * (Carat:Depth)
+
+## 1D
+[25]:
+```R
+data$Carat2<- data$Carat^2
+lm.model <- lm(TotalPrice~Depth+Depth2+Carat+Carat2, data = data)
+summary(lm.model)
+```
+
+Call:
+lm(formula = TotalPrice ~ Depth + Depth2 + Carat + Carat2, data = data)
+
+Residuals:
+Min 1Q Median 3Q Max
+-11239.0 -718.9 -45.4 529.2 11186.6
+
+Coefficients:
+Estimate Std. Error t value Pr(>|t|)
+(Intercept) 26444.472 30331.725 0.872 0.384
+Depth -715.185 906.299 -0.789 0.431
+Depth2 4.459 6.720 0.663 0.507
+Carat 2949.556 736.705 4.004 7.63e-05 ***
+Carat2 4431.449 254.864 17.387 < 2e-16 ***
+---
+Signif. codes: 0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 2058 on 346 degrees of freedom
+Multiple R-squared: 0.9309, Adjusted R-squared: 0.9301
+F-statistic: 1165 on 4 and 346 DF, p-value: < 2.2e-16
+
+[ ]: # Regression Model= 26444.472 - 715.185 * Depth + 4.459 * Depth^2 + 2949.556 * Carat + 4431.449 * Carat^2
+
+## 4A
+[]:
+```R
+data <- read.csv("CP.csv")
+str(data)
+## LogNassim v/s LogMass
+lm.model <- lm(LogNassim~LogMass, data = data)
+```
+
+summary(lm.model)
+
+'data.frame': 267 obs. of 18 variables:
+$ Instar : int 1 1 2 2 2 3 3 4 4 4
+$ ActiveFeeding: chr "Y" "Y" "N" "Y" ...
+$ Fgp : chr "Y" "N" "Y" "N" ...
+$ Mgp : chr "Y" "N" "N" "N" ...
+$ Mass : num 0.00206 0.00519 0.0056 0.0193 0.0293 ...
+$ LogMass : num -2.69 -2.28 -2.25 -1.71 -1.53 ...
+$ Intake : num 0.165 0.201 0.189 0.283 0.26 ...
+$ LogIntake : num -0.782 -0.697 -0.723 -0.548 -0.586 ...
+$ WetFrass : num 0.000241 0.000063 0.001401 0.002045 0.005377 ...
+$ LogWetFrass : num -3.62 -4.2 -2.85 -2.69 -2.27 ...
+$ DryFrass : num 0.000208 0.000061 0.000969 0.001834 0.003523 ...
+$ LogDryFrass : num -3.68 -4.21 -3.01 -2.74 -2.45 ...
+$ Cassim : num 0.0142 0.0174 0.0164 0.0239 0.0212 ...
+$ LogCassim : num -1.85 -1.76 -1.79 -1.62 -1.67 ...
+$ Nfrass : num 6.61e-06 1.03e-06 2.78e-05 4.64e-05 9.97e-05 ...
+$ LogNfrass : num -5.18 -5.99 -4.56 -4.33 -4 ...
+$ Nassim : num 0.00186 0.00227 0.0023 0.00304 0.00279 ...
+$ LogNassim : num -2.73 -2.64 -2.64 -2.52 -2.55 ...
+
+Call:
+lm(formula = LogNassim ~ LogMass, data = data)
+
+Residuals:
+Min 1Q Median 3Q Max
+-1.26089 -0.11558 0.02162 0.16725 0.41862
+
+Coefficients:
+Estimate Std. Error t value Pr(>|t|)
+(Intercept) -1.88738 0.01841 -102.53 <2e-16 ***
+LogMass 0.37096 0.01332 27.85 <2e-16 ***
+---
+Signif. codes: 0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 0.2501 on 251 degrees of freedom
+(14 observations deleted due to missingness)
+Multiple R-squared: 0.7555, Adjusted R-squared: 0.7545
+F-statistic: 775.6 on 1 and 251 DF, p-value: < 2.2e-16
+
+[ ]: # R = sqrt(R^2) -> R = 0.8686
+
+## 4B
+[2]:
+```R
+# LogNassim v/s Instar
+lm.model <- lm(LogNassim~Instar, data = data)
+```
+
+summary(lm.model)
+
+Call:
+lm(formula = LogNassim ~ Instar, data = data)
+
+Residuals:
+Min 1Q Median 3Q Max
+-1.18612 -0.15160 0.00133 0.19688 0.42150
+
+Coefficients:
+Estimate Std. Error t value Pr(>|t|)
+(Intercept) -3.18699 0.03883 -82.08 <2e-16 ***
+Instar 0.31455 0.01087 28.94 <2e-16 ***
+---
+Signif. codes: 0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 0.2429 on 251 degrees of freedom
+(14 observations deleted due to missingness)
+Multiple R-squared: 0.7694, Adjusted R-squared: 0.7685
+F-statistic: 837.6 on 1 and 251 DF, p-value: < 2.2e-16
+
+[ ]: # R = sqrt(R^2) -> R = 0.8772
+
+## 4C
+[ ]:
+# Bo = -2.68734, implies that average of Log Nitrogen Assimilation is estimated
+as -2.69.
+# B1 = 0.11771, implies that for an Instar rating equivalent to 2, there is an
+estimated increase in Log Nitrogen
+# Assimilation by 0.12 as compared to Instar rating equivalent to 1.
+
+## 4D
+[4]:
+```R
+# LogNassim v/s LogMass and Instar
+lm.model <- lm(LogNassim ~LogMass+Instar, data = data)
+summary(lm.model)
+```
+
+Call:
+lm(formula = LogNassim ~ LogMass + Instar, data = data)
+
+Residuals:
+Min 1Q Median 3Q Max
+-1.21704 -0.13600 0.00717 0.17776 0.39824
+
+Coefficients:
+Estimate Std. Error t value Pr(>|t|)
+(Intercept) -2.72418 0.17617 -15.463 < 2e-16 ***
+LogMass 0.13656 0.05073 2.692 0.00759 **
+Instar 0.20351 0.04263 4.774 3.08e-06 ***
+---
+Signif. codes: 0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 0.2399 on 250 degrees of freedom
+(14 observations deleted due to missingness)
+Multiple R-squared: 0.7759, Adjusted R-squared: 0.7741
+F-statistic: 432.8 on 2 and 250 DF, p-value: < 2.2e-16
+
+[ ]: # R = sqrt(R^2) -> R = 0.8809
+
+## 4E and F
+[ ]:
+# R for this model = 0.9563 is the highest as compared to the R for the model
+in part (a) and part (b), hence we
+# can state that The regression model fit on LogMassim using both LogMass and
+Instar variable is highly significant.

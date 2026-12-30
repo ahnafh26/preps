@@ -1,0 +1,1218 @@
+# Deutsche Bank Agency Mortgage Prepayment Model & OAS Valuation
+
+## Deutsche Bank Markets Research
+
+**United States** | **Credit Securitization** | **Update** | **Date** October 2013
+--- | --- | --- | ---
+
+## Deutsche Bank Agency Mortgage
+## Prepayment Model and OAS Valuation
+
+Deutsche Bank and Bloomberg have introduced OAS (option-adjusted spread)
+valuation methodology that links Deutsche Bank's Agency Mortgage
+Prepayment Model (DPM) to Bloomberg's LIBOR Market Model (LMM).
+Delivery via the Bloomberg terminal will allow clients, traders and sales
+representatives to simultaneously view the same analytic results, making
+discussions of MBS value more transparent.
+
+The DPM incorporates the effects of macroeconomic factors such as changing
+interest rates and housing prices as well as the effects of loan attributes such
+as LTV, credit scores, loan balance and many others. The model also captures
+the effects of changes in underwriting standards such as allowable LTVs,
+origination costs such as upfront government fees, and ongoing costs such as
+annual government guarantees.
+
+The prepayment model is linked to Deutsche Bank's basis model for modeling
+the primary mortgage rate as a function of secondary market yields, swap
+rates and volatility. To generate OAS results, Deutsche Bank worked closely
+with Bloomberg to develop its LMM for generating interest rate paths that are
+generally consistent with those derived from Deutsche Bank's own internal
+proprietary interest rate process.
+
+All the models use data resident on Bloomberg's internal databases as well as
+its cash flow engine for valuation. They are all accessible by normal Bloomberg
+functions such as YT, CFT, OAS1, PVG, among others. Please contact us or
+your Bloomberg representative for any questions regarding accessing the
+model.
+
+Doug Bendt
+Research Analyst
+(+1) [redacted]
+[redacted]
+
+Richard Mele
+Research Analyst
+(+1) [redacted]
+[redacted]
+
+Daniel Wang
+RMBS Modeling
+(+1) [redacted]
+[redacted]
+
+Deutsche Bank Securities Inc.
+DISCLOSURES AND ANALYST CERTIFICATIONS ARE LOCATED IN APPENDIX 1. MICA(P) 054/04/2013.
+
+---
+
+## Introduction
+
+Two main features of mortgage-backed securities determine their prepayment
+behavior: 1) borrower optionality and 2) the type of underlying mortgage.
+
+By convention in the United States, borrowers financing residential properties
+generally have the explicit option to prepay their mortgage at any time, usually
+without penalty. Borrowers can do so if they sell the house and move or — if it's
+advantageous for them to refinance the mortgage into a lower rate or a
+different term. Borrowers also have the implicit option to default on their
+mortgage. Defaults come through to agency MBS investors as prepayments
+when Fannie Mae, Freddie Mac or the Ginnie Mae servicer buys a delinquent
+loan out of the MBS pool.
+
+The likelihood that a borrower will exercise either the prepayment or default
+option depends on a host of factors ranging from the level of interest rates or
+the changes in home prices to personal circumstances such as age, life-style,
+death of a spouse, change in marital status, birth of children or changed
+economic circumstances due to relocation, promotion, job loss or inheritance.
+
+Borrowers reveal some important information about their personal
+characteristics and economic circumstances by what kind of mortgage product
+they choose.
+
+Those that expect to move in five years or less are probably more likely to
+select a 3/1 or 5/1 hybrid ARM than a 30-year fixed-rate mortgage.
+
+Older borrowers with substantial accumulated equity probably are more
+likely to choose a 15-year mortgage.
+
+Younger, first-time homebuyers probably are more likely to select a
+30-year fixed-rate FHA mortgage to get the lowest possible monthly
+payments with the smallest possible down payment.
+
+As a result, borrowers' tendencies to move, refinance or default often vary
+significantly from one product type to another.
+
+The Deutsche Bank Agency Mortgage Prepayment Model (DPM) is intended to
+capture and explain as much of the variation in prepayment rates among
+various mortgage-backed securities as possible. It has a single underlying
+framework across all mortgage products but exploits the information in the
+most basic choice of what mortgage a borrower takes out by modeling
+prepayments separately for each product type.
+
+### A family of models for product types
+
+Four distinct models form the foundation of the DPM:
+
+*   Fannie Mae 30-year
+*   Ginnie Mae 1 30-year
+*   Fannie Mae 15-year
+*   Ginnie Mae 1 15-year
+
+Adaptations of these basic models allow prepayment projections of additional
+product types. For example, the DPM obtains results for 10-year and 20-year
+fixed-rate securities by making adjustments to 15-year and 30-year models,
+respectively. It derives prepayment projections for Freddie Mac collateral by
+making "tuning" adjustments to the Fannie Mae models for corresponding
+product types. And DPM projects prepayments for Ginnie Mae II securities by
+making tuning adjustments to the Ginnie Mae I models of equivalent term.
+
+Hybrid ARMs (3, 5, 7, 10-year initial terms) will be covered in a subsequent
+release.
+
+In addition, thorough the use of Bloomberg's cash-flow engine, valuations for
+any CMO tranches and derivatives can be derived as long as the underlying
+pools are backed by fixed-rate collateral.
+
+---
+
+### Structure of the models
+
+Each of the models has the same basic structure:
+
+Total prepayments = Turnover + Refinancing + Buyouts of delinquent loans + Curtailments
+
+However, the parameters or responsiveness of prepayments to changes in
+causal factors varies between agencies and product types. Our examples
+below all relate to parameters for Fannie Mae 30-year fixed-rate collateral
+unless explicitly noted.
+
+#### Turnover
+
+Turnover refers to a prepayment of a mortgage because a house is sold. The
+sample for estimating the turnover component consists of all the
+coupon/month cohorts for which the refinancing incentive is less than 50 bp,
+meaning that the homeowner has no refinancing incentive after taking account
+of closing costs. Implicitly, this calculation includes the cash-out refinance
+component in the base turnover, especially in an environment of strong HPA
+growth. Unfortunately, there is no way to separate the components.
+
+#### Seasoning
+
+Seasoning is a key input to determining the base level of prepayments due to
+turnover. With each passing month, it is increasingly likely that the homebuyer
+will sell his house. After about 30 months, the likelihood of a home sale is
+roughly constant (Figure 1).
+
+**Figure 1: Housing turnover increases with tenure in the property**
+[Line chart showing a steady upward trend of housing turnover with months of tenure.]
+4.75 note
+rate %
+7
+6
+5
+4
+3
+2
+1
+0
+1
+5
+9 13 17 21 25 29 33 37 41 45 49 53 57
+Tenure in the home (months)
+
+Source: Deutsche Bank
+
+---
+
+## Seasonality
+
+Seasonality among months within a year occurs because more people prefer
+to move in the late spring and summer at the end of the school year and
+before the beginning of the new school year. Inclement winter weather in
+many parts of the country reinforces this pattern. This seasonality factor has a
+trough value in January of approximately 0.85 and a peak value in August of
+about 1.2 (Figure 2). At an average turnover rate of 10 CPR, this pattern implies
+a difference of 3.5 CPR between January and June.
+
+**Figure 2: Seasonal pattern in prepayments due to sales and purchases of houses**
+[Line chart showing a cyclical pattern of prepayment factor throughout the months of the year, peaking in summer.]
+Factor
+1.4
+1.2
+1
+0.8
+0.6
+0.4
+0.2
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+Month of the year
+
+Source: Deutsche Bank
+
+### Housing price change
+
+Housing price change is another key input to the turnover rate. Faster
+appreciation of housing prices creates equity and allows homeowners to sell
+their houses and trade up. Even small declines in housing prices erode home
+equity and prevent any such trading up (Figure 3). DPM uses home price
+indexes from Federal Housing Finance Agency (FHFA) to estimate the current
+LTV of pools based on their geographic composition.
+
+**Figure 3: Rising housing prices speed up turnover while declining housing prices trap people in their homes**
+[Line chart showing different CPR levels for different Housing Price Appreciation (HPA) scenarios.]
+14
+CPR
+12
+10
+8
+6
+4
+2
+0
+1 3 5 7 9 11 13 15 17 19 21 23 25 27 29 31 33 35 37 39 41 43 45 47 49 51 53 55 57 59
+Tenure in months
+OHPA HPA -10 HPA + 10
+
+Source: Deutsche Bank
+
+---
+
+## The lock-in effect
+
+Until recently, the lock-in effect had not been a factor for several years as
+interest rates generally were declining. However, the DPM contains a feature
+that takes into account the difference between the mortgage note rate/pool
+WAC compared with the current mortgage rate. As that difference grows more
+strongly negative, the lock-in effect becomes greater, making it less likely that
+a homeowner will give up his cheaper mortgage rate for a more expensive
+mortgage rate. Figure 4 shows that homeowners with a 3.5% note rate will
+have a turnover rate about 1 CPR lower than borrowers with a 4.5% note rate.
+
+**Figure 4: Rising interest rates tend to keep owners in their homes longer**
+[Line chart showing CPR values for two different note rates, indicating lower CPR for the lower note rate.]
+7
+CPR
+6
+5
+4
+3
+2
+1
+0
+1
+5
+9
+13 17 21 25 29 33 37 41 45 49 53 57
+Tenure in months
+3.75% note rate
+4.75% note rate
+
+Note: Lock-in effect estimated for borrowers with mortgage note rate of 3.50%, i.e., current mortgage rate 100 bp higher than the
+borrowers' note rate compared with mortgage note rate of 5.0%.
+Source: Deutsche Bank
+
+### Refinancing
+
+In the recent economic environment when interest rates were declining,
+refinancing transactions accounted for about 80% of all prepayments. As
+countless media stories made clear, declines in interest rates translate into
+lower monthly payments for homeowners who refinance into similar term
+mortgages. Alternatively, borrowers could benefit from faster amortization of
+principal if the term was shortened while keeping monthly payments about the
+same.
+
+#### Interest rate incentive
+
+Most research has focused on the refinancing incentive each borrower faces at
+a given point in time, defined as the difference between the mortgage note
+rate and the current primary mortgage rate. As this gap increases, the
+incentive to refinance increases. Figure 5 shows a stylized "S-curve," so-
+named because of the shape of borrowers' response function with respect to
+changes in the incentive to refinance.
+
+---
+
+**Figure 5: Borrowers' prepayment response due to shifts in the interest rate refinance incentive**
+[S-shaped curve showing prepayment response increasing with the interest rate refinance incentive.]
+60
+50
+40
+30
+20
+10
+0
+-300
+-200
+-100
+0
+100
+200
+300
+
+Source: Deutsche Bank
+
+As interest rates fall instantaneously and remain at that lower level, borrowers
+have a greater incentive to refinance. The DPM projects a rapid increase in
+prepayment speeds until the incentive reaches 200 bp, beyond which there is a
+diminishing effect on speeds. Conversely, an increase in rates of just 50 bp
+slows speeds to the pure turnover rate.
+
+#### Incentive shift
+
+In the discussions below of model sensitivities, interest rate changes have been expressed as incentive shifts rather
+than a fixed incentive because the incentive to prepay is not constant in a horizon as short as even one year.
+
+The DPM incorporates a dynamic basis model to translate interest rates on MBS traded in the secondary market
+into primary mortgage rates available to borrowers. The model uses the last observed basis spread and gradually
+adjusts it towards the expected basis over time in a manner that is consistent with actual observed behavior. So
+even if swap rates and Treasury rates are held constant, the projected primary mortgage rate may still vary over
+time.
+
+This model is discussed in more detail on page 17.
+
+#### Spread at origination (SATO)
+
+This measure of the change in interest rates assumes that the borrower's
+credit profile did not change and that underwriting standards did not change.
+For example, lenders usually will charge a somewhat higher rate for loans with
+lower FICO scores or higher LTVs because Fannie Mae and Freddie Mac
+pricing guidelines incorporate penalties. Thus, if the "best available" mortgage
+rate is 4.00% for a borrower with an 800 FICO score and a 70% LTV, then a
+borrower with an 80% LTV and a 720 FICO score may pay 4.50%. This "extra"
+50 bp is called the "spread at origination." In practice, it is usually calculated in
+comparison to the average WAC during the month of origination.
+
+The impact of a positive SATO is to reduce the size of the apparent refinance
+incentive and opportunity. Because the borrower did not receive the prevailing
+rate on his original mortgage, he is presumed not to be able to get the
+prevailing rate again because the conditions that existed previously are
+assumed to persist. Thus, prepayment rates for the same apparent refinancing
+incentive will be smaller for higher levels of SATO as Figure 6 makes clear.
+
+---
+
+**Figure 6: Riskier borrowers who pay higher-than-average rates prepay more slowly**
+[Line charts showing prepayment response for different SATO values, indicating slower prepayments for higher SATO values.]
+60
+50
+40
+30
+20
+10
+0
+-300
+-200
+-100
+0
+100
+200
+300
+SATO = -100
+SATO = 0
+SATO = 50
+SATO = 100
+SATO = 150
+
+Source: Deutsche Bank
+
+### FICO or credit score
+
+In the aftermath of the financial crisis of 2008-9, agency underwriting
+standards became significantly tighter. One manifestation of this change is the
+increase in the average credit scores among both conventional
+(Fannie/Freddie) and government (FHA) borrowers (Figure 7). For conventional
+loans, a FICO score of 760 is the prevailing post-crisis equivalent of the pre-
+crisis 720; for FHA, 700 is the equivalent to the prior prevailing level of 640.
+
+**Figure 7: Average FICO scores increased after the financial crisis**
+[Line chart showing average FICO scores for Conventional and Ginnie Mae over time, indicating an increase.]
+800
+780
+760
+740
+720
+700
+680
+660
+640
+620
+600
+Jan-05 Jul-05 Jan-06 Jul-06 Jan-07 Jul-07 Jan-08 Jul-08 Jan-09 Jul-09 Jan-10 Jul-10 Jan-11 Jul-11 Jan-12 Jul-12 Jan-13 Jul-13
+Conventional Ginnie Mae
+
+Source: Deutsche Bank
+
+For conventional loans, the implication of this shift in underwriting standards is
+that borrowers with credit scores less than 750 or so are substantially
+"impaired" and will find it much more difficult to prepay.
+
+Figure 8 shows how
+this effect is modeled: pools with a FICO score that is less than 750 are
+estimated to prepay at a much lower rate for a given level of interest rate
+incentive compared to pools with a higher average credit score. This pattern is
+consistent with the finding that loans originated by third-parties (brokers and
+correspondents) have higher FICO scores, lower LTVs, and higher loan
+balances than retail originations and consequently prepay faster than retail-
+originated loans.
+
+---
+
+The DPM does not contain a FICO effect in the Ginnie Mae model because
+SATO captures the effect. When Ginnie Mae includes FICO data in its
+disclosures, we will incorporate a separate FICO effect.
+
+**Figure 8: Higher FICO scores increase responsiveness to refinance incentive**
+[Line charts showing prepayment response for different FICO scores, indicating higher responsiveness with higher FICO scores.]
+60
+50
+40
+30
+20
+10
+0
+-300
+-200
+-100
+0
+100
+200
+300
+FICO = 650
+FICO = 700
+FICO = 750
+FICO = 800
+
+Note: Conventional loans only.
+Source: Deutsche Bank
+
+#### Loan-to-value ratio (LTV)
+
+Loan-to-value ratio is a key variable in agency conventional agency
+underwriting. Loans with greater than 80% LTV require private mortgage
+insurance while borrowers with loans with lower LTVs can refinance without
+any restrictions or added costs, so their prepayment rates are highest in
+Figure 9. Private mortgage insurance premiums add to the borrowings cost
+and serves as a disincentive to refinance, especially if the borrower did not
+have to pay it before and is only paying it on the new transaction because the
+property value declined. And if the property value declined enough so that the
+LTV is 100% or higher, then normal refinancing opportunities are extremely
+limited.
+
+**Figure 9: Borrowers with LTVs greater than 100% normally face impaired ability to refinance**
+[Line charts showing prepayment response for different LTV ratios, indicating impaired ability to refinance with higher LTVs.]
+60
+50
+40
+30
+20
+10
+0
+-300
+-200
+-100
+0
+100
+200
+300
+LTV = 60
+LTV = 80
+LTV = 90
+LTV = 100
+LTV = 140
+
+Source: Deutsche Bank
+
+---
+
+#### Loan size
+
+Although each borrower with the same note rate will face the same
+refinancing incentive in percentage points or on a percentage basis, borrowers
+with larger balances potentially have greater dollar cost savings. Borrowers
+who have smaller loan balances—particularly those with balances below
+$200,000—will tend to prepay more slowly. Many costs of refinancing are
+fixed so the incentive has to be high enough so as to generate sufficient cost
+savings to make refinancing worthwhile. This pattern is shown in Figure 10:
+the curves for the lower loan balances are much flatter than those for higher
+loan balance, i.e., lower loan balance pools have less negative convexity with
+respect to changes in interest rates.
+
+**Figure 10: Borrowers' responsiveness to refinance incentive increases with loan size**
+[Line charts showing prepayment response for different loan sizes, indicating increased responsiveness with larger loan sizes.]
+90
+80
+Loan Size = 50K
+70
+Loan Size = 100K
+60
+Loan Size = 150K
+50
+Loan Size = 200K
+40
+Loan Size = 300K
+30
+Loan Size = 400K
+20
+Loan Size = 500K
+10
+Loan Size = 550K
+0
+-400
+-200
+0
+200
+400
+
+Source: Deutsche Bank
+
+### Effect of HARP
+
+Because of the decline in housing prices since 2006, DPM would project that
+many homeowners would not have been able to refinance to take advantage
+of lower interest rates of the last several years. However, the government's
+Home Affordable Refinance Program (HARP) was specifically designed to
+allow refinancing by homeowners whose property values had declined. To
+qualify for HARP, the current LTV had to be above 80% and theoretically could
+be unlimited.
+
+One of HARP's provisions was that if the original loan did not require private
+mortgage insurance, then the new loan would not either, eliminating one
+disincentive to refinancing. The major requirements were 1) that the loan had
+to be sold to Fannie Mae or Freddie Mac and originated prior to June 1, 2009,
+and 2) no mortgage delinquencies in the most recent six months and only one
+30-day delinquency in months 7-12. The need for appraisals was virtually
+eliminated and the agencies offered relief from many reps and warrants.
+
+The result of these changes was to reverse the normal effect of LTV on
+prepayments at least for a while. Figure 11 shows that high LTV borrowers
+were restrained from refinancing until this year but that pent-up demand was
+unleashed when the cap was eliminated. DPM makes adjustments to the LTV
+function for HARP-eligible collateral that captures this effect. Note the leap in
+speeds in early 2012 when the LTV cap essentially was eliminated.
+
+---
+
+**Figure 11: HARP program removes disincentives for high LTV borrowers to refinance - Fannie Mae 5.5% 2007**
+[Line charts showing CPR for different CLTV ranges, indicating increased CPR for higher CLTVs due to HARP.]
+80
+70
+60
+50
+40
+30
+20
+10
+0
+Jul-11 Oct-11 Jan-12 Apr-12 Jul-12 Oct-12 Jan-13 Apr-13 Jul-13
+CLTV < 80%
+CLTV 80-105%
+CLTV 105-125%
+CLTV 125%+
+
+Source: Deutsche Bank
+
+More broadly, the DPM captures the effects HARP eligibility as altering the
+incentive to refinance. Figure 12 below shows a higher and steeper response
+curve to changes in interest rates for pools from early 2009 that are HARP-
+eligible compared with 2009 pools that are not HARP-eligible.
+
+**Figure 12: HARP-eligible pools have greater refinance incentive responses than ineligible pools: Fannie Mae 4.5% 2009 securities**
+[Line charts showing prepayment response to incentive shifts for HARP eligible and ineligible pools.]
+70
+60
+50
+40
+30
+20
+30
+300
+200
+-100
+100
+200
+300
+HARP Ineligible
+HARP Eligible
+
+Source: Deutsche Bank
+
+But once homeowners have refinanced through HARP, they cannot refinance
+again. Prepayments for these loans are expected to be LTV-constrained until
+home price appreciation reduces the current LTV to 95% or lower.
+
+Finally, HARP is scheduled to end on December 31, 2015. DPM includes a
+feature phasing out the HARP adjustments for high LTV collateral beginning
+January 1, 2015.
+
+#### Housing price change
+
+Declining housing prices tend to dampen the effectiveness of the refinance
+incentive because the decline in equity means that the LTV for some borrowers
+will rise above 80%. For conventional loans, guidelines from Fannie Mae and
+Freddie Mac normally require private mortgage insurance, which would reduce
+the size of the refinancing incentive if the borrower's original LTV was less
+than 80% so the mortgage did not require such insurance. Offsetting this
+effect was one of the major goals of the HARP program (addressed above on
+page 9).
+
+Increasing home prices boost prepayments in several ways.
+
+First, they reduce the LTV and so let some borrowers refinance without
+mortgage insurance, effectively increasing those borrowers' incentive to
+refinance.
+
+Second, some borrowers who already have refinanced under the HARP
+program and normally would be unable to refinance a second time will be
+able to refinance into a conventional, non-HARP mortgage.
+
+And third, some borrowers will want to remove the equity in their home by
+doing a cash-out refinance.
+
+Figure 13 summarizes the effects of changing home prices on prepayment due
+to refinancing.
+
+**Figure 13: Increasing home prices increases borrowers responsiveness to refinance incentive**
+[Line charts showing prepayment response to incentive shifts for different Home Price Appreciation (HPA) scenarios, indicating increased responsiveness with higher HPA.]
+70
+60
+50
+40
+30
+20
+10
+0
+-300
+-200
+-100
+0
+100
+200
+300
+HPA -15
+HPA -10
+HPA -5
+HPA 0
+HPA 5
+HPA 10
+HPA 15
+
+Source: Deutsche Bank
+
+#### Government fees
+
+Fannie Mae and Freddie Mac are increasing the level of their guarantee fees to
+more reflect the level of risk in their portfolios more accurately. The average
+g-fee was increased 10 bp on April 1, 2012 with another 10 bp being
+implemented on December 1, 2012. FHFA also has stated its intention to
+implement further increases for certain states based on their timelines and
+potentially other risk factors as well. So a conventional borrower who has a
+mortgage with an annual guarantee fee of 125 bp from a few years ago now
+may be refinancing into a mortgage with a 150 bp guarantee fee. Without
+making an adjustment, this borrower's refinance incentive will be overstated
+by 25 bp.
+
+Similarly, the FHA has increased its upfront and annual insurance premiums
+several times since 2010 (Figure 14). Borrowers with mortgages originated in
+mid-2010 face reduced refi incentives of 60 bp while more recent borrowers
+from mid-2011 faced reductions of only 25 bp.
+
+---
+
+**Figure 14: Effective FHA mortgage insurance premiums**
+[Bar chart showing mortgage insurance premiums for different time periods, indicating increases over time.]
+200
+180
+160
+140
+120
+100
+80
+60
+40
+20
+0
+10/08-3/10
+4/10-10/10
+10/10-4/11
+4/11-4/12
+4/12-6/12
+Base Jumbo add-on
+6/12-4/13
+4-13-present
+6/12-(pre-2009 refi)
+
+Note: Rate shown combines annual and up-front premiums.
+Source: Deutsche Bank; FHA annual report
+
+These increases in the FHA insurance premiums have the effect of reducing
+the refinance incentive and slowing prepayments. Figure 15 shows that during
+2009 when the level of MIPs was unchanged, FHA and VA prepayments for
+4.5% collateral were roughly equal. As the FHA raised premiums in the
+subsequent years, prepayment speeds for FHA mortgages slowed. That trend
+continued until June 11, 2012, when borrowers who took out their mortgages
+prior to June 1, 2009 could take advantage of a streamlined refinancing
+program with only 55 bp of premium. With an interest rate incentive that was
+not lessened by higher premiums, prepayments for FHA mortgages jumped to
+virtually the same level as the prepayment rate for VA mortgages.
+
+The DPM takes account of both of these factors for FHA mortgages as well as
+similar effects of increasing g-fees for Fannie Mae and Freddie Mac. It also
+takes into account differences in the FHA/VA composition of Ginnie Mae
+pools/cohorts.
+
+**Figure 15: FHA premium changes slow and speed up prepayments**
+[Line chart showing prepayment speeds for FHA and VA mortgages over time, with a notable increase for FHA in mid-2012.]
+60.0
+50.0
+40.0
+30.0
+20.0
+10.0
+0.0
+Jan-09
+Apr-09
+Jul-09
+Oct-09
+Jan-10
+Apr-10
+Jul-10
+Oct-10
+Jan-11
+Apr-11
+FHA
+FHA streamline
+program starts
+Jul-11
+Oct-11
+Jan-12
+Apr-12
+Jul-12
+Oct-12
+Jan-13
+Apr-13
+Jul-13
+VA
+
+Note: Prepayment speeds for Ginnie Mae 4.5% issued through May 2009.
+Source: Deutsche Bank; Ginnie Mae via CPR/CDR
+
+---
+
+## Burnout: borrower tenure
+
+This refinance incentive response, however, depends upon how long a
+borrower has been living in the house or how long it has been since a prior
+refinance transaction. The greatest response to a 50 bp drop in primary
+mortgage rates comes from borrowers who took out their mortgages two
+years ago (Figure 16). Conversely, if it has been ten years since the mortgage
+was taken out, the response is muted. After the refinancing incentive exceeds
+100 bp, the differences in responses become smaller.
+
+This pattern is usually called "burn-out": prepayments slow for borrowers who
+are "burned out" from repeatedly exposure to refinance opportunities with
+sufficient incentive. Cases of burnout appear to be correlated with smaller loan
+balance and may be correlated with impaired credit if updated credit scores
+were observable.
+
+**Figure 16: Longer tenure in the property reduces the effect of the refinancing incentive**
+[Line charts showing prepayment response for different borrower tenures, indicating reduced response with longer tenures.]
+40
+35
+30
+25
+20
+15
+10
+5
+0
+-200
+-150
+-100
+-50
+0
+50
+100
+150
+200
+250
+Incentive shift (bp)
+Wala 12
+Wala 24
+Wala 36
+Wala 60
+Wala 120
+
+Source: Deutsche Bank
+
+If borrowers are exposed to somewhat lower interest rates (-50 bp) on a
+sustained basis, the most interest-rate sensitive borrowers will refinance first
+and the response of the remaining borrowers will grow weaker over time. If
+the incentive is 100 bp or greater, it is large enough so that prepayment rates
+do not diminish with longer tenure.
+
+#### Seasonality
+
+There is no distinct pattern to refinancing over the course of a year as interest
+rate declines can occur at any time during the year based on supply-demand
+factors and monetary policy. However, the model does make between month
+adjustments on the basis of the number of business days in a month. This
+factor takes into account short-term capacity constraints on how much volume
+can be processed on a daily basis.
+
+#### Buyouts
+
+Prior to the recession of 2009, buyouts were not a significant portion of
+prepayments because delinquency rates were low. Fannie Mae and Freddie
+Mac made bulk buyouts in the first half of 2010 that caused prepayment rates
+to spike above 80 CPR. Thereafter, these two agencies instituted policies of
+buying out loans on a flow basis as they reached 120 days delinquent.
+
+---
+
+Although the proportion of total prepayments is very low for recent vintages,
+for higher coupon, older vintages buyouts account for an average of about
+10% of total prepayments for conventional securities and up to 25% for Ginnie
+Mae securities (Figure 17).
+
+**Figure 17: Buyouts are a significant proportion of total prepayments**
+[Line chart showing the proportion of buyouts in total prepayments for Freddie Mac and Ginnie Mae over different periods.]
+35%
+30%
+25%
+20%
+15%
+10%
+5%
+0%
+4.5% 2006
+2007
+2008
+2009H1
+2009H2
+5.0% 2006
+2007
+2008
+2009H1
+2009H2
+5.5% 2006
+2007
+2008
+2009H1
+2009H2
+6.0% 2006
+2007
+2008
+2009H1
+2009H2
+Freddie Mac
+Ginnie Mae
+
+Note: Trailing twelve months from July 2013.
+Source: Deutsche Bank; Freddie Mac
+
+Ginnie Mae does not require buyouts on a flow basis by its servicers. Rather, it
+sets a target for the level of allowable serious delinquencies in total for each
+issuer, generally 5% by loan count. Most issuers buy out loans from Ginnie
+Mae pools when they reach 90 days past due on a flow basis.
+
+The DPM estimates future delinquencies and subsequent buyouts using the
+previous month's delinquency rates for Ginnie Mae. For Freddie Mac and
+Fannie Mae, the model uses credit characteristics such as FICO scores and
+current LTV (Figure 18). The model will project higher prepayments for pools
+with higher "d-scores" but similar other characteristics.
+
+**Figure 18: High LTV and low FICO drive up likelihood of buyouts**
+[Line charts showing the multiple of base for buyouts based on FICO/LTV combinations, indicating higher likelihood with lower FICO and higher LTV.]
+3.0
+2.5
+Multiple of base
+2.0
+1.5
+1.0
+0.5
+0.0
+600/60 650/70 675/80 700/90 725/100 750/110 800/120
+FICO/LTV
+FICO LTV
+
+Source: Deutsche Bank
+
+1 Among the largest banks, Bank of America is a notable exception; it prefers to make periodic bulk
+buyouts.
+
+---
+
+## Curtailments
+
+Curtailments—sometimes also called partial prepayments—are payments
+made by homeowners in excess of their scheduled principal and interest
+payments. Such payments may be made on a one-time or occasional basis
+— such as upon receipts of bonuses—or on a regular basis, such as extra
+payments each month or twice a year, as through bi-weekly instead on
+monthly payments.
+
+Curtailments are more common late in the stages of the amortization
+schedules as homeowners may want to reduce the total cost of their mortgage
+financing costs but their mortgage balance has been sufficiently reduced to
+make refinancing the remaining balance uneconomic. Thus, DPM incorporates
+an effect to account for curtailments into the turnover function only during the
+last 1/3 of the life of a mortgage.
+
+## Prepayments and MBS valuation under uncertainty
+
+The DPM by itself can project prepayments going forward only by assuming
+interest rates stay constant or change only in scenarios of static interest rate
+shifts. Cash-flows could be appropriately discounted to net present values or
+prices in those instances.
+
+However, those assumptions obviously are not realistic and not as interesting
+as dynamic, uncertain shifts in interest rates. Moreover, for many tranches of
+CMOs—including derivatives such as inverse IOs—static analysis is not only
+not realistic or interesting, it is not meaningful. For these instruments,
+valuations must be done in the context of simulating interest rates paths to
+calculate OAS (option-adjusted spread).
+
+We have chosen to implement the Shifted-Lognormal version of the LIBOR
+Market Model (LMM), because of its many benefits compared to alternative
+market models. These benefits include:
+
+*   Low probability of negative interest rates, even in low-rate environments;
+*   Lower probability of paths with extremely high interest rates;
+*   Realistic calibration to market measures such as swaption skew; and
+*   Realistic correlations between swap rates and other projected indexes.
+
+All versions of LMM require a large number of parameter estimates based on
+the need to simulate many interest rates over many time periods. Deutsche
+Bank and Bloomberg worked closely to produce sound valuation results in a
+time period acceptable to users, which we defined as approximately five
+seconds for pass-through securities.
+
+Using appropriate statistical techniques, simulations of 256 paths preserved
+unbiased estimates of the means and about 95% of the variance compared to
+the mean and variance from simulations of 10,000 future interest rate paths.
+By performing calculations using this relatively small number of paths on
+Bloomberg's server farm, we were able to meet our five second goal. Even
+complex CMOs that contain other CMOs as collateral generally calculate in
+less than 20 seconds.
+
+For more details about the OAS modeling, see "Introducing the Bloomberg
+LMM Term Structure Model for Mortgages," August 15, 2013, which is
+available on Bloomberg at BMMI <GO>.
+
+---
+
+DPM uses primary mortgage rates in its prepayment projections but there is no
+forward mortgage rate curve. Instead, DPM includes a basis model to calculate
+spread between the primary mortgage rate and the secondary mortgage rate
+(Figure 19).
+
+The secondary mortgage yield itself is calculated as a combination of the 2, 5
+and 10-year swap rates and the 3-year into 10-year swaption volatility, which
+are produced by the LMM. The secondary market yield is calculated from a
+weighted average function of the simulated swap rates that was estimated
+from the past relationship.
+
+The future spread depends on the current level of the spread, the past error of
+predicting the spread, and the speed by which the past error reverts to the mean
+level. This calculation is done for each point of the 256 simulation paths to
+determine the primary mortgage market rate the DPM uses.
+
+**Figure 19: Primary-secondary spread only stable for periods of time**
+[Line chart showing the primary-secondary spread over time, indicating periods of relative stability followed by volatility.]
+1.80
+1.60
+1.40
+1.20
+1.00
+0.80
+0.60
+0.40
+0.20
+0.00
+1/1/2004 7/1/2004 1/1/2005 7/1/2005 1/1/2006 7/1/2006 1/1/2007 7/1/2007 1/1/2008 7/1/2008 1/1/2009 7/1/2009 1/1/2010 7/1/2010 1/1/2011 7/1/2011 1/1/2012 7/1/2012 1/1/2013 7/1/2013
+
+Source: Deutsche Bank
+
+### Acknowledgements
+
+Many groups within Deutsche Bank collaborated to make this venture with
+Bloomberg possible. The core models were built by the Deutsche Bank RMBS
+Modeling Group headed by Daniel Wang. During this process, staff from
+RMBS Trading and Securitization Research provided valuable feedback and
+support. The DB Analytics team and RMBS IT provided programming and data
+support.
+
+For the Bloomberg implementation, we especially would like to thank
+Yuzhou Tang of DB Analytics group for his help in implementing the
+prepayment model and Daniel Wang for his overall assistance, especially in
+implementing the LIBOR Market Model process.
+
+We also want to acknowledge the tireless effort of the implementation team
+from Bloomberg, which included Robert Sainato, Sean Dai, Christian Zinck,
+Kevin Gu, Xusheng Tian, Jonathan Dorfman, Chris Pilch and Kazuhiro Iwasawa.
+
+---
+
+## Appendix 1
+
+### Important Disclosures
+
+#### Additional information available upon request
+
+For disclosures pertaining to recommendations or estimates made on securities other than the primary subject of this
+research, please see the most recently published company report or visit our global disclosure look-up page on our
+website at http://gm.db.com/ger/disclosure/DisclosureDirectory.eqsr
+
+The projections of interest rates and prepayments or other information generated by the Option Adjusted Spread
+Model (LMM) and the Deutsche Bank Agency Mortgage Prepayment Model (DPM) are hypothetical in nature, do not
+reflect actual pricing or yields, and are not guarantees of future results. Model results are provided for the sole use of
+a recipient and for internal purposes. Redistribution of any nature is not permitted.
+
+### Analyst Certification
+
+The views expressed in this report accurately reflect the personal views of the undersigned lead analyst(s). In addition,
+the undersigned lead analyst(s) has not and will not receive any compensation for providing a specific recommendation
+or view in this report. Doug Bendt
+
+---
+
+## Regulatory Disclosures
+
+### 1. Important Additional Conflict Disclosures
+
+Aside from within this report, important conflict disclosures can also be found at https://gm.db.com/equities under the
+"Disclosures Lookup" and "Legal" tabs. Investors are strongly encouraged to review this information before investing.
+
+### 2. Short-Term Trade Ideas
+
+Deutsche Bank equity research analysts sometimes have shorter-term trade ideas (known as SOLAR ideas) that are
+consistent or inconsistent with Deutsche Bank's existing longer term ratings. These trade ideas can be found at the
+SOLAR link at http://gm.db.com.
+
+### 3. Country-Specific Disclosures
+
+**Australia and New Zealand:** This research, and any access to it, is intended only for "wholesale clients" within the
+meaning of the Australian Corporations Act and New Zealand Financial Advisors Act respectively.
+
+**Brazil:** The views expressed above accurately reflect personal views of the authors about the subject company(ies) and
+its(their) securities, including in relation to Deutsche Bank. The compensation of the equity research analyst(s) is
+indirectly affected by revenues deriving from the business and financial transactions of Deutsche Bank. In cases where
+at least one Brazil based analyst (identified by a phone number starting with +55 country code) has taken part in the
+preparation of this research report, the Brazil based analyst whose name appears first assumes primary responsibility for
+its content from a Brazilian regulatory perspective and for its compliance with CVM Instruction # 483.
+
+**EU countries:** Disclosures relating to our obligations under MiFiD can be found at
+http://www.globalmarkets.db.com/riskdisclosures.
+
+**Japan:** Disclosures under the Financial Instruments and Exchange Law: Company name Deutsche Securities Inc.
+Registration number - Registered as a financial instruments dealer by the Head of the Kanto Local Finance Bureau
+(Kinsho) No. 117. Member of associations: JSDA, Type II Financial Instruments Firms Association, The Financial Futures
+Association of Japan, Japan Investment Advisers Association. This report is not meant to solicit the purchase of specific
+financial instruments or related services. We may charge commissions and fees for certain categories of investment
+advice, products and services. Recommended investment strategies, products and services carry the risk of losses to
+principal and other losses as a result of changes in market and/or economic trends, and/or fluctuations in market value.
+Before deciding on the purchase of financial products and/or services, customers should carefully read the relevant
+disclosures, prospectuses and other documentation. "Moody's", "Standard & Poor's", and "Fitch" mentioned in this
+report are not registered credit rating agencies in Japan unless "Japan" or "Nippon" is specifically designated in the
+name of the entity.
+
+**Malaysia:** Deutsche Bank AG and/or its affiliate(s) may maintain positions in the securities referred to herein and may
+from time to time offer those securities for purchase or may have an interest to purchase such securities. Deutsche Bank
+may engage in transactions in a manner inconsistent with the views discussed herein.
+
+**Russia:** This information, interpretation and opinions submitted herein are not in the context of, and do not constitute,
+any appraisal or evaluation activity requiring a license in the Russian Federation.
+
+### Risks to Fixed Income Positions
+
+Macroeconomic fluctuations often account for most of the risks associated with exposures to instruments that promise
+to pay fixed or variable interest rates. For an investor that is long fixed rate instruments (thus receiving these cash
+flows), increases in interest rates naturally lift the discount factors applied to the expected cash flows and thus cause a
+loss. The longer the maturity of a certain cash flow and the higher the move in the discount factor, the higher will be the
+loss. Upside surprises in inflation, fiscal funding needs, and FX depreciation rates are among the most common adverse
+macroeconomic shocks to receivers. But counterparty exposure, issuer creditworthiness, client segmentation, regulation
+(including changes in assets holding limits for different types of investors), changes in tax policies, currency
+convertibility (which may constrain currency conversion, repatriation of profits and/or the liquidation of positions), and
+settlement issues related to local clearing houses are also important risk factors to be considered. The sensitivity of fixed
+income instruments to macroeconomic shocks may be mitigated by indexing the contracted cash flows to inflation, to
+FX depreciation, or to specified interest rates - these are common in emerging markets. It is important to note that the
+index fixings may — by construction — lag or mis-measure the actual move in the underlying variables they are intended
+to track. The choice of the proper fixing (or metric) is particularly important in swaps markets, where floating coupon
+rates (i.e., coupons indexed to a typically short-dated interest rate reference index) are exchanged for fixed coupons. It is
+also important to acknowledge that funding in a currency that differs from the currency in which the coupons to be
+received are denominated carries FX risk. Naturally, options on swaps (swaptions) also bear the risks typical to options
+in addition to the risks related to rates movements.
+
+---
+
+**David Folkerts-Landau**
+Global Head of Research
+
+**Marcel Cassard**
+Global Head
+CB&S Research
+
+**Ralf Hoffmann & Bernhard Speyer**
+Co-Heads
+DB Research
+
+**Guy Ashton**
+Chief Operating Officer
+Research
+
+**Richard Smith**
+Associate Director
+Equity Research
+
+### Asia-Pacific
+Michael Spencer
+Regional Head
+
+### North America
+Steve Pollard
+Regional Head
+
+### International Locations
+
+**Deutsche Bank AG**
+Deutsche Bank Place
+Level 16
+Corner of Hunter & Phillip Streets
+Sydney, NSW 2000
+Australia
+Tel: (61) 2 8258 1234
+
+**Deutsche Bank AG London**
+1 Great Winchester Street
+London EC2N 2EQ
+United Kingdom
+Tel: (44) 20 7545 8000
+
+**Deutsche Bank AG**
+Große Gallusstraße 10-14
+60272 Frankfurt am Main
+Germany
+Tel: (49) 69 910 00
+
+**Deutsche Bank Securities Inc.**
+60 Wall Street
+New York, NY 10005
+United States of America
+Tel: (1) [redacted]
+
+**Deutsche Bank AG**
+Filiale Hongkong
+International Commerce Centre,
+1 Austin Road West, Kowloon,
+Hong Kong
+Tel: (852) 2203 8888
+
+**Deutsche Securities Inc.**
+2-11-1 Nagatacho
+Sanno Park Tower
+Chiyoda-ku, Tokyo 100-6171
+Japan
+Tel: (81) 3 5156 6770
+
+### Global Disclaimer
+
+The information and opinions in this report were prepared by Deutsche Bank AG or one of its affiliates (collectively "Deutsche Bank"). The information herein is believed to be reliable and has been obtained from public
+sources believed to be reliable. Deutsche Bank makes no representation as to the accuracy or completeness of such information.
+
+Deutsche Bank may engage in securities transactions, on a proprietary basis or otherwise, in a manner inconsistent with the view taken in this research report. In addition, others within Deutsche Bank, including
+strategists and sales staff, may take a view that is inconsistent with that taken in this research report.
+
+Opinions, estimates and projections in this report constitute the current judgement of the author as of the date of this report. They do not necessarily reflect the opinions of Deutsche Bank and are subject to change
+without notice. Deutsche Bank has no obligation to update, modify or amend this report or to otherwise notify a recipient thereof in the event that any opinion, forecast or estimate set forth herein, changes or
+subsequently becomes inaccurate. Prices and availability of financial instruments are subject to change without notice. This report is provided for informational purposes only. It is not an offer or a solicitation of an
+offer to buy or sell any financial instruments or to participate in any particular trading strategy. Target prices are inherently imprecise and a product of the analyst judgement. As a result of Deutsche Bank's March 2010
+acquisition of BHF-Bank AG, a security may be covered by more than one analyst within the Deutsche Bank group. Each of these analysts may use differing methodologies to value the security; as a result, the
+recommendations may differ and the price targets and estimates of each may vary widely. The financial instruments discussed in this report may not be suitable for all investors and investors must make their own
+informed investment decisions. Stock transactions can lead to losses as a result of price fluctuations and other factors. If a financial instrument is denominated in a currency other than an investor's currency, a change
+in exchange rates may adversely affect the investment. Past performance is not necessarily indicative of future results. Deutsche Bank may with respect to securities covered by this report, sell to or buy from
+customers on a principal basis, and consider this report in deciding to trade on a proprietary basis.
+
+Derivative transactions involve numerous risks including, among others, market, counterparty default and illiquidity risk. The appropriateness or otherwise of these products for use by investors is dependent on the
+investors' own circumstances including their tax position, their regulatory environment and the nature of their other assets and liabilities and as such investors should take expert legal and financial advice before
+entering into any transaction similar to or inspired by the contents of this publication. Trading in options involves risk and is not suitable for all investors. Prior to buying or selling an option investors must review the
+"Characteristics and Risks of Standardized Options," at http://www.theocc.com/components/docs/riskstoc.pdf. If you are unable to access the website please contact Deutsche Bank AG at [redacted], for a
+copy of this important document.
+
+The risk of loss in futures trading and options, foreign or domestic, can be substantial. As a result of the high degree of leverage obtainable in futures and options trading losses may be incurred that are greater than
+the amount of funds initially deposited.
+
+Unless governing law provides otherwise, all transactions should be executed through the Deutsche Bank entity in the investor's home jurisdiction. In the U.S. this report is approved and/or distributed by Deutsche
+Bank Securities Inc., a member of the NYSE, the NASD, NFA and SIPC. In Germany this report is approved and/or communicated by Deutsche Bank AG Frankfurt authorized by the BaFin. In the United Kingdom this
+report is approved and/or communicated by Deutsche Bank AG London, a member of the London Stock Exchange and regulated by the Financial Services Authority for the conduct of investment business in the UK
+and authorized by the BaFin. This report is distributed in Hong Kong by Deutsche Bank AG, Hong Kong Branch, in Korea by Deutsche Securities Korea Co. This report is distributed in Singapore by Deutsche Bank AG,
+Singapore Branch or Deutsche Securities Asia Limited, Singapore Branch, and recipients in Singapore of this report are to contact Deutsche Bank AG, Singapore Branch or Deutsche Securities Asia Limited, Singapore
+Branch in respect of any matters arising from, or in connection with, this report. Where this report is issued or promulgated in Singapore to a person who is not an accredited investor, expert investor or institutional
+investor (as defined in the applicable Singapore laws and regulations), Deutsche Bank AG, Singapore Branch or Deutsche Securities Asia Limited, Singapore Branch accepts legal responsibility to such person for the
+contents of this report. In Japan this report is approved and/or distributed by Deutsche Securities Inc. The information contained in this report does not constitute the provision of investment advice. In Australia, retail
+clients should obtain a copy of a Product Disclosure Statement (PDS) relating to any financial product referred to in this report and consider the PDS before making any decision about whether to acquire the product.
+Deutsche Bank AG Johannesburg is incorporated in the Federal Republic of Germany (Branch Register Number in South Africa: 1998/003298/10). Additional information relative to securities, other financial products or
+issuers discussed in this report is available upon request. This report may not be reproduced, distributed or published by any person for any purpose without Deutsche Bank's prior written consent. Please cite source
+when quoting.
+Copyright © 2013 Deutsche Bank AG

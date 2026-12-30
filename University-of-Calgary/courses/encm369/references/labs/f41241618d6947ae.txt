@@ -1,0 +1,89 @@
+# **lab10-exerciseC.txt**
+
+ENCM 369 Winter 2023.
+Solutions to Lab 10 Exercise C.
+Solutions author: Norm Bartley
+
+---
+
+## **Part II**
+
+To change the cache from a 4 KiB direct-mapped cache with 1-word blocks
+to a 4 KiB cache with 8-word blocks, the address now includes a 3-bit block
+offset, which shrinks the set bits by 3. The number of set bits is now 7 bits,
+so there are now 128 sets. The tag is 20 bits, same as in siml.c.
+The program code needs to be edited in four places, as summarized below.
+
+| Line | Code                                              |       |
+| :--- | :------------------------------------------------ | :---- |
+| 44   | char v_bit[128];                                  |       |
+| 45   | unsigned stored_tag[128];                         |       |
+| 60   | set_bits = (address & 0xfe0) >> 5;                | // one-eigth as many blocks |
+| 61   | search_tag = address >> 12;                       | // bits 11-5, now 7 bits |
+|      |                                                   | // bits 31-12, still 20 bits |
+
+### Output from running the modified code:
+
+*   **heap**:
+    *   64705 reads
+    *   58967 read hits
+    *   60419 writes
+    *   60366 write hits
+    *   overall miss rate: 4.63%
+*   **merge**:
+    *   104298 reads
+    *   101591 read hits
+    *   73410 writes
+    *   71913 write hits
+    *   overall miss rate: 2.37%
+
+### Comparing results from parts I and II:
+
+*   **heap**:
+    *   overall miss rate: 11.93% (1-word blocks)
+    *   overall miss rate: 4.63% (8-word blocks)
+*   **merge**:
+    *   overall miss rate: 14.18% (1-word blocks)
+    *   overall miss rate: 2.37% (8-word blocks)
+
+Since both of these caches are identical in size (4 KiB), the cache with
+8-word blocks clearly outperforms the cache with single-word blocks in
+these tests. This suggests that both sorting algorithms have significant
+spatial locality. In terms of miss-rate performance, the improvement for
+the heap sort is by a factor 2.58, while the improvement for the merge sort
+is 5.98.
+
+Both algorithms have substantially lower miss rates when the block size goes
+from 1 word to 8 words, so it appears that both have significant spatial
+locality in data access.
+
+---
+
+## **Part III**
+
+Now with an 8 KiB cache and 8-word blocks, the address includes a 3-bit block
+offset and now 8 set bits, for a total of 256 sets. The tag shrinks to 19 bits.
+Here are the changes in sim3.c:
+
+| Line | Code                                    |       |
+| :--- | :-------------------------------------- | :---- |
+| 44   | char v_bit[256];                        |       |
+| 45   | unsigned stored_tag[256];               |       |
+| 60   | set_bits = (address & 0x1fe0) >> 5;     | // one-quarter as many tsblocks |
+| 61   | search_tag = address >> 13;             | // bits 12-5, now 8 bits |
+|      |                                         | // bits 31-13, now 19 bits |
+
+### Output from running the modified code:
+
+*   **heap**:
+    *   64705 reads
+    *   62958 read hits
+    *   60419 writes
+    *   60419 write hits
+    *   overall miss rate: 1.40%
+*   **merge**:
+    *   104298 reads
+    *   102848 read hits
+    *   73410 writes
+    *   72553 write hits
+    *   overall miss rate: 1.30%

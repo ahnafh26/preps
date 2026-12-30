@@ -1,0 +1,125 @@
+# ECE 3610 Test 1
+
+## PRINT LAST NAME: _________________________ PRINT FIRST NAME: _________________________
+[redacted]
+
+UNIVERSITY OF MANITOBA
+DEPARTMENT OF ELECTRICAL AND COMPUTER ENGINEERING
+
+Term Test #1
+ECE 3610 MICROPROCESSING SYSTEMS
+
+DATE: Feb. 16 2018; TIME: 6:00 - 8:00 P.M.
+
+This is a closed book test. Electronic devices (includes calculators) are not allowed.
+Answer all questions in the space provided.
+
+# 57
+
+1 of 6
+
+## 1. Design micro-operations for the instruction "add to Register A, using the extended addressing mode". The instruction should add the data located at the specified address to Register A and store the result in Register A. Before the instruction executes, it is assumed that the Register A already has a value in it.
+
+For example, if memory location %0001 contains %0010, and currently Register A contains %0011, then the instruction ADDA %0001 would add the data %0010 to Register A and store the result %0101 into Register A.
+
+You are given a data processor shown in Fig. 1; Note that Register B is a latch, which writes when its latch input is "high". the ALU function table given in Table 2; the DPUMUX control in Table 3, and the AGUMUX control in Table 4.
+
+Your design should conserve energy and minimize heat generation as much as possible.
+
+Note: one or more aspects of this problem may be incompletely specified, and, if so, then it is your responsibility to identify and clarify them. State your assumptions.
+
+### [1.1] Complete the timing diagram below for your design. The first clock cycle is given. For the remaining clock cycles, write down the RTL of the event that occurs at each clock edge, if any. For example, as shown below, for the given first clock cycle: the PC is written into the MAR at the rising edge of CLK1; The PC is incremented at the falling edge of CLK1; and the opcode is written into the OCR on the falling edge of CLK2. Use as many clock cycles as required by your design.
+
+[Figure: Timing diagram showing CLK1 and CLK2 signals, with associated events like MAR <- PC, PC_INC, and OCR <- OPCODE]
+
+## 12 Marks
+
+### [1.2] Define your micro-operations in Table 1. For each of your micro-operations, invent a name for it, and give the state of each of the control signals.
+
+**Table 1: Define your micro-operations in this table.**
+
+| Operation Name | AMUX S | PC INC | THR R/W | THR MAR R/W | MEM OE | MEM R/W | A R/W | B R/W | OCR R/W | S2 | S1 | S0 | D_S1 | D_SO |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+
+**Table 2: ALU function table for Q1.**
+
+| S2 | S1 | S0 | ALU FUNCTION |
+|---|---|---|---|
+| 0 | 0 | 0 | 0000 |
+| 0 | 0 | 1 | ZZZZ (High Impedance) |
+| 0 | 1 | 0 | ASIDE + BSIDE |
+| 0 | 1 | 1 | ASIDE - BSIDE |
+| 1 | 0 | 0 | PASS A |
+| 1 | 0 | 1 | PASS B |
+| 1 | 1 | 1 | 1111 |
+
+**Table 2: ALU function table for Q1.**
+
+| S2 | S1 | S0 | ALU FUNCTION |
+|---|---|---|---|
+| 1 | 1 | 1 | Add 1 to BSIDE |
+
+**Table 3: DPUMUX Control.**
+
+| D_S1 | D_S0 | In | Out |
+|---|---|---|---|
+| 0 | 0 | Hi-Z | Hi-Z |
+| 0 | 1 | RBUS | DBUS |
+| 1 | 0 | RBUS | A |
+
+**Table 4: AGUMUX Control.**
+
+| AMUX S | In | Out |
+|---|---|---|
+| 1 | THR | MAR |
+| 0 | PC | MAR |
+
+[Figure: Diagram of the data path unit with components like ALU, DPUMUX, AGUMUX, ADDRESS GENERATOR UNIT, MEMORY, and HUMAN CONTROL UNIT. Control signals are shown emanating from the HUMAN CONTROL UNIT.]
+
+## 2 Marks
+## Mark
+### [1.3] Using your pen/pencil, choose an opcode for your instruction, and write down (below this question) the binary encoding of the instruction ADDA %0001
+
+## 4
+## Mark
+## Mark [1.4] As an initial condition for running the instruction ADDA %0001 using your pen/pencil, write down your example instruction and example data into the memory of Fig. 1.
+
+## Mark [1.5] As an initial condition for running this instruction, put the appropriate value into the PC of Fig. 1. Using your pen/pencil, write down the value on top of or near to the PC register.
+
+## 10
+## Marks
+## 2. Design Verilog code to describe this following circuit as a submodule:
+
+A device, called an OCR decoder, OCRD, has one 2-bit input and four 1-bit outputs. The purpose of the OCRD is to decode the 2-bit input to one of the four 1-bit outputs. In other words, when a 2-bit is input, the OCDR sets one and only one output to '1'; the other 3-outputs are to set to '0'.
+
+Constraint: Design this circuit as a Verilog submodule.
+
+Note: one or more aspects of this problem may be incompletely specified, and, if so, then it is your responsibility to identify and clarify them. State your assumptions.
+
+### [2.1] State your assumption, to clarify the incompletely specified information?
+
+### [2.2] Write (design) the Verilog code of your submodule
+
+## 15
+## Marks
+## 3. Answer the following questions with either TRUE or FALSE . These questions refer to the microprocessor shown in Lecture 5.
+
+|  | Place Answer in this column |
+|---|---|
+| [3.1] If the PC is incremented one times in any given instruction, then the instruction must consist of two bytes. |  |
+| [3.2] The opcode of an instruction will be copied into Accumulator A on the negative edge of Î†2, so that the ALU can determine what operation is to be done. |  |
+| [3.3] The THR cannot be loaded with 8-bits, because the THR is a 16-bit register. |  |
+| [3.4] A program that performs addition of signed numbers must incorporate the V-bit and the C-bit of the CCR in order to properly add the numbers, since the ALU might roll-over and/or over-flow. |  |
+| [3.5] When the ALU adds the numbers 10001010 and 11100101, it produces the result 01101111 with N=0, Z=0, V=0, C=1. |  |
+| [3.6] Since the X register is 16-bit, the assembly language instruction that loads X with a 16-bit number from memory must specify two addresses. |  |
+| [3.7] A program that performs addition of signed numbers must incorporate the C-bit in the CCR in order to properly add the numbers, since the ALU might roll-over. |  |
+| [3.8] The opcode represents the complete binary encoding of an instruction, since the operation code (opcode) completely defines the instruction. |  |
+| [3.9] When the Î executes an arithmetic instruction, it will update the V-bit or the C-bit, depending on if signed or unsigned numbers are being used. For example, the I will not update the V-bit if unsigned numbers are used, since overflow is not defined for unsigned numbers. |  |
+| [3.10] If the address bus is 24-bit, then an EXT mode instruction will specify a 16-bit address. |  |
+| [3.11] The Ez CCR control signal should be set to FALSE for logic operations, since Z represents operations that deal with zero. |  |
+| [3.12] Given X = $8000, ($8000) = $7F, and ($8001) = 00, then after CPX $8000 executes, {N,Z,V,C} = {0,0,0,1}. |  |
+| [3.13] When the ALU performs the addition of the unsigned numbers 253 and 3, the V-bit will be set to TRUE (i.e., V=1), and we should ignore it. |  |
+| [3.14] When the ALU performs the addition of the signed numbers -3 and -128, the V-bit will be set to FALSE (i.e., V=0), and we should not ignore it. |  |
+| [3.15] Given A = $7F and ($8000) = $80, then after CMPA #$80 executes, {N,Z,V,C} = {1,0,0,1}. |  |
+| [3.16] I learn a lot from this course. |  |

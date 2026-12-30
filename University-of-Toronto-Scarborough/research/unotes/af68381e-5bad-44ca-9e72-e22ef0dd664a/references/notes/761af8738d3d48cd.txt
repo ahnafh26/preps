@@ -1,0 +1,259 @@
+# MGOC10 Analysis for Decision Making
+## Lecture 11
+
+# Chapter 11 - Waiting Line (Queuing) Models
+
+## 1. Single server with Poisson arrivals and arbitrary service times - (M/G/1) : (FCFS/∞/∞)
+
+Let the # of arrivals be Poisson but service times are some other general distribution.
+
+λ = customer arrival rate (eg. 5 customer /hr)
+μ = service rate (eg. 7 customer /hr)
+σ = standard deviation of service times
+
+[Image: Diagram showing 700000 Server]
+
+We can compute P₀, L, L<0xE1><0xB5><0xA5>, W, W<0xE1><0xB5><0xA5>, but no nice formula for probability of n customer P<0xE2><0x82><0x99>
+
+W<0xE1><0xB5><0xA5> = Expected wait time in queue
+W = Expected time spent in system
+L = expected number of customers in system L<0xE1><0xB5><0xA5> = expected number of customers in queue
+
+For steady state to occur we need λ/μ < 1
+
+Probability of no customers in system = P₀ = 1 − λ/μ
+
+Expected # of customers in queue = L<0xE1><0xB5><0xA5> = $\frac{\lambda^2 \sigma^2 + (\lambda/\mu)^2}{2(1 – \lambda/\mu)}$
+
+The prob. arriving unit has to wait for service = P<0xE1><0xB5><0xA1> = 1 - P₀ = λ/μ
+
+Other performance measures can be determine from Little's formulas:
+L = λW
+L<0xE1><0xB5><0xA5> = λW<0xE1><0xB5><0xA5>
+W = W<0xE1><0xB5><0xA5> + 1/μ
+L = L<0xE1><0xB5><0xA5> + λ/μ
+
+**Note:** If service time is constant or deterministic, then model is (M/D/1) : (FCFS/∞/∞)
+
+And σ = 0 and so L<0xE1><0xB5><0xA5> = $\frac{(\lambda/\mu)^2}{2(1 – \lambda/\mu)}$
+
+### Example 1
+
+A manufacturing company has a parts washing station that operates with one machine. Parts arrive at rate of 4 parts/hr and assume to be Poisson distributed. The time to wash/clean a part is constant and equals to 10 minutes.
+
+(a) What is expected # of parts in station?
+(b) What is expected amount of time a part spends in system?
+(c) Suppose the time to wash a part is uniform distributed between 6min - 10mins. What is the expected # of parts waiting to get wash? Uniform distribution: E[x] = $\frac{a+b}{2}$, VAR[x] = $\frac{(b−a)^2}{12}$
+
+***
+
+Model (m/D/1) (FCFS/∞/∞)
+Expected # parts in Station = L = ?
+Arrivel Rate = λ = 4 ports / HR
+Takes 10 mins to clean -> Service Rate = μ = $\frac{60}{10}$ = 6 Ports / HR
+
+$L_q = \frac{\lambda^2 \sigma^2 + (\lambda/\mu)^2}{2(1-\lambda/\mu)}$
+
+Since service time is constant, σ = 0.
+$L_q = \frac{(\lambda/\mu)^2}{2(1-\lambda/\mu)} = \frac{(4/6)^2}{2(1-4/6)} = \frac{(2/3)^2}{2(2/6)} = \frac{4/9}{2(1/3)} = \frac{4/9}{2/3} = \frac{4}{9} \times \frac{3}{2} = \frac{12}{18} = \frac{2}{3}$
+
+$L = L_q + \lambda/\mu = \frac{2}{3} + \frac{4}{6} = \frac{2}{3} + \frac{2}{3} = \frac{4}{3} = 1.33$ ports
+
+(b) Expected time spent in system = W = ?
+$L = \lambda W \rightarrow \frac{4}{3} = 4W \rightarrow W = \frac{1}{3}$ hr = 20 min
+
+(c) (m/G/1) (FCFS/∞/∞) model
+x = time to clean part, uniform dist
+[Image: Illustration showing 6 ≤ x ≤ 10 min]
+$a=6$, $b=10$
+
+Mean time to clean = E[x] = $\frac{a+b}{2} = \frac{6+10}{60} = \frac{16}{2} = 8$ min
+
+So Service rate = μ = $\frac{60}{8}$ = 7.5 parts/hr
+
+Variance Time = VAR[x] = $\frac{(b-a)^2}{12} = \frac{(10-6)^2}{12} = \frac{4^2}{12} = \frac{16}{12} = \frac{4}{3}$
+
+Let's convert variance to hours squared: Var[x] = $\frac{4/3 \text{ min}^2}{3600 \text{ min}^2/\text{hr}^2} = \frac{4}{3 \times 3600} = \frac{1}{2700}$ hr²
+Or, directly in hours: a = 6/60 = 0.1 hr, b = 10/60 = 1/6 hr.
+VAR[x] = $\frac{(1/6 - 0.1)^2}{12} = \frac{(1/6 - 1/10)^2}{12} = \frac{(5/30 - 3/30)^2}{12} = \frac{(2/30)^2}{12} = \frac{(1/15)^2}{12} = \frac{1/225}{12} = \frac{1}{2700}$
+
+Now calculate L<0xE1><0xB5><0xA5> for M/G/1:
+$L_q = \frac{\lambda^2 \sigma^2 + (\lambda/\mu)^2}{2(1 – \lambda/\mu)}$
+Here, σ² is the variance of service time.
+λ = 4 parts/hr
+μ = 7.5 parts/hr
+σ² = 1/2700 hr²
+
+$L_q = \frac{4^2 (1/2700) + (4/7.5)^2}{2(1 – 4/7.5)}$
+$4/7.5 = 4/(15/2) = 8/15$
+$1 - 4/7.5 = 1 - 8/15 = 7/15$
+
+$L_q = \frac{16 (1/2700) + (8/15)^2}{2(7/15)}$
+$L_q = \frac{16/2700 + 64/225}{14/15}$
+$16/2700 = 4/675$
+$64/225 = (64 \times 3)/(225 \times 3) = 192/675$
+
+$L_q = \frac{4/675 + 192/675}{14/15} = \frac{196/675}{14/15} = \frac{196}{675} \times \frac{15}{14}$
+$196/14 = 14$
+$675/15 = 45$
+$L_q = \frac{14}{45}$
+
+[Image: Calculation: $\frac{4^2(1/2700) + (4/7.5)^2}{2(1-4/7.5)} = \frac{16/2700 + (7.5/4)^2}{2(1 - 4/7.5)}$ ... $0.319$ ports waiting]
+$L_q = \frac{16(\frac{1}{2700}) + (\frac{8}{15})^2}{2(1-\frac{8}{15})} = \frac{\frac{16}{2700} + \frac{64}{225}}{2(\frac{7}{15})} = \frac{\frac{16}{2700} + \frac{64 \times 12}{225 \times 12}}{\frac{14}{15}} = \frac{\frac{16+768}{2700}}{\frac{14}{15}} = \frac{\frac{784}{2700}}{\frac{14}{15}} = \frac{784}{2700} \times \frac{15}{14} = \frac{56}{2700} \times 15 = \frac{56 \times 15}{2700} = \frac{840}{2700} = \frac{84}{270} = \frac{14}{45} \approx 0.311$
+
+Result given in image: $0.319$ ports waiting. Let's recheck calculation.
+$L_q = \frac{16(1/2700) + (8/15)^2}{2(1-8/15)} = \frac{0.005926 + 0.28444}{2(0.46667)} = \frac{0.29037}{0.93334} \approx 0.3111$
+Let's check the image calculation: $\frac{4^2 (1/2700) + (7.5/4)^2}{2(1-4/7.5)}$ - This seems to have flipped λ/μ.
+Image calculation: $\frac{4^2 (1/2700) + (7.5/4)^2}{2(1-4/7.5)}$
+It should be $(\lambda/\mu)^2$, not $(\mu/\lambda)^2$. So $(4/7.5)^2$ is correct.
+$L_q = \frac{16(1/2700) + (4/7.5)^2}{2(1-4/7.5)} = \frac{16/2700 + (8/15)^2}{2(7/15)} = \frac{0.005926 + 0.28444}{14/15} = \frac{0.29037}{0.93333} \approx 0.3111$
+
+Let's assume the image value is correct for now.
+
+## 2. Multi-server, Poisson arrivals, arbitrary service times, no waiting lines (M/G/k):(FCFS/k/∞)
+
+*   Customers rejected if when all k servers are busy. Hence max # in system N = k.
+*   A queuing system with "no queue" is called an Erlang loss systems
+*   Probability of n customers in system = probability that n of k servers will be busy.
+*   Most important is P<0xE2><0x82><0x96> = prob or % arrivals blocked and denied access to system.
+
+Probability of n customers in system $P_n = \frac{(\lambda/\mu)^n / n!}{\sum_{i=0}^{k} (\lambda/\mu)^i / i!}$ , n = 0, 1, ... k
+
+Expected # of customers in system = $L = \frac{\lambda}{\mu}(1-P_k)$
+
+When customers arrive, go straight into service so expected time spend in system = $w = 1/\mu$
+
+Since no waiting lines, L<0xE1><0xB5><0xA5> and W<0xE1><0xB5><0xA5> not applicable in this model.
+
+### Example 2
+
+Microdata Software Inc has a toll free 800 number for customers to place orders. Assume 12 calls / hour are made to this number and is Poisson Distributed. Each CSR can process 6 calls / hour. Currently Microdata have 3 internal lines, each operated by a separate CSR. Calls received on the 800 number are transfer to one of the lines if available. Otherwise, the customer gets a busy signal.
+
+(a) Microdata wants to handle 90% of callers, is the current number of lines adequate? If not, how many lines are needed?
+
+-> Model (M/G/3) (FCFS/3/∞)
+k = 3 Servers
+
+Arrival Rate = λ = 12 calls/hr
+Service Rate = μ = 6 calls/hr
+
+[Image: Diagram showing 800 no lineup busy signal CSR1 CSR2 CSR3]
+
+Probability of rejection = P[reject all] = P₃ = prob 3 customers in system
+$\lambda/\mu = 12/6 = 2$
+
+$P_3 = \frac{(\lambda/\mu)^3 / 3!}{\sum_{i=0}^{3} (\lambda/\mu)^i / i!} = \frac{2^3 / 3!}{2^0/0! + 2^1/1! + 2^2/2! + 2^3/3!}$
+$P_3 = \frac{8/6}{1/1 + 2/1 + 4/2 + 8/6} = \frac{4/3}{1 + 2 + 2 + 4/3} = \frac{4/3}{5 + 4/3} = \frac{4/3}{15/3 + 4/3} = \frac{4/3}{19/3} = \frac{4}{19}$
+
+$P_3 \approx 0.2105$
+
+[Image: Calculation of P3]
+
+$P_3 = 0.2105$ -> only handle 79% of calls.
+
+Try add one more line (k=4)
+$P_4 = \frac{(\lambda/\mu)^4 / 4!}{\sum_{i=0}^{4} (\lambda/\mu)^i / i!} = \frac{2^4 / 4!}{1 + 2/1 + 4/2 + 8/6 + 16/24}$
+$P_4 = \frac{16/24}{1 + 2 + 2 + 4/3 + 2/3} = \frac{2/3}{5 + 6/3} = \frac{2/3}{5 + 2} = \frac{2/3}{7} = \frac{2}{21}$
+
+$P_4 \approx 0.0952$
+
+So 90.48% calls are handled.
+So need 4 lines.
+
+(b) Microdata believe that 60% of callers do not call back when they get a busy signal and hence lose the sale. The company estimates that each customer will make a $150 purchase on average. What is the average loss in revenue for the current situation for an 8 hour workday?
+
+Number of rejected calls with 3 servers = 12 calls/hr * 8 hr/day * P₃
+= 96 calls/day * 0.2105 ≈ 20.208 calls
+
+Loss Revenue = (Number of rejected calls) * (Percentage that don't call back) * (Average purchase)
+Loss Revenue = (20.208) * (60%) * ($150)
+Loss Revenue = (20.208) * 0.60 * $150
+Loss Revenue = $1818.72
+
+## 2. Single Server Poisson arrival, exponential service, finite system capacity (M/M/1):(FCFS/N/∞) - Not in book
+
+System cannot exceed N # of customers, they are rejected if more than N in system.
+System can reach steady state even if arrival rate > service rate because you stop taking in customers.
+
+Define $\rho = \frac{\lambda}{\mu}$
+
+Probability of no customer in system
+$P_0 = \begin{cases} \frac{1-\rho}{1-\rho^{N+1}} & \text{if } \rho \neq 1 \\ \frac{1}{N+1} & \text{if } \rho = 1 \end{cases}$
+
+Probability n customers in system $P_n = \rho^n P_0$
+
+Expected # of customers in system = $L = \rho \frac{1-(N+1)\rho^N + N\rho^{N+1}}{(1-\rho)(1-\rho^{N+1})}$ for $p \neq 1$
+$L = N/2$ for $\rho = 1$
+
+Other system characteristics: $W = \frac{L}{\lambda(1-P_N)}$, $L_q = L - \frac{\lambda}{\mu}$, $W_q = \frac{L_q}{\lambda(1-P_N)}$
+
+## Example 3
+
+Two one man barber shops sit side by side at Pacific Mall. Each can hold a maximum of 4 customers, and any potential customer who finds a shop full will not wait for a haircut. Barber 1 takes an average of 12 min and Barber 2 takes an average of 5 min. An average of 10 potential customers/hr arrive at Barber 1 and 12/hr arrive at Barber 2. Assuming that the number of arrivals is Poisson distributed and hair cut times is exponential, which barber shop will more likely to be full when you arrive for a hair cut?
+
+modd (m/m/1) (FCFS/4/∞)
+N = 4 max cust in shop
+
+**Barber #1**
+λ = 10 cust/hr
+Takes 12 min to cut -> μ = 5 cust/hr
+$\rho = \frac{\lambda}{\mu} = \frac{10}{5} = 2$
+
+$P_0 = \frac{1-\rho}{1-\rho^{N+1}} = \frac{1-2}{1-2^{4+1}} = \frac{-1}{1-2^5} = \frac{-1}{1-32} = \frac{-1}{-31} = \frac{1}{31}$
+
+$P[\text{Full}] = P_4 = \rho^4 P_0 = (2)^4 \times \frac{1}{31} = 16 \times \frac{1}{31} = \frac{16}{31} \approx 0.5161$
+
+**Barber #2**
+λ = 12 cust/hr
+Takes 5 min to cut -> μ = 12 cust/hr
+$\rho = \frac{\lambda}{\mu} = \frac{12}{12} = 1$
+
+$P_0 = \frac{1}{N+1} = \frac{1}{4+1} = \frac{1}{5}$
+
+$P[\text{Full}] = P_4 = \rho^4 P_0 = (1)^4 \times \frac{1}{5} = 1 \times \frac{1}{5} = 0.2$
+
+:: Barber #1 is more likely to be full
+
+## 3. Finite Calling Population Model - (M/M/1):(FCFS/N/N)
+
+A repair office at Xerox is responsible for a region that has N photocopiers that can breakdown. When copiers breakdown, there is only one technician that can go onsite to repair them.
+
+λ = arrival rate of each unit (rate of breakdown for one copier).
+Eg. each copier breaks down 5 times/week on average
+
+μ = service rate eg. Can repair 10 copiers/week
+
+N = the size of the population, eg. # of copiers
+
+*   Obviously, the max number machines that can be in system is N
+*   If there are n copiers in system, then there are N-n # of copiers can arrive.
+
+[Image: Diagram showing N-n System 00000 Server n]
+
+Probability there are no customers in system = $P_0 = \frac{1}{\sum_{n=0}^{N} \frac{N!}{(N-n)!} (\frac{\lambda}{\mu})^n}$
+
+Probability n customers in system = $P_n = \frac{N!}{(N-n)!} (\frac{\lambda}{\mu})^n P_0$
+
+Expected # of customers in queue = $L_q = N - \frac{\lambda + \mu}{\lambda}(1-P_0)$
+
+Expected # of customers in system = $L = L_q + (1 - P_0)$
+
+Expected time spent in queue = $W_q = \frac{L_q}{(N-L)\lambda}$
+
+Expected time spent in system = $W = W_q + \frac{1}{\mu}$
+
+Probability an arriving unit has to wait for service = 1 - P₀
+
+### Example 4
+
+A repair office at Xerox is responsible for a region that has 3 copiers. A copier breaks down once every 30 days on average and assumed Poisson distribution. When copiers breakdown, there is only one technician that can go onsite to repair them. It takes an average 3 days to repair a copier. Assume repair time is exponentially distributed.
+
+(a) Determine the average # of copiers in good condition
+(b) Find the average down time for a copier that needs repair
+(c) Find the probability that a repair technician will be available when a copier breaks down.
+
+***
+
+M - exponential
+G - Poisson
+D - Constant

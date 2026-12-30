@@ -1,0 +1,226 @@
+# Lab 5 - Two-Sample t-Testing
+
+Thu Huong (Rosie) Nguyen
+2023-02-16
+
+## Learning Objectives
+
+By the end of this lab, you should have a grasp on the following concepts:
+
+*   How to create a side-by-side boxplot in R
+*   How to make a stripchart in R
+*   How to make a scatterplot with a y = x line through it in R
+*   How to perform a matched-pairs t-test in R
+*   How to use tilde notation in R
+*   How to use aggregate in R
+*   How to perform a two-sample t-test in R
+*   How to calculate a confidence interval for a two-sample t-test in R
+
+## Instructions
+
+[redacted]
+
+To properly see the questions, knit this .Rmd file to .pdf and view the output. You will have a link in your email that takes you to the Crowdmark submission page. Once you have completed the worksheet, knit it to .pdf and upload your output to Crowdmark.
+
+## Exercises
+
+Load in the WeightLoss dataset. This dataset contains the results on a study of 40 individuals who participated in a brief six-week weight loss study. Their weight (in kg) was measured at the beginning and the end of the study, and we wish to determine if there is a statistically significant weight loss or not.
+
+```R
+WeightLoss <- read.csv("~/Downloads/WeightLoss.csv")
+```
+
+Make a side-by-side boxplot, comparing the weights at the baseline to the weights at the end of the study.
+
+```R
+boxplot(WeightLoss$Baseline, WeightLoss$End)
+```
+
+[Figure: Boxplot comparing weights at baseline and end of study]
+
+Make a vector containing the differences between the baseline and the end weights.
+
+```R
+differences = WeightLoss$End - WeightLoss$Baseline
+```
+
+Calculate the mean of the differences.
+
+```R
+mean(differences)
+```
+
+```
+## [1] -2.7425
+```
+
+Use the `t.test` function to run a matched pairs test to determine whether there is a statistically significant weight loss over the course of this study.
+
+```R
+t.test(WeightLoss$End, WeightLoss$Baseline, paired = TRUE, alternative = "less")
+```
+
+```
+##
+## Paired t-test
+##
+## data: WeightLoss$End and WeightLoss$Baseline
+## t = -3.8375, df = 39, p-value = 0.0002219
+## alternative hypothesis: true mean difference is less than 0
+## 95 percent confidence interval:
+##  -Inf -1.538383
+## sample estimates:
+## mean difference
+## -2.7425
+```
+
+Generate a 95% confidence interval for the true mean weight loss.
+
+```R
+t.test(WeightLoss$End, WeightLoss$Baseline, paired = TRUE, alternative = "two.sided", conf.level = 0.95)
+```
+
+```
+##
+## Paired t-test
+##
+## data: WeightLoss$End and WeightLoss$Baseline
+## t = -3.8375, df = 39, p-value = 0.0004437
+## alternative hypothesis: true mean difference is not equal to 0
+## 95 percent confidence interval:
+##  -4.188041 -1.296959
+## sample estimates:
+## mean difference
+## -2.7425
+```
+
+Load in the React150.csv dataset. This dataset contains various measurements on a sample of 150 Grade 12 students across the United States, including their Gender, Handedness, Height, Foot Length, Armspan, and Reaction Time.
+
+```R
+React150 <- read.csv("~/Downloads/React150.csv")
+```
+
+Create a side-by-side boxplot to compare the heights of the Males and the Females in this sample, using the tilde (~) notation. Use the `data` argument to make your code more concise.
+
+```R
+boxplot(Height ~ Gender, data = React150)
+```
+
+[Figure: Boxplot comparing heights of Males and Females]
+
+Use the `aggregate` function to calculate the mean height for each gender.
+
+```R
+aggregate(Height ~ Gender, FUN = mean, data = React150)
+```
+
+```
+##     Gender   Height
+## 1   Female 165.4133
+## 2     Male 176.9867
+```
+
+Use the `aggregate` function to compare the standard deviation of heights between the Males and Females in this sample.
+
+```R
+aggregate(Height ~ Gender, FUN = sd, data = React150)
+```
+
+```
+##     Gender   Height
+## 1   Female 7.697127
+## 2     Male 6.882201
+```
+
+Use `t.test` to determine whether there is a statistically significant difference in the mean heights between the Males and Females in this sample.
+
+```R
+t.test(Height ~ Gender, alternative = "less", var.equal = TRUE, data = React150)
+```
+
+```
+##
+## Two Sample t-test
+##
+## data: Height by Gender
+## t = -9.7071, df = 148, p-value < 2.2e-16
+## alternative hypothesis: true difference in means between group Female and group Male is less than 0
+## 95 percent confidence interval:
+##  -Inf -9.599895
+## sample estimates:
+## mean in group Female mean in group Male
+##           165.4133           176.9867
+```
+
+Use `t.test` to generate a confidence interval for the true mean difference in average heights (Female - Male).
+
+```R
+t.test(Height ~ Gender, alternative = "two.sided", var.equal = TRUE, data = React150)
+```
+
+```
+##
+## Two Sample t-test
+##
+## data: Height by Gender
+## t = -9.7071, df = 148, p-value < 2.2e-16
+## alternative hypothesis: true difference in means between group Female and group Male is not equal to 0
+## 95 percent confidence interval:
+##  -13.929376  -9.217291
+## sample estimates:
+## mean in group Female mean in group Male
+##           165.4133           176.9867
+```
+
+Below we will conduct a two-sample t-test on the React150 dataset to test, at the 1% level of significance, whether left-handed people have a different mean reaction time than right-handed people.
+
+**Exercise**: Make a side-by-side boxplot, comparing the reaction times of left-handed and right-handed people.
+
+```R
+boxplot(React ~ Hand, data = React150)
+```
+
+[Figure: Boxplot comparing reaction times of left-handed and right-handed people]
+
+**Exercise**: Use `aggregate` to determine whether to use a pooled or unpooled test.
+
+```R
+aggregate(React ~ Hand, FUN = sd, data = React150)
+```
+
+```
+##         Hand      React
+## 1  Left-Handed 0.05222913
+## 2 Right-Handed 0.15896866
+```
+
+**Exercise**: Write the hypotheses of this test in TeX formatting below.
+
+$H_0: \mu_1 = \mu_2$ vs $H_\alpha: \mu_1 \neq \mu_2$
+
+**Exercise**: Use `t.test` to conduct the appropriate hypothesis test.
+
+```R
+t.test(React ~ Hand, alternative = "two.sided", var.equal = FALSE, data = React150, conf.level = 0.995)
+```
+
+```
+##
+## Welch Two Sample t-test
+##
+## data: React by Hand
+## t = -5.1436, df = 86.018, p-value = 1.674e-06
+## alternative hypothesis: true difference in means between group Left-Handed and group Right-Handed is
+## 99.5 percent confidence interval:
+##  -0.14595274 -0.04114726
+```
+
+```
+## sample estimates:
+## mean in group Left-Handed mean in group Right-Handed
+##                  0.33475                  0.42830
+```
+
+**Exercise**: Provide a fully worded conclusion to this test.
+
+Reject $H_0$, we have sufficient evidence to conclude that left-handed people have a different mean reaction time than right-handed people.

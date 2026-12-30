@@ -1,0 +1,220 @@
+# **Battle of the Sexes**
+
+CSCI 1440/2440
+2023-01-25
+
+We present an example of a (complete-information) normal-form games, and calculate its Nash equilibria.
+
+## **1 Battle of the Sexes**
+
+We have a couple, Alice and Bob, who are planning to attend an event together this evening. Unfortunately, both are forgetful, and can't recall which of two possible events they had planned to attend. To make matters worse, they cannot communicate with each other before the event. While each person prefers one event over the other, both Alice and Bob derive no happiness if they don't attend the same event. Payoffs for all possible outcomes are given in Figure 1.
+
+|         | Concert | Lecture |
+| :------ | :------ | :------ |
+| Concert | 7, 3    | 0, 0    |
+| Lecture | 0, 0    | 3, 7    |
+
+*1 This thought experiment was created before the proliferation of cellular technology.*
+
+### **Problem**
+
+1.  Draw the best-response correspondences for each player on the same graph.
+2.  Label all Nash equilibria that involve pure strategies.
+3.  Label all Nash equilibria that involve mixed strategies.
+4.  What are the players' expected utilities (a.k.a payoffs) at each of these Nash equilibria?
+
+### **Notation**
+
+We use the following notation:
+
+*   *p*: Probability Alice goes to the concert.
+    *p* = (*p*, 1-*p*) is Alice's mixed strategy.
+*   *q*: Probability Bob goes to the concert.
+    *q* = (*q*, 1-*q*) is Bob's mixed strategy.
+*   *u<sub>x</sub>*: utility of *x* ∈ {A, B}, where A stands for Alice, and B stands for Bob.
+
+**Figure 1:** The payoff matrix describing the payoffs Alice and Bob receive for attending one of two possible events. Alice is the row player. Bob is the column player. If Alice and Bob both attend the Concert, Alice receives payoff 7, and Bob receives payoff 3.
+
+## **2 Solution**
+
+By assumption, both Alice and Bob are expected utility maximizers.<sup>2</sup> In this game, this means that Alice seeks to maximize *u<sub>A</sub>*(*p*, *q*), while Bob seeks to maximize *u<sub>B</sub>*(*p*, *q*).
+
+We expand *u<sub>A</sub>*(*p*, *q*) as follows:
+
+$$
+\begin{aligned}
+E\left[u_{A}(p, q)\right]=p E\left[u_{A}(\text { concert }, \cdot)\right]+(1-p) E\left[u_{A}(\text { lecture }, \cdot)\right] \quad (1)
+\end{aligned}
+$$
+
+Next, to maximize Alice's expected utility, we take the derivative of this expression wrt *p*, Alice's decision variable, and set it equal to zero. The derivative is *E<sub>q</sub>*[*u<sub>A</sub>*(*concert*, ·)] - *E<sub>q</sub>*[*u<sub>A</sub>*(*lecture*, ·)]. Setting this derivative equal to zero yields the condition *E<sub>q</sub>*[*u<sub>A</sub>*(*concert*, ·)] = *E<sub>q</sub>*[*u<sub>A</sub>*(*lecture*, ·)]. In other words, Alice maximizes her expected utility (over both players' strategies) when her expected utility (over Bob's strategy) for choosing concert equals her expected utility (over Bob's strategy) for choosing lecture.
+
+Bob's reasoning is symmetric. He maximizes his expected utility when *E<sub>p</sub>*[*u<sub>B</sub>*(·, concert)] = *E<sub>p</sub>*[*u<sub>B</sub>*(·, lecture)].
+
+### **2.1 Alice**
+
+Alice prefers the concert when her expected utility of the concert action exceeds that of the lecture action. She prefers the lecture when her expected utility of the lecture action exceeds that of the concert action. When these two expected utilities are equal, she is indifferent between her two pure strategies, and willing to mix.
+
+More formally, if *E<sub>q</sub>*[*u<sub>A</sub>*(*concert*, ·)] > *E<sub>q</sub>*[*u<sub>A</sub>*(*lecture*, ·)], then *p* = 1 is optimal, and Alice goes to the concert. If *E<sub>q</sub>*[*u<sub>A</sub>*(*lecture*, ·)] > *E<sub>q</sub>*[*u<sub>A</sub>*(*concert*, ·)], then *p* = 0 is optimal, and Alice goes to the lecture. Otherwise, Alice is indifferent, and *p* ∈ (0,1). To summarize:
+
+$$
+p=\left\{\begin{array}{ll}
+1, & E_{q}\left[u_{A}(\text { concert }, \cdot)\right]>E_{q}\left[u_{A}(\text { lecture }, \cdot)\right] \\
+0, & E_{q}\left[u_{A}(\text { lecture }, \cdot)\right]>E_{q}\left[u_{A}(\text { concert }, \cdot)\right] \\
+\in[0, 1], & E_{q}\left[u_{A}(\text { lecture }, \cdot)\right]=E_{q}\left[u_{A}(\text { concert }, \cdot)\right]
+\end{array}\right.
+$$
+(2)
+
+Next, let's calculate these expected utilities. Alice's expected utility of going to the concert is:
+
+$$
+\begin{aligned}
+E\left[u_{A}(\text { concert }, \cdot)\right] &=q u_{A}(\text { concert, concert })+(1-q) u_{A}(\text { concert, lecture }) \\
+&=q u_{A}(\text { concert, concert}) \quad(3)
+\end{aligned}
+$$
+
+Alice's expected utility of going to the lecture is:
+
+$$
+\begin{aligned}
+E\left[u_{A}(\text { lecture }, \cdot)\right] &=q u_{A}(\text { lecture, concert })+(1-q) u_{A}(\text { lecture, lecture }) \\
+&= (1-q) u_{A}(\text { lecture, lecture}) \quad(5)
+\end{aligned}
+$$
+
+<sup>2</sup> Technically, Alice and Bob are expected utility maximizers, as there are two expectations, one over Alice's mixed strategy, and another over Bob's.
+
+$$
+\begin{aligned}
+&= (1-q) u_{A}(\text { lecture, lecture }) \quad(6)
+\end{aligned}
+$$
+
+Plugging in the numbers from the payoff matrix:
+
+$$
+\begin{aligned}
+E\left[u_{A}(\text { concert }, \cdot)\right] &= E_{q}\left[u_{A}(\text { lecture }, \cdot)\right] \quad(7) \\
+q u_{A}(\text { concert, concert }) &=(1-q) u_{A}(\text { lecture, lecture }) \quad(8) \\
+7 q &= 3(1-q) \quad(9) \\
+10 q &= 3 \quad(10) \\
+q &=\frac{3}{10} \quad(11)
+\end{aligned}
+$$
+
+Hence,
+
+$$
+p=\left\{\begin{array}{ll}
+1, & \text { if } q>\frac{3}{10} \\
+0, & \text { if } q<\frac{3}{10} \\
+\in[0, 1], & \text { if } q=\frac{3}{10}
+\end{array}\right.
+$$
+(12)
+
+Alice's best-response correspondence is depicted in Figure 2. Note that this correspondence is not a function.
+
+**Figure 2:** Alice's best response correspondence.
+
+[Figure: A graph with p on the x-axis and q on the y-axis. A horizontal line is drawn at q=3/10 from p=0 to p=1.]
+
+### **2.2 Bob**
+
+Like Alice, Bob prefers the concert when his expected utility of the concert action exceeds that of the lecture action. He prefers the lecture when his expected utility of the lecture action exceeds that of the concert action. When these two expected utilities are equal, he is indifferent between his two pure strategies, and willing to mix.
+
+More formally, if *E<sub>p</sub>*[*u<sub>B</sub>*(*concert*, ·)] > *E<sub>p</sub>*[*u<sub>B</sub>*(*lecture*, ·)], then *q* = 1 is optimal, and Bob goes to the concert. If *E<sub>p</sub>*[*u<sub>B</sub>*(*lecture*, ·)] > *E<sub>p</sub>*[*u<sub>B</sub>*(*concert*, ·)], then *q* = 0 is optimal, and Bob goes to the lecture.
+
+Otherwise, Bob is indifferent, and *q* ∈ (0, 1). To summarize:
+
+$$
+q=\left\{\begin{array}{ll}
+1, & E_{p}\left[u_{B}(\text { concert }, \cdot)\right]>E_{p}\left[u_{B}(\text { lecture }, \cdot)\right] \\
+0, & E_{p}\left[u_{B}(\text { lecture }, \cdot)\right]>E_{p}\left[u_{B}(\text { concert }, \cdot)\right] \\
+\in[0, 1], & E_{p}\left[u_{B}(\text { lecture }, \cdot)\right]=E_{p}\left[u_{B}(\text { concert }, \cdot)\right]
+\end{array}\right.
+$$
+(13)
+
+Next, let's calculate these expected utilities. Bob's expected utility of going to the concert is:
+
+$$
+\begin{aligned}
+E\left[u_{B}(\text { concert }, \cdot)\right] &=p u_{B}(\text { concert, concert })+(1-p) u_{B}(\text { concert, lecture }) \\
+&=p u_{B}(\text { concert, concert }) \quad(15)
+\end{aligned}
+$$
+
+Bob's expected utility of going to the lecture is:
+
+$$
+\begin{aligned}
+E\left[u_{B}(\text { lecture }, \cdot)\right] &=p u_{B}(\text { lecture, concert })+(1-p) u_{B}(\text { lecture, lecture }) \\
+&=(1-p) u_{B}(\text { lecture, lecture }) \quad(17)
+\end{aligned}
+$$
+
+Plugging in the numbers from the payoff matrix:
+
+$$
+\begin{aligned}
+E\left[u_{B}(\text { concert }, \cdot)\right] &= E_{p}\left[u_{B}(\text { lecture }, \cdot)\right] \quad(18) \\
+p u_{B}(\text { concert, concert }) &=(1-p) u_{B}(\text { lecture, lecture }) \quad(19) \\
+3 p &= 7(1-p) \quad(20) \\
+10 p &= 7 \quad(21) \\
+p &=\frac{7}{10} \quad(22)
+\end{aligned}
+$$
+
+Hence,
+
+$$
+q=\left\{\begin{array}{ll}
+1, & \text { if } p>\frac{7}{10} \\
+0, & \text { if } p<\frac{7}{10} \\
+\in[0, 1], & \text { if } p=\frac{7}{10}
+\end{array}\right.
+$$
+(23)
+
+Bob's best-response correspondence is depicted in Figure 3. Note that this correspondence is not a function.
+
+**Figure 3:** Bob's best response correspondence.
+
+[Figure: A graph with p on the x-axis and q on the y-axis. A vertical line is drawn at p=7/10 from q=0 to q=1.]
+
+### **2.3 Nash Equilibria**
+
+Figure 4 plots the two curves together. From these overlapping plots, we can visualize the equilibrium solutions. They occur at the intersections of the two best-respondence correspondences.
+
+**Figure 4:** Both Alice's and Bob's best response correspondences.
+
+[Figure: A graph with p on the x-axis and q on the y-axis. Alice's best response is a horizontal line at q=3/10. Bob's best response is a vertical line at p=7/10. The lines intersect in the middle of the graph.]
+
+## **2.4 Utility**
+
+We now compute players' expected utilities at the mixed strategy Nash equilibrium.
+
+Alice's expected utility *u<sub>A</sub>*(*p*, *q*) is:
+
+$$
+\begin{aligned}
+E\left[u_{A}(p, q)\right] &=p E\left[u_{A}(\text { concert }, \cdot)\right]+(1-p) E\left[u_{A}(\text { lecture }, \cdot)\right] \quad(24) \\
+&=p q u_{A}(\text { concert, concert })+(1-p)(1-q) u_{A}(\text { lecture, lecture }) \quad(25) \\
+&= \frac{7}{10} \frac{3}{10} \cdot 7 + \frac{3}{10} \frac{7}{10} \cdot 3 \\
+&= \frac{21}{10} \quad(27)
+\end{aligned}
+$$
+
+Bob's expected utility *u<sub>B</sub>*(*p*, *q*) is:
+
+$$
+\begin{aligned}
+E\left[u_{B}(p, q)\right] &=q E_{p}\left[u_{B}(\text { concert }, \cdot)\right]+(1-q) E_{p}\left[u_{B}(\text { lecture }, \cdot)\right] \quad(28) \\
+&=q p u_{B}(\text { concert, concert })+(1-q)(1-p) u_{B}(\text { lecture, lecture }) \quad(29)
+\end{aligned}
+$$
+
+Since the game is symmetric, *E<sub>q</sub>*[*u<sub>B</sub>*(*, ·)] = $\frac{21}{10}$ as well.

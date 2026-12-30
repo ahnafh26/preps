@@ -1,0 +1,401 @@
+# **GGRA30: GIS and Empirical Reasoning**
+**Intro to Database SELECT Queries in PostgreSQL and QGIS**
+Practical #5 (Week 6)
+
+Instructor: Glenn Brauen
+Department of Human Geography
+University of Toronto Scarborough
+
+Fall 2023
+
+---
+
+## **Contents**
+
+1.  **Learning Objectives**......................................................................... 1
+2.  **Data Provided**.................................................................................. 2
+3.  **Procedures**.................................................................................... 3
+    3.1 Open and Examine the Database Manager SQL Window................................................ 3
+    3.2 Query Exercises.......................................................................................................... 5
+        3.2.1 Notes on Running Queries.................................................................................... 7
+        3.2.2 Example Queries..................................................................................................... 8
+    3.3 Create a QGIS Query Layer.......................................................................................... 9
+    3.4 Join QueryLayer to the Weather Stations Layer............................................................ 11
+    3.5 Create a Very Simple Map Layout............................................................................... 11
+4.  **Complete the Quercus Quiz**............................................................... 11
+A. **Notes for Using the SQL Query Builder**........................................................................... 12
+
+---
+
+# **1 Learning Objectives**
+
+This exercise is intended to:
+
+*   Provide an understanding of basic database queries that will be most useful to you in your use
+    of GIS. Specifically, we will focus on the use of PostgreSQL SELECT statements to list and/or
+    combine information from one or more tables.
+*   Provide an understanding of QGIS layer JOINS and how to use those to combine tabular infor-
+    mation from PostgreSQL to a geographic data layer in QGIS (which may also originate from the
+    PostgreSQL/PostGIS database).
+
+These practical notes provide you with a selection of SQL SELECT examples that should help you
+to understand, along with the lecture slides that explain the different clauses of an SQL SELECT, the
+logic of these statements and how to apply them to list, filter, group and aggregate data in one or more
+database tables.
+
+Given the time available during a practical, you will be asked mainly to run provided SQL SELECT
+examples in this practical with little modification of the statements required. Your focus during the
+Practical will be mainly on the QGISDB Manager interface for running queries and for loading query
+results as a new layer in a QGIS project. In your next assignment, you will be required to create and
+modify SQL SELECT statements but you should be able to transfer what you learn about the examples
+here to the assignment. You will also have more time to think about and work with the assignment
+examples.
+
+---
+
+# **2 Data Provided**
+
+For this practical exercise, a PostgreSQL/PostGIS database has been set up containing the following
+data tables:
+
+*   **weather_stations**: A vector layer providing point locations and details concerning a small subset of
+    Environment Canada's weather stations in or near Toronto.
+*   **daily_weather_observations**: Daily weather observations for each of the selected weather stations.
+    The table contains the following columns:
+    *   `id`: primary key for the weather records.
+    *   `stationid`: foreign key identifier for the weather station that produced this record of weather ob-
+        servations.
+    *   `oyear`: numeric year, part of the date on which the weather observation was made.
+    *   `omonth`: numeric month (1-12), part of the date on which the weather observation was made.
+    *   `oday`: numeric day of month (1-31), part of the date on which the weather observation was made.
+    *   `maxtmp_c`: daily high temperature (°C).
+    *   `mintmp_c`: daily low temperature (°C).
+    *   `meantmp_c`: daily mean temperature (°C).
+
+The server, database, and login information you need to connect to the database and access the
+layers listed above are provided below. See Section Practical #4 for instructions on how to connect your
+QGIS project to the database. Only the database name is changed compared to those instructions.
+
+*   **host**: `ggrgis.utsc.utoronto.ca`
+*   **database**: `ggra30_tut5`
+*   **username**: `ggra30`
+*   **password**: `ggra30`
+
+---
+
+# **3 Procedures**
+
+Open a new QGIS project and connect to the PostgreSQL/PostGIS database provided for this exercise
+(see Section 2). Don't add any layers to your QGIS project just yet. We will first work with the tables
+using the SQL interface only.
+
+For today's exercise, the `daily_weather_observations` table is weather attribute data that contains
+no geometry. Ensure that you select the option to "Also list tables with no geometry" when creating
+the database connection. After some initial experimentation with queries, we will join a summary of
+the data from this table to the weather stations layer.
+
+## **3.1 Open and Examine the Database Manager SQL Window**
+
+1.  Using the QGIS menus, select **Database | DB Manager** to open the database manager window.
+2.  Navigate into the PostGIS database providers to find the database for this exercise, click the right-
+    arrow sign to open it, click the right-arrow sign to open the `public` schema (Figure 1), and ensure
+    that you can see the tables listed in Section 2. You may see extra tables — that is expected — but
+    ensure that you can see the `weather_stations` and `daily_weather_observations` tables.
+3.  Select the exercise database by clicking either on the exercise database's name in the left panel of
+    the database manager or on the "public" schema inside the exercise database in that same panel.
+4.  With the database selected, click on the button for the **SQL window**.
+
+    *   An SQL query panel should be added to the DB Manager view as shown in Figure 2.
+    *   In the SQL panel, the top panel is used to type an SQL query that can be run using the
+        "Execute" button. See Figure 3 for an example of a completed query with its displayed result.
+        Notice that when a query has been completed successfully, the number of rows in the
+        result will be shown beside the "Execute" button. You will be asked for these counts by
+        some of the practical quiz questions.
+    *   Note that when typing a query into the SQL panel's text box, the panel will offer key-
+        word, table name, and field name completions as you type to reduce the amount of typ-
+        ing you actually have to do to create a query. Try this interface for some of the queries
+        suggested below or when writing your own queries for assignment work.
+    *   Alternatively, you can open the SQL query builder by pressing the **SQL** button at the
+        top-left of the query panel and it provides a calculator-like interface to define the different
+        clauses of a SQL SELECT query (Figure 4). Once you have assembled all of the clauses you
+        need for your query, you accept the query by clicking **OK** and the resulting query is entered
+        into the SQL editing pane of the DB Manager query tab. From there you can execute the
+        query or edit it further.
+
+[Figure 1: QGIS database manager showing connection to the exercise database. Note that both the weather_stations and the daily_weather_observations tables are visible in the left panel.]
+
+The SQL query builder is designed to help you remember the clauses that make up a basic SQL
+SELECT statement and to allow you to create such a statement for the database with which you are
+working through selecting tables, columns, operators and functions as needed. This can be done with-
+out requiring much or any typing but is not necessarily faster than typing a SQL SELECT statement
+once you know what you are doing.
+
+As a starter tool, you may find it very useful because it can remind you of the different clauses that
+may be required for what you are doing. But do not feel that you need to fill in all of the sections
+(clauses) of the interface. You will always have to specify the tables and columns that you want to use.
+You may not need any of the WHERE, GROUP BY, or ORDER BY clauses or any of the aggregates or
+other functions in a particular query statement.
+
+Try to understand the purpose of each clause and then decide if you need that for the query you
+are trying to complete. The example in Figures 3 and 4 use all of the clauses of a SQL SELECT that we
+have discussed but it is doing selection ("what to list"), a JOIN (more than one table listed in the FROM
+clause), filtering (only show joined records from the two tables where the stationid values match: an
+INNER JOIN on the stationid field), grouping by stationid as a set of categories, summarizing with an
+aggregate function to count records within each group, and finally sorting of the result rows according
+to the weather station names (ORDER BY).
+
+[Figure 2: DB Manager window showing a new SQL query panel for the exercise database. The top panel is for writing and running SQL queries. The bottom text box will display the results of the last query run ("executed").]
+
+That is as complicated as we are going to get with SQL statements in this exercise (and course).
+But notice that the grouping and aggregation (count function) done by this SQL query result in a single
+record being produced for each of the weather stations (see result in Figure 3). We will use this fact later
+to produce a similar query that can be joined to the weather_stations table creating a 1:1 relationship
+between the summary of the daily weather records and the weather stations.
+
+## **3.2 Query Exercises**
+
+The final part of this exercise will be to use QGIS's database and layer tools to join a summary of the
+daily weather records to the stations to produce a very basic map showing the joined information. But
+first we will work through some simpler exercises...The exercises below start most simply and then
+progressively build to include additional clauses with an example or two shown for each clause. The
+meaning of and details for each of the different SELECT clauses are covered in the Week 6 lecture slides
+and will not be repeated here.
+
+You have been provided with a text file, `GGRA30_Tut5_queries.sql`, containing all queries listed in
+these instructions in a simple text file that you may find works better for copying the queries so you can
+paste them into the QGIS query interface. Open this file in a simple text editor (Notepad on Windows
+or TextEdit on Mac OS) rather than a program like Word.
+
+[Figure 3: DB Manager window showing a query and its result.]
+
+During the practical, I suggest you verify that you can enter and run a selection of queries, start-
+ing with the simplest and advancing to slightly more complicated. Focus mainly, for now, on using
+the SQL expression text editor with the query statements made available for you. Then check the
+Quercus quiz to see what queries you need to provide answers from, complete those queries, and
+then move on to Section 3.3 to complete the join of a query layer to the weather stations layer and to
+export a simple map with summary information for the weather stations. Later:
+
+1.  You may need to take more time to work through the logic of the queries, along with the Week 6
+    lecture slides, to understand the purpose of each query clause and to complete the queries you
+    will need to complete Assignment#3.
+2.  Try the menu-based query builder. See the discussion of the query builder in Section 3.1 and
+    additional notes, provided in Notes for Using the SQL Query Builder (p.12), explaining how to
+    work with some of the tools in the builder to fill out a query.
+
+### **3.2.1 Notes on Running Queries**
+
+You might be able to copy SQL statements from these instructions and paste them into the DB man-
+ager editing interface. The commands as shown have been tested and are correct. Copying and pasting
+them into the SQL Query window has worked well for me. Copying the commands from the accompa-
+nying text file, `GGRA30_Tut5_queries.sql`, will work as well or better. If you have difficulties with the
+commands from these instructions, use that file.
+
+Query statements can be split across multiple lines and will be treated as a single statement unless
+a semicolon (;) is inserted somewhere. Unlike some other SQL interfaces, semicolons are optional at
+the end of statements in the QGIS DB manager SQL panel. If you insert no semicolons, all of the text
+entered in the SQL command text box will be treated as a single command. All of the examples shown
+in these instructions are single commands and I only expect you to need single SQL statements for the
+exercises in this course.
+
+Sometimes if you leave the QGIS DB Manager SQL window open for a while, it gets disconnected
+from the database server. If this happens you must reconnect to the database.
+
+*   Select the database in the DB Manager's left panel, right-click and select **re-connect**.
+*   Close the SQL window and open a new one with the new connection. Unfortunately this will
+    throw away the query you currently have open in the SQL window but you can save a query for
+    quick retrieval by naming it and pressing the **Save** button shown above the query text box in
+    Figures 2 and 3.
+
+### **3.2.2 Example Queries**
+
+1.  **Listing table information: basics of SELECT and FROM.**
+    (a) Write a SQL query that lists the stationid and name fields from the `weather_stations` table.
+        ```sql
+        SELECT stationid, name FROM weather_stations;
+        ```
+    (b) Write a SQL query that lists all fields from the `weather_stations` table.
+        ```sql
+        SELECT * FROM weather_stations;
+        ```
+    (c) Write a SQL query that lists the `stationid`, `oyear`, `omonth`, `oday`, and `maxtmp_c` fields from
+        the `daily_weather_observations` table.
+        ```sql
+        SELECT stationid,oyear, omonth,oday, maxtmp_C
+        FROM daily_weather_observations;
+        ```
+2.  **Filtering table information to show only some records: basics of WHERE.**
+    (a) Write a SQL query that lists the `stationid`, `oyear`, `omonth`, `oday`, and `maxtmp_c` fields from
+        the `daily_weather_observations` table only for `stationid` 5.
+        ```sql
+        SELECT stationid,oyear, omonth,oday, maxtmp_C
+        FROM daily_weather_observations
+        WHERE stationid = 5;
+        ```
+    (b) Write a SQL query that lists the `stationid`, `oyear`, `omonth`, `oday`, and `maxtmp_c` fields from
+        the `daily_weather_observations` table only for `stationid` 5 and only for July (month 7) of
+        2015.
+        ```sql
+        SELECT stationid,oyear,omonth,oday,maxtmp_c
+        FROM daily_weather_observations
+        WHERE stationid=5 AND oyear=2015 AND omonth=7;
+        ```
+3.  **INNER Joining tables: listing multiple tables in FROM.**
+    (a) Write a SQL query that lists the `stationid` and `name` fields from the `weather_stations` table
+        along with the `oyear`, `omonth`, `oday`, and `maxtmp_c` fields from the `daily_weather_observa-
+        tions` table. Note the WHERE clause used to filter out possible results in which the station
+        IDs from the two tables do not match. Also, the qualification of the `stationid` field names
+        is required to clearly indicate which `stationid` fields the query is to use because both tables
+        have a field with the same name.
+        ```sql
+        SELECT
+        weather_stations.stationid,
+        weather_stations.name,
+        daily_weather_observations.oyear,
+        daily_weather_observations.omonth,
+        daily_weather_observations.oday,
+        daily_weather_observations.maxtmp_c
+        FROM weather_stations, daily_weather_observations
+        WHERE weather_stations.stationid = daily_weather_observations.stationid;
+        ```
+    (b) Change the query in the last question to further filter the joined result to only show the
+        weather observations for May 2013 (month 5 of 2013). Note that we have to qualify the field
+        names for the additional filter criteria using the table name for those fields now as well.
+        ```sql
+        SELECT
+        weather_stations.stationid,
+        weather_stations.name,
+        daily_weather_observations.oyear,
+        daily_weather_observations.omonth,
+        daily_weather_observations.oday,
+        daily_weather_observations.maxtmp_c
+        FROM weather_stations, daily_weather_observations
+        WHERE
+        weather_stations.stationid = daily_weather_observations.stationid AND
+        daily_weather_observations.oyear=2013 AND
+        daily_weather_observations.omonth=5;
+        ```
+    (c) Change one of the previous INNER JOIN queries, it does not matter which you start with,
+        and remove the WHERE clause completely (everything from and including the word WHERE,
+        leaving the semi-colon). How does the result change? Why?
+4.  **Grouping records by field value categories: Basic GROUP BY.**
+    (a) Write a SQL query that lists the `stationid`, `oyear`, and a computed average of the daily high
+        temperatures (`maxtmp_c`) for each station, grouped by `stationid` and `oyear`. Note that this
+        query groups records from the `daily_weather_observations` table and only uses fields from
+        that table. No JOIN is required to the weather stations data.
+        ```sql
+        SELECT stationid, oyear, avg(maxtmp_c)
+        FROM daily_weather_observations
+        GROUP BY stationid, oyear;
+        ```
+    (b) Modify the last query to show only the average high temperatures for 2009. This requires
+        adding a filter criterion (WHERE clause) to restrict the shown years.
+        ```sql
+        SELECT stationid, oyear, avg(maxtmp_c)
+        FROM daily_weather_observations
+        WHERE oyear = 2009
+        GROUP BY stationid, oyear;
+        ```
+
+## **3.3 Create a QGIS Query Layer**
+
+After you have worked with the QGIS DB Manger and its SQL panel to understand a database and to
+develop queries that work for the tables in that database, you may want to convert the result from a
+query into a temporary QGIS table so that you can JOIN that into another layer to create a map. We are
+going to create a modified version of the last query in Section 3.2.2 to create a data layer that shows the
+average high temperatures for 2012 for the stations for which 2012 weather records exist.
+
+1.  Modify the last query from Section 3.2.2 to make it group and calculate the average high temper-
+    atures for each station for 2012. Test this query in the DB manager SQL query window and verify
+    that it produces a reasonable result.
+    *   There should be at most one record for each weather station although there may not be data
+        for every station? Why?
+    *   The average temperature should be in a reasonable range for an annual average tempera-
+        ture in the Toronto area, taking into account all seasons.
+2.  When you have the query ready, you have executed it and the result is displayed in the SQL Query
+    panel, place a check mark in the box labelled "**Load as new layer**." Additional options will be
+    displayed in the results section of the SQL Query panel as shown in Figure 5.
+    *   Place a check mark in the box labelled "**Column(s) with unique values**" and select the sta-
+        tionid field.
+    *   Clear the check mark labelled "**Geometry column**" because this query result table does not
+        contain any coordinate data.
+3.  Click on the **Load** button and verify that the query result shows up as a new table in your QGIS
+    project windows layer panel. By default, it will be named `QueryLayer`. Verify that you can open
+    the table in the main QGIS window (right click on the layer and select **Open Attribute Table**).
+
+[Figure 5: QGIS DB manager query result panel showing options to load result as a new layer in the QGIS project.]
+
+---
+
+## **3.4 Join QueryLayer to the Weather Stations Layer**
+
+We will now join the created query layer to the `weather_stations` layer so that we can produce a (very)
+simple map of the query results.
+
+1.  If you have not added the `weather_stations` layer to your QGIS panel, open the exercise database
+    in the QGIS browser panel and add the `weather_stations` layer to your project now.
+2.  In the QGIS layers panel, right click on the `weather_stations` layer and select **Properties**.
+3.  In the layer properties window, select the **Joins** tab.
+4.  Click on the "**+**" symbol at the bottom of the Joins section and a dialogue to create a vector join
+    will be displayed. Ensure the options are set as shown in Figure 6:
+    *   Join layer is `QueryLayer`.
+    *   Join field is `stationid`.
+    *   Target field is `stationid`.
+
+    Because we selected the `weather_stations` layer to start the join operation, it is implicitly the tar-
+    get layer for the join. The specification of the `stationid` fields as the join and target fields indicates
+    that we are joining based on matching `stationid` values.
+5.  Click **OK** to accept the join dialogue settings. Click **OK** again to accept the layer configuration
+    changes.
+6.  Open the `weather_stations` attribute table and you should now see that the query layer fields
+    have been added to the `weather_stations` layer.
+    *   Notice that the join has retained all records, regardless of whether or not the query layer
+        contained a `stationid` for the weather station. Therefore, the software has created an OUTER
+        JOIN, retaining all records even if they have empty fields for the query layer fields.
+    *   If you really want an INNER join for your work, you can do this as a follow-up processing
+        step to either create a new layer only containing the information for which there are match-
+        ing records in the two tables included in the join or to filter the joined layer to accomplish
+        the same. We are not going to worry about this now. Just know that it is possible.
+
+[Figure 6: Weather_stations layer properties dialogue to join the QueryLayer to the weather_stations. Ensure that you layer properties by right-clicking on the weather_stations layer.]
+
+## **3.5 Create a Very Simple Map Layout**
+
+1.  Label the weather stations with their average high temperatures for 2012.
+[redacted]
+3.  Export this very simple map as a PDF. It will contain only a set of weather station points and
+    their labels without a base map layer. That is fine. You will upload it to Quercus as part of your
+    practical completion quiz for this week.
+
+---
+
+# **4 Complete the Quercus Quiz**
+
+To complete your practical quiz, you will answer a selection of questions based on running some of
+the queries listed in Section 3.2.2 and you will upload the simple map layout created following the
+guidelines in Section 3.5.
+
+For the map layout only upload the PDF exported from the QGIS print composer. Do not attach
+anything else to the upload question.
+
+---
+
+# **A Notes for Using the SQL Query Builder**
+
+You do not have to use the query builder or could instead type or paste queries directly into the query
+pane of the SQL window in the DB Manager. If you are going to use the builder, here are some tips.
+Otherwise skip this section for now.
+
+1.  You can use the pull-down menus to select the tables and columns you want to add the clauses
+    you need in your query. Position the cursor in the builder's text boxes before selecting tables or
+    columns from the menus to indicate where these references to the tables or columns should be
+    placed in the query sections.
+2.  When you need an operator (e.g., "greater than" or "equals") to complete an expression you can
+    select those from the "Operators" pull-down menu.
+3.  When you want to use one of the common aggregation functions (e.g., count(), avg(), min(),
+    max()), you can:
+    *   First add the field you want to compute an aggregate value from (e.g., `meantmp_c` in Fig-
+        ure 4) to the appropriate query clause.
+    *   Click and drag to select all of the text for the field just added, including the table and the
+        field name.
+    *   Then select and click the function name from the Aggregates pull-down menu in the SQL
+        query builder and it will wrap the selected field in the function call as shown in Figure 4.

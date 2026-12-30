@@ -1,0 +1,165 @@
+# Department of Management, UTSC
+## MGOC10 Analytics for Decision Making - Assignment #2 - Solution
+
+## Problem 1
+
+### (a)
+
+From graph, current solution is optimal if slope OBJ flatter than CON1 and steeper than CON2
+
+**Objective:** Z = C₁ x₁ + 3x₂ get x₂ = Z/30 - C₁/3 x₁, slope = - C₁/3
+**CON1:** 10x₁ +5x₂ ≤ 600 → x₂ = 120 - 2x₁, slope = -2
+**CON2:** 6x₁ + 20x₂ ≤ 600 → x₂ = 30 - 6/20 x₁, slope = -6/20 = -3/10
+
+Want slope OBJ flatter than CON1 : - C₁/3 > -2 → 2 > C₁/3 get 6 ≥ C₁
+Want slope OBJ steeper than CON2 : - C₁/3 < -3/10 → 3/10 ≤ C₁/3 get 9/10 ≤ C₁
+
+Therefore range is 0.9 ≤ C₁ ≤ 6
+
+**Verify with LINGO**
+
+| Variable | Current Coefficient | Allowable Increase | Allowable Decrease |
+| :------- | :------------------ | :----------------- | :----------------- |
+| X1       | 2.000000            | 4.000000           | 1.100000           |
+| X2       | 3.000000            | 3.666667           | 2.000000           |
+
+2 - 1.1 ≤ C₁ ≤ 2 + 4 give range 0.9 ≤ C₁ ≤ 6
+
+### (b)
+
+From graph, point C is optimal if slope OBJ steeper than CON1
+
+**Objective:** Z = C₁ x₁ + 3x₂ get x₂ = Z/30 - C₁/3 x₁, slope = - C₁/3
+**CON1:** 10x₁ +5x₂ ≤ 600 → x₂ = 120 - 2x₁, slope = -2
+
+Want slope OBJ steeper than CON1 : - C₁/3 ≤ -2 → 2 ≤ C₁/3 get 6 ≤ C₁
+
+As C₁ → ∞, OBJ slope goes to - ∞ but C is still optimal from graph
+
+Therefore range is 6 ≤ C₁ ≤ ∞
+
+### (c)
+
+**Objective:** Z = 2x₁ + C₂ x₂ get x₂ = Z/C₂ - 2/C₂ x₁, slope = - 2/C₂
+
+From graph, point B is optimal if slope OBJ flatter than CON2
+
+- 2/C₂ > -3/10 → 3/10 > 2/C₂ get C₂ ≥ 20/3 = 6.67
+
+As C₂ → ∞, OBJ slope = - 2/C₂ becomes 0 but B is still optimal. So range is 6.67 ≤ C₂ ≤ 8
+
+**Verify using LINGO**
+
+```
+MODEL:
+MAX = 2*X1 + 8*X2;
+[CON1] 10*x1 + 5*x2 <= 600;
+[CON2] 6*x1 + 20*x2 <= 600;
+[CON3] 8*x1 + 10*x2 <=600;
+END
+```
+
+**Objective value:** 240.0000
+
+| Variable | Value    | Reduced Cost |
+| :------- | :------- | :----------- |
+| X1       |          | 0.4000000    |
+| X2       | 30.00000 | 0.000000     |
+
+**Ranges in which the basis is unchanged:**
+
+| Variable | Current Coefficient | Allowable Increase | Allowable Decrease |
+| :------- | :------------------ | :----------------- | :----------------- |
+| X1       | 2.000000            | 0.4000000          | INFINITY           |
+| X2       | 8.000000            | INFINITY           | 1.333333           |
+
+8 - 1.33 ≤ C₂ ≤ 8 + ∞ gives range 6.67 ≤ C₂ ≤ 8
+
+### (d)
+
+From graph, moving constraint 3 to right or left a bit does not affect the area where the optimal solution lies, therefore the optimal solution will not change. So the dual price for CON 3 = 0.
+
+If CON 1 change from 10x₁ + 5x₂ ≤ 600 → to 10x₁ +5x₂ ≤ 650
+
+To get new solution solve 10x₁ +5x₂ = 650 and 6x₁ + 20x₂ = 600 get
+
+New optimal solution is x₁ = 58.82353, x₂ = 12.35294, New Z = 154.7059
+
+At point A, x₁ = 52.9412, x₂ = 14.1176, Z = 148.2353
+
+Dual price = (New Z - Old Z)/(increase in 50 unit) = (154.7059 - 148.2353)/50 =0.1294
+
+**Verify using LINGO**
+
+Global optimal solution found.
+Objective value: 148.2353
+Total solver iterations: 3
+
+| Variable | Value     | Reduced Cost |
+| :------- | :-------- | :----------- |
+| X1       | 52.94118  | 0.000000     |
+| X2       | 14.11765  | 0.000000     |
+
+| Row  | Slack or Surplus | Dual Price  |
+| :--- | :--------------- | :---------- |
+| 1    | 148.2353         | 1.000000    |
+| CON1 | 0.000000         | 0.1294118   |
+| CON2 | 0.000000         | 0.1176471   |
+| CON3 | 35.29412         | 0.000000    |
+
+## Problem 2
+
+| Time  | F1 | F2 | F3 | F4 | F5 | P1  | P2  | P3  | Require |
+| :---- | :- | :- | :- | :- | :- | :-- | :-- | :-- | :------ |
+| 00-03 | F1 |    |    |    | F5 |     |     |     | 195     |
+| 03-06 | F1 | F2 |    | F4 |    |     |     |     | 100     |
+| 06-09 |    | F2 |    |    | F5 |     |     |     | 160     |
+| 09-12 | F1 |    |    |    |    | P1  |     |     | 110     |
+| 12-15 |    | F2 | F3 |    |    | P1  | P2  |     | 115     |
+| 15-18 |    |    | F3 |    |    |     | P2  | P3  | 135     |
+| 18-21 |    |    |    | F4 |    |     |     | P3  | 120     |
+| 21-24 |    |    | F3 | F4 | F5 |     |     |     | 160     |
+
+min z = 45*12(F1 + F2 + F3 + F4 + F5) + 9*6*(F1+F4+F5) + 9*3*F2 + 30*6(P1 + P2 + P3)
+
+F1+ F5 ≥ 195
+F1 + F2 + F4 ≥ 100
+F2 + F5 ≥ 160
+F1 + P1 ≥ 110
+F2 + F3 + P1 + P2 ≥ 115
+F3 + P2 + P3 ≥ 135
+F4 + P3 ≥ 120
+F3 + F4 + F5 ≥ 160
+All variables ≥0
+
+```
+MODEL:
+MIN = 45*12*(F1 + F2 + F3 + F4 + F5) + 9*6*(F1+F4+F5) + 9*3*F2 + 30*6*(P1 + P2 + P3);
+F1+ F5 >= 195;
+F1 + F2 + F4 >= 100;
+F2 + F5 >= 160;
+F1 + P1 >= 110;
+F2 + F3 + P1 + P2 >= 115;
+F3 + P2 + P3 >= 135;
+F4 + P3 >= 120;
+F3 + F4 + F5 >= 160;
+END
+```
+
+Global optimal solution found.
+Objective value: 175485.0
+Total solver iterations: 0
+
+| Variable | Value    | Reduced Cost |
+| :------- | :------- | :----------- |
+| F1       | 56.66667 | 0.000000     |
+| F2       | 21.66667 | 0.000000     |
+| F3       | 0.000000 | 213.0000     |
+| F4       | 21.66667 | 0.000000     |
+| F5       | 138.3333 | 0.000000     |
+| P1       | 56.66667 | 0.000000     |
+| P2       | 36.66667 | 0.000000     |
+| P3       | 98.33333 | 0.000000     |
+
+Number of FT officers needed = F1 + F2 + F3 + F4 + F5 = 238
+Total cost of PT officers = $180(P1 + P2 + P3) = 180*191.66 = $34,500

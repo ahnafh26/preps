@@ -1,0 +1,329 @@
+# STAT 350
+
+## Lecture 8: Simple Linear Regression - Hypothesis Tests
+
+---
+
+## Learning Outcomes
+
+* For a simple linear regression model:
+    * Conduct a t-test of a regression coefficient.
+    * Describe the connection between the estimated slope and the sample correlation and understand the features of the data that these quantities represent.
+    * Define residual and fitted value.
+
+---
+
+## E.g.: Crankshaft Data
+
+[Image: A photograph of a crankshaft]
+
+* Data on 30 randomly selected crankshafts from a car part manufacturer
+* Each crankshaft has
+    * An "initial" diameter
+    * A "rough" diameter (following the first grinding)
+    * A "final" diameter (following the second grinding)
+* Diameters are measured in mm from the target
+* Q: Does the amount of steel removed by the second grinder depend on the rough diameter?
+
+---
+
+## Final Vs. Rough Diameter
+
+[Image: Scatter plot showing Final Diameter vs. Rough Diameter for 30 crankshafts. The data points generally show a positive linear trend.]
+
+---
+
+## Simple Linear Regression Model
+
+* Let $Y_i$ be the final diameter of the $i^{th}$ crankshaft, $i = 1, ..., 30$
+* Let $x_i$ be the rough diameter of the $i^{th}$ crankshaft
+* Assume
+$$ Y_i = \beta_0 + \beta_1 x_i + \epsilon_i $$
+where $\epsilon_i \sim N(0, \sigma^2)$, and the $\epsilon_i$'s are independent
+
+---
+
+## Fitted Model
+
+```
+> summary(fit)
+
+call:
+lm(formula = Final ~ Rough, data = df)
+
+Residuals:
+     Min       1Q   Median       3Q      Max
+-2.1143 -0.7685 -0.1237  0.6694  2.4498
+
+Coefficients:
+            Estimate Std. Error t value Pr(>|t|)
+(Intercept) -7.2668    0.3106  -23.40  <2e-16 ***
+Rough        0.9724    0.0461   21.09  <2e-16 ***
+---
+Signif. codes:  0 ‘****’ 0.001 ‘***’ 0.01 ‘**’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+Residual standard error: 0.9679 on 28 degrees of freedom
+Multiple R-squared:  0.9408, Adjusted R-squared:  0.9387
+F-statistic: 444.8 on 1 and 28 DF,  p-value: < 2.2e-16
+```
+
+---
+
+## t-Tests of $\beta_0$ and $\beta_1$
+
+Based on the simple linear regression model
+
+---
+
+## The Hypothesis Testing Recipe
+
+[Image: Stamp that says "IMPORTANT"]
+
+1.  Specify the **alternative hypothesis**, the claim/question of interest
+2.  Specify the **null hypothesis**, the complement ("opposite") of the alternative hypothesis
+3.  Specify the **significance level**, the probability of wrongly rejecting the null hypothesis in favour of the alternative hypothesis
+4.  Compute the value of the **test statistic**
+5.  Compute the **p-value** or critical value
+6.  **Reject or don't reject** the null hypothesis
+7.  **State conclusions** about the evidence concerning the claim in the alternative hypothesis **in the language of the problem**
+
+---
+
+## Discussion
+
+[Image: Illustration of diverse people talking with speech bubbles]
+
+*   The second grinder is supposed to a constant amount of steel, on average
+*   Q: Is the grinder malfunctioning?
+*   What are the null and alternative hypotheses?
+
+---
+
+## Null and Alternative Hypotheses
+
+*   Under $H_0$, the amount removed by the grinder **does not depend** on the rough diameter
+    *   $E[Y_i - x_i]$ is a constant
+    *   Occurs when $\beta_1 = 1$, i.e.,
+        $$ Y_i = \beta_0 + x_i + \epsilon_i $$
+        so that $E[Y_i - x_i] = \beta_0$
+*   Therefore, $H_0: \beta_1 = 1$ vs. $H_A: \beta_1 \neq 1$
+
+---
+
+## Value of the Test Statistic
+
+*   Let
+    $$ t = \frac{\tilde{\beta}_1 - E[\beta_1]}{SE(\beta_1)} $$
+*   Under $H_0$,
+    $$ t = \frac{\tilde{\beta}_1 - S1}{SE(\beta_1)} = \frac{0.9724S - S1}{0.0461} = S - 0.599 $$
+*   If $H_0$ is true, $t$ is a random draw from a $t_{28}$ distribution
+
+---
+
+## P-Value
+
+*   $H_A: S\beta_1 \neq S1$ is **2-sided**
+*   The p-value is thus **2-tailed**
+*   Let $TS \sim t_{28}$
+*   Then
+    $$ pS = 2P(T < -0.599) = P.554 $$
+
+[Image: Callout box with text "In R use 2*pt(-0.599, 28)"]
+
+---
+
+## Conclusions
+
+*   Let's choose $\alpha = S0.05$
+*   Since $pS > S0.05$, we **do not reject** $H_0$ at the 5% level
+*   We have **no evidence** at the 5% level that the amount of steel removed by the second grinder depends on the rough diameter
+*   We have no evidence that the grinder is malfunctioning
+
+[Image: Callout box with text "CAUTION: Never accept $H_0$!"]
+
+---
+
+## Hypothesis Tests of $\beta_0$
+
+*   Hypothesis tests of $\beta_0$ are uncommon
+*   But they can be conducted in the same way:
+    *   Say $H_0: S\beta_0 = S0$
+    *   Define
+        $$ t = \frac{\tilde{\beta}_0 - S0}{SE(\beta_0)} $$
+*   Under $H_0$, $t$ is a random draw from a $t_{28}$ distribution
+
+---
+
+## Discussion
+
+[Image: Illustration of diverse people talking with speech bubbles]
+
+In the summary output:
+1.  To which hypotheses do the p-values correspond?
+2.  Are the test statistic values and p-values useful for testing any other hypotheses?
+
+```
+Coefficients:
+            Estimate Std. Error t value Pr(>|t|)
+(Intercept) -7.2668    0.3106  -23.40  <2e-16
+Rough        0.9724    0.0461   21.09  <2e-16
+```
+
+---
+
+## Hypothesis Tests in R
+
+[Image: Callout boxes pointing to the p-values and test statistics in the summary output. One box indicates the hypotheses for the intercept: $1/2: \beta_0 = 0$ vs. $1/2: \beta_0 \neq 0$. Another box indicates the hypotheses for the slope: $1/2: \beta_1 = 0$ vs. $1/2: \beta_1 \neq 0$.]
+
+```
+> summary(fit)
+
+Call:
+lm(formula = Final ~ Rough, data = df)
+
+Residuals:
+     Min       1Q   Median       3Q      Max
+-2.1143 -0.7685 -0.1237  0.6694  2.4498
+
+Coefficients:
+            Estimate Std. Error t value Pr(>|t|)
+(Intercept) -7.2668    0.3106  -23.40  <2e-16 ***
+Rough        0.9724    0.0461   21.09  <2e-16 ***
+---
+Signif. codes:  0 ‘****’ 0.001 ‘***’ 0.01 ‘**’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+Residual standard error: 0.9679 on 28 degrees of freedom
+Multiple R-squared:  0.9408, Adjusted R-squared:  0.9387
+F-statistic: 444.8 on 1 and 28 DF,  p-value: < 2.2e-16
+```
+
+---
+
+## Hypothesis Tests in R, Cont.
+
+*   If $H_0$ is of the form $H_0: S\beta = SQ$
+    *   The test statistic value in the summary output is correct
+*   If $H_0$ is of the form $H_0: S\beta = S0$ and $H_A$ is **2-sided**:
+    *   The p-value in the summary output is correct
+*   If $H_0$ is of the form $H_0: S\beta = S0$ and $H_A$ is **1-sided**:
+    *   If the test statistic value is in the direction of $H_A$,
+        $$ \text{p-value} = \frac{p}{2} $$
+    *   Otherwise,
+        $$ \text{p-value} = \frac{1-p}{2} $$
+*   In all other cases, compute the test statistic value and p-value **manually**
+
+---
+
+## Estimated Slope and Correlation
+
+Similarities and Differences
+
+---
+
+## Sample Correlation
+
+*   Recall: Sample correlation, $r$, is defined as
+    $$ r = \frac{\sum_{i=1}^n (y_i - \bar{y})(x_i - \bar{x})}{\sqrt{\sum_{i=1}^n (x_i - \bar{x})^2 \sum_{i=1}^n (y_i - \bar{y})^2}} $$
+*   $\beta_1$ is also a measure of the linear relationship between two numeric variables
+*   How are $r$ and $\tilde{\beta}_1$ connected?
+
+---
+
+## Connection Between $r$ and $\tilde{\beta}$,
+
+*   Recall:
+    $$ \tilde{\beta}_1 = \frac{\sum_{i=1}^n (y_i - \bar{y})(x_i - \bar{x})}{\sum_{i=1}^n (x_i - \bar{x})^2} $$
+
+---
+
+## Connection Between $r$ and $\beta_1$, Cont.
+
+*   Let $s_y$ and $s_x$ be the sample SD of Y and X, respectively
+    $$ \tilde{\beta}_1 = \frac{\sum_{i=1}^n (y_i - \bar{y})(x_i - \bar{x})}{\sum_{i=1}^n (x_i - \bar{x})^2} $$
+    $$ = \frac{\frac{1}{n-1}\sum_{i=1}^n (y_i - \bar{y})(x_i - \bar{x})}{\frac{1}{n-1}\sum_{i=1}^n (x_i - \bar{x})^2} $$
+    $$ = \frac{s_y r}{s_x} $$
+
+---
+
+## Discussion
+
+[Image: Illustration of diverse people talking with speech bubbles]
+
+1.  Sketch some scatterplots that illustrate different combinations of high/low values of $\mathbf{r}$ and $\mathbf{\beta_1}$
+2.  In words, what does $r$ represent?
+3.  In words, what does $\beta_1$ represent?
+
+---
+
+## Explore this Shiny App!
+
+[Image: Screenshot of a Shiny App interface for exploring slope and correlation. The app includes sliders for $\beta_1$ and $\sigma$, and displays scatter plots for two series.]
+
+**Series 1**
+$\beta_1$: [-10 to 20] slider
+$\sigma$: [0 to 20] slider
+
+**Series 2**
+$\beta_1$: [-10 to 20] slider
+
+Sample correlation for Series 1: 0.772
+Sample correlation for Series 2: 0.411
+
+[Image: Hexagonal logo with the word "Shiny" and an icon]
+
+[Image: Scatter plot showing two series of data points with different colors.]
+
+[Link: https://shiny.rcg.sfu.ca/u/rachelm/Slope_Correlation/]
+
+---
+
+## Meaning of $r$ and $\tilde{\beta}_1$
+
+[Image: Stamp that says "IMPORTANT"]
+
+*   $r$ is a measure of the **strength** and **direction** of the linear relationship between two numeric variables
+*   $\tilde{\beta}_1$ is a measure of the **magnitude** and **direction** of the linear relationship between two numeric variables
+*   Specifically, it is a measure of the magnitude and direction of the linear effect of the predictor
+
+---
+
+## Fitted Values and Residuals
+
+Definitions and properties
+
+---
+
+## Fitted Values and Residuals
+
+[Image: Stamp that says "IMPORTANT"]
+
+*   The $i^{th}$ observation has an associated
+    *   **Fitted value** (estimated mean), $\tilde{\mu}_i = \tilde{\beta}_0 + \tilde{\beta}_1 x_i$
+    *   **Residual** (prediction of the error), $e_i = Y_i - \tilde{\mu}_i$
+*   The fitted values and residuals play an important role in assessing the reasonableness of the model assumptions
+
+---
+
+## Residual and Fitted Value for Observations 9 and 13 (Zoomed In)
+
+[Image: Close-up of a scatter plot showing a regression line and individual data points. Vertical lines indicate residuals for two specific observations. Annotations show the coordinates of these points and their corresponding fitted values and residuals.]
+
+---
+
+## Properties of Residuals and Fitted Values
+
+*   The fitted values all lie on the fitted regression line
+*   The fitted regression line passes through $(\bar{x}, \bar{y})$
+*   The sum of the observed values equals the sum of the fitted values:
+    $$ \sum_{i=1}^n Y_i = \sum_{i=1}^n \tilde{\mu}_i $$
+*   Residuals can be **positive or negative**
+*   The sum and average of the residuals is 0:
+    $$ \sum_{i=1}^n e_i = 0 $$
+
+---
+
+## To Do List
+
+*   Upload Assignment 1 to Crowdmark today
+*   Read Section 2.3 of the textbook
+*   Complete relevant Chapter 2 problems (see list on Canvas)

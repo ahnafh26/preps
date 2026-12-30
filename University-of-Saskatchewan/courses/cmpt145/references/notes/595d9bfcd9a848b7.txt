@@ -1,0 +1,97 @@
+# **Name**: Eveline Chaza
+[redacted]
+# **NSID**: rsh051
+# **Course**: CMPT 145
+
+import node as N
+
+def to_string(node_chain):
+    """
+    **Purpose**:
+    Create a string representation of the node chain. E.g.,
+    [ 1 | *-]-->[ 2 | *-]-->[ 3 | / ]
+
+    **Pre-conditions**:
+    :param node_chain: A node-chain, possibly empty (None)
+
+    **Post_conditions**:
+    None
+
+    **Return**: A string representation of the nodes.
+    """
+    if node_chain is None:
+        return "EMPTY"
+    s= "[ "+str(node_chain.get_data())+" |"
+    if node_chain.get_next()==None:
+        s+=" / ]"
+    else:
+        S+=" *-]-->"+str(to_string(node_chain.get_next()))
+    return S
+
+def check_chains(chain1,chain2):
+    """
+    **Purpose**:
+    Checks 2 node chains.
+    If they have same number and order
+    returns True
+
+    **Pre-conditions**:
+    :param chain1: a node-chain, possibly empty
+    :param chain2: a node-chain, possibly empty
+
+    **Post-conditions**:
+    None
+
+    **Return**:
+    :return: True if same number and order, false otherwise
+    """
+    if chain1 is None and chain2 is None:
+        return True
+    if chain1 is None or chain2 is None:
+        return False
+    else:
+        if chain1.get_data()!= chain2.get_data():
+            return False
+        return check_chains(chain1.get_next(),chain2.get_next())
+
+def copy(node_chain):
+    """
+    **Purpose**:
+    makes a copy of the node chain
+
+    **Pre-conditions**:
+    :param node_chain: node chain
+
+    **Post_conditions**:
+    None
+
+    **Return**: newnode
+    """
+    if node_chain is None:
+        return None
+    newnode = N.node(node_chain.get_data())
+    nextitem =copy(node_chain.get_next())
+    newnode.set_next(nextitem)
+    return newnode
+
+def replace(node_chain, target, replacement):
+    """
+    **Purpose**:
+    Replace every occurrence of the data target in node_chain with replacement.
+
+    **Pre-conditions**:
+    :param node_chain: node chain
+    target: integer being serached for
+    replacement: integer replaces target
+
+    **Post_conditions**:
+    None
+
+    **Return**: return the reference to the first node in the chain.
+    """
+    if node_chain is not None:
+        if node_chain.get_data()==target:
+            node_chain.set_data(replacement)
+        replace(node_chain.get_next(), target, replacement)
+    else:
+        return node_chain

@@ -1,0 +1,89 @@
+# Assignment 2
+## MGFD10 Investments
+### Winter 2023
+
+Yoshio Nozawa and Marcus Leung
+
+Due by 23:59PM, February 1, 2023
+
+Answer the following questions, and summarize your answer to each question in Word or PDF documents. You must submit both the write-up and the spreadsheet that gave you the answer. If you prefer to use a computer language other than Excel, you are welcome to do so. In that case, you must submit the writeup and the code that generates your solution.
+
+---
+
+**1. In this problem, we are going to predict the stock market in the U.K.** I chose the U.K. sample because the data is available over a long sample period (since 1871). Get the data posted in Quercus (ps2_data.xlsx). The data set includes the following variables:
+
+*   **Return**: An annual return (in decimal form) on the U.K. stock index. For example, an entry in 1871/12/31 is the return you earn by buying it on 1870/12/31 and selling it on 1871/12/31.
+*   **DP**: The dividend-price ratio observed at the end of the year. For example, an entry in 1871/12/31 is the DP ratio observed on that day.
+*   **DG**: The annual dividend growth rate. For example, an entry in 1872/12/31 is the growth from 1871/12/31 to 1872/12/31.
+*   **RF**: One-year risk-free rate in the decimal form.
+
+**(a) Before we begin, let's do some warm-up exercises.** Before doing an analysis, it is important to check the summary statistics and see if they make sense.
+
+i. Each year, calculate an excess stock return by taking the difference between the U.K. stock index return and the U.K. risk-free rate. (You do not have to report your answer to this question in the write-up).
+ii. Calculate the average and standard deviation of returns and excess returns on the stock index and report them.
+iii. Calculate the Sharpe ratio of the stock index and report it.
+
+**(b) Now, we prepare the data set for the long-run forecast.** To this end, calculate the 2-, 3-, 4-, and 5-year returns. For example, for a 2-year return in 1872/12/31, you calculate the product as (1 + R1871) × (1+R1872) - 1. Do this for all years up to 2020.
+
+**(c) Before we run regressions, let's guess whether 1-year or 5-year returns are more predictable.** To this end, make two time-series plots:
+
+i. 1-year return in year y + 1 and 3 times the dividend-price ratio in year y
+ii. 5-year return in year y + 5 and 16 times the dividend-price ratio in year y
+
+*hint: Time-series plot means you put calendar time on the x-axis and (both) returns and d-p ratios on the y-axis. Here, the timing is very important. You plot (for example) a 5-year return in 1877 together with the DP ratio in 1872.*
+
+**(d) After confirming that your data look sensible, let's run regressions.** Estimate the slope coefficient *b* and R-squared of regression,
+
+$R_{t \to t+j} = a + b D/P_t + \epsilon_{t \to t+j}$
+
+for $j = 1,..., 5$. (So, I am asking you to report 10 numbers, 5 *b*'s for each j, and 5 R-squared.)
+
+*hint: I use linest function in Excel to do this. Some hints on how to use this function are provided at the end of this problem set.*
+
+**(e) Discuss your findings briefly.** How do *b*'s and R-squared vary with different *j*?
+
+**(f) Calculate the t-statistic of estimated *b* for j = 1.** Is the estimated slope statistically significant?
+
+*Note: You may be wondering why I did not ask you to calculate t-statistics for 2- to 5-year forecasting regressions. This is because of the overlaps in the left-hand side variables. For 2-year returns, the first observation is a return in 1872 and 1871, while the second observation is a return in 1873 and 1872. Because of the overlap (in this case a return in 1872), the residual of the regression is serially correlated, violating the assumption for the OLS standard errors. There is a way to adjust for it. But with Excel, this is too complicated and thus I do not ask you to do it now.*
+
+**(g) We documented time-varying expected returns in the previous question.** How about time-varying risk premiums? To check this, estimate slope coefficient *b* and the R-squared of regression,
+
+$R_{t \to t+j} - R^f_{t \to t+j} = a + b D/P_t + \epsilon_{t \to t+j}$
+
+for $j = 1$. Is the result very different from what you have in (d)?
+
+**(h) In class, we learned that the dividend-price ratio must either predict returns or dividend growth.** To complete the story, estimate slope coefficient *b*, the associated t-statistic, and the R-squared of regression
+
+$DGrowth_{t \to t+j} = a + b D/P_t + \epsilon_{t \to t+j}$
+
+for $j = 1$. Did you get *b* positive or negative? Do you think that it has a "right" sign?
+
+---
+
+**2. In this question, we evaluate the out-of-sample R-squared of the return forecasting regression.**
+
+**(a) First, take the first 30 years of the sample and estimate slope *b* of regression**
+
+$R_{t+1} = a_{1900} + b_{1900} D/P_t + \epsilon_{t+1}$
+
+So, we use returns from 1872 to 1900 and the dividend-price ratio from 1871 to 1899 to run this regression. Form a forecast for a return in 1901 by $a_{1900} + b_{1900} \times D/P_{1900}$. Calculate the forecast error by $u_{1901} = R_{1901} - (a_{1900} + b_{1900} \times D/P_{1900})$. (You do not have to report the answer in the write-up.)
+
+**(b) Repeat the above step for all years from 1901 to 2020 and get the series of *u*'s by expanding the estimation window.** (You do not have to report the answer in the write-up.)
+
+*hint: For this exercise, I find Excel's intercept and slope functions more useful (because we do not have to report t-stats or R-squared).*
+
+**(c) For each year from $\tau = 1901...2020$, calculate the mean squared error by**
+
+$MSE_{\tau} = \frac{1}{\tau} \sum_{t=1}^{\tau} u_t^2$
+
+(You do not have to report the answer in the write-up.)
+
+**(d) Repeat steps (a) to (c) using the näive forecast.** That is, your forecast for a return in $t+1$ is the simple average from the past, $\frac{1}{t} \sum_{j=1}^{t} R_j$. (You do not have to report the answer in the write-up.)
+
+**(e) Plot MSEs from 1901 to 2020 using 1) regression model, and 2) näive forecast.** Which approach generates lower MSEs? When does the regression model perform much better than the näive forecast?
+
+**(f) Plot the out-of-sample R-squared from 1901 to 2020.** In case you forgot, the OOSR-squared is defined as
+
+$OOSR^2 = 1 - \frac{MSE_{Model}}{MSE_{Naive}}$
+
+At the end of the sample (i.e., 2020), is the $OOSR^2$ positive or negative? Conclude your analysis by stating whether the regression using the dividend-price ratio is useful for real-time U.K. investors to time the market or not. (The conclusion may differ given that we are in Canada and subject to the foreign exchange rate risk. But we will omit that risk in this exercise.)

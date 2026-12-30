@@ -1,0 +1,165 @@
+# **Assignment 3 Question 3**
+
+## **Decode2.c**
+```c
+#include <stdio.h>
+long decode2(long, long, long); //prototype of decode2
+int main()
+{
+long x,y,z,n;
+printf("\nEnter the value of x: "); //Asking for value of x
+scanf("%ld", &x); //Inputting x
+printf("\nEnter the value of y: "); //Asking for value of y
+scanf("%ld",&y); //Inputting y
+printf("\nEnter the value of z: "); //Asking for value of z
+scanf("%ld",&z); //Inputting z
+n = decode2(x,y,z);
+printf("\nResult of decode2(%ld,%d,%ld) %ld\n",x,y,z,n); //printing the
+result of decode2
+return 0;
+}
+
+long decode2(long x, long y,long z)
+{
+//x -> %rdi, y -> %rsi and z -> %rdx
+long temp;
+y = y - z; //subq %rdx, %rsi, Substracting y-z
+x = x*y; //imulq %rsi, %rdi
+temp = y; //movq %rsi, %rax
+temp = temp<<63; //salq $63, %rax
+temp = temp>>63; //sarq %63, %rax
+temp = temp^x; //xorq %rdi, %rax
+return temp;
+}
+```
+
+## **Decode2.s**
+```assembly
+.file "decode2.c"
+.text
+.globl decode2
+.type decode2, @function
+decode2:
+.LFB1:
+.cfi_startproc
+endbr64
+subq %rdx, %rsi
+imulq %rsi, %rdi
+salq $63, %rsi
+sarq $63, %rsi
+movq %rdi, %rax
+xorq %rsi, %rax
+ret
+.cfi_endproc
+.LFE1:
+.size decode2, .-decode2
+.section .rodata.str1.1,"aMS",@progbits,1
+.LC0:
+.string "\nEnter the value of x: "
+.LC1:
+.string"%ld"
+.LC2:
+.string "\nEnter the value of y: "
+.LC3:
+.string "\nEnter the value of z: "
+.section .rodata.str1.8,"aMS",@progbits,1
+.align 8
+.LC4:
+.string "\nResult of decode2(%ld,%ld,%ld) %ld\n"
+.text
+.globl main
+.type main, @function
+main:
+.LFB0:
+.cfi_startproc
+endbr64
+pushq %r13
+.cfi_def_cfa_offset 16
+.cfi_offset 13, -16
+pushq %r12
+.cfi_def_cfa_offset 24
+.cfi_offset 12, -24
+pushq %rbp
+.cfi_def_cfa_offset 32
+.cfi_offset 6, -32
+pushq %rbx
+.cfi_def_cfa_offset 40
+.cfi_offset 3, -40
+subq $40, %rsp
+.cfi_def_cfa_offset 80
+movl $40, %ebx
+movq %fs:(%rbx), %rax
+movq %rax, 24(%rsp)
+xorl %eax, %eax
+leaq .LC0(%rip), %rdi
+call printf@PLT
+movq %rsp, %rsi
+leaq .LC1(%rip), %rdi
+movl $0, %eax
+call __isoc99_scanf@PLT
+leaq .LC2(%rip), %rdi
+movl $0, %eax
+call printf@PLT
+leaq 8(%rsp), %rsi
+leaq .LC1(%rip), %rdi
+movl $0, %eax
+call __isoc99_scanf@PLT
+leaq .LC3(%rip), %rdi
+movl $0, %eax
+call printf@PLT
+leaq 16(%rsp), %rsi
+leaq.LC1(%rip), %rdi
+movl $0, %eax
+call _isoc99_scanf@PLT
+movq 16(%rsp), %r13
+movq 8(%rsp), %r12
+movq (%rsp), %rbp
+movq %r13, %rdx
+movq %r12, %rsi
+movq %rbp, %rdi
+call decode2
+movq %rax, %r8
+movq %r13, %rcx
+movq %r12, %rdx
+movq %rbp, %rsi
+leaq .LC4(%rip), %rdi
+movl $0, %eax
+call printf@PLT
+movq 24(%rsp), %rax
+xorq %fs:(%rbx), %rax
+jne .L5
+movl $0, %eax
+addq $40, %rsp
+.cfi_remember_state
+.cfi_def_cfa_offset 40
+popq %rbx
+.cfi_def_cfa_offset 32
+popq %rbp
+.cfi_def_cfa_offset 24
+popq %r12
+.cfi_def_cfa_offset 16
+popq %r13
+.cfi_def_cfa_offset 8
+ret
+.L5:
+.cfi_restore_state
+call _stack_chk_fail@PLT
+.cfi_endproc
+.LFE0:
+.size main, .-main
+.ident "GCC: (Ubuntu 9.4.0-1ubuntu1~20.04.1) 9.4.0"
+.section .note.GNU-stack,'''',@progbits
+.section .note.gnu.property,"a"
+.long 1f - Of
+.long 4f - 1f
+.long 5
+.string "GNU"
+.align 8
+.long 0xc0000002
+.long 3f - 2f
+2:
+.long 0x3
+3:
+.align 8
+4:
+```

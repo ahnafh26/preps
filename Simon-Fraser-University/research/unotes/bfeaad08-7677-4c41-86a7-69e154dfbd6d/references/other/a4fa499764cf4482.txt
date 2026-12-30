@@ -1,0 +1,274 @@
+# **Math 232 - Computing Assignment 1**
+
+## **1. Part 1 - Solutions of systems of linear equations**
+
+*   By considering random matrices of appropriate sizes, find "emperical evidence" that substantiate the following statements. (In this part, m and n are both integers and both are greater than 6, so 7 or larger).
+    *   (a) A system of n linear equations in n unknowns typically has a unique solution.
+    *   (b) A system of m linear equations in n unknowns, where m > n, typically has no solution.
+    *   (c) A system of m linear equations in n unknowns, where m < n, typically has many solutions.
+*   Give examples of exceptions for each case (but for this part, you can use integers m and n that need only be larger than 2, so 3 or larger).
+
+### **Solution**
+
+We create 'random' coefficient matrices using the command rand(m,n) which generates an m×n matrix whose entries are uniformly distributed random numbers over the interval [0, 1].
+(I multiplied these matrices by 10 to obtain matrices with random entries chosen over the interval [0,10]; all entries will be positive, which is not exactly what we would like, so one could enter some negative signs 'randomly' too (but I didn't do this)).
+
+Then row reducing these matrices using the rref(A) command demonstrated that square (random) matrices had n leading 1s, while the non-square random matrices had as many leading 1s as rows or columns, which ever was less (that is, the maximal number of leading 1s in such sized matrices). Since these matrices represent the coefficient matrices of a system of linear equations, we conclude that "most" square systems of equations will have a unique solution, "most" matrices of size m > n will have no solution (because there will be zero rows at the bottom of the row reduced matrix, and hence there will be right hand sides that lead to inconsistent systems), and "most" matrices of size m < n will have many solutions (since there will be free variables).
+
+1
+
+```
+RI
+-------
+9.1719  0.5395  0.1190  6.0198  2.2898  4.4268  0.8444
+2.8504  5.3080  3.3712  2.6297  9.1334  1.0665  3.9978
+7.5720  7.7917  1.6218  6.5408  1.5238  9.8190  2.5987
+7.5373  9.3401  7.9428  6.8921  9.9613  0.0463  8.0007
+3.0045  1.2991  3.1122  7.4815  5.3034  7.7491  4.3141
+5.6702  5.6802  5.2053  4.5054  9.9613  8.1730  9.1065
+0.7585  4.6939  1.6565  0.8382  0.7818  8.6869  1.8185
+
+>> rref (R1)
+ans =
+
+   1   0   0   0   0   0   0
+   0   1   0   0   0   0   0
+   0   0   1   0   0   0   0
+   0   0   0   1   0   0   0
+   0   0   0   0   1   0   0
+   0   0   0   0   0   1   0
+```
+
+`>> R1=10*rand(10,7)`
+`R1`
+```
+    5.3203    1.3049    1.0462    7.1122    0.2922    2.3159    7.5610
+    3.9073    8.4431    9.0489    2.2175    9.2889    4.8890    0.9871
+    7.3896    9.1078    3.7587    1.1742    7.5033    6.5408    2.6414
+    1.7594    3.2645    8.4987    7.7084    4.6291    5.7794    4.4536
+    5.5016    1.7671    3.1112    4.1878    5.7853    3.9507    6.7973
+    6.0142    1.2754    2.5650    4.5447    2.2720    3.6744    1.9235
+    3.0704    4.2670    8.7075    3.7875    4.5983    8.0108    5.2129
+    2.0774    3.1110    5.0990    0.9552    9.6309    0.3774    1.0576
+    3.0125    5.2330    2.6221    2.6248    5.4462    8.5217    6.5570
+    4.7032    4.3621    8.9384    3.0101    3.2114    3.1228    4.9417
+
+>> rrof (R1)
+ans =
+
+   1   0   0   0   0   0   0
+   0   1   0   0   0   0   0
+   0   0   1   0   0   0   0
+   0   0   0   1   0   0   0
+   0   0   0   0   1   0   0
+   0   0   0   0   0   1   0
+```
+
+2
+
+```
+2.1215    0.2272    2.5000    4.3060    4.9210    0.9294    4.1248
+1.1121    3.1673    6.2442    1.2499    0.4232    0.3420    5.2320
+0.1458    8.8777    2.1801    7.6885    1.5475    5.3406    4.9501
+3.5003    3.3036    3.9118    7.4641    1.6795    0.2005    1.4761
+7.3634    4.2431    7.6011    6.4030    8.6168    4.0605    1.1710
+3.9071    2.7027    3.9679    3.2757    5.7087    7.1801    2.3629
+6.3342    1.9700    8.3851    6.7226    5.1442    8.2558    6.7865
+
+2.1000    0         0         0         0         -7.1373   -9.3900
+1.0000    0         0         -5.3790   -9.0000
+0         1.0000    0         1.3030    1.1100    -5.6436   0.7150
+0         0         1.0000    1.0000    0.1874    0.1874    0.1079
+0         0         0         0.8180    6.8434    0.9270
+0         0         0         0         -3.1127   -5.5800
+0         0         0         0         1.0000    7.3494    0.9300
+```
+
+### **Exceptions**
+
+**Augmented matrix of an n × n system:**
+
+```
+[ 1  2  0 -1 ]
+[ 0  0  0  0 ]  ; many solutions
+[ 0  0  1  3 ]
+
+[ 1  0  0 -1 ]
+[ 0  1  0  0 ]  ; no solutions
+[ 0  0  0  3 ]
+```
+In both cases there are less than n leading 1s.
+
+**Augmented matrix of m × n system, m > n :**
+
+```
+[ 1  0  0 -1 ]
+[ 0  1  0  0 ]  ; unique solution
+[ 0  0  1  2 ]
+[ 0  0  0  0 ]
+
+[ 1  2  0 -1 ]
+[ 0  0  0  0 ]  ; many solutions
+[ 0  0  1  2 ]
+[ 0  0  0  0 ]
+```
+
+**Augmented matrix of m × n system, m < n:**
+
+```
+[ 1  0  0  4  1 ]
+[ 0  1  0  3 -1 ]  ; no solutions
+[ 0  0  0  0  0 ]
+```
+
+Cannot have a unique solution for this size.
+
+## **2. Part 2 - Linear independence, Intersection of subspaces**
+
+*   Consider the set of vectors in R⁵:
+    $B_1 = \{w_1, w_2, w_3, w_4, w_5, w_6\}$
+    where
+    $w_1 = \begin{bmatrix} -1 \\ 1 \\ 4 \\ 1 \end{bmatrix}$, $w_2 = \begin{bmatrix} -1 \\ 2 \\ 1 \\ 0 \end{bmatrix}$, $w_3 = \begin{bmatrix} 3 \\ 1 \\ 1 \\ -1 \end{bmatrix}$, $w_4 = \begin{bmatrix} 2 \\ -1 \\ -1 \\ 3 \end{bmatrix}$, $w_5 = \begin{bmatrix} 5 \\ 0 \\ -1 \\ 11 \end{bmatrix}$, $w_6 = \begin{bmatrix} 1 \\ 1 \\ 2 \\ 1 \end{bmatrix}$
+
+    Show $B_1$ is a linearly dependent set. Then, demonstrate the conclusion of Theorem 1.2.2: Find a maximal linearly independent set $B_1'$ of vectors from $B_1$, and show that the vectors from $B_1$ that are NOT in $B_1'$ set are contained in the span of $B_1'$ (and hence, that span $B_1$ = span $B_1'$).
+    What is the dimension of span $B_1$?
+
+### **Solution**
+
+Let $B_1$ be the matrix whose columns are the vectors $w_1, w_2, w_3, w_4, w_5, w_6$ (in that order), and $B_2$ be the matrix whose columns are $w_6, w_4, w_2, w_2, w_5, w_3$ (in that order). Then the RREF forms of these matrices are;
+
+$RREFB_1 =$
+```
+[ 1  0  0  0  2  1 ]
+[ 0  1  0  0  0 -1 ]
+[ 0  0  1  0  3  1 ]
+[ 0  0  0  1 -1 -1 ]
+[ 0  0  0  0  0  0 ]
+```
+
+$RREFB_2 =$
+```
+[ 1  0  0  0  2  1 ]
+[ 0  1  0  0  0 -1 ]
+[ 0  0  1  0  3  1 ]
+[ 0  0  0  1 -1 -1 ]
+[ 0  0  0  0  0  0 ]
+```
+
+What these RREF forms tell us is that the first 4 vectors in the list form a linearly independent set (a maximal linearly independent set, actually), and the remaining 2 vectors are certain linear combinations of these linearly independent ones. And referring to the RREF forms above we see (considering RREF $B_1$; here the maximal linearly independent set is {$w_1, w_2, w_3, w_4$}) that
+$w_5 = 2w_1 + 3w_3$
+$w_6 = w_1 - w_2 + w_3 - w_4$
+
+and (considering RREF $B_2$; here the maximal linearly independent set is {$w_6, w_4, w_2, w_1$})
+that
+$w_5 = 2w_6 + 3w_2$
+$w_3 = -w_6 + w_4 - w_2 - w_1$
+
+We see then, that although the number of vectors in a maximal linearly independent set is the same no matter how we order the vectors, there could be many different such maximal sets for a given set of vectors.
+
+Both these RREF forms indicate that the dimension of the span of $B_1$ is 4.
+
+*   Consider the set
+    $B_2 = \{z_1, z_2, z_3, z_4, z_5\}$
+    where
+    $z_1 = \begin{bmatrix} 5 \\ 1 \\ 7 \\ 1 \\ 1 \end{bmatrix}$, $z_2 = \begin{bmatrix} 2 \\ 2 \\ 0 \\ 2 \\ 1 \end{bmatrix}$, $z_3 = \begin{bmatrix} 1 \\ -4 \\ 1 \\ 11 \\ 0 \end{bmatrix}$, $z_4 = \begin{bmatrix} 2 \\ 1 \\ 1 \\ 3 \\ -1 \end{bmatrix}$, $z_5 = \begin{bmatrix} 0 \\ 2 \\ -1 \\ -1 \\ 1 \end{bmatrix}$
+
+*   Find all the vectors in the intersection span $B_1 \cap$ span $B_2$. Show that this is a subspace.
+
+### **Solution**
+
+Let $W_1 = \text{span } B_1$, $W_2 = \text{span } B_2$.
+We look for vectors that are in both subspaces. Suppose $w$ is such a vector. Then since $w \in W_1$, $w = a_1w_1 + a_2w_2 + a_3w_3 + a_4w_4 + a_5w_5 + a_6w_6$. And since $w \in W_2$, $w = b_1z_1 + b_2z_2 + b_3z_3 + b_4z_4 + b_5z_5$. Thus,
+$a_1w_1 + a_2w_2 + a_3w_3 + a_4w_4 + a_5w_5 + a_6w_6 = b_1z_1 + b_2z_2 + b_3z_3 + b_4z_4 + b_5z_5$, i.e.,
+$a_1w_1 + a_2w_2 + a_3w_3 + a_4w_4 + a_5w_5 + a_6w_6 - b_1z_1 - b_2z_2 - b_3z_3 - b_4z_4 - b_5z_5 = 0$
+(I'm being inefficient here since we only need to use the vectors in $B_1$ and $B_2$ that are in a maximal linearly independent set. If I use all the vectors, like here, this will just add multiple solutions but not any different vectors.)
+
+Writing out this vector equation in components gives us a homogeneous system of equations in the 11 unknowns $a_1,..., a_6, b_1, ..., b_5$;
+```
+[ B1 – B2 ] =
+[ -1 -1  3  2  5  1 -5 -2 -1 -2  0 ]
+[  1  2 -1  0  1 -1 -1 -1  0 -1  2 -2 ]
+[  4  1  2  3 11  2 -7  0 -1 -4 -3 ]
+[  1  1  0 -1  3  1 -1 -1  0 -1  1 ]
+```
+
+6
+
+At this point we can state that span $B_1 \cap$ span $B_2$ is a subspace since it is the solution set of a homogeneous system.
+Row reducing the system $[B_1 - B_2]$ leads to the matrix
+```
+[ 1  0  0  0  2  1  0  0.7778  0.4444 -1.333  0.2222 ]
+[ 0  1  0  0  0 -1  0  0.5556 -1.6111  4.8333 -0.5556 ]
+[ 0  0  1  0  3  1  0  1.3333 -0.9167  2.75      1.1667 ]
+[ 0  0  0  1 -1 -1  0  1      -0.75     2.25     -1.5   ]
+[ 0  0  0  0  0  0  1  1.3333 -0.4167  2.25      0.1667 ]
+```
+
+The solution set;
+$a_1 = -2t_1 - t_2 - 0.7778t_3 + 0.444t_4 + 1.333t_5 - 0.2222t_6$
+$a_2 = t_2 - 0.5556t_3 + 1.16111t_4 - 4.8333t_5 + 0.5556t_6$
+$a_3 = -3t_1 - t_2 - 1.3333t_3 + 0.9167t_4 - 2.75t_5 - 1.1667t_6$
+$a_4 = t_1 + t_2 - t_3 + 0.75t_4 - 2.25t_5 + 1.5t_6$
+$a_5 = t_1$
+$a_6 = t_2$
+$b_1 = -1.3333t_3 + 0.4167t_4 - 2.25t_5 - 0.1667t_6$
+$b_2 = t_3$
+$b_3 = t_4$
+$b_4 = t_5$
+$b_5 = t_6$
+
+We can re-do this problems using the maximal linearly independent set from $B_1$ and $B_2$.
+We've seen above that such a maximal set for $B_1$ would be $\{w_1, w_2, w_3, w_4\}$.
+To find a maximal linearly independent set from $B_2$ we row reduce the matrix $B_1$ and obtain
+```
+[ 1  0  0  1  0 ]
+[ 0  1  0  0 -3 ]
+[ 0  0  1 -3  0 ]
+[ 0  0  0  0  1 ]
+[ 0  0  0  0  0 ]
+```
+and so a maximal linearly independent set would be $\{z_1, z_2, z_3, z_5\}$. Thus, we solve the system
+$a_1w_1 + a_2w_2 + a_3w_3 + a_4w_4 = b_1z_1 - b_2z_2 - b_3z_3 - b_5z_5 = 0$
+The coefficient matrix of this system is
+```
+[ -1 -1  3  2 -5 -2 -1 ]
+[  1  2 -1 -1  1 -2  1 ]
+[  2  2 -1  0 -1 -1 -2 ]
+[  4  1  2  3 -7  0 -1 ]
+[  1  1  0 -1 -1 -1  0 ]
+```
+whose RREF form is
+```
+[ 1  0  0  0  0  0.7778  0.4444  0.2222 ]
+[ 0  1  0  0  0  0.5556 -1.6111 -0.5556 ]
+[ 0  0  1  0  0  1.3333  0.9167  1.1667 ]
+[ 0  0  0  1  0  1      -0.75    -1.5   ]
+[ 0  0  0  0  1  1.3333 -0.4167  0.1667 ]
+```
+
+7
+
+This last matrix has 3 free variables, so the solution set is 3 dimensional; the subspace span $B_1 \cap$ span $B_2$ is a 3 dimensional subspace of $R^5$. Note that each subspace span $B_1$ and span $B_2$ is a 4 dimensional subspace of $R^5$.
+
+The solution set;
+$a_1 = -0.7778t_1 - 0.444t_2 - 0.2222t_3 = a_{11}t_1 + a_{12}t_2 + a_{13}t_3$
+$a_2 = -0.5556t_1 + 1.16111t_2 + 0.5556t_3 = a_{21}t_1 + a_{22}t_2 + a_{23}t_3$
+$a_3 = 1.3333t_1 - 0.9167t_2 - 1.1667t_3 = a_{31}t_1 + a_{32}t_2 + a_{33}t_3$
+$a_4 = -t_1 + 0.75t_2 + 1.5t_3 = a_{41}t_1 + a_{42}t_2 + a_{43}t_3$
+$b_1 = -1.3333t_1 + 0.4167t_2 - 0.1667t_3 = \beta t_1 + \beta t_2 + \beta t_3$
+$b_2 = t_1$
+$b_3 = t_2$
+$b_5 = t_3$
+
+We see here the vectors that are in span $B_1 \cap$ span $B_2$:
+$(a_{11}t_1 + a_{12}t_2 + a_{13}t_3)w_1 + (a_{21}t_1 + a_{22}t_2 + a_{23}t_3)w_2 + (a_{31}t_1 + a_{32}t_2 + a_{33}t_3)w_3 + (a_{41}t_1 + a_{42}t_2 + a_{43}t_3)w_4$
+$= t_1(a_{11}w_1 + a_{21}w_2 + a_{31}w_3 + a_{41}w_4) + t_2(a_{12}w_1 + a_{22}w_2 + a_{32}w_3 + a_{42}w_4) + t_3(a_{13}w_1 + a_{23}w_2 + a_{33}w_3 + a_{43}w_4)$
+$= t_1q_1 + t_2q_2 + t_3q_3$
+and
+$ \beta t_1 + \beta t_2 + \beta t_3) z_1 + t_1z_2 + t_2z_3 + t_3z_5$
+$= t_1(\beta z_1 + z_2) + t_2(\beta z_2 + z_3) + t_3(\beta z_3 + z_5)$
+$= t_1r_1 + t_2r_2 + t_3r_3$
+
+so
+
+span $B_1 \cap$ span $B_2$ = span {$q_1, q_2, q_3$} = span {$r_1, r_2, r_3$}

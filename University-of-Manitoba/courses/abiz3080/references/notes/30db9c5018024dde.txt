@@ -1,0 +1,204 @@
+# Lecture 11
+## Heteroskedasticity
+ABIZ 3080
+Introduction to Econometrics
+Dr. J.G. Carlberg
+
+# Topics Covered in this Lecture
+- nature of heteroskedasticity: what is it, exactly?
+- consequences of heteroskedasticity for least-squares estimation
+- detecting heteroskedasticity
+- correcting heteroskedasticity
+
+# The Nature of Heteroskedasticity
+◆ recall our HI/FE model
+- do you think it would be better at predicting FE for households with high or low incomes?
+    • likely low income households: expenditures more constrained by income
+    • also likely to spend a relatively constant proportion of their income on food
+    • by contrast, high-income families are likely to have more variation in their spending on food
+
+◆ a key assumption of our SR and MR models was var(e) = σ²
+- in other words, the variance of our error terms is assumed to be constant
+- but if we plot our HI/FE data and fitted line:
+[Chart: Scatter plot of FE vs HI with a linear regression line. The regression equation is labeled as y = 40.768 + 0.1283 x. The x-axis is labeled 'xt' and ranges from 0 to 1200. The y-axis is labeled and ranges from 0 to 300.]
+
+◆ clearly as HI increases, our model is getting worse at predicting FE
+- the êᵢ are becoming larger in magnitude as HI grows larger
+
+◆ this is consistent with our expectation that the relationship between HI and FE grows weaker as HI increases
+
+◆ note there is an increasing dispersion of Y-E(Y) (and hence e) as X increases
+- so we know var(y) and var(e) are increasing as X increases
+    • according to our LS assumption var(y) = var(e)
+
+◆ this is heteroskedasticity: non-constant variance of the error terms
+- var(e) is not constant as our LS model assumes; rather it changes as X changes
+
+so in the HI/FE model we have
+var(eₜ) = σ² = E(eₜ - E(eₜ))² by definition
+    = E(eₜ² - 2eₜE(eₜ) + E(eₜ)²)
+    = E(eₜ²)
+- this proof works this way because remember our assumption that E(eₜ) = 0. So the middle term and end term drop out of the equation!
+
+◆ obviously the magnitude of eₜ is larger when the values of y are more dispersed
+- i.e. when X is larger, as our figure shows
+
+# Proportional Heteroskedasticity
+◆ this is the type of heteroskedasticity we have when var(eₜ) = var(yₜ) increases as X increases
+- the variance structure of the errors with proportional heteroskedasticity is:
+    • var(eₜ) = σₜ² = σ²xₜ
+
+◆ we do not have a constant error variance
+- rather, var(eₜ) becomes larger as X becomes larger
+- this is just one of the many forms of heteroskedasticity
+    • it is one of the most common forms, but far from the only one
+
+◆ heteroskedasticity is most often encountered in cross-sectional data
+- i.e. data collected at a point in time
+- data collected over a number of time periods is called time-series data
+    • heteroskedasticity not often a concern in time series
+
+◆ heteroskedasticity has serious consequences for our LS estimators
+- no longer minimum variance (best)
+    • but still unbiased
+- as a result we can get incorrect standard errors
+    • gives us wrong t-stats and confidence intervals
+
+recall from earlier chapters we said
+b₂ = β₂ + ∑wₜeₜ where wₜ =
+(xₜ - x̄)²
+∑(xᵢ - x̄)²
+
+◆ so our estimator variance is
+var(b₂) = var(β₂) + var(∑wₜeₜ)
+    = var(∑wₜeₜ)
+    = ∑wₜ² var(eₜ) + ∑ᵢ≠ⱼ wᵢwⱼ cov(eᵢ, eⱼ)
+    = ∑wₜ² σₜ²
+    = ∑[(xₜ - x̄)²] σₜ²
+      [∑(xᵢ - x̄)²]²
+
+◆ but we said the expression should be:
+var(b₂) =
+σ²
+∑(xᵢ - x̄)²
+
+◆ really need to look at the proof that the LS estimators are "best" to get this clearly
+
+◆ so in the presence of heteroskedasticity, our variance expression is incorrect!
+
+◆ in a model with heteroskedasticity, we have the following error structure
+E(eₜ) = 0
+var(eₜ) = σₜ² (heteroskedasticity)
+cov(eᵢ, eⱼ) = 0 (no autocorrelation)
+
+# Correcting Heteroskedasticity
+◆ heteroskedasticity is one of the things you always have to be concerned about
+- its consequences are serious so when we find it, we have to address it
+
+◆ there are different ways to do this, but we will talk about just three of them
+1. take logs to make our numbers smaller
+2. White’s estimator
+3. Generalized Least Squares (GLS)
+
+# White’s Estimator
+◆ yields improved standard errors in models with heteroskedasticity
+
+◆ use êₜ² instead of σₜ² to calculate estimator variances
+
+- so now our estimator variance is calculated as:
+var(b₂) = ∑[(xₜ - x̄)²] êₜ²
+      [∑(xᵢ - x̄)²]²
+
+- which results in improved standard errors
+    • now have wider CIs and smaller t-ratios
+
+- White’s should be used only with large samples
+
+# Generalized Least Squares (GLS)
+◆ used to transform a model with heterosked. into one with homoskedastic residuals
+- then our estimators will once again be BLUE
+
+◆ suppose we have discovered proportional heteroskedasticity in our SR model
+yₜ = β₁ + β₂xₜ + eₜ with var(eₜ) = σₜ² = σ²xₜ
+
+◆ to get rid of this specific form of hetero. we need to employ a specific correction
+- in this case, if we divide everything in our model by √xₜ, we obtain
+
+yₜ   = β₁ (1   ) + β₂  xₜ   + eₜ
+-----   (-----)   -----   -----
+√xₜ     √xₜ     √xₜ     √xₜ
+
+- now if we define our variables as follows:
+ỹₜ = yₜ / √xₜ     x̃₁ₜ = 1 / √xₜ     x̃₂ₜ = xₜ / √xₜ     ẽₜ = eₜ / √xₜ
+
+- then our model can be rewritten as:
+ỹₜ = β₁x̃₁ₜ + β₂x̃₂ₜ + ẽₜ
+
+◆ now our residuals are homoskedastic
+var(ẽₜ) = var(eₜ / √xₜ) = (1 / xₜ) * var(eₜ) = (1 / xₜ) * σ²xₜ = σ²
+
+◆ because, as usual, we square the term when we take it outside the variance operator
+
+◆ now our errors have the following structure:
+E(ẽₜ) = 0
+cov(ẽᵢ, ẽⱼ) = 0 ∀i ≠ j
+
+◆ and our GLS estimators are now BLUE
+
+◆ remember, this specific correction only works for proportional heteroskedasticity
+- need to tailor our correction to whatever type of heteroskedasticity we encounter
+
+◆ essentially GLS is a reweighting procedure
+- in this example, the squared errors are weighted by the reciprocal of xₜ
+    • this means the errors associated with large values of X are weighted more lightly
+    • works for us; we said larger values of X contain less information about Y in our HI-FE model
+
+# Detecting Heteroskedasticity
+◆ couple of ways to detect heteroskedasticity:
+1. visual detection: often we can just look at a plot of our residuals and see we have het.
+    • need to look at the residuals rather than the data when we have multiple independent variables
+
+2. Goldfeld-Quandt (GQ) test: formal test for heteroskedasticity
+    • partitions our data into two subsets: one with high error variance, one with low error variance
+    • then test whether the error variances are equal
+        - if they aren't; this indicates heteroskedasticity is present
+
+# Goldfeld-Quandt (GQ) Test
+◆ basically four steps to the test
+1. divide sample into 2 groups of approx. equal size
+    • one with potentially high error variances, one with potentially low error variances
+
+2. run separate regressions on the two sets of observations
+    • now need to calculate the estimated error variances for the two sets: σ²<0xE1><0xB5><0xAA> and σ²<0xE1><0xB5><0xAB>
+
+3. compute the GQ statistic
+GQ = σ²<0xE1><0xB5><0xAA> / σ²<0xE1><0xB5><0xAB> ~ F(T<0xE1><0xB5><0xAA>-K, T<0xE1><0xB5><0xAB>-K)
+- where T<0xE1><0xB5><0xAA> is the # of observations in the high-variance group; T<0xE1><0xB5><0xAB> is the low-variance group
+
+4. test H₀: σ² = σ² vs. H<0xE2><0x82><0x91>:σₜ² = σ²xₜ
+- if GQ > F<0xE1><0xB5><0x9C>, reject the null and conclude there is heteroskedasticity in the model
+    • then you need to apply the appropriate correction using GLS or another procedure
+
+◆ note: our alternative hypothesis depends upon the form of heteroskedasticity we think exists
+- IOW for proportional heteroskedasticity we had
+H<0xE2><0x82><0x91>: σₜ² = σ²xₜ
+
+◆ if we do not have an expectation about the form of heteroskedasticity, our H<0xE2><0x82><0x91> becomes:
+H<0xE2><0x82><0x91>: σ₁² ≠ σ₂²
+and we merely divide the data set in half then proceed as usual
+    • don't have to classify the observations into "high" and "low" variance categories
+
+◆ in this case we still use our GQ stat
+GQ = σ²<0xE1><0xB5><0xAA> / σ²<0xE1><0xB5><0xAB> where whichever subset of data has the highest error variance goes on top
+
+- now we must regard our GQ as a two-sided test
+- so we use the dof for α/2 instead of α
+- we again reject the null of homoskedastic residuals if GQ > F<0xE1><0xB5><0x9C>
+    • again need to employ a correction if we detect heteroskedasticity
+
+# Next Lecture
+◆ Chapter 12: Autocorrelation
+- nature of autocorrelation
+- consequences of autocorrelation
+- detecting autocorrelation
+- correcting autocorrelation

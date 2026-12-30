@@ -1,0 +1,63 @@
+# **8.5 Singular Value Decomposition**
+
+Quote. "For the things we lave to learn before we can do them, we learn by doing them" - Aristotle (384-322 BC)
+
+## **Vocabulary.**
+
+*   **Singular values** - square roots of the eigenvalues of $A^T A$.
+*   **SVD** - singular value decomposition
+*   **Singular Value Decomposition** - a decompositon of rectangular matrix into the product of 3 other matrices.
+
+1.  Relating a rectangular matrix $A$ to a symmetric matrix.
+2.  Orthogonally diagonalizing $A^T A$ given a rectangular matrix $A$.
+3.  Considering the decomposition of $A$ into $U\Sigma V^T$.
+
+## **4. Definition of a singular value.**
+
+Let $A \in M_{m \times n}(\mathbb{R})$. The singular values $\sigma_1, ..., \sigma_n$ of $A$ are the square roots of the eigenvalues of $A^T A$ arranged so that $\sigma_1 \geq \sigma_2 \geq ... \geq \sigma_n \geq 0$.
+
+Example: Find the singular values of
+$A = \begin{bmatrix} -2 & 0 \\ 0 & 2 \end{bmatrix}$ and $B = \begin{bmatrix} 1 & 1 & 1 \\ 2 & 2 & 2 \end{bmatrix}$
+
+## **5. Singular Value Decomposition (SVD)**
+
+Consider a matrix $A \in M_{m \times n}(\mathbb{R})$ with rank($A$) = r and non-zero singular values $\sigma_1, ..., \sigma_r$. Let $U$ be an $m \times m$ orthogonal matrix, $V$ be an $n \times n$ orthogonal matrix, and $\Sigma$ be an $m \times n$ rectangular diagonal matrix where the diagonal entries are the singular values of $A$ in descending order.
+
+Then $A = U\Sigma V^T$ and this decomposition is called the SVD of $A$.
+
+The orthonormal columns of $U$ are called the left singular vectors of $A$ and the orthonormal columns of $V$ are called the right singular vectors of $A$.
+
+## **6. Finding values for matrices $U, \Sigma,$ and $V$ given matrix $A \in M_{m \times n}(\mathbb{R})$ with rank $r$.**
+
+*   Find the eigenvalues ($\lambda_i$'s) of $A^T A$ and arrange them from largest to smallest. Keep all future calculations in this order.
+*   Find the corresponding $n$ eigenvectors ($v_i$'s). $V$ is the matrix with columns equal to these $n$ eigenvectors.
+*   Compute the singular values of $A$ - these are the square roots of the eigenvalues of $A^T A$. $\Sigma$ is the rectangular ($m \times n$) diagonal matrix with diagonal entries equal to these singular values.
+*   Let $u_1 = \frac{1}{\sigma_i} Av_i$ and extend the set of $u_i$'s to an orthonormal basis for $\mathbb{R}^m$ (using Fundamental Theorem of Linear Algebra). $U$ is the matrix with columns equal to these $m$ vectors.
+
+Recall a portion of the fundamental theorem of linear algebra states that:
+If $\{\vec{v}_1, ..., \vec{v}_k\}$ is a basis for Col($A$) and $\{\vec{v}_{k+1}, ..., \vec{v}_m\}$ is a basis for Null($A^T$), then $\{\vec{v}_1, ..., \vec{v}_k, \vec{v}_{k+1}, ..., \vec{v}_m\}$ is a basis for $\mathbb{R}^m$.
+
+Example: Find the singular value decomposition of
+$A = \begin{bmatrix} 2 & 2 \\ -1 & 2 \end{bmatrix}$ and $B = \begin{bmatrix} 1 & 3 \\ 2 & 1 \\ 1 & 1 \end{bmatrix}$
+
+And another example: Find the singular value decomposition of
+$C = \begin{bmatrix} 1 & 1 & 1 \\ 1 & -1 & -1 \end{bmatrix}$
+
+## **7. Applications of SVD**
+
+*   pseudo-inverse - see below.
+*   image compression - see website http://timbaumann.info/svd-image-compression-demo/
+*   compensating for numerical error - e.g. effective rank
+*   principal component analysis - reducing the dimensionality of data
+
+## **8. Using the SVD to find a pseudo-inverse.**
+
+Consider a matrix $A \in M_{m \times n}(\mathbb{R})$ with singular value decomposition $A = U\Sigma V^T$, and non-zero singular values $\sigma_1, ..., \sigma_r$.
+
+*   Define $\Sigma^+$ to be the rectangular ($n \times m$) diagonal matrix with diagonal entries equal to the reciprocal of the singular values.
+*   Then the pseudo-inverse is defined to be $A^+ = V\Sigma^+U^T$.
+*   This matrix 'acts' like an inverse in that $AA^+A = A$ and $A^+AA^+ = A^+$.
+*   The pseudo-inverse matrix also solves the normal system in the method of least squares $A^T A \hat{x} = A^T b$. The solution with smallest length is $x = A^+b$.
+
+Example: Find the pseudo-inverse of
+$A = \begin{bmatrix} 2 & 3 & 0 \\ 0 & 0 \end{bmatrix}$ and $B = \begin{bmatrix} 1 & 1 & 1 \\ 1 & -1 & -1 \end{bmatrix}$

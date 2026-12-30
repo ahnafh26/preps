@@ -1,0 +1,710 @@
+# Lecture 9 & 10: Fixed Income Securities
+
+## MGDF10: Investments
+
+**Yoshio Nozawa**
+
+March 16 and 23, 2023
+
+---
+
+## Outline
+
+1.  **Key concepts for bonds**
+    1.1 Types of bonds: issuer, coupons
+    1.2 Yield to maturity
+        1.2.1 Yield curve
+        1.2.2 Conversion between coupon bonds and zero-coupon bonds
+    1.3 Forward rate
+    1.4 Holding period returns
+2.  **Bond investment strategy**
+    2.1 Predicting bond returns
+    2.2 Predicting interest rates
+    2.3 The expectations hypothesis
+    2.4 Risk of bond investment
+        2.4.1 Duration
+        2.4.2 Convexity
+    2.5 Nominal bond and real bond
+
+---
+
+## Fixed Income Securities
+
+This week, we learn bond prices. Unlike stocks, bonds' cash flows are fixed - this is why they are called *fixed-income securities*.
+
+*   Bonds are IOUs offered by borrowers, just like bank loans.
+*   They have (usually) fixed coupon rates and a pre-scheduled maturity date on which the borrower returns the fund to the lender.
+*   Unlike loans, bonds are traded among investors after issuance.
+*   Bonds' market price move just like stock prices move.
+
+Bonds are issued by different types of entities:
+
+*   Federal government
+*   Supranationals (e.g., World Bank, European Investment Banks)
+*   Regional government (called *municipal bonds*)
+*   Government-sponsored entities (e.g., Fannie Mae, KfW)
+*   Private sector firms (called *corporate bonds*)
+
+In this lecture, we focus on bonds issued by governments that have no default risk. (Government of Canada bonds in Canada and Treasury securities in the U.S.)
+
+---
+
+## Bonds' Cash Flow
+
+Bonds are classified into two types: with and without coupons:
+
+*   **Coupon-bearing bonds:** pay periodic coupons just like bank deposits.
+*   **Zero-coupon bonds:** pay no coupons.
+
+Cash flow of a *coupon-bearing bond* with 5% fixed coupons:
+
+[Chart: Cash flow diagram showing periodic coupon payments and a final principal repayment]
+
+Cash flow of a *zero-coupon bond* with face value $1:
+
+[Chart: Cash flow diagram showing a single payment at maturity]
+
+---
+
+## Yield to Maturity on A Coupon-Bearing Bond
+
+Yield to maturity, *y*, is the average rate of return on a bond if an investor buys the bond at price *P(c, n)*, holds it until maturity, and reinvests the coupon at the same rate of returns.
+
+*y* satisfies the present-value formula for the price of an *n*-year bond with coupon *c*:
+
+$$P(c, n) = \frac{c}{(1+y)} + \frac{c}{(1+y)^2} + \dots + \frac{c+1}{(1+y)^n}$$
+
+**Fact:** Higher the yield, the lower the price.
+
+*   Yield to maturity is the internal rate of returns of bond investment
+*   Can be viewed as a transformed price of a bond (just like *option-implied volatility*)
+
+For a zero-coupon bond, the relationship is simpler:
+
+$$P_n = \frac{1}{(1+y)^n}$$
+
+---
+
+## Yield to Maturity and Bond Prices
+
+[Chart: Two plots showing bond price vs. yield. The left plot is for a 5-Year Bond with 5% Coupon, and the right plot is for a 5-Year Bond with Zero Coupon. Both plots show a downward sloping curve.]
+
+**Terminology:** *Par yield* is the yield-to-maturity of a bond whose price is 1.
+
+---
+
+## Yield Curves of the U.S. Treasury Bonds
+
+[Chart: Two yield curves for U.S. Treasury Bonds. The left chart is labeled "Bankruptcy of Lehman Brothers" and shows yield curves for dates in 2007-2009. The right chart is labeled "Covid-19" and shows yield curves for dates in 2019-2021.]
+
+Source: Gurkaynak, Sack, and Wright, "The U.S. Treasury Yield Curve: 1961 to the Present"
+https://www.federalreserve.gov/pubs/feds/2006/200628/200628abs.html
+
+*   Yield curve tends to *flatten* before a recession.
+*   Yield curve tends to *steepen* at the end of a recession.
+
+The shape of the yield curve is often characterized by level, slope, and curvature.
+
+---
+
+## Movement in U.S. Treasury Yields
+
+[Chart: Line graph showing 3-Month T-bill Rates and 10-Year Yields from 1961 to 2022. Gray areas indicate recessions.]
+
+Source: FRED. The gray areas indicate recessions.
+
+Central banks control the *overnight rate* (which is called the *federal funds rate* in the U.S.), which strongly affects the 3-month rate. 10-year yields are affected more by market dynamics.
+
+---
+
+## Yield and Compounding
+
+Consider a zero-coupon bond with face value $1 and maturing in *n* years. Denote the price of the bond today as *P<sub>n</sub>*.
+
+Yield can be expressed in several ways:
+
+1.  **Annual compounding:**
+    $$P_n = \frac{1}{(1+y_a)^n} \Rightarrow y_a = \frac{1}{P_n^{1/n}} - 1$$
+
+2.  **Semiannual compounding:**
+    $$P_n = \frac{1}{(1+y_{s.a.}/2)^{2n}} \Rightarrow y_{s.a.} = 2 \times \left[ \left( \frac{1}{P_n} \right)^{1/2n} - 1 \right]$$
+
+3.  **Continuous compounding:**
+    $$P_n = \frac{1}{\exp(y_{c.c.} n)} \Rightarrow y_{c.c.} = -\frac{1}{n} \log P_n = -\frac{1}{n}p_n$$
+
+**Notation:** We use a lower-case letter *p* for a log price. When $0 < P < 1$, then $p = \log P < 0$.
+
+---
+
+## From Zero-Coupon Bonds to a Coupon Bond
+
+To model bond prices, we focus on zero-coupon bonds. But coupon bonds are a more common form of fixed-income securities - how do we link them?
+
+A price of a coupon bond with coupon *c*, maturing in *n* years:
+
+$$P(c, n) = cP_1 + cP_2 + \dots + (1+c)P_n$$
+
+A coupon bond is a portfolio of zero-coupon bonds with different maturities.
+
+[Chart: Cash flow diagram showing periodic coupon payments and a final principal repayment for a coupon bond]
+
+Another way to think about this: We *discount* a stream of cash flows (*c*, *c*, ..., 1 + *c*) using zero-coupon bond prices. This is why some people call *P<sub>n</sub>* as a discount factor.
+
+---
+
+## From Coupon Bonds to Zero-Coupon Bonds
+
+Suppose there are a series of coupon bonds with maturity 0.5, 1,...,*n*. Let *c*(0.5), *c*(1),...,*c*(*n*) denote the coupon rate for these bonds. We wish to derive *P<sub>0.5</sub>*,...,*P<sub>n</sub>* using the coupon bond prices observed in the market.
+
+**Step 1.** t = 0.5. In this case, it is easy, solve:
+
+$$P(c(0.5), 0.5) = 1 + \frac{c(0.5)}{2} P_{0.5} \Rightarrow P_{0.5} = \frac{P(c(0.5), 0.5)}{1 + \frac{c(0.5)}{2}}$$
+
+**Step 2.** Given *P<sub>0.5</sub>*,...,*P<sub>n-0.5</sub>*, solve for *P<sub>n</sub>*.
+
+$$P(c(n),n) = \frac{c(n)}{2} P_{0.5} + \frac{c(n)}{2} P_1 + \dots + 1 + \frac{c(n)}{2} P_n$$
+
+This procedure is called *"bootstrapping"*, as you solve for *P<sub>0.5</sub>*, *P<sub>1</sub>*, etc step by step.
+
+---
+
+## Forward Rate
+
+Consider a contract in which you commit to lending money at *n*-1 and being paid back in *n* (forward contract). Today, you just make a promise, so no money changes hands.
+
+[Chart: Cash flow diagram showing a negative cash flow at time n-1 and a positive cash flow at time n.]
+
+How do we determine the interest rate (forward rate, *f*) on this contract today (t=0)?
+
+**Answer:** Use the ratio of two bond prices.
+
+$$f(n) = \log \frac{P_{n-1}}{P_n} = p_{n-1} - p_n$$
+
+---
+
+## No Arbitrage Pricing
+
+A forward rate is the *ratio* of two bond prices. Why is it?
+
+The cash flow from a forward contract can be split into two legs:
+
+[Chart: Cash flow diagram for Position 1: buy a zero-coupon bond maturing at time n. Cash flow is -P_n at t=0 and $1 at t=n.]
+
+[Chart: Cash flow diagram for Position 2: sell a zero-coupon bond maturing at time n-1. Cash flow is $x * P_{n-1}$ at t=0 and -$x$ at t=n-1.]
+
+In a forward contract, no money changes hands at *t* = 0. Therefore, we set *x* such that:
+
+$$xP_{n-1} - P_n = 0 \Rightarrow x = \frac{P_n}{P_{n-1}}$$
+
+therefore, $$f(n) = \log \frac{P_n}{P_{n-1}} = p_n - p_{n-1}$$
+
+---
+
+## No Arbitrage Pricing, Cont'd
+
+A forward contract is a portfolio of a long position on a bond maturing on *n*, and a short position on *P<sub>n</sub> / P<sub>n-1</sub>* unit of a bond maturing on *n*-1.
+
+**No Arbitrage Condition:** Two assets with the same cash flows must have the same price.
+
+In this case, a forward contract and a portfolio of two bonds have the same cash flow:
+
+*   The price of the long-short portfolio must be the same as the price to enter into the forward contract (i.e., zero).
+*   The interest rate on the forward contract must be set so that the price of the portfolio is zero.
+
+This leads to the (continuously-compounded) forward rate formula:
+
+$$f(n) = \log \frac{P_{n-1}}{P_n}$$
+
+**Important:** Forward rates come from observed asset prices, not from investors' forecasts for future interest rates.
+
+---
+
+## Forward Rate Example
+
+Suppose 1, 2, 3, and 4-year zero-coupon bonds are traded at $0.99, $0.97, $0.94, and $0.90, respectively. What is the forward rate for a one-year loan, starting in 3 years?
+
+$$f_4 = \log \frac{0.94}{0.90} = 4.35\%$$
+
+How does it relate to the yield on the zero-coupon bond?
+
+$$y_n = -\frac{1}{n} \log P_n$$
+
+**Table:** Relationship Between, Price, Forward Rate, Yield
+
+| time to maturity, *n* | *P<sub>n</sub>* | *f<sub>n</sub>* | *y<sub>n</sub>* |
+| :------------------ | :------- | :------- | :------- |
+| 0                   | 1.00     |          |          |
+| 1                   | 0.99     | 1.01%    | 1.01%    |
+| 2                   | 0.97     | 2.04%    | 1.52%    |
+| 3                   | 0.94     | 3.14%    | 2.06%    |
+| 4                   | 0.90     | 4.35%    | 2.63%    |
+
+---
+
+## Forward Rate Example, Cont'd
+
+The yield on a *n*-year zero-coupon bond can be rewritten as:
+
+$$y_n = \frac{1}{n} \log \frac{1}{P_n} = \frac{1}{n} \log \frac{P_0}{P_n} = \frac{1}{n} \log \left( \frac{P_0}{P_1} \cdot \frac{P_1}{P_2} \cdot \dots \cdot \frac{P_{n-1}}{P_n} \right)$$
+$$y_n = \frac{1}{n} (f_1 + f_2 + \dots + f_n)$$
+
+**Practitioner's intuition:** Yield is the average of forward rates.
+
+[Chart: Two plots showing yield (*y<sub>n</sub>*) and forward rate (*f<sub>n</sub>*) versus maturity (*n*) for two different dates: Dec 29, 2017 and July 31, 2019.]
+
+---
+
+## Application: Fed Funds Futures Rate
+
+How many rate hikes does the market "price in"?
+
+[Chart: Line graph showing Fed Funds Futures Rate for three different observation dates (Dec 15, 2021; Mar 8, 2022; Mar 13, 2023) against maturity.]
+
+Source: barchart.com
+
+---
+
+## Application: Fed Funds Futures Rate, Cont'd
+
+Fix 'maturity' of the contracts, and plot over time.
+
+[Chart: Line graph showing Fed Funds Futures Rate for two different contract maturities (April 2022 and January 2023) over time.]
+
+Source: Bloomberg. Ticker FFJ2 and FFF3.
+
+---
+
+## Bond Return
+
+Let *P<sub>n,t</sub>* be a price of a *n*-year bond observed in year *t*. (Thus far, we did not care about when the price is observed, so we just used *P<sub>n</sub>* for short.)
+
+A one-year (holding-period) return measures changes in values for your investment in *n*-year bond from year *t* to year *t* + 1. So,
+
+$$1 + R_{n,t+1} = \frac{P_{n-1,t+1}}{P_{n,t}}$$
+
+$$\Rightarrow \log(1 + R_{n,t+1}) \equiv r_{n,t+1} = p_{n-1,t+1} - p_{n,t}$$
+
+(Keep in mind, if you buy a *n*-year bond today, then in one year, the remaining time to maturity shrinks to *n*-1 years.)
+
+When the holding period and maturity match, then yield and returns (per year) are the same thing.
+
+$$r_{1,t+1} = 0 - p_{1,t} = y_{1,t}$$
+
+However, when they do not match, yield and returns generally differ.
+
+$$r_{2,t+1} = p_{1,t+1} - p_{2,t} = -y_{1,t+1} + 2y_{2,t} \neq y_{2,t}$$
+
+The return depends on short-term yield in the future.
+
+---
+
+## Summary of the Definitions
+
+Just like we did for stocks, we are often interested in risk premiums, so we define a return in excess of 1-year yield as:
+
+$$rx_{n,t+1} = r_{n,t+1} - y_{1,t}$$
+
+To summarize...
+
+*   **Yield:** $y_{n,t} = -\frac{1}{n} p_{n,t}$
+*   **Forward rate:** $f_{n,t} = p_{n-1,t} - p_{n,t}$
+*   **Return:** $r_{n,t+1} = p_{n-1,t+1} - p_{n,t}$
+*   **Excess return:** $rx_{n,t+1} = r_{n,t+1} - y_{1,t}$
+
+Pay attention to subscript *t*: $y_{n,t}$ and $f_{n,t}$ is known when an investment decision is made (in time *t*), while returns and excess returns are uncertain.
+
+---
+
+## Outline
+
+1.  **Key concepts for bonds**
+    1.1 Types of bonds: issuer, coupons
+    1.2 Yield to maturity
+        1.2.1 Yield curve
+        1.2.2 Conversion between coupon bonds and zero-coupon bonds
+    1.3 Forward rate
+    1.4 Holding period returns
+2.  **Bond investment strategy**
+    2.1 Predicting bond returns
+    2.2 Predicting interest rates
+    2.3 The expectations hypothesis
+    2.4 Risk of bond investment
+        2.4.1 Duration
+        2.4.2 Convexity
+    2.5 Nominal bond and real bond
+
+---
+
+## Bond Investment Strategy
+
+Which is a better deal? Should you invest in one-year or two-year zero-coupon bonds?
+
+**Table:** Relationship Between, Price, Forward Rate, Yield
+
+| time to maturity, *n* | *P<sub>n</sub>* | *f<sub>n</sub>* | *y<sub>n</sub>* |
+| :------------------ | :------- | :------- | :------- |
+| 1                   | 0.99     | 1.01%    | 1.01%    |
+| 2                   | 0.97     | 2.04%    | 1.52%    |
+
+1.  We should buy the 2-year bond because its yield is higher than the 1-year yield.
+2.  We should buy the 1-year bond because in one year, the interest rate can increase a lot. Then, the price and consequently the return on the 2-year bond, $r_{2,t+1} = p_{1,t+1} - p_{2,t}$, will be low.
+3.  It does not matter. We expect that the one-year rate one year from now increases to 2.04%, which lowers the two-year bond returns such that $E_t [r_{2,t+1}] = y_{1,t} = 1.01\%$.
+
+Which one is the right answer?
+
+---
+
+## Does Forward Rate Predict the Future?
+
+The key to the investment decision is whether higher forward rates imply higher interest rates in the future or not.
+
+To study whether forward rates predict one-year yield in the future, Professors Fama and Bliss ran forecasting regressions of yield and bond excess returns.
+
+$$y_{1,t+n} - y_{1,t} = a_{n,y} + b_{n,y} (f_{n,t} - y_{1,t}) + \epsilon_{n,t+n-1}$$
+$$r_{n,t+1} - y_{1,t} = a_{n,r} + b_{n,r} (f_{n,t} - y_{1,t}) + \epsilon_{n,t+n-1}$$
+
+If the forward rates predict the future interest rate, then we should expect $b_{n,y}$ to be positive, and close to one. If they instead predict excess returns, then $b_{n,r} \notin 0$.
+
+In plain language, a lower bond price (i.e., a higher forward rate) should reflect a higher future interest rate or higher returns.
+
+**Reference:** Fama and Bliss, 1987, "The Information in Long-Maturity Forward Rates", *American Economic Review*, pp680-692.
+
+---
+
+## Empirical Results
+
+Do we see $b_{n,y}$ close to 1? Do we see $b_{n,r}$ close to zero?
+
+**Change in yields**
+$$y_{1,t+n} - y_{1,t} = a_{n,y} + b_{n,y} (f_{n,t} - y_{1,t}) + \epsilon_{n,t+n-1}$$
+**Holding period returns**
+$$r_{n,t+1} - y_{1,t} = a_{n,r} + b_{n,r} (f_{n,t} - y_{1,t}) + \epsilon_{n,t+n-1}$$
+
+| n | a    | σ(a) | b     | σ(b) | R²   | a     | σ(a) | b     | σ(b) | R²   |
+| :- | :--- | :--- | :---- | :--- | :--- | :---- | :--- | :---- | :--- | :--- |
+| 2 | 0.1  | 0.3  | -0.10 | 0.36 | -0.20 | -0.1  | 0.3  | 1.10  | 0.36 | 0.16 |
+| 3 | -0.01 | 0.4  | 0.37  | 0.33 | 0.005 | -0.5  | 0.5  | 1.46  | 0.44 | 0.19 |
+| 4 | -0.04 | 0.5  | 0.41  | 0.33 | 0.013 | -0.4  | 0.8  | 1.30  | 0.54 | 0.10 |
+| 5 | -0.3 | 0.5  | 0.77  | 0.31 | 0.11  | -0.5  | 1.0  | 1.31  | 0.63 | 0.07 |
+
+OLS regressions 1953-1997 annual data. Yields and returns in annual percentages. The left-hand panel runs the changes in the one-year yield on the forward-spot spread. The right-hand panel runs the one-period excess return on the forward-spot spread.
+
+Source: Cochrane, 2005, "Asset Pricing" Princeton University Press, p428.
+
+---
+
+## Interpretation of the Regression Outputs
+
+Do forward rates predict future interest rates?
+
+*   Not so much, when *n* is small.
+*   *b* becomes closer to 1 for longer-horizon regression (sluggish adjustments), but still below 1.
+
+Do forward rates predict returns next year?
+
+*   Yes, for all bonds with 2 to 5 years to maturity.
+*   This is a time-series regression, so when forward rates are high, on average returns next year are high as well.
+
+Changing bond prices reflect changing expected returns, not just changing expectations for future interest rates.
+
+By definition, $y_{n,t} = \frac{1}{n} \sum_{j=1}^{n} f_{j,t}$ (i.e., yield is the average of forward rates), so we understand "why bond yield changes".
+
+---
+
+## Expectations Hypothesis
+
+The expectations hypothesis states that forward rates reflect investors' expectations for interest rates in the future.
+
+$$f_{n,t} = E_t [y_{1,t+n-1}]$$
+
+In the regression language, we should see:
+
+$$y_{1,t+n} - y_{1,t} = a + 1 \times (f_{n,t} - y_{1,t}) + \epsilon_{1,t+n}$$
+$$r_{n,t+1} - y_{1,t} = a + 0 \times (f_{n,t} - y_{1,t}) + \epsilon_{n,t+1}$$
+
+If this is true, then all of the following statements hold.
+
+*   When the yield curve is upward-sloping, then the investors must be expecting that the short-term rate will rise in the future.
+*   The price of *n*-year bond today is lower than shorter-term bonds because investors expect the future interest rate to be high.
+*   Whether you invest in short-term bonds or long-term bonds, expected returns are the same.
+
+---
+
+## Expectations Hypothesis - Example
+
+The hypothesis is quite intuitive and sounds quite promising. If future interest does not explain today's forward rate, what else would do that?
+
+Let's do a little math to figure out the alternative.
+
+$$f_{2,t} = p_{1,t} - p_{2,t}$$
+$$= p_{1,t} - p_{1,t+1} + p_{1,t+1} - p_{2,t}$$
+$$= -y_{1,t} + y_{1,t+1} + r_{2,t+1}$$
+$$= y_{1,t+1} + rx_{2,t+1}$$
+
+So, taking the expectation of both sides, we get a nice decomposition of the 2-year forward rate:
+
+$$E_t [f_{2,t}] = f_{2,t} = E_t [y_{1,t+1}] + E_t [rx_{2,t+1}]$$
+
+So, the forward rate reflects either:
+
+*   Expected interest rate in the future, $E_t [y_{1,t+1}]$.
+*   Risk premiums on a longer-term bond (in this case the 2-year bond), $E_t [rx_{2,t+1}]$.
+
+---
+
+## Expectations Hypothesis - Example 2
+
+Let's think about a more concrete example: $p_{1,t} = -0.05$, $p_{2,t} = -0.20$.
+Then, $y_{1,t} = 0.05$ and $y_{2,t} = 0.10$. This does not mean a return on the two-year bond is always higher than the one-year bond.
+
+Under the EH, we have $E_t [y_{1,t+1}] = f_{2,t} = 0.15$. Then, $E_t [r_{2,t+1}] = 0.05$. (because these two add up to 0.20.)
+
+So, if the EH holds, then we have $E_t [r_{2,t+1}] = y_{1,t+1}$: the expected one-year return is the same between the one- and two-year bonds!
+
+[Chart: Plot showing log price versus year, with lines for 5% Yield, 10% Yield, 15% Forward, and 5% E[Return].]
+
+---
+
+## Violation of the Expectations Hypothesis: Implication
+
+In the example below, the futures rate for the contract expiring in Dec 2022 is 1.53%. Does it mean that investors expect that the Fed will raise the rate to 1.53%?
+
+[Chart: Line graph showing Fed Funds Futures Rate for two different observation dates (Dec 15, 2021; Mar 8, 2022) against maturity.]
+
+Source: barchart.com
+
+**Answer:** Not necessarily, because futures rates reflect both expected interest rate and expected returns.
+
+In general, expectation read from asset prices are called *risk-neutral* expectation in order to distinguish it from (true) expectation.
+
+---
+
+## Bond Investment Strategy: Summary
+
+The higher forward rate signals both higher interest rates and higher returns, on average.
+
+The expectations hypothesis is violated in the data.
+
+*   A bonds' forward rate is one of the characteristics that predict the bonds' return.
+*   The violation changes the popular interpretation of the forward rate.
+
+**Next step:** Now we learned about the expected returns on bonds. How about risk?
+
+---
+
+## Risk of Bond Investment
+
+There are several risks (i.e., a possibility that the value of your investment changes) if you buy a bond.
+
+1.  Interest rate risk
+2.  Inflation risk
+3.  Default risk
+4.  Liquidity risk
+
+In this class, we focus on government bonds, so 3. and 4. are largely ignorable.
+
+Recall the relationship between the (continuously compounded) yield and a bond price:
+
+$$y_n = \frac{1}{n} \log \frac{1}{P_n} \Rightarrow P_n = \exp(-y_n \cdot n)$$
+
+How does the value of the bond change if the yield rises? The answer: take the derivative.
+
+$$\frac{dP_n}{dy_n} = \exp(-y_n n)(-n) = -P_n \cdot n \Rightarrow \frac{1}{P_n} \frac{dP_n}{dy_n} = -n$$
+
+A higher rate corresponds to a lower price.
+
+---
+
+## Duration
+
+The slope of the blue line is $\frac{dP_n}{dy_n} = -P_n \cdot n$, and we call the fraction of price change, $-\frac{1}{P_n} \frac{dP_n}{dy_n}$, a bond's *duration*.
+
+[Chart: Plot showing price vs. yield for a 10-Year Bond with Zero Coupon. Two lines are shown: $P_n = e^{-y \cdot n}$ and a line with slope = $-P_n \cdot n$.]
+
+For a zero-coupon bond, a bond's duration equals its time to maturity.
+
+---
+
+## Duration and Convexity
+
+Duration is an approximate price change in response to yields. We can better approximate the percentage price change using the second-order approximation.
+
+$$\frac{dP_n}{P_n} = -\underbrace{\frac{1}{P_n} \frac{dP_n}{dy_n}}_{\text{duration}} dy_n + \frac{1}{2} \underbrace{\frac{1}{P_n} \frac{d^2P_n}{dy_n^2}}_{\text{convexity}} dy_n^2$$
+
+For a zero-coupon bond, duration and convexity are:
+
+$$-\frac{1}{P_n} \frac{dP_n}{dy_n} = -\frac{1}{P_n} \times (-n) \times \exp(-y_n n) = n$$
+$$\frac{1}{P_n} \frac{d^2P_n}{dy_n^2} = \frac{1}{P_n} \frac{d((-n) \times \exp(-y_n n))}{dy_n} = n^2$$
+
+---
+
+## Duration of a Coupon-Bearing Bond
+
+How do we calculate the duration of a *coupon-bearing bond*? Recall, a coupon-bearing bond is a collection of zero-coupon bonds...
+
+$$P(c, n) = \frac{c}{(1+y)} + \frac{c}{(1+y)^2} + \dots + \frac{1+c}{(1+y)^n}$$
+
+The bond's duration can be calculated as the weighted average of the maturity of cash flows:
+
+$$ \text{Duration} = \frac{c/(1+y)}{P(c, n)} \times 1 + \frac{c/(1+y)^2}{P(c, n)} \times 2 + \dots + \frac{(1+c)/(1+y)^n}{P(c, n)} \times n $$
+
+This duration is called *Macaulay's duration*.
+
+But it turned out that Macaulay's duration is not exactly equal to $-\frac{1}{P_{(c,n)}} \frac{dP_{(c,n)}}{dy}$. To measure the sensitivity exactly, we use *modified duration* defined as
+
+$$ (\text{Modified Duration}) = \frac{1}{1+y} (\text{Macaulay's Duration}) $$
+
+---
+
+## Stock and Long-Term Bond Correlation
+
+How about systematic risk of long-term bonds? To see this, we can run a regression of yield changes on the stock market return,
+
+$$y_{10,t+1} - y_{10,t} = a + b R_{SPX,t+1} + \epsilon_{t+1}$$
+
+on the five-year rolling windows.
+
+[Chart: Plot showing the slope (b) of 10-Year Treasury Yield Changes on Returns on the S&P500 Index from 1965 to 2020. Gray areas indicate recessions.]
+
+Source: FRED and Amit Goyal's website.
+
+---
+
+## Systematic Risk of Long-Term Government Bonds
+
+Long-term bonds have a higher duration, but it does not necessarily mean they are riskier. In finance, we measure risk using sensitivity to factors.
+
+The previous figure shows the sensitivity of 10-year Treasury yield changes to stock returns over time:
+
+*   1980s: Yields tend to increase when stock returns are low (i.e., bad times)
+*   2000s-: Yields tend to increase when stock returns are high (i.e., good times)
+
+Why did it change? The key is the role of inflation. Higher inflation lowers a bond's value and increases its yield.
+
+*   -1980s: Inflation was high during recession (stagflation) $\Rightarrow b < 0$
+*   2000s-: Inflation was low during recession $\Rightarrow b > 0$
+
+---
+
+## Inflation-Indexed Bonds
+
+In 1991, the Government of Canada issued Canada Real Return Bonds (RRB). Later in 1997, the U.S. Treasury introduced Treasury Inflation Protected Securities (TIPS) so investors can hedge inflation risk.
+
+*   The coupon is a constant fraction of the principal.
+*   The principal changes over time in response to inflation.
+
+Inflation is measured by the ratio of the *Consumer Price Index* between two points in time.
+
+[Chart: Line graph showing Percentage Change in CPI From the Pervious Year from 1947 to 2022.]
+
+Source: FRED.
+
+---
+
+## Consumer Price Index
+
+The Consumer Price index is the price of a basket of consumption goods.
+
+**Example:** Consider a nominal zero-coupon bond with face value $1,000 with maturity in one year. "Nominal" means that the payoff from the bond is in cash. (In contrast, a "real" bond means the payoff is given by a bundle of consumption goods). Assume that a bundle of goods costs $1 today.
+
+**Case 1:** There is no inflation over the next one year. In this case, $\frac{CPI_1}{CPI_0} = 1$. Therefore, when the bond matures, investors can receive $1,000/$1 = 1,000 Units of Goods in one year.
+
+**Case 2:** There is 100% inflation over the next year. In terms of CPI, this means $\frac{CPI_1}{CPI_0} = 2$, meaning that each bundle now costs twice as many dollars as before. Therefore, when the bond matures, investors can receive $1,000/$2 = 500 Units of Goods in one year, which hurts the investor.
+
+---
+
+## Payoffs from a Real Bond
+
+A coupon of a real bond is given by:
+
+$$(\text{Coupon Payment in Dollars}) = \frac{\text{Coupon Rate}}{2} \times \text{Index ratio}$$
+
+where
+
+$$ \text{Index ratio} = \frac{\text{CPI(Time of Payment)}}{\text{CPI(Time of Issue)}} $$
+
+**Idea:** Suppose there is 10% inflation between the time when the bond is issued and the time of the coupon payment. Then,
+
+$$(\text{Index ratio}) = 1.1 \Rightarrow \$ \text{ coupon payment increases } 10\%$$
+
+so that you can still buy as many consumption goods despite the inflation.
+
+Strictly speaking, CPI(Time of Payment) is slightly lagged if the coupon is paid in April 2019, then we use the average CPI of January and February 2019. But we ignore this gap in this class, as the effect is small.
+
+---
+
+## Price of a Real Bond
+
+Suppose there is a *n*-year zero-coupon real bond.
+
+[Chart: Cash flow diagram showing a negative cash flow at time 0 and a positive cash flow at maturity.]
+
+Now, let $P_n^{real}$ be the price of the real bond, which shows how many consumption goods you give up today in exchange for one unit of the good in time *n*, and define (continuously compounded) real yield as:
+
+$$P_n^{real} = \exp(-y^{real} \cdot n)$$
+
+Then, the price of a *n*-year zero-coupon nominal bond is related to the discounted cash flow:
+
+$$ \frac{CPI_0}{Z} \times P_n^{real} = \frac{P_n \times CPI_n}{Z} \times 1 $$
+$$ \text{Price in dollars} \quad\quad\quad\quad\quad\quad\quad\quad \text{Present value of time-}n \text{ payoff in dollars} $$
+
+---
+
+## Real and Nominal Yields
+
+Recall, we can rewrite $P_n = \exp(-y \cdot n)$. If we know the CPI in time *n* in advance, then we can write:
+
+$$CPI_0 \times P_n^{real} = P_n \times CPI_n \times 1$$
+$$CPI_0 \times \exp(-y^{real} \cdot n) = \exp(-y \cdot n) \times CPI_n$$
+$$\log CPI_0 - y^{real} \cdot n = -y \cdot n + \log CPI_n$$
+$$y - y^{real} = \frac{1}{n} \log \frac{CPI_n}{CPI_0} = (\text{Annualized inflation rate})$$
+
+In general, we do not know $CPI_n$. In such a case, we write:
+
+$$ y - y^{real} = \frac{1}{n} \log E \left[ \frac{CPI_n}{CPI_0} \right] $$
+
+Difference in nominal and real yield reflects risk-neutral expectation for inflation.
+
+---
+
+## Breakeven Inflation
+
+The expected inflation read from the difference between nominal and real Treasury securities is called *breakeven inflation*.
+
+[Chart: Line graph showing 10-Year Breakeven Inflation from 2002 to 2022.]
+
+Source: FRED.
+
+Are these above or below the Fed's target inflation rate of 2%?
+
+July 2019 FOMC statement "Market-based measures of inflation compensation remain low".
+
+---
+
+## Breakeven Inflation versus Surveys
+
+Every month, the Survey Research Center at the University of Michigan conducts a survey on how consumers view prospects for their own financial situation, how they view prospects for the general economy over the near term and their view of prospects for the economy over the long term.
+
+Consumers are asked, "During the next 12 months, do you think that prices in general will go up, or go down, or stay where they are now?" and "By about what percent do you expect prices to go (up/down), on the average, during the next 12 months?"
+
+[Chart: Line graph showing 10-Year Breakeven Inflation Versus Michigan Consumer Survey from 2002 to 2022.]
+
+Source: FRED.
+
+---
+
+# Conclusion: Fixed Income Asset Pricing
+
+We learned the basic concepts that describe bond prices.
+
+*   Yield
+*   Forward rate
+*   Returns
+
+Make sure you can tell the difference among those variables!
+
+We studied the idea of the Expectations Hypothesis.
+
+We then tested the hypothesis by forecasting bond returns and future interest rates.
+
+*   Similar to stock prices, bond prices are (at least partly) driven by time-varying risk premiums.

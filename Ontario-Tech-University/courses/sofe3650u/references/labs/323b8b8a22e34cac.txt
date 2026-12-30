@@ -1,0 +1,96 @@
+# SOFE 3200 - Tutorial #5 Activity
+Fall 2023
+
+**Name:** Rupam Mittal
+[redacted]
+
+1. What is the primary purpose of a system call in an operating system?
+    A. To create a new process.
+    B. To request a service or operation from the operating system.
+    C. To exit the current process.
+    D. To execute a program.
+    **Answer:** B
+
+2. How does the fork() system call work in Unix-like operating systems?
+    A. It creates a new process and starts executing a new program.
+    B. It replaces the current process image with a new program.
+    C. It returns the current process ID (PID).
+    D. It creates a new process that is a copy of the calling process.
+    **Answer:** D
+
+3. The waitpid() function allows you to:
+    A. Create a new process.
+    B. Terminate the current process.
+    C. Wait for a specific child process to terminate and obtain its exit status.
+    D. Suspend the current process.
+    **Answer:** C
+
+4. In the context of system calls, what does "file descriptor" refer to?
+    A. A unique identifier for a process.
+    B. An index into an array that maps to an open file.
+    C. A parameter for specifying command-line arguments.
+    D. A system function used to create files.
+    **Answer:** D
+
+5. Write a C program that creates two child processes. Each child process should print numbers from 1 to 5, and the parent process should print "Parent Process." Ensure that all processes run concurrently. The output should look like this:
+
+    ```
+    Child Process 1: 1 2 3 4 5
+    Child Process 2: 1 2 3 4 5
+    Parent Process
+    ```
+
+# SOFE 3200 - Tutorial #5 Activity
+Fall 2023
+
+```c
+#include <stdio.h>
+#include <unistd.h>
+#include <sys/wait.h>
+
+void print_numbers(int child_number) {
+    for (int i = 1; i <= 5; i++) {
+        printf("Child Process %d: %d\n", child_number, i);
+        usleep(100000); // Small delay for illustration
+    }
+}
+
+int main() {
+    for (int child_number = 1; child_number <= 2; child_number++) {
+        if (fork() == 0) {
+            print_numbers(child_number);
+            return 0;
+        }
+    }
+
+    for (int i = 0; i < 2; i++) {
+        wait(NULL);
+    }
+
+    printf("Parent Process\n");
+    return 0;
+}
+```
+
+[Terminal Output showing the execution of the C program, creating two child processes that print numbers, and the parent process printing its message.]
+
+```bash
+rup@rup-Katana-GF66-11UD:~/Documents$ pwd
+/home/rup/Documents
+rup@rup-Katana-GF66-11UD:~/Documents$ ls
+concurrent_processes.c
+rup@rup-Katana-GF66-11UD:~/Documents$ gcc -o concurrent_processes concurrent_processes.c
+rup@rup-Katana-GF66-11UD:~/Documents$ ./concurrent_processes
+Child Process 1: 1
+Child Process 1: 2
+Child Process 1: 3
+Child Process 1: 4
+Child Process 1: 5
+Child Process 2: 1
+Child Process 2: 2
+Child Process 2: 3
+Child Process 2: 4
+Child Process 2: 5
+Parent Process
+rup@rup-Katana-GF66-11UD:~/Documents$
+```

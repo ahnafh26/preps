@@ -1,0 +1,124 @@
+# **Digital Communications**
+
+## **Tutorial 3**
+
+---
+
+## **Problem 1**
+
+Assume each symbol is transmitted with equal probability
+
+*   Find the symbol energy $E_s$ and bit energy $E_b$
+    4 possible symbols => # of bits = $\log_2 4 = 2$ bits
+    $E_s = \frac{(0+d^2+d^2+d^2)}{4} = \frac{3}{4} d^2$
+    $E_b = \frac{E_s}{\#bits} = \frac{3/4 d^2}{2} = \frac{3}{8} d^2$
+
+[Figure: Diagram showing a constellation with 4 points. Two points are at distance $d$ from the origin along the x-axis, and two points are at distance $d$ from the origin along the y-axis. The points form a diamond shape.]
+
+---
+
+## **Problem 2**
+
+*   Find the $E_s$ and $E_b$
+    4 bits => $\log_2 4 = 2$ bits
+    $E_s = \frac{1}{4} (2 \times d^2 + 2 \times (d/2)^2)$
+    $E_s = \frac{5}{8} d^2$
+    $E_b = \frac{E_s}{\#bits} = \frac{5/8 d^2}{2} = \frac{5}{16} d^2$
+
+[Figure: Diagram showing a constellation with 4 points arranged in two circles around the origin. The inner circle has radius $d/2$ and contains two points. The outer circle has radius $d$ and contains two points. The points are equally spaced in angle.]
+
+---
+
+## **Problem 3**
+
+Rectangular Constellations. Consider a two dimensional AWGN vector channel
+$Y = X + N$.
+where X is independent of N, and elements in N are i.i.d. Gaussian with $N(0, \sigma^2)$.
+X is chosen with equal probability from a 2D constellation.
+
+[Figure: Two diagrams of constellations. Diagram 1 shows points scattered in a two-dimensional plane, with some forming a line. Diagram 2 shows points arranged in a rectangular grid.]
+
+9 symbols
+① $\#bits = \log_2 9$
+$E_s = \frac{1}{9} [0 + 3d^2 + 2 \times 2d^2 + 4d^2 + 2 \times 5d^2]$
+$E_s = \frac{16}{9} d^2$
+$E_b = \frac{E_s}{\#bits} = \frac{16/9 d^2}{\log_2 9}$
+
+(a) Calculate the energy per bit $E_b$ of each signal constellation.
+
+② $\#of bits = \log_2 8 = 3$ bits
+8 symbols
+$E_s = \frac{1}{8} [0 + 2d^2 + (2d^2) + (4d^2) + (5d^2) + (2d^2) + (lod^2)]$
+$E_s = 4d^2$
+$E_b = \frac{E_s}{\#bits} = \frac{4d^2}{3}$
+
+---
+
+## **Problem 4: HW1 problem 9**
+
+Binary Signal in Gaussian Noise
+Let N be a Gaussian r.v., $N \sim N(0,1)$. Let $X \in \{-1, 1\}$ be a binary random variable, independent of N.
+and received signal as $Y = X + N$.
+
+$p(X=-1) = 1-P$
+
+(d) (Optional: challenge question) Suppose that $P(X=1) = P$ and my estimate of $X$ is 1 when I observe $Y > \gamma$ and -1 otherwise. i.e.
+$\hat{X} = \begin{cases} 1, & \text{for } Y > \gamma \\ -1 & \text{otherwise} \end{cases}$
+
+How should I set the threshold $\gamma$?
+
+(e) When does error occur (i.e. error event)? What is the error probability?
+
+(f) If $X \in \{0, 2\}$, repeat (d) to determine threshold $\gamma$ for decision region.
+
+$Y = X+N$
+$N \sim N(0,1)$
+$X \in \{-1, +1\}$
+$f_{Y|X} \sim N(-1,1) \implies X = -1$
+$f_{Y|X} \sim N(+1,1) \implies X = +1$
+
+$\hat{X} = \begin{cases} 1, & Y > \gamma \\ -1 & o.w \end{cases}$
+
+Optimal detection (MAP)
+$\max_{X \in \{x_i\}} P(X=x_i) \cdot f_{Y|X}(y|X=x_i)$
+
+To find $\gamma \implies$ make $p(X=+1) f_{Y|X}(Y=\gamma|X=+1) = p(X=-1) f_{Y|X}(Y=\gamma|X=-1)$
+
+$P \frac{1}{\sqrt{2\pi}} e^{-\frac{(\gamma-1)^2}{2}} = (1-P) \frac{1}{\sqrt{2\pi}} e^{-\frac{(\gamma+1)^2}{2}}$
+
+$\implies \gamma = \frac{1}{2} \ln \frac{1-P}{P}$
+
+[Figure: Two probability density functions plotted against Y. One is centered at -1 and has a lower amplitude, representing $f_{Y|X}(y|X=-1)$ scaled by $P$. The other is centered at +1 and has a higher amplitude, representing $f_{Y|X}(y|X=+1)$ scaled by $(1-P)$. The intersection point defines the threshold $\gamma$.]
+
+e) error = $\{X=-1, Y>\gamma\} \cup \{X=1, Y<\gamma\}$
+$p(error) = p(x=-1, y>\gamma) + p(x=1, y<\gamma)$
+$= p(x=-1) p(y>\gamma|x=-1) + p(x=1) p(y<\gamma|x=1)$
+$= (1-P) \int_\gamma^\infty \frac{1}{\sqrt{2\pi}} e^{-\frac{(y+1)^2}{2}} dy + P \int_{-\infty}^\gamma \frac{1}{\sqrt{2\pi}} e^{-\frac{(y-1)^2}{2}} dy$
+$= (1-P)Q( \gamma+1) + P Q(1-\gamma)$ (This seems to be a mistake in the calculation, should be Q(.) function)
+The correct expression is:
+$p(error) = (1-P) Q(\gamma+1) + P Q(1-\gamma)$
+Using the derived $\gamma$:
+$p(error) = (1-P) Q(\frac{1}{2} \ln \frac{1-P}{P} + 1) + P Q(1 - \frac{1}{2} \ln \frac{1-P}{P})$
+
+$f_1$ $X = \{-1,+1\} \implies X = \{0, 2\}$
+For $\gamma$: repeat the equation of (d)
+$N(0,1)$
+$N(2,1)$
+$p(X=0) f_{Y|X}(Y=\gamma|X=0) = p(X=2) f_{Y|X}(Y=\gamma|X=2)$
+$(1-P) \cdot \frac{1}{\sqrt{2\pi}} e^{-\frac{(\gamma-0)^2}{2}} = P \cdot \frac{1}{\sqrt{2\pi}} e^{-\frac{(\gamma-2)^2}{2}}$
+$\implies \gamma = \frac{1}{2} \ln \frac{P}{1-P} + 1$
+
+---
+
+## **Problem 1: HW2 Problem 3, Tutorial 4**
+
+For the constellation given in Fig. 3, sketch the ML decision regions.
+
+[Figure: Two diagrams showing ML decision regions. The left diagram shows decision regions for a constellation with a few points, indicated by radial lines and arcs. The right diagram shows a grid of decision regions for a constellation with many points, forming a square grid.]
+
+R1
+R3
+R2
+R4
+R5
+S1.... S17

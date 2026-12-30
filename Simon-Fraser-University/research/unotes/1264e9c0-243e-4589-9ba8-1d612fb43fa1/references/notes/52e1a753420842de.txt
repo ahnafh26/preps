@@ -1,0 +1,270 @@
+# **MATH 309, Fall 2023**
+
+## **Introduction to Optimization**
+
+Dr. Cedric Chauve, Department of Mathematics, Simon Fraser University
+
+[Logo: SFU]
+
+---
+
+# **PLAN OF THE LECTURE**
+
+This first part of the lecture will discuss what is optimization,
+introduce basic notations and how to formulate an optimization
+problem.
+
+We will also start to look at the software Matlab and introduce
+the very important tool of contours plots to visulize problems
+in R².
+
+---
+
+# **READING ASSIGNMENT**
+
+Read Sections 3.1 and 3.3 of your textbook that introduce two
+optimization problems, with some variants, that are used
+throughout the whole book and are quite standard optimization
+problems.
+
+* Data-fitting using Least-Squares as objective function, with
+  two variants: Vertical Least-Squares (VLS) and Total
+  least-Squares (TLS);
+* Optimal Control, with an interesting notion of smoothness
+  term in the objective function, with two variants for the
+  smoothness term (problems OC1(n) and OC2(n)).
+
+Notation remark. The textbook uses F to denote the objective
+function, but we will use f.
+
+---
+
+# **WHY STUDYING MATHEMATICAL OPTIMIZATION**
+
+## Data sciences
+
+Most applications of mathematics to solve a real problem end
+up requiring to solve one or several mathematical optimization
+problems.
+
+[Image: Screenshot of a scientific paper titled "Choosing panels of genomics assays using submodular optimization" from Genome Biology]
+
+## Machine-learning
+
+From https:
+`//en.wikipedia.org/wiki/Machine_learning#Optimization:`
+
+Machine learning also has intimate ties to optimization: many
+learning problems are formulated as minimization of some loss
+function on a training set of examples. Loss functions express
+the discrepancy between the predictions of the model being
+trained and the actual problem instances (for example, in
+classification, one wants to assign a label to instances, and
+models are trained to correctly predict the pre-assigned labels
+of a set of examples).
+
+---
+
+# **SOLVING A MATHEMATICAL OPTIMIZATION PROBLEM**
+
+## Analytical optimization
+
+The solution (values of the objective function variables) that
+optimizes the objective function can be computed exactly from
+the function mathematical features (e.g. formula).
+
+## Numerical optimization
+
+A solution is seeked through an algorithm, implemented into a
+computer program, that explores, hopefully in a clever and
+efficient way, the solution space to find an optimal solution.
+Most real-world applications of optimization involve problems
+that can only be solved by numerical optimization.
+
+---
+
+# **WHAT IS MATH309 ABOUT?**
+
+* Solving (generally well-behaved) optimization problems.
+* Focus on numerical optimization; we consider theory only
+  when it is really needed.
+* Solving effectively optimization problems using Matlab
+  (coding).
+* Understanding how and why algorithms implemented in
+  Matlab do work: a computer is not a black box and you
+  are mathematicians.
+* Developing preliminary modelling skills: how to translate a
+  real-world problem into an optimization problem.
+* Exposition to real-world applications of optimization (data
+  science, machine-learning).
+
+---
+
+# **UNCONSTRAINED OPTIMIZATION PROBLEM**
+
+An unconstrained optimization problem is defined by the
+following elements:
+
+* (Decision) variables. A column vector
+  $$ \vec{x} = \begin{pmatrix} x_1 \\ x_2 \\ \vdots \\ x_n \end{pmatrix} \in \mathbb{R}^n $$
+  of variables or unknowns or parameters.
+* (Objective) function. A scalar function $f = f(\vec{x})$,
+  $f: \mathbb{R}^n \rightarrow \mathbb{R}$.
+* Optimization criterion. Either minimize or maximize. By
+  default we will consider minimization.
+
+The goal of optimization is to decide (compute) values for the
+variables $\vec{x}$ in order to minimize $f$, i.e. to compute
+$$ \underset{\vec{x} \in \mathbb{R}^n}{\operatorname{argmin}} f(\vec{x}). $$
+
+---
+
+# **MINIMIZATION/MAXIMIZATION**
+
+We do consider that the default optimization criterion is to
+minimize the objective function $f$ because of the obvious
+property that
+
+$$ \underset{\vec{x} \in \mathbb{R}^n}{\operatorname{argmax}} f(\vec{x}) = \underset{\vec{x} \in \mathbb{R}^n}{\operatorname{argmin}} (-f(\vec{x})) $$
+
+So if an optimization problem has a maximization criterion
+(e.g. maximizing a profit), then it can be turned into a
+minimization problem without making it harder to solve.
+The default choice of minimization is motivated mostly by
+historical reasons.
+
+---
+
+# **CONSTRAINED OPTIMIZATION PROBLEM**
+
+An optimization problem with objective function $f(\vec{x})$, $\vec{x} \in \mathbb{R}^n$
+is constrained if it is augmented by equalities and/or
+inequalities that $\vec{x}$ must satisfy to be considered as a possible
+(feasible) solution.
+
+Equalities constraints are of the form
+$$ h(\vec{x}) = 0, $$
+where $h$ is a function $\mathbb{R}^n \rightarrow \mathbb{R}$.
+
+Inequalities constraints are of the form
+$$ g(\vec{x}) \leq 0, $$
+where $g$ is also a function $\mathbb{R}^n \rightarrow \mathbb{R}$.
+
+---
+
+# **STANDARD FORM OF AN OPTIMIZATION PROBLEM**
+
+A (constrained) optimization problem with objective function
+$f(\vec{x})$, $\vec{x} \in \mathbb{R}^n$, equalities constraint(s) $h_i$ and inequalities
+constraint(s) $g_j$, is written in standard form as follows.
+
+```
+Minimize f(x)
+subject to  x ∈ Rⁿ (often omitted when context is clear)
+            hᵢ(x) = 0 (set of equality constraints)
+            gⱼ(x) ≤ 0 (set of inequality constraints)
+```
+
+where both the set of equality and inequality constraints can be
+empty. If both are empty, we have an unconstrained
+optimization problem, our first focus.
+
+---
+
+# **EXAMPLE 1**
+
+Consider the following optimization problem:
+
+```
+Minimize x² + y² - 4x - 2y + 5
+subject to  y ≥ x²
+            x + y ≤ 2
+```
+
+Exercise (in class). Write it in standard form, find the feasible
+set, and solve it using what you have learned in MATH251.
+
+```
+Minimize (x - 2)² + (y - 1)²
+subject to  x² - y ≤ 0
+            x + y - 2 ≤ 0
+```
+
+---
+
+# **EXAMPLE 1: (CONT'D)**
+
+Feasible region (solution space). Set $\mathcal{F}$ of all $\vec{x}$ that satisfy
+all the constraints.
+
+Constraint 1. $y \geq x^2$: points above the parabola $y=x^2$.
+Constraint 2. $x+y-2 \leq 0$: points below the line $y=2-x$.
+This determines a small region of $\mathbb{R}^2$, see the Matlab session
+lecture2a_ex1.m.
+
+[Image: A 2D plot showing the feasible region defined by the constraints $y \geq x^2$ and $x+y \leq 2$. The plot includes the parabola $y=x^2$ and the line $x+y=2$. Contour lines of the objective function are also shown.]
+
+From the figure beside, gen-
+erated using Matlab, we can
+guess the solution is (1, 1),
+with $f(1, 1) = 1$. For now that
+will be good enough. I refer
+you to MATH251 to find an
+analytical solution.
+
+---
+
+# **EXAMPLE 2**
+
+Let's modify example 1 slightly.
+
+```
+Minimize x² + y² - 4x - 2y + 5
+subject to  y ≥ x²
+            x + y = 2
+```
+
+Exercise. Using our work on Example 1, let's solve this
+problem.
+
+The only difference is in the feasible region that is now the
+segment of the line $y = 2-x$ between $(-2, 4)$ and $(1, 1)$.
+Example 1 showed that the minimum of the objective function
+in a larger feasible region was at (1, 1), that belongs to this
+segment.
+
+So the point (1, 1) is also the solution to our optimization
+problem.
+
+---
+
+# **EXERCISE (AT HOME)**
+
+```
+Minimize f(x₁, x₂) = (x₁ - 2)² - (x₂ - 1)²
+```
+with three different sets of constraints:
+
+* None: the feasible region is $\mathbb{R}^2$.
+* $h₁: 1-x₁^2 \geq 0$ and $h₂: 1-x₂^2 \geq 0$.
+* $g₁: 1-(x₁-2)² + (x₂-1)² = 0$.
+
+Solve these 3 optimization problems. One has no solution, one
+has a unique optimal solution, one has multiple optimal
+solutions. The Matlab file lecture2a_exercise.m could be
+useful.
+
+---
+
+# **SUMMARY**
+
+* Standard form of an optimization problem: decision
+  variables, objective function, equality constraints (if any),
+  inequality constraints (if any).
+* Plotting problems in low dimensions in Matlab is often
+  useful. Do not wait for to start to acquire Matlab skills.
+* We did see simple optimization problems for which the
+  solution can be deduced using visualization.
+* First introduction to Matlab, and of the very important
+  concept of contour plot to visualize problems in $\mathbb{R}^2$.
+* Please do the exercise, use it to start to learn Matlab.

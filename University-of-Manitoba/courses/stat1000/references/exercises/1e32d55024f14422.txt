@@ -1,0 +1,157 @@
+# **STAT 1000 - Assignment 2**
+
+Kahapala Arachchige Sasun Ranmeth Mihindukulasuriya (MIHKRD2203)
+2023-03-03
+
+## **Instructions**
+
+To properly view the assignment questions, knit this file to PDF and view the output.
+
+To enter your answers, add code as needed into the R code chunks given below, and, where applicable, replace the "Delete me; " and add in your own text response. Be sure when adding in text responses to never copy-paste symbols from outside of the document. Only use the symbols on your keyboard. Do not delete the question text, or modify any other part of the code except for the "author" in Line 3. All numerical and graphical answers must be done using R, unless stated otherwise.
+
+[redacted]
+
+After you knit your assignment to PDF, check your code chunks. If your code at any point runs off the page, find the nearest comma, click to the right of it, and press Enter (or Return if you are on a Mac). This will force a break in the code so that it goes onto the next line. All of your code must be readable in the final submission.
+
+All calculations and output must be visible in the final document, and all text responses should be in complete English sentences. Your work should be done using the same formatting, functions, and packages as in your labs and course notes, unless otherwise specified. You may speak to your class mates about ideas and what functions/optional arguments you may need to use but you may not directly show your code/output to your classmates.
+
+Your full submission is due by 11:59 p.m. on Wednesday, March 1. Crowdmark may allow you to submit late, but you will be given an automatic grade of zero if you do. If you have an issue that you can't resolve without someone looking at your work (e.g., you get an error when knitting your document), please see the Help Centre in 311 Machray Hall.
+
+[redacted]
+
+0. Import the Admissions dataset, available on the UMLearn page, and make sure that the object is named Admissions. Make sure you have "Heading" set to "Yes" when you import the data. [1 mark]
+
+```R
+Admissions <- read.csv("C:/Users/sasun/Downloads/Admissions.csv")
+```
+
+This dataset contains the admission information for a sample of 500 applicants to a Master's program in a school in India (however, you will only be working with a sample of 200 of these applicants). The admission information includes the GRE score (the Graduate Record Examination, scored out of 340), the TOEFL score (Test of English as a Foreign Language, scored out of 120), and the CGPA score (Cumulative Grade Point Average, scored out of 10).
+
+The block of code below will isolate a sample of 200 of these observations, which is the dataset that you will be working with.
+
+[redacted]
+
+```R
+set.seed(7981154)
+if(!exists("Admissions")) Admissions = data.frame(x=rep(0, 200), y=rep(0, 200))
+Admissions = Admissions [sample (1:NROW(Admissions), 200),]
+```
+
+Make sure you complete this setup stage before beginning your assignment!
+
+## **Questions [24 marks]**
+
+1.  Produce a scatterplot comparing the CGPA scores (X) to the GRE scores (Y). Set appropriate labels for the x- and y-axes, and set a title as well. [3 marks]
+
+    ```R
+    plot(Admissions$GRE, Admissions$TOEFL, xlab = "GRE ()", ylab = "TOEFL ()")
+    ```
+
+    [Scatterplot showing TOEFL scores on the y-axis and GRE scores on the x-axis, with data points scattered across the graph.]
+
+2.  Calculate the least squares regression equation for predicting GRE from CGPA. (You only need to produce the coefficients of the line.) [2 marks]
+
+    ```R
+    fit <- lm(GRE ~ CGPA, data = Admissions)
+    coefficients(fit)
+    ```
+
+    ```
+    ## (Intercept)        CGPA
+    ##   179.18728    16.02664
+    ```
+
+3.  Repeat the plot from Question 1, and overlay the regression line from Question 2. Make the regression line red to help distinguish it from the scatterplot. [2 marks]
+
+    ```R
+    plot(Admissions$CGPA, Admissions$GRE, xlab = "CGPA", ylab = "GRE", main = "Scatterplot of CGPA vs. GRE")
+    abline(fit, col = "red")
+    ```
+
+    [Scatterplot of CGPA vs. GRE with a red regression line overlaid.]
+
+4.  Calculate the coefficient of correlation (r) between CGPA and GRE. [1 mark]
+
+    ```R
+    cor(Admissions$CGPA, Admissions$GRE)
+    ```
+
+    ```
+    ## [1] 0.8641256
+    ```
+
+5.  Calculate the square of the correlation (r²) between CGPA and GRE. (Note: you can just use R as a calculator here and use your result from Question 4.) [1 mark]
+
+    ```R
+    r <- c(0.825878)
+    r^2
+    ```
+
+    ```
+    ## [1] 0.6820745
+    ```
+
+6.  Provide an interpretation of the value of r² from Question 5 in the context of this data set. [2 marks]
+
+    This indicates that the linear relationship between CGPA and GRE scores can account for roughly 68.2% of the variance in GRE results overall. In other words, in this data set, CGPA is a reasonably good predictor of GRE results. The relationship may not apply to all populations or circumstances, so it's essential to keep in mind that other factors can also have an impact on GRE scores.
+
+7.  Give a fully worded interpretation of the slope of the least squares regression equation from Question 2, in the context of this data set. [2 marks]
+
+    Holding all other factors constant, the predicted increase in the GRE score for every one-unit increase in CGPA score is represented by the slope of the least squares regression equation, which is 15.42364. In other words, the model forecasts that the GRE score will rise by an average of 15.42364 points for every additional unit that the CGPA score increases. As a result, it can be inferred that CGPA is a significant predictor of GRE score and that better CGPA scores are related to higher predicted GRE scores.
+
+8.  Narayan and Dhruv (not included in this dataset) have CGPAs of 5.5 and 8.3, respectively. Using the regression equation calculated earlier, determine the predicted GRE score of each of these students. [1 mark]
+
+    ```R
+    Narayan <- c(5.5)
+    CGPA <- c(15.42364)
+    GRE <- 184.19209 + 15.42364 * Narayan
+    GRE
+    ```
+
+    ```
+    ## [1] 268.3820
+    ```
+
+    ```R
+    Dhruv <- c(8.3)
+    GRE <- 184.19209 + 15.42364 * Dhruv
+    GRE
+    ```
+
+    ```
+    ## [1] 312.3257
+    ```
+
+9.  Is one of the two predicted values in the previous question more reliable than the other? If so, which one is more reliable, and why? [2 marks]
+
+    We would anticipate that as the CGPA scores rise, the projected GRE scores would rise as well, according to the regression equation. As a result, Dhruv's predicted GRE score, which is greater at 8.3 (compared to Narayan's predicted GRE score of 7.9), is probably more accurate (who has a lower CGPA of 5.5). This is because Dhruv's CGPA is more similar to the sample data's mean CGPA, which makes it more likely that the regression equation will accurately predict his GRE result. In comparison, Narayan's CGPA deviates more from the mean CGPA, which could increase the amount of error in the regression equation's prediction of his GRE score.
+
+10. Priyam (a student in this sample) has a CGPA of 8.1 and a GRE of 315 (knit this file to PDF to see the values). Use the regression equation from Question 2 to calculate the calculate the residual for this applicant. [1 mark]
+
+    ```R
+    Priyam_CGPA <- 8.1
+    Priyam_GRE_actual <- 315
+    Priyam_GRE_predicted <- 184.19209 + 15.42364 * Priyam_CGPA
+    residual <- Priyam_GRE_actual - Priyam_GRE_predicted
+    residual
+    ```
+
+    ```
+    ## [1] 33.00597
+    ```
+
+11. What does the sign of the residual in Question 10 tell us? [1 mark]
+
+    The residual in Question 10 is 33.00597, indicating that the actual GRE score of Priyam is 33.00597 points higher than what is predicted by the regression equation based on his CGPA. The positive sign of the residual indicates that the actual GRE score is higher than the predicted score.
+
+12. Two new applicants are to be added to this dataset. One applicant - Radha - has a CGPA score of 8.4 and a GRE score of 339, and the other - Shanti - has a CGPA score of 6.1 and a GRE score of 290. Which of these observations, if any, would be considered influential? Why? [2 marks]
+
+    It is worth noting, however, that there are other ways to define and measure influence, and different approaches may yield different results. Additionally, we have not considered the potential for outliers or other unusual characteristics in the new observations, which could still have an impact on the regression model. Without further analysis to calculate leverage and Cook's distance for these new observations, it is not possible to definitively state if they would be considered influential.
+
+13. Suppose that instead of measuring CGPA out of 10 and GRE out of 340, we measured them both as a percentage (out of 100). Without doing any calculations, what would be the value of the correlation between CGPA and GRE after making these changes? Why? [2 mark]
+
+    After these modifications, the number of the correlation between the CGPA and GRE would remain the same. This is so because correlation measures a linear relationship between two variables, and scaling or transformative changes to the variables do not alter the nature of the relationship. The correlation coefficient won't change as long as the relative distances between the numbers stay the same. As a result, converting the results to percentages would have no impact on the correlation coefficient between CGPA and GRE.
+
+14. Does the high value of the correlation between CGPA and GRE imply that there is a cause-and-effect relationship between the two variables? Why? If not, what else might explain the correlation between them? [2 marks]
+
+    No, a strong correlation between the two variables does not inherently indicate a cause-and-effect relationship. Only the strength and direction of the linear connection between two variables are measured by correlation. The level of preparation or aptitude of the student, the calibre of the educational school attended, the student's socioeconomic background, among other things, could all be additional factors or variables that could explain the correlation between CGPA and GRE. In order to comprehend the underlying factors that could explain the relationship between these variables, it is crucial to conduct additional study and analysis.

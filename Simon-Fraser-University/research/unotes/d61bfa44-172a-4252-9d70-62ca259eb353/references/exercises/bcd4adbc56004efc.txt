@@ -1,0 +1,216 @@
+# **HW5_Solution**
+March 9, 2023
+
+# **1 Homework 5**
+
+For text answers, you will be given a space between ** ** to write your answer. You should remove the text "Write your answer here" and replace it will your answer. Do not remove the ** ** on either side.
+
+For questions requiring code to be written, you will be given a code cell starting with ## Write your code here. You should write all code for that question in that cell and run the cell before submitting. You can use comments in the cell also if it helps you explain your solution.
+
+Some questions may require you to write both code and text. In this case, you will be provided with both a code cell and a text box. You can write text either in the text box or using comments in the code cell.
+
+Try to make your submissions easy to read for the graders. Your file which you upload to Crowdmark should be named FirstName_LastName_HWNumber, for example Owen_Ward_HW0.
+
+## 1.1 Question 1 (5 points)
+
+Check the regression conditions for the categorical model we fit to the penguin data, with varying intercepts for each species.
+
+[1]: ## Write your answer here
+```r
+library(palmerpenguins)
+cat_fit <- lm(body_mass_g ~ flipper_length_mm + species, data = penguins)
+hist(cat_fit$residuals)
+plot(x = cat_fit$fitted.values, y = cat_fit$residuals)
+qqnorm(cat_fit$residuals)
+qqline(cat_fit$residuals, col = "red")
+## these residuals look good, regression assumptions appear reasonable
+```
+
+[Figure: Histogram of residuals for the penguin model]
+
+[Figure: Plot of fitted values vs residuals for the penguin model]
+
+[Figure: Normal Q-Q plot of residuals for the penguin model]
+
+## 1.2 Question 2 (5 points)
+
+For the previous regression model, conduct an F-test at $\alpha = 0.01$, describing: - The null hypothesis
+The alternative hypothesis - How you can compute the p-value for this test - The conclusion from this test
+
+[2]: ## Write your code below
+## Explain your code using comments
+```r
+# H_O is beta_1=beta_2=beta_3 = 0
+# H_A is at least one not zero
+# p value in summary < alpha, so reject, at least
+# one of beta_1,beta_2,beta_3 not zero, i.e different intercept for diff species
+# or flipper length non zero
+summary(cat_fit)
+```
+
+```
+Call:
+lm(formula = body_mass_g ~ flipper_length_mm + species, data = penguins)
+
+Residuals:
+     Min       1Q   Median       3Q      Max
+-927.70  -254.82   -23.92   241.16  1191.68
+
+Coefficients:
+                     Estimate Std. Error t value Pr(>|t|)
+(Intercept)         -4031.477    584.151  -6.901  2.55e-11 ***
+flipper_length_mm      40.705      3.071  13.255  < 2e-16 ***
+speciesChinstrap     -206.510     57.731  -3.577  0.000398 ***
+speciesGentoo         266.810     95.264   2.801  0.005392 **
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+Residual standard error: 375.5 on 338 degrees of freedom
+(2 observations deleted due to missingness)
+Multiple R-squared:  0.7826,	Adjusted R-squared:  0.7807
+F-statistic: 405.7 on 3 and 338 DF,  p-value: < 2.2e-16
+```
+
+## 1.3 Question 3 (5 points)
+
+The following code loads in data about possums. Using this datset, use the `ggpairs` function to examine the pairwise relationships between the 4 numeric variables, `head_l`, `skull_w`, `total_l` and `tail_l`. Comment on this plot.
+
+Then, fit a linear regression with `head_l` as the y variable and the other 3 variables as predictors. Use the `vif` function to compute the VIF scores for this model. Do these VIF scores look reasonable?
+
+*   You will need the `GGally` and `car` packages to complete this question
+*   Look at the example from the slides for how to pick the variables to use in `ggpairs`
+*   Note that because our model only has numeric variables, we will just get a single number for the VIF for each variable
+
+[1]: `url <- "https://www.openintro.org/data/csv/possum.csv"`
+    `data <- read.csv(url)`
+[2]: ## Write your answer here
+    ```r
+    # install.packages("GGally")
+    library(GGally)
+    library(car)
+    ggpairs(data[, c("head_l", "skull_w", "total_l", "tail_l")])
+    # head(data)
+    # names(data)
+    possum_fit <- lm(head_l ~ skull_w + total_l + tail_l, data = data)
+    vif(possum_fit)
+    ## because all numeric these values look different, just gives numbers
+    ## vif scores all much smaller than 5, so reasonable
+    ```
+
+    Loading required package: ggplot2
+    Registered S3 method overwritten by 'GGally':
+      method                 from
+    +.gg                   ggplot2
+    Loading required package: carData
+
+    ```
+    skull_w   total_l     tail_l
+    1.388281  1.907749  1.475746
+    ```
+
+[Figure: ggpairs plot of four numeric variables from the possum dataset]
+
+## 1.4 Question 4 (5 points)
+
+For the previous regression problem, compute $R^2$ and $R_{adj}^2$. Remove one of the predictors and fit another regression model. For this regression model, again compute $R^2$ and $R_{adj}^2$. Based on this, do you think the predictor you removed should be in the model?
+
+[25]: ## Write your answer here
+    ```r
+    ## for the possum data above
+    summary(possum_fit)$r.squared
+    summary(possum_fit)$adj.r.squared
+    ## remove one of the predictors and repeat, how does the r^2 and adj r^2 change
+    new_fit <- lm(head_l ~ skull_w + total_l, data = data)
+    summary(new_fit)$r.squared
+    summary(new_fit)$adj.r.squared
+    ## because both R^2 and adj R^2 decrease, makes sense to include them all in
+    the model?
+    ## correlations not that strong here
+    ```
+
+    ```
+    0.6774381
+    0.6644053
+    0.6442020
+    0.6371565
+    ```
+
+## 1.5 Question 5 (5 points)
+
+The following code will load in a dataset describing the abundance of birds in forest patches in Australia. We are interested in the relationship between `abundance` and predictors `patch.area` and `grazing.intensity`. `patch.area` is a numeric measure of the size of the area while `grazing.intensity` is a categorical variable.
+
+*   Fit a linear regression where we have a different intercept for each category of `grazing.intensity`, and a common slope for `patch.area`. What is $p$ for this model? Explain. Store this regression in an object called `var_int`
+*   Fit another linear regression where we now have both a varying intercept and slope for each category in `grazing.intensity`. What is $p$ for this model? Explain? Store this regression in an object called `var_both`
+
+[29]: `url <- "https://www.openintro.org/data/csv/forest.birds.csv"`
+    `birds <- read.csv(url)`
+[32]: ## Write your code here
+    ```r
+    table(birds$grazing.intensity)
+    var_int <- lm(abundance ~ patch.area + grazing.intensity, data = birds)
+    ## this has p=5 because K=5 categories + slope for patch area
+    var_both <- lm(abundance ~ patch.area + grazing.intensity +
+    grazing.intensity * patch.area, data = birds)
+    ```
+
+    ```
+    average
+    15
+    heavy less than average
+    13
+    8
+    light
+    13
+    moderately heavy
+    7
+    ```
+
+    ```
+    Call:
+    lm(formula = abundance ~ patch.area + grazing.intensity + grazing.intensity *
+        patch.area, data = birds)
+
+    Coefficients:
+                                             Estimate Std. Error t value Pr(>|t|)
+    (Intercept)                               16.64564    4.90338   3.395 0.000732 ***
+    patch.area                                 0.37834    0.15357   2.463 0.014115 *
+    grazing.intensityheavy                   -12.57661    6.86523  -1.832 0.067561 .
+    grazing.intensityless than average         0.98392    6.43165   0.153 0.878420
+    grazing.intensitylight                    11.48510    7.13326   1.610 0.107924
+    grazing.intensitymoderately heavy        -8.91660    6.74015  -1.323 0.186406
+    patch.area:grazing.intensityheavy         0.08043    0.22114   0.364 0.716159
+    patch.area:grazing.intensityless than average -0.18318    0.21235  -0.863 0.388562
+    patch.area:grazing.intensitylight        -0.37645    0.23409  -1.608 0.108472
+    patch.area:grazing.intensitymoderately heavy  0.90589    0.22150   4.090 5.58e-05 ***
+    ---
+    Sign. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+    Residual standard error: 17.83 on 329 degrees of freedom
+    Multiple R-squared:  0.4341,	Adjusted R-squared:  0.4185
+    F-statistic: 25.18 on 9 and 329 DF,  p-value: < 2.2e-16
+    ```
+
+## 1.6 Question 6 (5 points)
+
+Using `var_int` and `var_both` from the previous question, compute both the AIC and the BIC using the associated R functions to do this. Compute also the adjusted $R^2$ for both models. Based on this, which model would you prefer and why?
+
+[34]: ## Write your code here
+    ```r
+    summary(var_int)$adj.r.squared
+    AIC(var_int)
+    BIC(var_int)
+    summary(var_both)$adj.r.squared
+    AIC(var_both)
+    BIC(var_both)
+    ## var both model gives larger adj R^2, smaller AIC and BIC, good evidence that
+    its better model
+    ```
+
+    ```
+    0.5040824
+    393.1299
+    407.3074
+    0.6818184
+    371.6084
+    393.8873
+    ```

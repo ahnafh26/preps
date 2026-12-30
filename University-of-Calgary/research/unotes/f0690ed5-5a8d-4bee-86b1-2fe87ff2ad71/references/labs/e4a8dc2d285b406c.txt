@@ -1,0 +1,606 @@
+# **SOCI 315**
+# **Winter 2023**
+# **Lab 4**
+## Nazario Robles Bastida
+
+### **Part 1 (35 Marks)**
+
+1.  The name of the variable to indicate sex in the MIDUS is "A1PRSEX." Notice that in the MIDUS, sex
+    has been conflated with gender. This alerts us to the need to understand data in their historical reality.
+    Statistics are not independent of the narratives that influence a certain period (such as heteronormativity).
+    This is especially the case with surveys like the one we are using which was conducted 25 years ago.
+    Imperfect as the variable gender is, we nonetheless can use it for this exercise if we transform it to the
+    variable sex. Compute a new variable from A1PRSEX and call it "sex". Drop all "refused" responses in
+    "sex". Recode "sex" so that so that male=0 and female=1. Label 0 as "Male" and 1 as "Female". Paste
+    your syntax and a tabulation of the variable before and after recoding as your answer. What percentage of
+    the sample is male and what percentage is female? How many males are in the sample, and how many
+    are females? Paste your syntax and a tabulation of the variable before and after recoding with your
+    answer. (8 Marks)
+
+    *   `freq var alprsex.`
+    *   `compute sex=a1prsex.`
+    *   `missing values sex (7 thru 8).`
+    *   `recode sex (1=0) (2=1).`
+    *   `freq var sex.`
+    *   `value labels sex 0 'Male' 1 'Female'.`
+    *   `freq var alprsex sex.`
+
+### **Statistics**
+
+|           | Gender of respondent | Sex  |
+| :-------- | :------------------- | :--- |
+| N         | Valid 7108           | 7027 |
+| Missing   | 0                    | 81   |
+
+**Gender of respondent**
+
+| Valid   | Frequency | Percent | Valid Percent | Cumulative Percent |
+| :------ | :-------- | :------ | :------------ | :----------------- |
+| MALE    | 3395      | 47.8    | 47.8          | 47.8               |
+| FEMALE  | 3632      | 51.1    | 51.1          | 98.9               |
+| REFUSED | 81        | 1.1     | 1.1           | 100.0              |
+| Total   | 7108      | 100.0   | 100.0         |                    |
+
+**sex**
+
+| Valid  | Frequency | Percent | Valid Percent | Cumulative Percent |
+| :----- | :-------- | :------ | :------------ | :----------------- |
+| Male   | 3395      | 47.8    | 46.3          | 48.3               |
+| Female | 3632      | 51.1    | 51.7          | 100.0              |
+| Total  | 7027      | 98.9    | 100.0         |                    |
+| Missing | 8.00      | 81      | 1.1           |                    |
+| Total  | 7108      | 100.0   |               |                    |
+
+*   48.3% of the sample is male and 51.7% of the sample is female.
+*   There are 3,395 males and 3,632 females in the sample.
+
+2.  We will continue exploring variables that could be related to mental health differentials. Run a t-test
+    using instead sex and mentalhealthissues (your variable from lab 3) to test the difference in mean of
+    mental or emotional problems between males and females. Is this difference significant and, if so, how
+    many "stars" would this difference receive? Paste your syntax and output with your answer. (4 Marks)
+
+    *   `t-test groups = sex (0 1)`
+    *   `/missing-analysis`
+    *   `/variables = mentalhealthissues`
+    *   `/criteria = CI (.95).`
+
+### **Group Statistics**
+
+|           | sex    | N    | Mean | Std. Deviation | Std. Error Mean |
+| :-------- | :----- | :--- | :--- | :------------- | :-------------- |
+| mental-health issues | Male   | 2943 | 6.955 | 4.48167        | .08261          |
+|           | Female | 3229 | 7.2106 | 7.96622        | .14019          |
+
+### **Independent Samples Test**
+
+|                                    |                                       | Levene's Test for Equality of Variances | t-test for Equality of Means                                                                |
+| :--------------------------------- | :------------------------------------ | :-------------------------------------- | :------------------------------------------------------------------------------------------ |
+|                                    |                                       | F       | Sig.   | t       | df    | Sig. (2-tailed) | Mean Difference | Std. Error | 95% Confidence Interval of the Difference |
+|                                    |                                       |         |        |         |       |                 |                 |            | Lower           | Upper           |
+| **mentalhealthissues** Equal variances assumed |                                       | 37.771  | .000   | -3.000  | 6171  | .003            | -.265           | .088       | -.53            | -.002           |
+| Equal variances not assumed        |                                       |         |        | -3.165  | 5774  | .002            | -.265           | .084       | -.53            | -.003           |
+
+*   The mean for males is 0.6955
+*   The mean for females is 1.2106.
+*   The difference in means is 0.51504.
+*   The probability that we would observe this difference in the sample if there is no difference in the
+    population is 0.002.
+*   It is unlikely that we would observe this difference in the sample if there is no difference in the
+    population.
+*   The difference in means between males and females is significant and would receive two stars.
+
+3.  Use a bivariate OLS regression to test the difference in mean of mental health issues between males
+    and females. Based on the regression, do males or females have a higher mean of mental and emotional
+    problems? Is this difference significant and, if so, how many "stars" would this difference receive? Paste
+    your syntax and output with your answer. (4 Marks)
+
+    *   `reg`
+    *   `/dependent mentalhealthissues`
+    *   `/enter sex.`
+
+### **Variables Entered/Removed**
+
+| Model | Variables Entered | Variables Removed | Method |
+| :---- | :---------------- | :---------------- | :----- |
+| 1     | sex               |                   | Enter  |
+
+a. Dependent Variable: mentalhealthissues
+b. All requested variables entered.
+
+### **Model Summary**
+
+| Model | R    | R Square | Adjusted R Square | Std. Error of the Estimate |
+| :---- | :--- | :------- | :---------------- | :------------------------- |
+| 1     | .039 | .002     | .001              | 6.54051                    |
+
+a. Predictors: (Constant), sex
+
+### **ANOVA**
+
+|       | Sum of Squares | df   | Mean Square | F     | Sig.  |
+| :---- | :------------- | :--- | :---------- | :---- | :---- |
+| Model | Regression     | 408.431 | 1           | 408.431 | 9.548 | <.001 |
+|       | Residual       | 263942.009 | 6170        | 42.778      |       |       |
+|       | Total          | 264350.441 | 6171        |             |       |       |
+
+a. Dependent Variable: mentalhealthissues
+b. Predictors: (Constant), sex
+
+### **Coefficients**
+
+|       | Unstandardized Coefficients | Standardized Coefficients |       |        |     |
+| :---- | :-------------------------- | :------------------------ | :---- | :----- | :-- |
+| Model | B                           | Std. Error                | Beta  | t      | Sig. |
+| 1     | (Constant)                  | 696                         | 121   |        | 5.769 | <.001 |
+|       | sex                         | 515                         | 167   | .039  | 3.090 | .002  |
+
+a. Dependent Variable: mentalhealthissues
+
+*   On average, females experience 0.515 more mental health issues than males, this difference is
+    significant at p<0.01 because the significance level is 0.002.
+*   This would receive 2 stars.
+
+#### **3.1. Does sex has a weak or strong effect on mental health issues? Why? (2 Marks)**
+
+*   The R-square value for this regression is 0.002.
+*   Sex has a weak effect on mental health issues; it only accounts for 0.2% of the variance in mental
+    health issues.
+
+#### **3.2. Interpret the slope and Y-Intercept for the regression. (3 Marks)**
+
+*   The mean of 'mentalhealthissues' for females is .515 higher than the mean for males, this
+    difference is significant at p<.002.
+*   The y-intercept of this regression equation is .696. The y-intercept (a) tells us that if respondent's
+    sex is 0, we could predict a mean number mentalhealthissues of .696.
+
+4.  Now, we will create a stepwise regression to control for contact with family members when testing the
+    difference in mean of mental health issues between males and females. Use the variable you created in lab
+    3, contactfamily. Based on these analyses, do you see evidence of redundancy or suppression? Explain
+    why. Also, theorize why this is the case (this should take no more than one sentence). Paste your syntax
+    and output. (4 Marks)
+
+    *   `reg`
+    *   `/dependent mentalhealthissues`
+    *   `/method = enter sex`
+    *   `/method = enter contactfamily.`
+
+### **Variables Entered/Removed**
+
+| Model | Variables Entered | Variables Removed | Method |
+| :---- | :---------------- | :---------------- | :----- |
+| 1     | sex               |                   | Enter  |
+| 2     | contactfamily     |                   | Enter  |
+
+a. Dependent Variable: mentalhealthissues
+b. All requested variables entered.
+
+### **Model Summary**
+
+| Model | R    | R Square | Adjusted R Square | Std. Error of the Estimate |
+| :---- | :--- | :------- | :---------------- | :------------------------- |
+| 1     | .037 | .001     | .001              | 6.45261                    |
+| 2     | .060 | .004     | .003              | 6.44594                    |
+
+a. Predictors: (Constant), sex
+b. Predictors: (Constant), sex, contactfamily
+
+### **ANOVA**
+
+|       | Sum of Squares | df   | Mean Square | F     | Sig.  |
+| :---- | :------------- | :--- | :---------- | :---- | :---- |
+| Model | Regression     | 338.722 | 1           | 338.722 | 8.135 | .004  |
+|       | Residual       | 251815.946 | 6048        | 41.636      |       |       |
+|       | Total          | 252154.668 | 6049        |             |       |       |
+|       | Regression     | 900.585 | 2           | 450.292 | 10.837 | <.001 |
+|       | Residual       | 251254.084 | 6047        | 41.550      |       |       |
+|       | Total          | 252154.668 | 6049        |             |       |       |
+
+a. Dependent Variable: mentalhealthissues
+b. Predictors: (Constant), sex
+c. Predictors: (Constant), sex, contactfamily
+
+### **Coefficients**
+
+|       | Unstandardized Coefficients | Standardized Coefficients |       |        |     |
+| :---- | :-------------------------- | :------------------------ | :---- | :----- | :-- |
+| Model | B                           | Std. Error                | Beta  | t      | Sig. |
+| 1     | (Constant)                  | 706                         | 120   |        | 5.887 | <.001 |
+|       | sex                         | 474                         | 166   | .037  | 2.852 | .004  |
+| 2     | (Constant)                  | 010                         | 224   |        | .046  | .964  |
+|       | sex                         | 584                         | 169   | .045  | 3.464 | <.001 |
+|       | contactfamily               | 202                         | 055   | .048  | 3.677 | <.001 |
+
+a. Dependent Variable: mentalhealthissues
+
+*   Based on these analyses, I see evidence of suppression.
+*   The slope of sex increases from Model 1 to Model 2. Contact with family members is pushing the
+    effect of being female down on mental health issues in Model 1. Contact with family members is
+    higher if you're female.
+*   In Model 2, when controlling for contact with family members, the independent effect of being
+    female on mental health issues is greater.
+
+#### **4.1. Calculate the mean of contact with family members for both males and females. What do you see?**
+#### **Does this result support or disprove your explanation regarding the redundancy or suppression that you**
+#### **found in the stepwise regression? Paste your syntax and output with your answer. (4 Marks)**
+
+*   `Means contactfamily by sex.`
+
+### **Case Processing Summary**
+
+|                  | Cases Included |       | Cases Excluded |       | Total |       |
+| :--------------- | :------------- | :---- | :------------- | :---- | :---- | :---- |
+|                  | N              | Percent | N              | Percent | N     | Percent |
+| contactfamily \* sex | 6181           | 87.0% | 927            | 13.0% | 7108  | 100.0% |
+
+### **Report**
+
+| contactfamily | sex    | Mean   | N    | Std. Deviation |
+| :------------ | :----- | :----- | :--- | :------------- |
+|               | Male   | 3.4392 | 2951 | 1.60051        |
+|               | Female | 2.8916 | 3230 | 1.42556        |
+|               | Total  | 3.1530 | 6181 | 1.53604        |
+
+*   The mean of contact with family members for is 5.5608 for males and 6.1084 for females.
+*   This supports my explanation of suppression. Females have more contact with family members
+    than males, on average.
+
+#### **4.2. Interpret the partial slopes for sex and contact with family members in Model 2 of the regression.**
+#### **Also indicate if these slopes are significant and how many stars would they receive. (4 Marks)**
+
+*   The partial slope of sex, 0.584, indicates that the mean mental health issues for females is 0.584
+    higher than that for males.
+*   The partial slope of contact with family members, -0.202, indicates that on average, a one unit
+    increase in contact with family members results in a 0.202 decrease in mental health issues.
+*   Both partial slopes are significant at p<0.001 and would receive three stars.
+
+#### **4.3. Use the R-Square values on the regression to calculate how much of an improvement in model fit is**
+#### **model two over model one. Remember that you have to calculate the improvement in model fit, and then**
+#### **you need to interpret your results. (2 Marks)**
+
+*   In Model 1 which includes on sex as a predictor of mental health issues, sex explains 0.1% of the
+    variance in mental health issues.
+*   In Model 2, which includes both sex and contact with family members as predictors of mental
+    health, the two predictors take together explain 0.4% of the variance in mental health issues.
+*   0.004 - 0.001 = 0.003.
+*   Model 2, with the inclusion of contact with family members, is a 0.3% increase in model fit over
+    Model 1.
+
+### **Part II (45 Marks)**
+
+5.  A researcher hypothesizes that individuals with better childhood finances will have a higher life
+    satisfaction. They also hypothesize that individuals with better childhood finances will have better
+    financial satisfaction as adults. Finally, she believes that people with better financial satisfaction as adults
+    will have better life satisfaction as adults. Sketch out a diagram of this conceptual model to support her
+    argument, including "+" or "-" to indicate the direction of relationships. Indicate which variable is a
+    mediator, and also indicate whether we are hypothesizing a positive or negative indirect effect. (3 Marks)
+
+*   Childhood finances--->higher life satisfaction
+*   Better childhood finances---->better life satisfaction as adults
+*   Better financial satisfaction as adults---> better life satisfaction as adults
+
+*   The mediator is adult financial satisfaction
+*   We are hypothesizing a positive indirect effect.
+
+[Diagram: Childhood finances directly influencing life satisfaction, and childhood finances influencing adult financial satisfaction which in turn influences life satisfaction. Arrows indicate positive relationships.]
+
+6.  Below is a path model with beta values. Calculate and interpret in words the direct and indirect effect
+    of Hours Spent Studying (X) on Respondent's Grade in Class (Y). (4 Marks)
+
+[Diagram showing Hours Spent Studying influencing Respondent's Level of Anxiety (-0.340***) and Respondent's Grade in the Class (+0.883***). Respondent's Level of Anxiety influencing Respondent's Grade in the Class (-0.181***).]
+
+*   Direct effect: A one-standard deviation increase in hours spent studying results in a 0.883
+    standard deviation increase in the respondent's grade in class.
+*   Indirect effect: A one-standard deviation increase in hours spent studying results in a (-0.340) \* (-
+    0.181) = 0.06154 standard deviation increase in respondent's grade in class.
+
+#### **6.1. Calculate the total effect from this model. (2 Marks)**
+
+*   Total effect = direct effect + indirect effect
+*   Total effect = 0.883 (DE) + 0.06154 (IE)
+*   Total effect = 0.94454
+
+#### **6.2. What percent of the total effect is explained by the Direct Effect? What percent by the Indirect Effect**
+#### **(4 Marks)**
+
+*   %TE explained by DE = DE/TE = 0.883/0.94454 = 0.9348 = 93.5%
+*   %TE explained by IE = IE/TE = 0.06154/0.94454 = 0.0652 = 65.2%
+
+#### **6.3. Which variable(s) in the model are endogenous and which are exogenous? (2 Marks)**
+
+*   Respondent's level of anxiety and respondent's grade in the class are endogenous variables.
+*   Hours spent studying is an exogenous variable.
+
+7.  A group of researchers is examining the relationship between income and a measure of alcohol abuse in
+    adults. They first run a regression for individuals with less than a high school degree, and find that the
+    relationship between income and alcohol abuse is not significant. They then run a regression for
+    individuals with a high school degree or higher and finds that this relationship is significant. Based on
+    these results, they argue that there is a difference between those with and without a high school degree in
+    the relationship between income and alcohol abuse. Is her argument correct? Explain why or why not. If
+    not, explain what must be used to test the group differences. (2 Marks)
+
+*   This argument is incorrect because the different levels of education were compared from different
+    regressions.
+*   The researcher would need to run an interaction term that tests for the difference between less
+    than high school and high school or more.
+
+8.  Compute a new variable "age" from alpage_m2. Paste your syntax, and output with your answer. (2
+    marks total)
+
+    *   `freq var alpage_m2.`
+    *   `compute age= a1page_m2.`
+    *   `freq var age.`
+
+### **Statistics**
+
+|     | N    |
+| :-- | :--- |
+| Valid | 7049 |
+| Missing | 59   |
+
+[Table showing age distribution with frequency and percentage.]
+
+9.  A researcher wants to explore if the consequences of aging for mental health varies by sex. Using the
+    variables you created in previous labs, "mentalhealthissues" and "sex", test whether the association
+    between age and mental health differs by sex and explain how you can tell whether this association is
+    significantly different for the two sexes or not (Hint: you have to create an interaction term for this
+    exercise). Paste your syntax and output with your answer. (7 marks)
+
+    *   `REGRESSION`
+    *   `/dependent = mentalhealthissues`
+    *   `/enter age sex.`
+
+### **Variables Entered/Removed**
+
+| Model | Variables Entered | Variables Removed | Method |
+| :---- | :---------------- | :---------------- | :----- |
+| 1     | sex, age          |                   | Enter  |
+
+a. Dependent Variable: mentalhealthissues
+b. All requested variables entered.
+
+### **Model Summary**
+
+| Model | R    | R Square | Adjusted R Square | Std. Error of the Estimate |
+| :---- | :--- | :------- | :---------------- | :------------------------- |
+| 1     | .064 | .004     | .004              | 6.53358                    |
+
+a. Predictors: (Constant), sex, age
+
+### **ANOVA**
+
+|       | Sum of Squares | df   | Mean Square | F      | Sig.  |
+| :---- | :------------- | :--- | :---------- | :----- | :---- |
+| Model | Regression     | 1093.803 | 2           | 546.901 | 12.812 | <.001 |
+|       | Residual       | 263254.775 | 6167        | 42.688      |       |       |
+|       | Total          | 264348.578 | 6169        |             |       |       |
+
+a. Dependent Variable: mentalhealthissues
+b. Predictors: (Constant), sex, age
+
+### **Coefficients**
+
+|       | Unstandardized Coefficients | Standardized Coefficients |       |      |     |
+| :---- | :-------------------------- | :------------------------ | :---- | :--- | :-- |
+| Model | B                           | Std. Error                | Beta  | t    | Sig. |
+| 1     | (Constant)                  | 1.902                       | 324   |      | 5.866 | <.001 |
+|       | age                         | -.026                       | 006   | -.051 | -4.007 | <.001 |
+|       | sex                         | 520                         | 167   | .040 | 3.125 | .002  |
+
+a. Dependent Variable: mentalhealthissues
+
+*   `compute agexsex = age*sex.`
+*   `REGRESSION`
+*   `/dependent = mentalhealthissues`
+*   `/enter age sex agexsex.`
+
+### **Variables Entered/Removed**
+
+| Model | Variables Entered | Variables Removed | Method |
+| :---- | :---------------- | :---------------- | :----- |
+| 1     | agexsex, age, sex |                   | Enter  |
+
+a. Dependent Variable: mentalhealthissues
+b. All requested variables entered.
+
+### **Model Summary**
+
+| Model | R    | R Square | Adjusted R Square | Std. Error of the Estimate |
+| :---- | :--- | :------- | :---------------- | :------------------------- |
+| 1     | .068 | .005     | .004              | 6.53260                    |
+
+a. Predictors: (Constant), agexsex, age, sex
+
+### **ANOVA**
+
+|       | Sum of Squares | df   | Mean Square | F     | Sig.  |
+| :---- | :------------- | :--- | :---------- | :---- | :---- |
+| Model | Regression     | 1215.544 | 3           | 405.181 | 9.495 | <.001 |
+|       | Residual       | 263133,034 | 6166        | 42.675      |       |       |
+|       | Total          | 264348.578 | 6169        |             |       |       |
+
+a. Dependent Variable: mentalhealthissues
+b. Predictors: (Constant), agexsex, age, sex
+
+### **Model Summary**
+
+| Model | R    | R Square | Adjusted R Square | Std. Error of the Estimate |
+| :---- | :--- | :------- | :---------------- | :------------------------- |
+| 1     | .068 | .004     | .005              | 6.53260                    |
+
+a. Predictors: (Constant), agexsex, age, sex
+
+### **Coefficients**
+
+|       | Unstandardized Coefficients | Standardized Coefficients |       |        |     |
+| :---- | :-------------------------- | :------------------------ | :---- | :----- | :-- |
+| Model | B                           | Std. Error                | Beta  | t      | Sig. |
+| 1     | (Constant)                  | 1.360                       | 456   |        | 2.984 | .003  |
+|       | age                         | -.014                       | 009   | -.028 | -1.511 | .131  |
+|       | sex                         | 1.541                       | 627   | .118  | 2.459 | .014  |
+|       | agexsex                     | -.022                       | 013   | -.084 | -1.689 | .091  |
+
+a. Dependent Variable: mentalhealthissues
+
+*   The coefficient for the interaction between age and sex is not statistically significant, indicating
+    that the slopes for age are not significantly different between male respondents and female
+    respondents. In this sense, age and sex do not interact to influence mental health issues. In other
+    words, consequences of age for mentalhealthissues does not vary by sex.
+
+#### **9.1. Use the R-Square values on first and second regressions to calculate how much of an improvement in**
+#### **model fit is model two (the one than includes the interaction) over model one. Remember that you have**
+#### **to calculate the improvement in model fit, and then you need to interpret your results. (2 Marks)**
+
+*   The R-squared value for the first model is 0.004.
+*   The R-squared value for the second model is 0.005. 0.005 - 0.004 = 0.001.
+*   The second model is a 0.1% increase in model fit from the second model.
+
+#### **9.2. Based on your previous results in 9 and 9.1., should you include the interaction term in your model?**
+#### **Why or why not? (1 Mark)**
+
+*   We would not include the interaction term in our model because the interaction term is not
+    significant.
+*   When we compare the R-squared values between the first model and the second model, the small
+    difference in model fit indicated that including sex as a moderator does not significantly increase
+    model fit.
+
+10. It can be argued that the amount of times a person visits a physician is evidence of their overall
+    health. The more a person visits a physician the worst their health. Bad health in turn can lead to mental health
+    issues. However, bad health can be moderated by sex. To prove this interaction. Create first the variable
+    "physician", using the variable alsusemd (as was done in Lab 4 part 1 demo). Then run a regression using
+    both physician and sex on the dependent variable "mentalhealthissues". Finally, create an interaction term
+    between "physician" and "sex" and run a second regression that includes this interaction term. Paste your
+    syntax and output as your answer. (5 marks)
+
+*   `freq var alsusemd .`
+*   `compute physician= alsusemd .`
+*   `freq var physician.`
+*   `REGRESSION`
+*   `/dependent = mentalhealthissues`
+*   `/enter physician sex.`
+
+### **Variables Entered/Removed**
+
+| Model | Variables Entered   | Variables Removed | Method |
+| :---- | :------------------ | :---------------- | :----- |
+| 1     | sex, physician      |                   | Enter  |
+
+a. Dependent Variable: mentalhealthissues
+b. All requested variables entered.
+
+### **Model Summary**
+
+| Model | R    | R Square | Adjusted R Square | Std. Error of the Estimate |
+| :---- | :--- | :------- | :---------------- | :------------------------- |
+| 1     | .126 | .016     | .016              | 6.50678                    |
+
+a. Predictors: (Constant), sex, physician
+
+### **ANOVA**
+
+|       | Sum of Squares | df   | Mean Square | F      | Sig.  |
+| :---- | :------------- | :--- | :---------- | :----- | :---- |
+| Model | Regression     | 4220.299 | 2           | 2110.149 | 49.840 | <.001 |
+|       | Residual       | 259914.521 | 6139        | 42.338      |       |       |
+|       | Total          | 264134.820 | 6141        |             |       |       |
+
+a. Dependent Variable: mentalhealthissues
+b. Predictors: (Constant), sex, physician
+
+### **Coefficients**
+
+|       | Unstandardized Coefficients | Standardized Coefficients |       |      |     |
+| :---- | :-------------------------- | :------------------------ | :---- | :--- | :-- |
+| Model | B                           | Std. Error                | Beta  | t    | Sig. |
+| 1     | (Constant)                  | 315                         | 127   |      | 2.486 | .013  |
+|       | physician                   | 151                         | 016   | .121 | 9.499 | .001  |
+|       | sex                         | 364                         | 167   | .028 | 2.182 | .029  |
+
+a. Dependent Variable: mentalhealthissues
+
+*   `compute physicianxsex = physician*sex.`
+*   `REGRESSION`
+*   `/dependent = mentalhealthissues`
+*   `/enter physician sex physicianxsex.`
+
+### **Variables Entered/Removed**
+
+| Model | Variables Entered          | Variables Removed | Method |
+| :---- | :------------------------- | :---------------- | :----- |
+| 1     | physicianxsex, sex, physician |                   | Enter  |
+
+a. Dependent Variable: mentalhealthissues
+b. All requested variables entered.
+
+### **Model Summary**
+
+| Model | R   | R Square | Adjusted R Square | Std. Error of the Estimate |
+| :---- | :-- | :------- | :---------------- | :------------------------- |
+| 1     | .144 | .021     | .020              | 6.49156                    |
+
+a. Predictors: (Constant), physicianxsex, sex, physician
+
+### **ANOVA**
+
+|       | Sum of Squares | df   | Mean Square | F      | Sig.  |
+| :---- | :------------- | :--- | :---------- | :----- | :---- |
+| Model | Regression     | 5477.128 | 3           | 1825.709 | 43.324 | <.001 |
+|       | Residual       | 258657.692 | 6138        | 42.140      |       |       |
+|       | Total          | 264134.920 | 6141        |             |       |       |
+
+a. Dependent Variable: mentalhealthissues
+b. Predictors: (Constant), physicianxsex, sex, physician
+
+### **Coefficients**
+
+|       | Unstandardized Coefficients | Standardized Coefficients |       |      |     |
+| :---- | :-------------------------- | :------------------------ | :---- | :--- | :-- |
+| Model | B                           | Std. Error                | Beta  | t    | Sig. |
+| 1     | (Constant)                  | 502                         | 136   |      | 4.293 | <.001 |
+|       | physician                   | 046                         | 025   | 037 | 1.828 | 068  |
+|       | sex                         | -153                        | 192   | -.012 | -796 | 426  |
+|       | physicianxsex               | 176                         | 032   | 118 | 5.461 | <.001 |
+
+a. Dependent Variable: mentalhealthissues
+
+#### **10.1. Does the relationship between visiting a physician and mental health issues appear to be moderated**
+#### **by health? Explain why or why not. (2 Marks)**
+
+*   The relationship between visiting a physician and mental health issues does appear to be
+    moderated by sex.
+*   The interaction term for sex and physician is significant at p < 0.001.
+
+#### **10.2. Use the R-Square values on first and second regressions to calculate how much of an improvement**
+#### **in model fit is model two (the one than includes the interaction) over model one. Remember that you have**
+#### **to calculate the improvement in model fit, and then you need to interpret your results. (2 Marks)**
+
+*   The R-squared value for the first model is 0.016.
+*   The R-squared value for the second value is 0.021. 0.021 - 0.016 = 0.005.
+*   The second model increases the model fit by 0.5% over the first model.
+
+#### **10.3. Based on the results of your previous regressions, we can include the interaction term in our**
+#### **regression equation. Write the full regression equation for model 2. (1 Mark)**
+
+*   Ymentalhealthissues = 0.582 - 0.153Xfemale + 0.046Xphysician + 0.176Xphysicianxsex + e
+
+#### **10.4. Use the prediction equation based on this full regression equation to predict the following:**
+
+a)  **Predict the score of Mental Health Issues for a male that visits the physician 80 times in a year. (2**
+    **Marks)**
+
+*   Ymentalhealthissues = 0.582 - 0.153Xfemale + 0.046Xphysician + 0.176Xphysicianxsex
+*   Ymentalhealthissues = 0.582 - 0.153(0)female + 0.046(80)physician + 0.176(80\*0)physicianxsex
+*   Ymentalhealthissues = 4.262
+
+b)  **Predict the score of Mental Health Issues for a female that visits the physician 40 times in a year. (2**
+    **Marks)**
+
+*   Ymentalhealthissues = 0.582 - 0.153Xfemale + 0.046Xphysician + 0.176Xphysicianxsex
+*   Ymentalhealthissues = 0.582 - 0.153(1)female + 0.046(40)physician + 0.176(40\*1)physicianxsex
+*   Ymentalhealthissues = 9.309
+
+c)  **Predict the score of Mental Health Issues for a female that visits the physician 5 times in a year. (2**
+    **Marks)**
+
+*   Ymentalhealthissues = 0.582 - 0.153Xfemale + 0.046Xphysician + 0.176Xphysicianxsex
+*   Ymentalhealthissues = 0.582 - 0.153(1)female + 0.046(5)physician + 0.176(5\*1)physicianxsex
+*   Ymentalhealthissues = 1.539

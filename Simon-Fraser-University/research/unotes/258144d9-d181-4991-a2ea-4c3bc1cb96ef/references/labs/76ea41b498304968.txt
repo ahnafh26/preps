@@ -1,0 +1,78 @@
+#include <iostream>
+#include <fstream>
+using namespace std;
+
+void generateFrequency(const char* fileName)
+{
+    ifstream fin(fileName); //OR one could do: ifstream fin; fin.open(filename);
+    if (fin.fail())
+    {
+        cout << "Input file not found." << endl;
+        return;
+    }
+
+    //FILL THE REMAINING CODE
+    // Array to store character count
+    int charArray[127] = {0};
+
+    // Take note of maximum count
+    int currentMax = 0;
+
+    // Take note of how many characters were found
+    int foundCount = 0;
+    char currentCharacter;
+
+    // Read through the file char by char
+    while(fin >> currentCharacter) {
+        charArray[currentCharacter]++;
+    }
+
+    // Check how many characters were found and maximum
+    for(int i = 33; i < 127; i++) {
+        if(charArray[i] > 0) {
+            foundCount++;
+            if(charArray[i] > currentMax) {
+                currentMax = charArray[i];
+            }
+        }
+    }
+
+    // Output file
+    ofstream fout("Report.txt");
+
+    // Keep looking until we cleared all the found characters
+    while(foundCount != 0) {
+        // Loop through all characters and check which is the current maximum
+        for (int i = 33; i < 127; i++)
+        {
+            // If it occured at least once and is the current maximum
+            if(charArray[i] != 0 && charArray[i] == currentMax) {
+                // If last character then no new line
+                if(foundCount == 1) {
+                    fout << char(i) << " " << charArray[i];
+                } else {
+                    fout << char(i) << " " << charArray[i] << endl;
+                }
+                foundCount--;
+                charArray[i] = 0;
+                // Reset currentMax to 0 for the next iteration
+                currentMax = 0; 
+            }
+        }
+
+        // Update current maximum
+        for(int i = 33; i < 127; i++) {
+            if(charArray[i] > currentMax) {
+                currentMax = charArray[i];
+            }
+        }
+    }
+    fout.close();
+}
+
+int main()
+{
+    generateFrequency("SampleInputFile.txt");
+    system("Pause");
+    return 0;
+}

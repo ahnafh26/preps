@@ -1,0 +1,96 @@
+# HW6Question6.pdf
+
+## %increment setup
+step = 0.0001;
+t = 0:step:10;
+
+## %piecewise setup
+r = [zeros(1, 1/step) ones(1, size(t,2) - 1/step)];
+w = [zeros(1, 5/step) ones(1, size(t,2) - 5/step)];
+
+## %global conditions
+A = [0, 1; -1, 0];
+B = [0; 1];
+C = [1, 1];
+L = [-39.5; 59.5];
+
+## %Part 5A conditions
+xePartA = zeros(2, size(t,2));
+xpPartA = zeros(2, size(t,2));
+xrPartA = zeros(1, size(t,2));
+
+yPartA = zeros(1, size(t,2));
+uPartA = zeros(1, size(t,2));
+
+KePartA = [-51, 15];
+KrPartA = 125;
+
+for i = 1:size(t,2)
+    if i > 2
+        xpPartA(:,i) = xpPartA(:,i - 1) + step* (A*xpPartA(:,i - 1) + B*(uPartA(i - 1) - w(i - 1)));
+        xePartA(:,i) = xePartA(:,i - 1) + step* (A*xePartA(:,i - 1) + B*uPartA(:,i - 1) - L*(C*xePartA(:,i - 1) - yPartA(i - 1)));
+        xrPartA(:,i) = xrPartA(:,i - 1) + step*(yPartA(i - 1) - r(i - 1));
+    end
+    yPartA(i) = C*xpPartA(:,i);
+    uPartA(i) = -KePartA*xePartA(:,i) - KrPartA*xrPartA(:,i);
+end
+
+## %Part 5B Conditions
+xePartB = zeros(2, size(t,2));
+xpPartB = zeros(2, size(t,2));
+xrPartB = zeros(1, size(t,2));
+
+yPartB = zeros(1, size(t,2));
+uPartB = zeros(1, size(t,2));
+
+KePartB = [9 11];
+KrPartB = 25;
+
+for i = 1:size(t,2)
+    if i > 2
+        xpPartB(:,i) = xpPartB(:,i - 1) + step* (A*xpPartB(:,i - 1) + B*(uPartB(i - 1) - w(i - 1)));
+        xePartB(:,i) = xePartB(:,i - 1) + step* (A*xePartB(:,i - 1) + B*uPartB(:,i - 1) - L*(C*xePartB(:,i - 1) - yPartB(i - 1)));
+        xrPartB(:,i) = xrPartB(:,i - 1) + step*(yPartB(i - 1) - r(i - 1));
+    end
+    yPartB(i) = C*xpPartB(:,i);
+    uPartB(i) = -KePartB*xePartB(:,i) - KrPartB*xrPartB(:,i);
+end
+
+ePartA = yPartA - r;
+ePartB = yPartB - r;
+
+subplot(3, 1, 1)
+hold
+plot(e1)
+plot(e2)
+xlabel("Time (s)")
+ylabel("Error")
+
+subplot(3, 1, 2)
+hold
+plot(yPartA)
+plot(yPartB)
+xlabel("Time (s)")
+ylabel("Output")
+
+subplot(3, 1, 3)
+hold
+plot(uPartA)
+plot(uPartB)
+xlabel("Time (s)")
+ylabel("Regulator Output")
+legend(["s = -5", "s = -1", "s = 5"])
+
+% {
+%}
+
+## Written Answer:
+The scenario with two instances of s = -5 and one instance of s = -1 is better. This is because it's overshoots are not as severe, causing its plot to look overall more stable. It also settles slightly quicker, resulting in a smoother step.
+
+Current plot held
+Current plot held
+Current plot held
+
+[Figure: Three subplots showing system responses. The top subplot shows the error over time for different scenarios. The middle subplot shows the output over time. The bottom subplot shows the regulator output over time. The legend indicates scenarios for s = -5, s = -1, and s = 5.]
+
+Published with MATLAB® R2021b

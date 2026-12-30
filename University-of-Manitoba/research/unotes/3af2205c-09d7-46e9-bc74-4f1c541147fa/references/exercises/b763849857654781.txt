@@ -1,0 +1,75 @@
+# **Find the Number of Solutions for Placing 8 Queens on a Chess Board**
+
+## **Question:**
+
+Supply the missing code from the following program so that it prints out the number of ways in which 8 queens can be placed on a chess board such that no queen is under attack from any other. Count all solutions, even those which are rotations or reflections of others.
+
+The correct answer is 92.
+
+```java
+public class EightQueens
+{
+    private static int count=0;
+
+    public static void main(String[] args)
+    {
+        tryIt(0,0,0);
+        System.out.printf("There are %d solutions%n", count);
+    }
+
+    private static void tryIt(int left, int above, int right)
+    {
+        if (above==0xFF)
+            count++;
+        else
+        {
+            int poss = ~(left | above | right) & 0xFF;
+            while (poss != 0)
+            {
+                int place = ...; // Missing code
+                tryIt(..., ..., ...); // Missing code
+                poss = poss & (~place);
+            }
+        }
+        return;
+    }
+}
+```
+
+(10 Marks)
+
+## **Solution:**
+
+Here is the completed code for the EightQueens program:
+
+```java
+public class EightQueens
+{
+    private static int count=0;
+
+    public static void main(String[] args)
+    {
+        tryIt(0,0,0);
+        System.out.printf("There are %d solutions%n", count);
+    }
+
+    private static void tryIt(int left, int above, int right)
+    {
+        if (above==0xFF)
+            count++;
+        else
+        {
+            int poss = ~(left | above | right) & 0xFF;
+            while (poss != 0)
+            {
+                int place = poss & -poss; // Missing code: Extracts the least significant bit
+                tryIt((left | place) << 1, above | place, (right | place) >> 1); // Missing code: Recursive call with updated positions
+                poss = poss & (~place);
+            }
+        }
+        return;
+    }
+}
+```
+
+This program uses a bitwise representation of the chess board to determine the possible positions for the next queen. The `left`, `above`, and `right` variables represent the positions of the queens on the board, with a 1 in a specific bit representing a queen in that position and a 0 representing an empty space. The `tryIt` method recursively checks all possible positions for the next queen, updating the `left`, `above`, and `right` variables as it goes along. When the `above` variable reaches `0xFF` (all 1s in the 8-bit representation), it means that 8 queens have been placed on the board and the `count` is incremented. The program then prints out the total number of solutions, which is 92 as expected.

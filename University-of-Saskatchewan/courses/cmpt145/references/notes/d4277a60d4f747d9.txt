@@ -1,0 +1,237 @@
+# Dictionaries
+
+## Dictionary Basics
+
+**Reading Roundup**
+
+*   What are the properties of Python dictionaries?
+*   What type of data can be a dictionary key?
+*   What type of data can be a dictionary value?
+*   Name three types of data storage tasks that are suited to dictionaries.
+
+**Demo**
+
+Use the table below to create dictionary towers whose keys are tower names and values are country of origin.
+
+| Tower Name    | Location |
+| :------------ | :------- |
+| Tokyo Skytree | Japan    |
+| Canton Tower  | China    |
+| CN Tower      | Canada   |
+
+Let's modify the dictionary:
+
+(a) Remove the entry whose location is "Canada"
+(b) Add a new entry with tower name "Eiffel Tower" and location "Paris"
+(c) Oops! Update the tower entry "Eiffel Tower" to have location "France"
+
+**Solution**
+
+```python
+# CMPT 141 - Dictionaries
+# Topic(s): Dictionary Basics
+# DEMO
+# create dictionary mapping tower names to their locations in the world
+towers = {
+    "Tokyo Skytree": "Japan",
+    "Canton Tower" : "China",
+    "CN Tower": "Canada"
+}
+print(towers)
+del towers ["CN Tower"]
+print(towers)
+towers[ "Eiffel Tower"] = "Paris"
+print(towers)
+towers[ "Eiffel Tower"] = "France"
+print(towers)
+```
+
+This code can be found in cmpt141-ch11-py/cmpt141-ch11-demo-01.py.
+
+**Exercise**
+
+Suppose you have a dictionary of survey responses:
+
+[redacted]
+*   values are favourite ice cream avours (one of "chocolate", "vanilla", "strawberry" )
+
+Write a function that takes a dictionary of survey responses and returns a new dictionary where:
+
+*   keys are ice cream avours
+*   values are number of students with that favourite avour
+
+**Example Input:**
+
+```python
+survey = {
+    "Howlett" : "vanilla",
+    "Grey"    : "chocolate",
+    "Summers" : "chocolate"
+}
+```
+
+**Expected Output:**
+
+```python
+results = {
+    "vanilla"   : 1,
+    "chocolate" : 2
+}
+```
+
+**Solution**
+
+```python
+# CMPT141 - Dictionaries
+# Topic(s): Dictionary Basics (Create, Update)
+# dictionary mapping students to their favourite ice cream flavour
+survey = {
+    "Howlett" : "vanilla",
+    "Grey": "chocolate",
+    "Munroe": "vanilla",
+    "Summers": "strawberry",
+    "Xavier" : "strawberry",
+    "Drake": "strawberry"
+}
+
+def survey_results( survey ):
+    """
+    Create dictionary mapping favourite flavours to the count of students
+    survey: dictionary of survey with students mapped to flavours
+    return: new dictionary mapping flavours to number of students
+    """
+    results = {}
+    # create all flavours as keys and set their counts to zero
+    for flavour in survey.values():
+        results[flavour] = 0
+    # for each student, add their flavour to the correct count
+    for student in survey:
+        results[ survey[student] ] = results[ survey[student] ] + 1
+    return results
+
+```
+
+This code can be found in cmpt141-ch11-py/cmpt141-ch11-exercise-01.py.
+
+## Nested Dictionaries
+
+**Demo**
+
+Dictionary theme represents a website theme:
+
+*   keys are website components
+*   values are RGB colours
+
+Colours are represented as dictionaries:
+
+*   keys are "red", "green", "blue"
+*   values are colour intensities ranging from 0 to 255
+
+**Example theme:**
+
+```python
+theme = {
+    "background": { "red" : 128, "green" : 64, "blue" : 0},
+    "foreground": { "red" : 26, "green" : 96, "blue" : 215},
+}
+```
+
+Write Python code that halves all green intensities in theme
+
+**Solution**
+
+```python
+# CMPT 141 - Dictionaries
+# Topic(s): Dictionary Usage
+# DEMO
+# green colour theme for a website
+green_theme = {
+    "background": { "red": 0, "green": 100, "blue": 0 },
+    "foreground": { "red": 0, "green": 200, "blue": 100 },
+    "font": { "red": 255, "green": 255, "blue": 255 }
+}
+# halve all of the green intensities (round down to nearest int)
+for key in green_theme:
+    green_theme[key]["green"] = green_theme[key]["green"] // 2
+print(green_theme)
+```
+
+This code can be found in cmpt141-ch11-py/cmpt141-ch11-demo-02.py.
+
+**Exercise**
+
+Suppose we have dictionary `availability`:
+
+*   keys: friend's name
+*   values: list of days they are available to play a game
+
+(a) Write a function that accepts an availability dictionary and returns a new dictionary mapping days to friends who can play that day.
+(b) Using the function from a):
+    *   Find the day most friends can attend to play the game
+    *   List who can and can not attend the session that day
+
+**Example Inputs:**
+
+```python
+availability = {
+    "Neo"        : ["Monday"],
+    "Morpheus"   : ["Sunday"],
+    "Smith"      : ["Monday", "Tuesday"]
+}
+```
+
+**Expected Output:**
+
+**Part a)**
+
+```python
+{
+    "Sunday"   : ["Morpheus"],
+    "Monday"   : ["Neo", "Smith"],
+    "Tuesday"  : ["Smith"]
+}
+```
+
+**Part b)**
+
+Day of the week most friends can attend: Monday
+2 friend(s) able to attend: ["Neo", "Smith"]
+1 friend(s) unable to attend: ["Morpheus"]
+
+Answer: See cmpt141-ch11-py/cmpt141-ch11-exercise-02.py for solution.
+
+## Dictionaries and Lists
+
+**Using Data Structures**
+
+How do you know when to use lists or dictionaries?
+
+When the properties of the problem match the properties of the data structure
+
+| Data Structure Properties | Lists                                     | Dictionaries                                            |
+| :------------------------ | :---------------------------------------- | :------------------------------------------------------ |
+|                           | Order of items matters                    | Order is unde ned                                       |
+|                           | Look-up by integers (from 0 to N)         | Look-up is arbitrary (words, irregular numbers)         |
+|                           | Can have duplicates                       | Can't have duplicate keys                               |
+
+Answer: A problem doesn't have to match ALL these properties; just wherever it matches more is prob-
+ably the best t
+
+**Exercise**
+
+In each scenario, would lists or dictionaries be more appropriate for managing data?
+
+(a) Your top ten favourite movies in descending order
+Answer: Lists (storing simple ordered data - there is no association/mapping needed)
+
+(b) Students from a class along with their overall grade
+[redacted]
+chosen by university to be unique.
+
+(c) Temperatures from the last days
+Answer: List. Time ows in an orderly manner, can't skip a day. Duplicate temperatures are al-
+lowed.
+
+(d) Phone numbers in a phone database
+Answer: Dictionary. Phone numbers aren't really numbers, are not ordered, may not be consecu-
+tive. May want to store other info (such as name) next to each number

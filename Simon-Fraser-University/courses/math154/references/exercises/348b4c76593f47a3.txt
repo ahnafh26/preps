@@ -1,0 +1,156 @@
+# CA2_m154_exercises (1)
+
+October 11, 2023
+
+## 0.1 Computer Assignment 2: Plotting with Python
+
+SFU MATH 154 (Fall 2023)
+
+### 0.1.1 CA2 Exercises:
+
+Read/work through the accompanying Jupyter notebook `CA2_m154_plotintro.ipynb`, which is an introduction to plotting in Python with NumPy and Matplotlib.pyplot.
+You will get a much better understanding of the commands if you execute the code cells in your Jupyter notebook (in order) to see what the code produces.
+For an even better understanding of the Python commands, feel free to change any of the code and try different things...
+
+As discussed in the overview, before we can do any plotting we need to import the Matplotlib and NumPy libraries:
+
+```python
+[2]: import matplotlib.pyplot as plt
+import numpy as np
+```
+
+#### (a) Relative growth rates of power law and logarithmic functions
+
+To develop some intuition about the relative growth rates of different kinds of functions, we can plot them on the same graph over sufficiently wide ranges of the independent variables. For example, we could compare logarithmic functions of the form $?=log_a$? for some base $a > 1$, to power functions (or "power laws") $? = c t^b$ (for some exponent $b > 0$ and coefficient $c > 0$).
+
+For definiteness, we will compare the functions
+
+$?=h(t) = 0.40 * t^{0.40}$ (the "power function") and $w(t) = \ln t = \log_e t$ (the "log function").
+
+To do:
+Choosing appropriate commands from those introduced in the accompanying notebook (and feeling free to copy & modify any code), first define computer functions for $h(t)$ and $w(t)$ (if necessary); recall that in NumPy, the natural logarithm function $\ln t$ is given by `np.log(t)`.
+
+```python
+[3]: def h(t):
+    y = 0.40*t**0.40
+    return y
+
+def w(t):
+    y = np.log(t)
+    return y
+```
+
+Then:
+
+(i) Plot $h(t)$ and $w(t)$ on the same graph over the interval $t \in [0.5, 10)$ (use `np.arange` to create a discrete set of `tvals`, with a small enough step that the curves look smooth). Use different colours for the two curves, label the axes appropriately, and use a legend to identify which is the power function and which is the log function.
+
+```python
+[10]: tvals = np.arange(0.5,10,0.1)
+print(tvals)
+yvalsH = h(tvals)
+yvalsw = w(tvals)
+plt.plot(tvals, yvalsH, 'b', linewidth=3, label="h(t)")
+plt.plot(tvals, yvalsw, 'g-', linewidth=3, label="w(t)")
+plt.title("h(t) and w(t)")
+plt.legend()
+plt.show()
+```
+
+```
+[0.5 0.6 0.7 0.8 0.9 1.  1.1 1.2 1.3 1.4 1.5 1.6 1.7 1.8 1.9 2.  2.1 2.2
+ 2.3 2.4 2.5 2.6 2.7 2.8 2.9 3.  3.1 3.2 3.3 3.4 3.5 3.6 3.7 3.8 3.9 4.
+ 4.1 4.2 4.3 4.4 4.5 4.6 4.7 4.8 4.9 5.  5.1 5.2 5.3 5.4 5.5 5.6 5.7 5.8
+ 5.9 6.  6.1 6.2 6.3 6.4 6.5 6.6 6.7 6.8 6.9 7.  7.1 7.2 7.3 7.4 7.5 7.6
+ 7.7 7.8 7.9 8.  8.1 8.2 8.3 8.4 8.5 8.6 8.7 8.8 8.9 9.  9.1 9.2 9.3 9.4
+ 9.5 9.6 9.7 9.8 9.9]
+```
+
+[Figure: A plot showing two curves, 'h(t)' in blue and 'w(t)' in green, over the interval [0.5, 10). The 'h(t)' curve is relatively flat and increasing slowly, while the 'w(t)' curve is also increasing but appears to be growing faster at the end of the interval.]
+
+(ii) Over the interval [0.5, 10), which of the two curves appears to grow more quickly? (Use the markdown cell below to type in your answer.)
+
+[ ]: the w(t) curve grows more quickly
+
+(iii) Now explore what happens when $t$ increases further, by continuing your plots of the functions to considerably larger values: In a new figure, again plot the functions $h(t)$ and $w(t)$, but now over the interval $t \in [10, 5000)$; to avoid an excessive number of points, you should use a larger step of at least 1.
+(In a code cell below, simply cut-and-paste your code for part (i) and make the appropriate modification(s).)
+
+```python
+[9]: tvals = np.arange(10,5000,0.1)
+yvalsH = h(tvals)
+yvalsw = w(tvals)
+plt.plot(tvals, yvalsH, 'b', linewidth=3, label="h(t)")
+plt.plot(tvals, yvalsw, 'g-', linewidth=3, label="w(t)")
+plt.title("h(t) and w(t)")
+plt.legend()
+plt.show()
+```
+
+[Figure: A plot showing two curves, 'h(t)' in blue and 'w(t)' in green, over the interval [10, 5000). The 'h(t)' curve appears to plateau, while the 'w(t)' curve continues to increase, though at a decreasing rate.]
+
+(iv) In a markdown cell below, now answer:
+
+*   Which of the curves now grows more quickly?
+*   If the curves cross, estimate the point of intersection. (No need to be too accurate; we will learn ways of computing this later in the course.)
+*   From your observations, can you draw any general conclusions about the relative growth rates of logarithmic and power functions?
+*   the h(t) curve grows more quickly
+*   1450
+*   logarithmic growth starts fast then slows while power functions growth starts slow then increases
+
+#### (b) Plotting with different axis types
+
+Let
+
+$F(x) = e^{3x}$, $x \in [0.1, 5]$.
+
+(i) Plot $F(x)$ as a (A) linear, (B) log, (C) log-linear and (D) log-log plot. Clearly indicate (e.g. using titles or text) which plot is which, and label your axes.
+
+(ii) Which of the plots you created is most appropriate for the function $F(x)$? Justify your answer.
+
+[Again, the accompanying plotting overview contains all the information you need; you just need to identify which commands are most appropriate, copy them and make the relatively small number of modifications suitable for this problem. Type your answer to (ii) in a markdown cell below your graphs.]
+
+```python
+[12]: def f(x):
+    y = np.exp(3*x)
+    return y
+
+[18]: xvals = np.arange(0.1,5,0.1)
+yvals = f(xvals)
+# 1: linear plot
+plt.subplot(2,2,1)
+plt.plot(xvals, yvals, "g-")
+plt.ylabel("y")
+plt.title("linear")
+# 2: linear- log
+plt.subplot(2,2,2)
+plt.plot(xvals, yvals, "g-")
+plt.yscale('log')
+plt.title("log")
+# 3: log-linear
+plt.subplot(2,2,3)
+plt.plot(xvals, yvals, "g-")
+plt.xlabel("x")
+plt.ylabel("y")
+plt.xscale('log')
+plt.yscale('linear')
+plt.text(0.5, 4, "log-linear")
+# 4: log-log
+plt.subplot(2,2,4)
+plt.plot(xvals, yvals, 'g-')
+plt.xlabel("x")
+# plt.ylabel("y")
+plt.xscale('log')
+plt.yscale('log')
+plt.title("log-log")
+plt.show()
+```
+
+[Figure: A 2x2 grid of plots.
+Top-left: "linear" plot, showing an exponential curve.
+Top-right: "log" plot, showing a curve that appears approximately linear.
+Bottom-left: "log-linear" plot, showing a curve that appears approximately linear.
+Bottom-right: "log-log" plot, showing a curve that appears approximately linear.]
+
+[ ]: i would use a log - linear graph
+
+Once you have worked through the Jupyter notebook and completed Exercises (a) and (b), download this file as a PDF (instructions were given in IQ1), rename it, and upload it to Crowdmark in the appropriate location for IQ3.
+(Only upload your solutions to the Exercises, not the plotting overview...)

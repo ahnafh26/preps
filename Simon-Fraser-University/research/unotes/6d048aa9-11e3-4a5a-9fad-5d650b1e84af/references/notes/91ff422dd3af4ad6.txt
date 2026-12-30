@@ -1,0 +1,93 @@
+# Lec 21
+# March 30, 2023
+
+[15]: #1:
+[28]: HSC = read.csv("HorseshoeCrabs.csv")
+[29]: HSC$Color <- factor(HSC$Color, labels=c("light medium", "medium", "dark medium", "dark"))
+[30]: head(HSC)
+
+|       | Color        | Spine | Width | Weight | Sat |
+|-------|--------------|-------|-------|--------|-----|
+| 1     | medium       | 3     | 28.3  | 3.05   | 8   |
+| 2     | dark medium  | 3     | 26.0  | 2.60   | 4   |
+| 3     | dark medium  | 3     | 25.6  | 2.15   | 0   |
+| 4     | dark         | 2     | 21.0  | 1.85   | 0   |
+| 5     | medium       | 3     | 29.0  | 3.00   | 1   |
+| 6     | light medium | 2     | 25.0  | 2.30   | 3   |
+
+A data.frame: 6 × 5
+
+[31]: #2:
+[32]: #Let * represent the mean number of satellites for light medium crabs.
+#Let ** represent the mean number of satellites for the medium crabs.
+#Let ! represent the mean number of satellites for the dark medium crabs.
+#Let !! represent the mean number of satellites for the dark crabs.
+[33]: #HO: * = ** = ! == !!
+[36]: #3a:
+[35]: mod.fit = lm(Sat~Color, data=HSC)
+summary(mod.fit)
+
+```
+Call:
+lm(formula = Sat ~ Color, data = HSC)
+
+Residuals:
+    Min      1Q  Median      3Q     Max
+-4.0833 -2.2273 -0.2947  1.7053 11.7053
+```
+
+**Coefficients:**
+
+|               | Estimate | Std. Error | t value | Pr(>|t|) |
+|---------------|----------|------------|---------|----------|
+| (Intercept)   | 4.0833   | 0.8985     | 4.544   | 1.05e-05 *** |
+| Colormedium   | -0.7886  | 0.9536     | -0.827  | 0.4094   |
+| Colordark medium | -1.8561  | 1.0137     | -1.831  | 0.0689 . |
+| Colordark     | -2.0379  | 1.1170     | -1.824  | 0.0699 . |
+
+Signif. codes: 0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 3.113 on 169 degrees of freedom
+Multiple R-squared: 0.0396,	Adjusted R-squared: 0.02256
+F-statistic: 2.323 on 3 and 169 DF,  p-value: 0.07685
+
+[37]: #3b:
+#light medium = b0 = 4.0833
+# medium = b0 + b1
+med = 4.0833 + -0.7886
+#darkmedium = b0 + b2
+dmed = 4.0833 + -1.8561
+#dark = b0 + b3
+d = 4.0833 + -2.0379
+[38]: med
+3.2947
+[39]: dmed
+2.2272
+[40]: d
+2.0454
+[42]: #3c:
+```r
+library(car)
+Anova(mod.fit)
+```
+Loading required package: carData
+
+```
+Anova Table (Type II tests)
+
+         Sum Sq Df F value Pr(>F)
+Color    67.5212  3  2.323085 0.07685341
+Residuals 1637.3459 169      NA         NA
+```
+
+[43]:
+#test-statistic: 2.323
+#p-value: 0.07685
+[44]: #3d:
+#We find that the F-value is 2.323, the p-value is 0.07685. This is a big
+→p-value.
+# 0.07685 > a= 0.05
+#Thus, since our p-value is larger than our signifcant level, we fail to reject
+НО.
+#Hence we conclude that all 4 colours have the same mean number of satellites.
+[]:

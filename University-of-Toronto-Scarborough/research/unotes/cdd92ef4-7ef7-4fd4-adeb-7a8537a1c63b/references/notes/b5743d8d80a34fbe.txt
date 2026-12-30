@@ -1,0 +1,334 @@
+# **VALUE AT RISK (VAR) I**
+
+* Definition of VaR
+* Stats review
+* Coherent risk measures
+* Definition of expected shortfall
+* Choice of parameters for VaR
+* Choice of parameters for VaR: calculation issues
+* Back-testing and stress testing
+
+J. Wei, Department of Management, U of T
+MGFD30
+1
+
+# **DEFINITION OF VAR**
+
+* **Definition:**
+We are X% certain that we will not lose more than V dollars in the next N days. The variable V is the value at risk (VaR).
+
+Example: for a bank with $600 billion assets, we are 99% certain that in the next 10 days, we will not lose more than $12 billion. The VaR is $12 billion in this case.
+
+* Two parameters: time horizon (N days) and confidence level (X%)
+    - a longer horizon leads to a higher VaR
+    - a higher confidence level leads to a higher VaR
+* VaR is the loss corresponding to the (100 - X)th percentile of the distribution of the change in the portfolio value over the next N days.
+
+J. Wei, Department of Management, U of T
+MGFD30
+2
+
+# **STATS REVIEW**
+
+Standard normal distribution: mean μ = 0, standard deviation σ = 1.
+
+[Graph of a standard normal distribution curve with markings at -3, -2, -1, 0, 1, 2, 3 on the x-axis. Vertical lines indicate points corresponding to 95% and 99% confidence levels. Labels indicate: "95% confidence x = -1.645" and "99% confidence x = -2.326".]
+
+Normal distribution: mean μ, standard deviation σ.
+- 95% confidence level, x = μ - 1.645σ
+- 99% confidence level, x = μ - 2.326σ
+
+J. Wei, Department of Management, U of T
+MGFD30
+3
+
+# **NATURE OF VAR**
+
+Example: A portfolio's value over the next day is normally distributed with a mean of µ = $100,000 and a standard deviation of σ = $15,000. Then the VaR at the 95% confidence level is
+1.645σ = 1.645(15,000) = $24,675.
+
+Similarly, the VaR at the 99% confidence level is
+2.326σ = 2.326(15,000) = $34,890.
+
+Another way of describing:
+* we are 95% certain that the portfolio's value will not be below $100,000 - $24,675 = $75,325.
+* we are 99% certain that the portfolio's value will not be below $100,000 - $34,890 = $65,110.
+
+J. Wei, Department of Management, U of T
+MGFD30
+4
+
+# **COHERENT RISK MEASURES**
+
+Notation:
+X, Y: two portfolio's profit/loss
+R(•): the risk measure
+
+1. **Monotonicity**. Y ≥ X implies R(Y) ≤ R(X): if portfolio Y has higher cash flows than X for every state of the world, then its risk measure should be smaller;
+2. **Translation invariance**. R(X + K) = R(X) - K: if we add an amount of cash K to a portfolio, its risk measure should go down by K.
+3. **Homogeneity**. R(λX) = λR(X): changing the size of a portfolio proportionally by a factor of λ should result in the risk measure changed by a factor of λ.
+
+J. Wei, Department of Management, U of T
+MGFD30
+5
+
+# **COHERENT RISK MEASURES**
+
+4. **Subadditivity**. R(X+Y) ≤ R(X) + R(Y): the risk measure of the merged portfolio should be smaller than the sum of the two separate measures.
+
+Definition: risk measures satisfying all four conditions are *coherent risk measures*
+
+* First three conditions are straightforward and satisfied by most measures.
+* Is VaR a coherent risk measure?
+    * Not always!
+    * It satisfies the first three conditions, but not always the 4th
+
+J. Wei, Department of Management, U of T
+MGFD30
+6
+
+# **COHERENT RISK MEASURES**
+
+Example (expansion of Examples 11.5 and 11.7)
+Two independent and identical projects: 2% chance of losing $10 million, 70% chance of losing $1 million and 28% chance of making $6 million, all during a one-year period.
+
+What is the 1-year 97.5% VaR?
+Total VaR considered separately: $2 million (2.5% is beyond 2%)
+Total VaR considered together: $11 million (see table below)
+
+* Combined VaR is higher than the separate total: $11m > $2m
+* Subadditivity is violated
+Solution: use expected shortfall
+
+J. Wei, Department of Management, U of T
+MGFD30
+7
+
+# **EXPECTED SHORTFALL (ES)**
+
+Definition: The expected loss conditional on the loss being greater than the VaR level.
+Also known as "conditional VaR", "tail VaR", "expected tail loss"
+
+* ES > VaR
+
+[Graph of a distribution curve with a shaded area representing expected shortfall or conditional VaR, which is to the right of the VaR level.]
+
+* Es satisfies all four conditions
+
+J. Wei, Department of Management, U of T
+MGFD30
+8
+
+# **EXPECTED SHORTFALL (ES)**
+
+Example: Same data as before. What is the 1-year 97.5% ES?
+
+* Separate ES: $16.4 million
+    * one-year 97.5% VaR is $1 million
+    * expected loss conditional on loss being greater than $1 million is (2%/2.5%)(10) + (0.5%/2.5%)(1) = $8.2 million
+    * total ES considered separately: $8.2 + 8.2 = $16.4 million
+* Combined ES: $11.144 million (see table on previous slide)
+    * one-year 97.5% VaR (combined) is $11 million
+    * expected loss conditional on loss being greater than $11 million is (0.04%/2.5%)(20) + (2.46%/2.5%)(11) = $11.144 million
+
+* Combined ES of $11.144 < Separate total of $16.4 million
+* Subadditivity is satisfied
+
+J. Wei, Department of Management, U of T
+MGFD30
+9
+
+# **EXPECTED SHORTFALL (ES)**
+
+* VaR: How bad can things get?
+  ES: How bad can the bad things be?
+
+| Advantage              | Disadvantage         |
+| :--------------------- | :------------------ |
+| VaR simple, intuitive  | not always coherent |
+| ES coherent            | complicated to      |
+| calculate, hard to     | do back-test        |
+
+* Under Basel IV, VaR will be replaced by ES
+
+J. Wei, Department of Management, U of T
+MGFD30
+10
+
+# **PARAMETER CHOICE FOR VAR**
+
+* Two parameters: time horizon (N days) and confidence level
+* Time horizon: should be chosen to reflect how quickly the portfolio can be unwound.
+  Banks (required by regulators): 10-day for market risk under Basel II.5 and varies under FRTB (see Table 27.1), and 1-year for credit/operational risk. Fund managers often use 1-month.
+* Confidence level: depends on objectives.
+  Banks (required by regulators): 99% for market risk and 99.9% for credit/operational risk.
+  A bank wanting to maintain an AA rating will often use 99.97% for internal calculations.
+
+J. Wei, Department of Management, U of T
+MGFD30
+11
+
+# **PARAMETER CHOICE FOR VAR**
+
+Assuming normal distribution without autocorrelation
+
+* One-day VaR and ES
+    * 1-day VaR = ,
+    * 1-day ES = ,
+    * where μ and σ are the mean and standard deviation of the portfolio loss, X is the confidence level, and Y is the Xth percentile point.
+
+* T-day VaR and ES
+    * T-day VaR = ,
+    * T-day ES = ,
+    * T-day
+
+* Example: loss in the portfolio value over a one-day horizon has mean $1.5 million and standard deviation of $20 million, then
+    * 1-day, 99% VaR: 1.5 + 20 = 1.5 + 20 x (2.3263) = $48.026 million
+    * 1-day, 99% ES: 1.5 + 20[e-(2.3263)^2/2]/[(1 - 0.99)] = $54.816 million
+    * 10-day VaR: 1.5 x 10 + 20 = $162.128 million
+    * 10-day ES: 1.5 x 10 + 20[e-(2.3263)^2/2]/[(1-0.99)] = $183.601 million
+    Excel: NORMSINV(0.99) = 2.3263
+
+J. Wei, Department of Management, U of T
+MGFD30
+12
+
+# **PARAMETER CHOICE FOR VAR**
+
+Assuming normal distribution with autocorrelation,
+
+* T-day VaR and ES
+    * T-day VaR = ,
+    * T-day ES = ,
+    * T-day, where
+
+* Example: change in the portfolio value over a one-day horizon has mean $1.5 million, standard deviation of $20 million, and autocorrelation of 0.1, then
+    * 10-day VaR: 1.5 x 10 + 20 = $176.003 million
+    * 10-day ES: 1.5 x 10 + 20[e^(2.3263)^2/2]/[(1 - 0.99)](3.4605) = $199.48 million
+
+* Approximation (with or without autocorrelation)
+    * T-day VaR = (1-day VaR) x
+    * T-day ES = (1-day ES) x
+    (when autocorrelation is zero)
+
+Example (continuing above): 10-day VaR and ES (do it as an exercise)
+$151.872 million and $173.343 million (when,
+$166.194 million and $189.691 million (when (all smaller)
+
+J. Wei, Department of Management, U of T
+MGFD30
+13
+
+# **BACK-TESTING**
+
+* To see how well the VaR estimates would have performed in the past: how often exceptions (loss > VaR) occur
+* Approach: compare VaR with actual change in portfolio value
+* Suppose that the theoretical probability of an exception is p (= 1 - X). The probability of m or more exceptions in n days is
+    * can be calculated in Excel as: 1 - BINOMDIST(m-1). see next page for formula of BINOMDIST(m)
+    * reject the VaR estimate if this quantity is less than the chosen confidence level of the test, say 5%.
+
+J. Wei, Department of Management, U of T
+MGFD30
+14
+
+# **BACK-TESTING**
+
+* Suppose that the theoretical probability of an exception is p (= 1 - X). The probability of m or less exceptions in n days is
+    * can be calculated using the BINOMDIST function in Excel
+    * reject the VaR estimate if this quantity is less than the chosen confidence level of the test, say 5%.
+
+See Word document "Z4_notes on back-testing"
+
+J. Wei, Department of Management, U of T
+MGFD30
+15
+
+# **BACK-TESTING**
+
+* Example: back-test 1-day, 99% VaR using 600 days of data. We observed 9 exceptions. Should we reject the VaR at a confidence level of 5%?
+Solution:
+    * Theoretical exception: 600 x 1% = 6
+    * Is 9 statistically too far from 6?
+    * test statistic for m ≥ 9: Binomdist(8,600,0.01,true) = 0.848
+    * at a 5% confidence level, we should not reject the VaR
+    * when should we reject the VaR at 5% confidence level?
+
+| Exceptions | p*    | Exceptions | p*    |
+| :--------- | :---- | :--------- | :---- |
+| 7          | 0.394 | 10         | 0.083 |
+| 8          | 0.255 | 11         | 0.042 |
+| 9          | 0.152 | 12         | 0.020 |
+
+reject when the # of exceptions is greater than 10.
+
+J. Wei, Department of Management, U of T
+MGFD30
+16
+
+# **BACK-TESTING**
+
+* Example: Back-test 1-day, 99% VaR using 600 days of data. We observed 1 exception. Should we reject the VaR at a confidence level of 5%?
+Solution:
+    * Theoretical exception: 600 x 1% = 6
+    * Is 1 statistically too far from 6?
+    * test statistic for m ≤ 1: Binomdist(1,600,0.01,true) = 0.017
+    * at a 5% confidence level, we should reject the VaR
+    * When should we reject the VaR at 5% confidence level?
+
+| Exceptions | p*    | Exceptions | p*    |
+| :--------- | :---- | :--------- | :---- |
+| 0          | 0.003 | 3          | 0.150 |
+| 1          | 0.017 | 4          | 0.284 |
+| 2          | 0.061 | 5          | 0.445 |
+
+reject when the # of exceptions is 0 or 1.
+
+J. Wei, Department of Management, U of T
+MGFD30
+17
+
+# **BACK-TESTING**
+
+* Binomial test is a one-tail test
+* Two-tail test (p287): if the theoretical probability of an exception is p (= 1 - X), and m exceptions are observed in n days, then
+  has a chi-square distribution with 1 degree of freedom.
+  This statistic is high for either very small or very large number of exceptions.
+  Critical value for a 5% confidence level is 3.8415.
+  Excel: =CHIINV(0.05, 1)
+
+J. Wei, Department of Management, U of T
+MGFD30
+18
+
+# **BACK-TESTING**
+
+Example: (continue from before)
+Critical value: 3.8415
+
+| Exceptions | χ*    | Exceptions | χ*    |
+| :--------- | :---- | :--------- | :---- |
+| 1          | 6.459 | 7          | 0.160 |
+| 2          | 3.632 | 8          | 0.610 |
+| 3          | 1.856 | 9          | 1.314 |
+| 4          | 0.763 | 10         | 2.244 |
+| 5          | 0.178 | 11         | 3.378 |
+| 6          | 0.000 | 12         | 4.696 |
+
+→ we therefore accept the VaR model when 2 ≤ m ≤ 11, reject otherwise
+
+J. Wei, Department of Management, U of T
+MGFD30
+19
+
+# **STRESS TESTING**
+
+* Considers how portfolio would perform under extreme market movements - movements very unlikely according to the probability distribution but do happen in reality (e.g., 5σ daily move will happen every 7,000 years according to normal distribution, but once or twice every 10 years in reality)
+* Scenarios can be taken from historical data or generated by senior management
+* Examples:
+    * October 19, 1987, the S&P500 moved by 22.3σ
+    * January 8, 1988, the S&P500 moved by 6.8σ
+    * April 10, 1992, UK 10-year bond yields moved by 8.7σ
+
+J. Wei, Department of Management, U of T
+MGFD30
+20

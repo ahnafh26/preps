@@ -1,0 +1,2310 @@
+# ENSC 350: Digital Systems Design
+## Slide Set 10: Optimization and FPGA Architectures
+
+**Instructor:** Behnam Ghavami
+**Spring 2023**
+**Copyright:** Professor Lesley Shannon
+
+**Lecture Set:** 10
+**March 4, 2023**
+
+---
+
+### Page 1
+
+ENSC 350: Digital Systems Design
+Slide Set 10: Optimization and FPGA
+Architectures
+
+Instructor: Behnam Ghavami
+Spring 2023
+Copyright: Professor Lesley Shannon
+Lecture Set: 10
+March 4, 2023
+Slide Set 10, Page 1
+
+---
+
+### Page 2
+
+You have now learned enough VHDL that you can design ANYTHING
+Slide Set 10, Page 2
+
+---
+
+### Page 3
+
+## What can we optimize?
+
+Circuit Area: Leads to smaller, cheaper chips, cheaper products
+(or more profit margin)
+
+Circuit Speed: Faster frequencies, more work in each clock cycle
+-> Makes new applications possible!
+-> Today, machine learning is limited by processing speed
+
+Circuit Power: Lighter (smaller battery), longer run-time
+-> Reduce heat -> Dark Silicon
+
+Slide Set 10, Page 3
+
+---
+
+### Page 4
+
+To understand how to optimize designs, we need to understand
+how designs are implemented. We will focus on FPGAs.
+(we talk more about this in ENSC 452 and ENSC 450).
+
+**Learning objective for this slide set:**
+- Understand how designs are implemented on an FPGA
+
+Once you understand how computation occurs on an FPGA, we can
+talk about how to improve the designs.
+
+Slide Set 10, Page 4
+
+---
+
+### Page 5
+
+## Learning Objectives
+
+After this slide set in lectures you should be able to:
+* Be able to talk intelligibly about the difference between hardware and
+software
+* Understand the basic steps the tools use to convert VHDL to hardware
+* Understand what is inside an FPGA
+* Understand the two sources of flexibility in an FPGA:
+  1. Logic block behaviour can be configured
+  2. Connections between logic blocks can be configured
+* Show how a digital circuit can be implemented using FPGA logic blocks
+
+Slide Set 10, Page 5
+
+---
+
+### Page 6
+
+## FPGAs: Field-Programmable Gate Arrays
+
+A flexible integrated circuit that can be used to implement any digital
+hardware circuit, in the field, in seconds.
+
+**With a full custom chip:**
+[Diagram showing Circuit Description leading to Expensive Chip Manufacturing, and a Gate Array.]
+
+**With an FPGA:**
+[Diagram showing Circuit Description leading to FPGA Configuration Program, and then to an FPGA.]
+
+Slide Set 10, Page 6
+
+---
+
+### Page 7
+
+## Advantages of FPGAs:
+
+1. "Instant Manufacturability": reduces time to market
+2. Cheaper for small volumes because you don't need to pay for
+   fabrication
+   - means you don't need to be a big company to make a chip
+3. Relaxes Designers -> relaxed designers live longer!
+
+## Disadvantages of FPGAs:
+
+1. Slower than gate arrays or custom chips
+2. Can not get as much circuitry on a single chip
+   Today: ~ 10M gates is the best you can do
+   ~ 600 MHz is about as fast as you can get
+3. For large volumes, it can be more expensive than gate arrays
+   and custom chips
+
+Slide Set 10, Page 7
+
+---
+
+### Page 8
+
+## FPGA Compilation: VHDL -> Hardware
+
+When you hit compile,
+the Quartus II tool
+converts your VHDL code
+to a .sof file that can be
+programmed on the FPGA.
+
+This is done through a
+number of transforms that
+we will talk about in this
+slide set.
+
+[Flowchart showing VHDL code input, followed by Synthesis, Placement, Routing, and Timing Analysis, leading to a bitstream (.sof file). A picture of an FPGA board is shown on the right.]
+
+Slide Set 10, Page 8
+
+---
+
+### Page 9
+
+## FPGA CAD and Architecture
+
+The main focus of this slide set is:
+- What goes on inside the compiler
+- What the architecture of an FPGA looks like
+
+Do we care? The tools shield us pretty well from the internals.
+
+But, it helps to understand what is going on under-the-hood:
+* You can better optimize your design if you understand how it is
+  being implemented (smaller, faster, less power -> more $$$)
+* It can be helpful during debugging
+* Important to understand how an FPGA is built when you are
+  selecting an FPGA for a project
+
+**Knowledge is power and value**
+
+Slide Set 10, Page 9
+
+---
+
+### Page 10
+
+## FPGAs are available from several companies
+
+Market leaders: Altera and Xilinx (about equal)
+- In 2015/2016, Intel bought Altera
+- In 2020/2021, AMD bought Xilinx
+
+Microsemi (formerly Actel): specialty products: non-volatile configuration,
+very low power, radiation hardened (bought PMC-Sierra)
+
+Lattice Semiconductor: focusing on mobile
+
+Achronix: startup: devices built on asynchronous techniques
+RapidSiliocn: startup: devices based on opensource tools (OpenFPGA)
+- I am working here :)
+
+Each company has its own associated software tool suite
+(Altera Quartus II, Xilinx ISE/Vivado, VTR...)
+
+Slide Set 10, Page 10
+
+---
+
+### Page 11
+
+## FPGA Compilation:
+
+When you hit compile,
+the Quartus II tool
+converts your VHDL code
+to a .sof file that can be
+programmed on the FPGA.
+
+This is done through a
+number of transforms that
+we will talk about in the
+next few slides
+
+[Flowchart showing VHDL code input, followed by Synthesis, Placement, Routing, and Timing Analysis, leading to a bitstream (.sof file). A picture of an FPGA board is shown on the right.]
+
+Slide Set 10, Page 11
+
+---
+
+### Page 12
+
+[Image of an FPGA chip die.]
+
+Slide Set 10, Page 12
+
+---
+
+### Page 13
+
+## What's Inside an FPGA?
+
+[Diagram of a grid of rectangular blocks, representing logic blocks and routing. An arrow points to a magnified section.]
+
+Logic Blocks
+- used to implement
+  logic
+- lookup tables and
+  flip-flops
+
+Altera: LABs
+Xilinx: CLBs
+
+Slide Set 10, Page 13
+
+---
+
+### Page 14
+
+## What's Inside an FPGA?
+
+[Diagram of a grid of rectangular blocks, representing logic blocks and routing. An arrow points to a magnified section.]
+
+I/O Blocks
+- interface off-chip
+- can usually support
+  many I/O Standards
+
+Slide Set 10, Page 14
+
+---
+
+### Page 15
+
+## What's Inside an FPGA?
+
+[Diagram of a grid of rectangular blocks, representing logic blocks and routing. A magnified section shows a detailed view of interconnections.]
+
+Logic Block
+Connection
+Block
+Switch Block
+Routing Track
+(Horizontal)
+Routing Channel
+(Vertical)
+TILE
+
+Slide Set 10, Page 15
+
+---
+
+### Page 16
+
+## Synthesis
+
+Synthesis converts your VHDL code to a collection of logic blocks
+connected using logical wires.
+
+Two aspects:
+1. Map behaviour to logic equations (gates)
+2. Map gates to FPGA logic blocks
+
+We will talk about each of these.
+
+For FPGAs or custom
+chips
+FPGA-Specific
+
+Slide Set 10, Page 16
+
+---
+
+### Page 17
+
+## Synthesis: Step 1: Converting VHDL to Gates
+
+Each process/always in your design is compiled independently:
+
+```vhdl
+process (all)
+begin
+d <= a and b and (not c);
+end process;
+```
+
+```vhdl
+process (clk)
+begin
+if clk=' 1' then
+a <= f or g;
+end if;
+end process;
+```
+
+```vhdl
+b <= h and i;
+```
+
+```vhdl
+z <= h or i;
+```
+
+```vhdl
+process (all)
+begin
+f <= d or e;
+end process;
+```
+
+(Don' t worry about what this code does, it is just meant as an
+illustration of a design with multiple processes).
+
+When you compile to hardware, each of these units is compiled to a
+separate hardware unit, and they operate in parallel.
+
+Slide Set 10, Page 17
+
+---
+
+### Page 18
+
+[Screenshot of the Quartus II log window showing compilation messages.]
+
+Synthesis is done when you get this message
+
+Slide Set 10, Page 18
+
+---
+
+### Page 19
+
+Logic Blocks implement the
+functionality of the circuit
+
+Slide Set 10, Page 19
+
+---
+
+### Page 20
+
+## Cyclone II logic block (on the DE2/DE2-115 board)
+
+[Diagram of a Cyclone II logic block showing inputs like data1, data2, data3, cin, data4; control signals like sload, sclear, clock, ena, aclr; and outputs to routing.]
+
+Packed Register Input
+Register chain
+connection
+
+Four-Input
+LUT
+
+ENA
+CLRN
+
+Row, Column, and
+Direct Link Routing
+Row, Column, and
+Direct Link Routing
+
+►Local routing
+
+Register
+chain output
+
+Register Feedback
+
+Slide Set 10, Page 20
+
+---
+
+### Page 21
+
+## Cyclone V logic block (on the DE1-SoC / DE0-CV)
+
+[Diagram of a Cyclone V logic block showing inputs, an Adaptive LUT, Full Adders, and Registers (Reg) connected to outputs.]
+
+FPGA Device
+1
+2
+3
+4
+5
+Adaptive
+LUT
+6
+7
+8
+Full
+Adder
+Reg
+Reg
+Full
+Adder
+Reg
+Reg
+
+From Altera, Cyclone V Overview,
+CV-51001, June 2016.
+
+Slide Set 10, Page 21
+
+---
+
+### Page 22
+
+[Diagram of an ALM (Adaptive Logic Module) from Altera's Cyclone V, showing multiple LUTs (4-Input and 3-Input) and adders, connected to registers and routing paths.]
+
+ALM
+Consists
+of a
+number
+of LUTs:
+
+shared arith in carry in
+clk(2:0) scir
+datae0
+dataa
+datab
+datad
+4-Input
+LUT
+datac
+3-Input
+LUT
+3-Input
+LUT
+4-Input
+LUT
+3-Input
+LUT
+3-Input
+LUT
+GND
++
+VCC
+CLR
+CLR
+CLR
+CLR
+Row, Column
+Direct Link Row
+0
+Row, Column
+Direct Link Row
+Local
+Interconnect
+Row, Column
+Direct Link Row
+Row, Column
+Direct Link Row
+Local
+Interconnect
+shared arith out carry out
+
+From Altera, Cyclone V
+Handbook, CV-52001,
+Jan 2015.
+
+Slide Set 10, Page 22
+
+---
+
+### Page 23
+
+## Key item in both is a look-up table:
+### Basic Logic Gate: Lookup-Table (LUT)
+
+[Diagram of a 3-input LUT implemented as a multiplexer (MUX) with inputs A, B, C selecting from 8 possible outputs (000 to 111). A "Bit-Stream" is shown interacting with the LUT's configuration memory.]
+
+A
+B
+C
+Bit-Stream
+000
+001
+010
+011
+100
+101
+110
+111
+MUX
+LOGIC BLOCK
+
+Function of each lookup table can be configured by
+shifting in bit-stream.
+
+Slide Set 10, Page 23
+
+---
+
+### Page 24
+
+## Quick Question: What would this function implement?
+
+[Diagram of a 3-input LUT implemented as a multiplexer (MUX) with inputs A, B, C selecting from 8 possible outputs (000 to 111). The configuration bits for the MUX are shown, with the output F for each input combination.]
+
+A
+B
+C
+0
+1
+1
+1
+1
+1
+1
+1
+000
+001
+010
+011
+100
+101
+110
+111
+MUX
+LOGIC BLOCK
+
+A LUT is
+C B A F
+simply a
+0 0 0 0
+way of
+0 0 1 1
+building
+0 1 0 1
+the truth
+0 1 1 1
+table in
+1 0 0 1
+silicon
+1 0 1 1
+1 1 0 1
+1 1 1 1
+
+**F = A + B + C**
+
+Slide Set 10, Page 24
+
+---
+
+### Page 25
+
+Interesting and useful fact: A LUT with K inputs can
+implement any function with up to K inputs
+
+So a 4-input LUT can implement a 4-input AND, or a 3-
+input NOR, or actually any function with 4 or fewer inputs.
+
+How many memory bits would a 4-input LUT need?
+How many unique equations can a 4-input LUT implement?
+
+Slide Set 10, Page 25
+
+---
+
+### Page 26
+
+## Implementing Circuits with Logic Blocks
+
+Suppose we are using an FPGA containing 4-input LUTs.
+- We need to break up our circuit into "chunks", where
+  each chunk has at most 4 inputs
+- Each "chunk" can be implemented by one LUT
+
+**Logic Circuit**
+[Diagram of a 6-input AND gate with output Z.]
+A
+B
+C
+D
+E
+F
+Z
+->
+**Implementation on an
+FPGA**
+[Diagram showing two LUTs connected to implement the logic circuit. The first LUT takes inputs A, B, C, D and outputs to the second LUT which takes inputs E, F and the output of the first LUT, with final output Z.]
+A
+B
+C
+D
+LUT
+E
+F
+LUT
+Z
+
+Note: This is done automatically by CAD tools (Quartus II)
+
+Slide Set 10, Page 26
+
+---
+
+### Page 27
+
+## Logic Block:
+
+Usually a logic block also contains a flip-flop
+
+[Diagram of a logic block containing a MUX (similar to a LUT) and a flip-flop (D-Q).]
+
+A
+B
+C
+000
+001
+010
+011
+100
+101
+110
+111
+MUX
+D
+Q
+LOGIC BLOCK
+
+This logic block can implement combinational and
+sequential functions.
+
+Slide Set 10, Page 27
+
+---
+
+### Page 28
+
+## Example: This implements A+B+C as before
+
+[Diagram of a logic block containing a MUX and a flip-flop. The MUX is configured to implement A+B+C, and the output of the MUX is connected to the D input of the flip-flop. The flip-flop's Q output is connected to the output of the logic block. A 0 is shown as the input to a MUX that controls whether the output is from the MUX or the flip-flop.]
+
+A
+B
+C
+0
+1
+1
+1
+1
+1
+1
+1
+000
+001
+010
+011
+100
+101
+110
+111
+MUX
+D
+Q
+0
+LOGIC BLOCK
+
+Slide Set 10, Page 28
+
+---
+
+### Page 29
+
+## Example: This implements A+B+C followed by a flip-flop
+
+[Diagram of a logic block containing a MUX and a flip-flop. The MUX is configured to implement A+B+C. The output of the MUX is connected to the D input of the flip-flop. The Q output of the flip-flop is selected by the output MUX, and a 1 is shown as the input to the output MUX.]
+
+A
+B
+C
+0
+1
+1
+1
+1
+1
+1
+1
+000
+001
+010
+011
+100
+101
+110
+111
+MUX
+D
+Q
+1
+LOGIC BLOCK
+
+Slide Set 10, Page 29
+
+---
+
+### Page 30
+
+Suppose we want to implement a flip-flop only?
+
+[Diagram of a logic block containing a MUX and a flip-flop. The inputs to the MUX are set such that the output of the MUX is always the same as the input 'A'. This output is connected to the D input of the flip-flop. The Q output of the flip-flop is selected by the output MUX, and a 1 is shown as the input to the output MUX.]
+
+A
+0
+0
+0
+0
+1
+1
+1
+1
+000
+001
+010
+011
+100
+101
+110
+111
+MUX
+D
+Q
+1
+LOGIC BLOCK
+
+Slide Set 10, Page 30
+
+---
+
+### Page 31
+
+## Logic Block:
+
+So each of these logic blocks can implement one of:
+- A combinational function
+- A combinational function followed by one flip-flop
+
+If the combinational function is "unity", then the logic block
+can be used to implement just a flip-flop
+
+This means if a circuit requires N flip-flops, it needs at
+least N logic blocks.
+
+Slide Set 10, Page 31
+
+---
+
+### Page 32
+
+Another example. Say we have an FPGA with this logic block
+[Diagram of a logic block with a 2-input lookup table and a flip-flop.]
+
+And we want to implement this circuit:
+[Diagram of a circuit with an XOR gate, followed by four flip-flops, with feedback connections.]
+p
+Clock
+DQ
+DQ
+DQ
+DQ
+
+Slide Set 10, Page 32
+
+---
+
+### Page 33
+
+Do we need 6/7/8 logic blocks?
+[Circuit diagram from previous page, with ellipses highlighting groups of components that could potentially be mapped to logic blocks.]
+
+p
+Cloc
+k
+DQ
+DQ
+DQ
+DQ
+Q
+Q
+Q
+Q
+
+Slide Set 10, Page 33
+
+---
+
+### Page 34
+
+## The ALM on the Cyclone V is "fracturable":
+
+[Diagram showing the structure of the Cyclone V ALM, with an Adaptive LUT, Full Adders, and Registers. Arrows point to two possible configurations: one using a 5-input LUT, and another using four 4-input LUTs.]
+
+FPGA Device
+1
+2
+3
+4
+5
+Adaptive
+LUT
+6
+7
+8
+Fal
+Adder
+boy
+datze
+datac
+dataa
+datab
+datae0
+datae0
+dataa
+datab
+datad
+4- Input
+LUT
+datac
+4-input
+LUT
+4-input
+LUT
+4-input
+LUT
+datael
+datafl
+This input is available
+for register packing.
+Can be configured as
+one of:
+combouto
+D
+Q
+reg0
+carry in
+addend
+adder?
+reg?
+carry out
+To General or
+Local Routing
+To Geveral or
+Local Routing
+
+Slide Set 10, Page 34
+
+---
+
+### Page 35
+
+## How many logic blocks in a typical FPGA?
+
+The Cyclone II on the DE2 has 33,216 LEs (logic elements).
+The Cyclone V on the DE1 has 18,480 ALMs (but they are bigger)
+
+Higher end FPGAs have more: Xilinx Virtex-7:
+
+| Part        | Logic Cells | Part        | Logic Cells |
+| :---------- | :---------- | :---------- | :---------- |
+| XC7VX330T   | 326,400     | XC7VX690T   | 693,120     |
+| XC7VX415T   | 412,160     | XC7VX980T   | 979,200     |
+| XC7VX485T   | 485,760     | XC7VX1140T  | 1,139,200   |
+| XC7VX550T   | 554,240     |             |             |
+
+(definition of Logic cell is a bit different for Xilinx parts, but the point is the same)
+
+Latest two generations from Xilinx are UltraScale and UltraScale+ (even more cells!)
+
+Slide Set 10, Page 35
+
+---
+
+### Page 36
+
+You can see how much you use in the report:
+
+[Screenshot of the Quartus II report summary showing resource usage.]
+
+**ROW Summary**
+Flow Status
+Quartus II 32-bit Version
+Revision Name
+Top-level Entity Name
+Family
+Device
+Successful - Thu Mar 20 16:45:
+13.0.1 Build 232 06/12/2013 SF
+sound
+sound
+Cyclone II
+EP2C35F672C6
+
+**956 Logic
+Elements**
+
+Timing Models
+Total logic elements
+Total combinational functions
+Dedicated logic registers
+Total registers
+Total pins
+Total virtual pins
+Total memory bits
+956/33 216 (3 %)
+05033,216 (3 %)
+418/33,216 (1 %)
+418
+34/475 (7 %)
+0
+6,144/483,840 (1 %)
+
+For Cyclone V, results are reported in terms of ALMs, Cyclone IV: LEs
+(Adaptive Logic Modules, each with roughly two logic elements)
+
+Slide Set 10, Page 36
+
+---
+
+### Page 37
+
+Choose Tools->Netlist Viewers->Technology Map Viewer
+
+[Screenshot of the Quartus II Technology Map Viewer, showing a complex network of logic elements and interconnections.]
+
+sound 1
+
+Slide Set 10, Page 37
+
+---
+
+### Page 38
+
+[Diagram of an FPGA fabric with an exploded view showing different types of blocks.]
+
+RAM blocks
+Multipliers
+Logic blocks
+
+Slide Set 10, Page 38
+
+---
+
+### Page 39
+
+## Embedded Memory Blocks:
+
+Stratix 10:
+Each embedded memory
+block has 20Kbits
+
+| Device | M20K
+Blocks | Total
+Memory
+Bits |
+| :----- | :----------- | :------------ |
+| SX500  | 2196         | 43M           |
+| SX650  | 2583         | 50M           |
+| SX850  | 3477         | 68M           |
+| SX1100 | 4401         | 86M           |
+| SX1650 | 5851         | 144M          |
+| SX2100 | 6501         | 127M          |
+| SX2800 | 11721        | 229M          |
+
+**Configuration (# words x # bits per word)**
+2K (words) x 10 (bit)
+1K x 20
+512 x 40
+
+Each M20K memory block
+can be configured in one
+of three configurations.
+
+Other FPGAs have similar memory structures.
+
+Slide Set 10, Page 39
+
+---
+
+### Page 40
+
+## Embedded Memory Blocks:
+
+Altera Cyclone II: (DE2 board)
+Each embedded memory block has 4Kbits
+
+| Device  | M4K
+Columns | M4K Blocks | Total
+Memory
+Bits |
+| :------ | :----------- | :----------- | :------------ |
+| EP2C5   | 2            | 26           | 119,808       |
+| EP2C8   | 2            | 36           | 165,888       |
+| EP2C15  | 2            | 52           | 239,616       |
+| EP2C20  | 2            | 52           | 239,616       |
+| EP2C35  | 3            | 105          | 483,840       |
+| EP2C50  | 3            | 129          | 594,432       |
+| EP2C70  | 5            | 250          | 1,152,000     |
+
+Slide Set 10, Page 40
+
+---
+
+### Page 41
+
+## Embedded Memory Blocks:
+
+Altera Cyclone V SE (DE1-SoC board) and V E (DE0-SoC board)
+Each embedded memory block has 10Kbits
+
+| Device  | M10K
+Blocks | Total Memory
+Bits |
+| :------ | :----------- | :------------ |
+| 5CSEMA2 | 140          | 1,433,600     |
+| 5CSEMA4 | 270          | 2,764,800     |
+| 5CSEMA5 | 397          | 4,065,280     |
+| 5CSEMA6 | 557          | 5,703,680     |
+
+| Device  | M10K
+Blocks | Total Memory
+Bits |
+| :------ | :----------- | :------------ |
+| 5CEBA2  | 176          | 1,802,240     |
+| 5CEBA4  | 308          | 3,153,920     |
+| 5CEBA5  | 446          | 4,567,040     |
+| 5CEBA7  | 686          | 7,024,640     |
+| 5CEBA9  | 1220         | 12,492,800    |
+
+Cyclone IV's have up to 6.3 Mbits of embedded memory
+
+Slide Set 10, Page 41
+
+---
+
+### Page 42
+
+## Cyclone II/V Memory Blocks
+
+Each memory block can be configured in one of several modes:
+
+**Cyclone II**
+Configuration (#
+words x # bits per
+word)
+4K (words) x 1 (bit)
+2K x 2
+1K x 4
+512 x 8
+512 x 9
+256 x 16
+256 x 18
+128 x 32
+128 x 36
+
+**Cyclone V**
+Configuration (#
+words x # bits per
+word)
+8K (words) x 1 (bit)
+4K x 2
+2K x 5
+2K x 4
+1K x 8
+1K x 10
+512 x 16
+512 x 20
+256 x 32
+256 x 40
+
+Slide Set 10, Page 42
+
+---
+
+### Page 43
+
+## Multiplier Block Architecture:
+
+[Diagram of an embedded multiplier block with input registers, a multiplier core, and an output register. Control signals like signa, signb, aclr, clock, ena are shown.]
+
+signa (1)
+signb (1)
+aclr
+clock
+ena
+Data A
+D
+Q
+ENA
+CLRN
+Input
+Register
+Data B
+D
+ENA
+CLRN
+Embedded Multiplier Block
+Data Out
+Output
+Register
+
+Slide Set 10, Page 43
+
+---
+
+### Page 44
+
+## Xilinx DSP48E (Virtex 5 FPGA)
+
+[Block diagram of the Xilinx DSP48E slice, showing inputs for A, B, C, carry in, opmode, etc., and outputs for carry out, pattern detect, etc. It includes multipliers, adders, and registers.]
+
+BCOUT*
+18
+ACOUT*
+48
+A:B
+30
+18
+B
+B
+X
+0
+25 X 18
+M
+A
+30
+25
+A
+A
+C
+18
+30
+BCIN
+ACIN
+CARRYIN
+OPMODE
+CARRYINSEL
+ALUMODE
+4
+0
+1
++
+Y
+0
+48 C
+17-Bit Shift
+Z
+17-Bit Shift
+MULTSIGNOUT*PCOUT
+48
+4
+P
+CARRYOUT
+48
+P
+-
+P
+PATTERNDETECT
+P
+PATTERNBDETECT
+CREG/C Bypass/Mask
+MULTSIGNIN
+CARRYCASCIN
+48/
+PCIN*
+
+From Xilinx, inc, "Virtex-5 FPGA XtremeDSP Design Considerations." Slide Set 10, Page 44
+
+---
+
+### Page 45
+
+## DSP Architecture (Stratix 10):
+
+[Diagram showing two parallel DSP processing paths: Fixed-Point Mode and Floating-Point Mode. Each path includes input registers, multipliers/adders, and output registers.]
+
+118
++/-
+18x19
+Mult.
+Coeff.
+Reg.
+Coeff.
+Reg.
++/-
+18x19
+Mult.
++/-
++
+44
+74
+Fixed-Point Mode
+44
+Floating-Point Mode
+96
+X
+32
+IEEE-754
+Single-Precision
+Floating-Point
+Multiplier
+32
+IEEE-754
+Single-Precision
+Floating-Point
+Adder
++
+32
+
+Slide Set 10, Page 45
+
+---
+
+### Page 46
+
+## Multipliers:
+
+Altera Cyclone II:
+
+| Device  | Embedded
+Multipliers | 9x9
+Multipliers | 18x18
+Multipliers |
+| :------ | :----------------------- | :---------- | :------------ |
+| EP2C5   | 13                       | 26          | 13            |
+| EP2C8   | 18                       | 36          | 18            |
+| EP2C20  | 26                       | 52          | 26            |
+| EP2C35  | 35                       | 70          | 35            |
+| EP2C50  | 86                       | 172         | 86            |
+| EP2C70  | 150                      | 300         | 150           |
+
+Up to 360 18x18 multipliers in the Cyclone IV
+
+Slide Set 10, Page 46
+
+---
+
+### Page 47
+
+## DSP Blocks:
+
+Altera Stratix 10:
+
+| Device | Embedded
+DSP Blocks |
+| :----- | :----------------------- |
+| SX500  | 1152                     |
+| SX650  | 1440                     |
+| SX850  | 2016                     |
+| SX1100 | 2520                     |
+| SX1650 | 3145                     |
+| SX2100 | 3744                     |
+
+Other FPGAs are similar. These DSP blocks provide extremely fast
+and efficient implementations of DSP-type applications.
+
+Slide Set 10, Page 47
+
+---
+
+### Page 48
+
+## Inferring Multiplications:
+
+```vhdl
+signal a, b : unsigned(7 downto 0);
+signal c: unsigned(15 downto 0);
+
+c <= a * b;
+```
+
+[Part of a Quartus II report showing resource usage for embedded multipliers.]
+
+UCUILGICu Ivyili cyb
+Total registers
+Total pins
+Total virtual pins
+Total memory bits
+Embedded Multiplier 9-bit Clements
+Total PLLS
+18
+79/322 (25 %)
+0
+131,072/403,840 (27%
+1/70 (1 %)
+0/4 (0 %)
+
+Slide Set 10, Page 48
+
+---
+
+### Page 49
+
+## FPGA Compilation:
+
+Next step is placement,
+in which the tool finds a
+physical location for each
+logic block in the circuit.
+
+[Flowchart showing VHDL code input, followed by Synthesis, Placement, Routing, and Timing Analysis, leading to a bitstream (.sof file). The "Placement" step is highlighted.]
+
+Synthesis
+Placement
+Routing
+Timing Analysis
+bitstream
+(.sof file)
+
+Slide Set 10, Page 49
+
+---
+
+### Page 50
+
+[Screenshot of the Quartus II log window showing placement-related messages.]
+
+Placement
+
+Slide Set 10, Page 50
+
+---
+
+### Page 51
+
+## Goal of placement:
+
+1. Place logic blocks that are connected close to each other
+2. Put extra emphasis on shortening the critical path
+
+[Two diagrams side-by-side. The left shows a dense, crisscrossing pattern of lines labeled "Random Initial Placement". The right shows a more organized pattern labeled "Final Placement".]
+
+Random Initial
+Placement
+
+Final
+Placement
+
+Slide Set 10, Page 51
+
+---
+
+### Page 52
+
+Choose Tools->Chip Planner
+
+[Screenshot of the Quartus II Chip Planner tool, showing a representation of the FPGA chip with placed logic elements.]
+
+Chip Planner - Z:/Documents/leaching/eece353/spring14/Work/sound/sound - sound
+File Edit View Tools Window Help
+...
+X
+Coordinate: (16, 30)
+Report.ind
+X
+Editing Mode: ECO - EP2C35F672C6
+Propi
+Sele
+Proj
+Timing Located Objects
+
+Slide Set 10, Page 52
+
+---
+
+### Page 53
+
+[Screenshot of the Quartus II log window showing placement and routing messages, with "elapsed time is 00:00:01" highlighted.]
+
+In this case, very fast. But in general, placement could take hours. Why?
+
+There are many different placement solutions, and we would like to
+choose the best -> leads to fastest clock speed.
+
+Slide Set 10, Page 53
+
+---
+
+### Page 54
+
+## Mapping a simple circuit onto a small FPGA:
+
+[Two diagrams. The left shows a complex netlist with many connections. The right shows a grid of logic blocks.]
+
+956 Circuit Elements to Place
+
+33,216 Logic Blocks on the device
+
+How many different ways are there to place the 956
+Circuit Elements on the FPGA?
+
+33216 * 33215 * 33214 * ... * 32262 * 32261 = ?
+
+Slide Set 10, Page 54
+
+---
+
+### Page 55
+
+=
+72458856501576038780321745868254374024403859771376373068040664497763359042957281261449321973757786336084061699
+33767594001382303361303812032259206728173775408788697613865956572724907082185290230390909322359483356299795975
+45343611907113249295685309331418837576928044232286869852793480179326283152657477395440801999289318498305092690
+00881209175176125753488300562044586573663440314439964235917222482424468588832661567144613625297466262253269047
+39377987733401074668776198161428231638801341561768422526627817981242540799393024040226737814786316647655040238
+88378070571251393979798506224575496795578717372530262028120548056827464085672902267822152262736280617103762709
+85891995511092456181659305984010593852138791489316485304358158393899059377281239174866258416293310084352350233
+73556575226151759046945263381938992187679160766214174112637806888610304165257048725287816048505601224800621543
+56925773450968993238518493713756858248454150258788630733472345949561685999190783194216571597948443556250271727
+52855090722156139923116618935921070649639975330563669741627200966262736711815901211566817617481822972232566482
+17519367734067941353683994655979638405726283914418114142945135072816556237360184737414675144122272233546615591
+09959296030191307751027826501754894829247471955580053646053695874638149302028840997678926471637465949923432163
+46974255696192765379676119106531932271081679694591982174716402884673646266160322863070358850796120716062335869
+75697754050738709400612177004823226071134817154121823200195638431988342481495405258706625354513179498878395877
+63131885405464544530630232773304755607340261537194018105991797486016340252212848568840022267280245156860654856
+65913700581498667447040358687392677118799533563753597217910941247268189552334019130430356583312837387488634524
+19718643807291231080797004575727540649007362885248258390883670522990508345688946235414434879824478571073867783
+59291897662103837735213632231896369226041514955550622975946269583676051670172351416746395067926591426266365594
+08450619303897642162329173354148345561085727460712624421076831226295245000402624998564256906121057479003861366
+22875416338383358038250692385221228014582608298239151324880019591681748456124864068269129002279207611698958582
+24362198301061988762137666745778079888691852552624149125297886031559900364818094045667231770012301592708068431
+22411368748851490845582657317704394831090577943107007618437130300670409532538772469159909107867013699487724709
+59445155608881025907678326520952982275254010474099839715636462811745598489027334646170239603522178143360317692
+83544906014684270164161536452146604392180892205575927214496644494612141038824457516910643064275317948572874499
+04838526696794796907412521927408101697980108661260224459998741907332073218092304388490249208636686148127297954
+82444512132121396266985565874997940045383463250017431819743596382296455293377097343210982912147822319226683834
+48235319079272153680586444575656325001818303406681898060077367695338862334644644249880046853114780490635876342
+88240826106844057374262570908082639001388208898381994747380450544069017202835053022791956993077495936909533335
+68288722134457978204423435442732481129326185991506662343925873208124030511382588394554293505508593406315384824
+03187043920683683424240333110630285449223094897428527103939360856421478923348292366710794002917077625558062800
+48336289420466517813857500406136569243952481546317443435305924385493700506025045886160499327731689302095501296
+34484072701700581409780637224877810232093174298151764013882382670907923070607838042778736885996622749267461253
+67067409048337423695290035683665850788660768806459348719731233195784443535511236606175307275919788750167969941
+85786727411308804345714870987068703831878170255047680404856677930555396982170266121271874507367541902818901686
+10037382074334603277805647662839559993138432392237121621495319768592258404114731798312249365159386643976836006
+86007263384961429513634634582087338703442302386721529096633818653829011210024141720667437282407259423963717891
+00467817038311069196230310479527327890588803000055507016522891715431326818338096862379404422588317920010582569
+77920000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+0000000000000000000000
+Slide Set 10, Page 55
+
+---
+
+### Page 56
+
+## Placement algorithms:
+
+Naïve algorithm:
+- Try them all, choose the one that is best. Not very feasible!
+
+Feasible algorithms:
+- A *Heuristic* that uses an iterative approach to find a
+  good solution, but not necessarily the best
+- Even a good heuristic can take hours to find a good solution for
+  a large circuit
+
+Technical details (don't worry about this for exam, but if you want to do
+more reading, start here):
+- Altera uses algorithm called Simulated Annealing (wikipedia it)
+- Xilinx uses algorithm based on quadratic optimization
+
+Slide Set 10, Page 56
+
+---
+
+### Page 57
+
+## FPGA Compilation:
+
+Next step is routing,
+in which the tool finds a
+path for each connection
+between logic blocks
+
+[Flowchart showing VHDL code input, followed by Synthesis, Placement, Routing, and Timing Analysis, leading to a bitstream (.sof file). The "Routing" step is highlighted.]
+
+Synthesis
+Placement
+Routing
+Timing Analysis
+bitstream
+(.sof file)
+
+Slide Set 10, Page 57
+
+---
+
+### Page 58
+
+## Connecting Logic Blocks
+
+In a custom chip, you can create metal lines on the substrate to
+connect your gates.
+
+[Diagram showing metal layers and vias in a custom chip design.]
+
+chip
+
+mux-tri zero-
+53 2 5
+
+mux-tri zero-
+Topmost cell in the window
+
+53_25
+
+Slide Set 10, Page 58
+
+---
+
+### Page 59
+
+This only works because the connection pattern is known at the time
+the chip is fabricated.
+
+In an FPGA, the chip is used to implement many different user circuits,
+and the connection pattern would be different for each of these circuits.
+
+Need a way to "programmably" connect logic blocks on the chip
+- Need to be able to quickly change them when you download a new
+  user circuit
+
+Key idea: fixed metal tracks (that do not change) connected using
+programmable switches (that can be configured depending on the user
+circuit)
+
+Slide Set 10, Page 59
+
+---
+
+### Page 60
+
+## Routing Fabric
+
+Slide Set 10, Page 60
+
+---
+
+### Page 61
+
+## What's Inside an FPGA?
+
+[Diagram of an FPGA grid showing Logic Blocks, Connection Blocks, and Switch Blocks. A magnified view shows the internal structure of a TILE.]
+
+Logic Block
+Connection
+Block
+Switch Block
+Routing Track
+(Horizontal)
+Routing Channel
+(Vertical)
+TILE
+
+Slide Set 10, Page 61
+
+---
+
+### Page 62
+
+## Programmable Switch
+
+NMOS acts as a
+conductor when
+configuration bit is 1
+and an open circuit
+when configuration bit
+is 0
+
+[Diagram of a programmable switch using an NMOS transistor controlled by a configuration bit.]
+
+Programmable Switch
+Configuration (Memory)
+Bit. Part of Bitstream
+NMOS Transistor
+(acting as switch)
+Fixed Metal Tracks
+
+Depending on configuration bit, these two fixed metal tracks
+may be connected or not connected
+
+Slide Set 10, Page 62
+
+---
+
+### Page 63
+
+## Reconfigurable Logic:
+
+[Diagram showing several logic blocks interconnected by routing tracks and programmable switches.]
+
+Connect Logic
+Blocks using
+Fixed Metal
+Tracks and
+Programmable
+Switches
+
+Slide Set 10, Page 63
+
+---
+
+### Page 64
+
+## Reconfigurable Logic:
+
+[Diagram showing several logic blocks interconnected by routing tracks and programmable switches, with a specific path highlighted in blue.]
+
+Connect Logic
+Blocks using
+Fixed Metal
+Tracks and
+Programmable
+Switches
+
+Slide Set 10, Page 64
+
+---
+
+### Page 65
+
+## Switch Blocks:
+
+[Diagram showing a dense grid of horizontal and vertical routing channels, with connections at intersections.]
+
+Switch Blocks connect
+horizontal and
+vertical channels
+
+Every possible
+connection?
+- Too big
+- Too slow
+
+Slide Set 10, Page 65
+
+---
+
+### Page 66
+
+## Switch Blocks:
+
+[Diagram showing a grid of horizontal and vertical routing channels, with connections at intersections. A circular path is superimposed.]
+
+Switch Blocks connect
+horizontal and
+vertical channels
+
+Every possible
+connection?
+- Too big
+- Too slow
+
+Many Topologies
+possible
+
+Slide Set 10, Page 66
+
+---
+
+### Page 67
+
+## Wiring Segments
+
+[Diagram showing horizontal routing channels with segments of different lengths highlighted.]
+
+Medium-length segments
+Single length segments
+Long Line Segments
+
+Short segments are
+good for local
+connections
+
+Long segments are
+good for global
+connections
+
+Most FPGA' s have a
+variety of segment
+lengths
+
+Slide Set 10, Page 67
+
+---
+
+### Page 68
+
+## Hyper-Pipelining Stratix 10
+
+Most recent device has an optional flip-flop at every switch in the routing.
+
+[Diagram showing a grid of CLBs and routing channels. An enlarged view of a switch shows its connection to routing and the optional flip-flop.]
+
+CLB
+CLB
+CLB
+CLB
+CLB
+CLB
+CLB
+CLB
+CLB
+Each switch
+
+From above
+From left
+From below
+
+From left
+From above
+From below
+
+Older Devices
+
+D Q
+
+Devices supporting
+Hyper-Pipelining (Stratix 10)
+
+Important Point: Modern FPGAs support very fast clock speeds and heavily
+pipelined architectures. Lots of registers.
+
+Slide Set 10, Page 68
+
+---
+
+### Page 69
+
+## Detailed Routing Diagram (XC4000X)
+
+[Diagram showing the routing fabric of an older FPGA, illustrating different types of connections (Quad, Double, Single, Long, Global, Direct).]
+
+Quad
+Quad
+
+Dots represent
+Programmable
+Connections
+
+Double
+Yes, this is old,
+Single
+but it illustrates
+Double
+the parts.
+Long
+Direct
+CLB
+Double
+Long
+Global
+Direct
+Global
+Double
+Long
+Single
+Feedba
+Feedback
+Long
+
+Today, vendors
+don't publish the
+routing details
+
+Slide Set 10, Page 69
+
+---
+
+### Page 70
+
+[Screenshot of the Quartus II FPGA Editor showing a detailed view of the placed and routed design on an FPGA.]
+
+Machine View Devices Help
+XFPGA Editor - vbois/data/TORC/MAXFLOW_FF/SRC/LEON/leonmp_maxflow.ncd - [Array 1]
+File Edit View Tools Window Help
+pp
+clear
+dro
+edibloc
+
+Slide Set 10, Page 70
+
+---
+
+### Page 71
+
+[Screenshot of the Quartus II FPGA Editor showing a detailed view of the placed and routed design on an FPGA.]
+
+Machine View Devices Help
+XFPGA Editor - vbois/data/torc/maxflow_fsrc/icon/comp/maxflow2.merged.routed.ncd - [Array 1]
+File Edit View Tools Window Help
+whee
+route
+del
+
+Slide Set 10, Page 71
+
+---
+
+### Page 72
+
+[Screenshot of the Quartus II log window showing routing-related messages.]
+
+Routing
+
+Slide Set 10, Page 72
+
+---
+
+### Page 73
+
+## Routing:
+
+During routing the tool finds legal paths for each wire in the design.
+- A path is a series of fixed metal tracks connected by prog. Switches
+
+No metal track can be used to implement two connections at once
+- Sometimes, routing one connection can block other connections
+- Need some sort of iterative optimization procedure
+- Want to give priority to connections on the critical path
+
+Like placement, this can be time consuming:
+- Can take several hours on a big design
+
+Slide Set 10, Page 73
+
+---
+
+### Page 74
+
+## FPGA Compilation:
+
+During timing analysis, the
+circuit is analyzed to
+determine the maximum
+clock speed
+
+[Flowchart showing VHDL code input, followed by Synthesis, Placement, Routing, and Timing Analysis, leading to a bitstream (.sof file). The "Timing Analysis" step is highlighted.]
+
+Synthesis
+Placement
+Routing
+Timing Analysis
+bitstream
+(.sof file)
+
+Slide Set 10, Page 74
+
+---
+
+### Page 75
+
+[Screenshot of the Quartus II log window showing timing analysis-related messages.]
+
+Timing
+analysis
+starts here
+
+Slide Set 10, Page 75
+
+---
+
+### Page 76
+
+## Timing Analysis
+
+During timing analysis.
+- Finds the delay of all paths
+- Determines the critical path, looks for timing violations
+
+Delay of a path is the sum of:
+- Delays of all logic along the path
+- Delays of wiring: depends on number of programmable switches
+
+Slide Set 10, Page 76
+
+---
+
+### Page 77
+
+## FPGA Compilation:
+
+Last step: construct
+bitstream (.sof) file:
+-Contains settings for conf.
+bits in all logic blocks
+-Contains settings for conf.
+bits in all programmable
+switches
+
+[Flowchart showing VHDL code input, followed by Synthesis, Placement, Routing, and Timing Analysis, leading to a bitstream (.sof file). The bitstream output is highlighted.]
+
+Synthesis
+Placement
+Routing
+Timing Analysis
+bitstream
+(.sof file)
+
+Slide Set 10, Page 77
+
+---
+
+### Page 78
+
+And you are ready to download your circuit...
+
+[Screenshot of the Quartus II Programmer tool, showing the process of programming an FPGA with a .sof file.]
+
+Programmer - Z:/Documents/Teaching/eece353/spring14/Work/sound/sound-sound - [output_files/sound.cdf]
+File Edit View Processing Tools Window Help
+Hardware Setup... No Hardware
+Mode: JTAG
+Progress:
+Enable real-time 15P to allow background programming (for MAX II and MAX V devices)
+File
+Device
+output_files/sound.sof
+EP2C35F672
+Chedisum
+00380850
+Usercode
+00380850
+Program/
+Configure
+Verify
+Blank-
+Check
+Examine
+Stop
+Auto Detect
+Delete
+Add File...
+Change File...
+Save File
+Add Device...
+TDI
+Up
+Down
+Search altera.com
+
+Slide Set 10, Page 78
+
+---
+
+### Page 79
+
+## Programming Technology
+
+Configuration bits can be built several ways:
+
+Memory bits (Xilinx, Altera...):
+- Volatile: need to reconfigure when you power up
+- Flexible: can change during run-time
+
+Flash bits (Microsemi):
+- Non-Volatile: no need to reconfigure when you power up
+- Limited write-cycle lifetime
+- Smaller, but often a process technology behind
+
+Slide Set 10, Page 79
+
+---
+
+### Page 80
+
+## Advanced: Dynamic Reconfiguration
+
+Can reprogram parts of the FPGA while other parts are still running!
+
+[Diagram showing two states of an FPGA fabric. In the first state, Region B is active. In the second state, Region B is replaced by Region C, while Regions A and D remain unchanged.]
+
+A
+B
+D
+
+A
+C
+D
+
+In this case, we can replace B
+with C without touching A or D
+
+CAD tool support immature, not done in industry too often
+
+Slide Set 10, Page 80
+
+---
+
+### Page 81
+
+## Example Application of Partial Reconfiguration:
+
+[Diagram showing a complex system with multiple channels and processing blocks. A subsequent diagram shows how one of these blocks can be reconfigured.]
+
+Channel 1
+10GB/s
+10GbE
+Channel 2
+10GB/s
+OTN2
+...
+Channel 10
+10GB/s
+OTN2
+100GB/s
+OTN4
+
+FPGA CORE
+10GbE
+OTN2
+OTN2
+OTN4
+
+FPGA CORE
+OTN2
+10 GE
+OTN4
+
+Slide Set 10, Page 81
+
+---
+
+### Page 82
+
+## Dynamic Partial Configuration
+
+Although DPR has been successfully used many times...
+The "Killer App" for DPR has yet to emerge
+
+Right now, I'm interested in using DPR to "heal" chips and increase
+reliability/longevity
+
+In most real industrial projects with tight timelines, the extra
+design time and cost is not worth it
+- Almost always better to just get a bigger chip
+
+FPGAs in Datacenters: Is this the killer app???
+If so, there is a lot the research community and
+industry needs to do to make this a reality.
+
+Slide Set 10, Page 82
+
+---
+
+### Page 83
+
+## Embedded Processors:
+
+Embedded Processors can be "soft" or "hard":
+
+**Soft:** Processor implemented using the LUTs and other FPGA
+resources (eg. NIOS on a Cyclone IV on DE2-115 board)
+Altera: NIOS-II, ARM Cortex-M1, MP32
+Xilinx: Microblaze
+
+**Hard:** Hard macro embedded into an FPGA (eg. Cyclone V on DE1-Soc)
+Xilinx: ARM Cortex-A9, PowerPC 440
+Altera: ARM Cortex-A9
+
+Processors can also be coupled to an FPGA
+
+Researchers also use (and have created) soft processors. There are even some
+multicore soft processors: RISC V, PolyBlaze,
+
+Slide Set 10, Page 83
+
+---
+
+### Page 84
+
+## Cyclone V:
+
+[Block diagram of the Altera Cyclone V SoC architecture, showing the FPGA Fabric, HPS (Hard Processor System), and various controllers and interfaces.]
+
+Configuration
+Controller
+FPGA-to-HPS
+HPS-to-FPGA
+Lightweight
+HPS-to-FPGA
+FPGA Fabric
+FPGA-to-HPS SDRAM
+
+FPGA
+Manager
+
+HPS
+
+Debug
+Access Port
+ETR
+(Trace)
+SD/MMC
+Controller
+Ethernet
+MAC (2x)
+USB
+OTG (2x)
+NAND Flash
+Controller
+Level 3
+Interconnect
+
+MPU Subsystem
+ARM Cortex-A9 MPCore
+CPUO
+ARM Cortex-A9
+with NEON/FPU,
+32 KB Instruction Cache,
+32 KB Data Cache, and
+Memory Management
+Unit
+ACP
+SCU
+CPU1
+ARM Cortex-A9
+with NEON/FPU,
+32 KB Instruction Cache,
+32 KB Data Cache, and
+Memory Management
+Unit
+
+Multiport
+DDR SDRAM
+Controller
+with
+Optional ECC
+
+DMA
+Controller
+
+STM
+64 KB
+Boot ROM
+64 KB
+On-Chip RAM
+
+Peripherals
+(UART, Timer, I2C, Watchdog Timer, GPIO, SPI, Clock Manager, Reset Manager, Scan Manager, System Manager, and Quad
+SPI Flash Controller)
+
+From Altera,
+Cycle V
+Handbook, Jan
+2015.
+
+Slide Set 10, Page 84
+
+---
+
+### Page 85
+
+## Summary
+
+## Two Sources of Flexibility in an FPGA:
+
+1. Most FPGAs use Lookup-Tables as their basic
+   logic resource
+   - 4-LUT can implement any function of 4 inputs
+2. Connections between logic blocks can be made
+   using fixed metal tracks
+   - these fixed tracks are connected to each other
+     and to the logic blocks using programmable
+     switches
+
+Slide Set 10, Page 85
+
+---
+
+### Page 86
+
+## Learning Objectives
+
+After this slide set in lectures you should be able to:
+- Understand what is inside an FPGA
+- Understand the two sources of flexibility in an FPGA:
+  1. Logic block behaviour can be configured
+  2. Connections between logic blocks can be configured
+- Show how a digital circuit can be implemented using FPGA logic
+  blocks
+- Understand what synthesis, placement, and routing are
+
+Slide Set 10, Page 86
+
+---
+
+### Page 87
+
+## Review Questions for Slide Set 10
+
+1. When designing digital circuits, what can you optimize?
+2. What are the three different technologies/platforms that you can
+   use to implement digital circuits? How are they different from each
+   other? Be able to list a unique advantage and disadvantage of
+   each.
+3. What are the four main FPGA vendors?
+4. Draw the synthesis algorithm flow chart to translate VHDL to a
+   programming bitstream.
+5. What are the main components of the FPGA fabric? What is the
+   function of each?
+
+Slide Set 10, Page 87
+
+---
+
+### Page 88
+
+## Review Questions for Slide Set 10
+
+6. What are the two main aspects/functions of synthesis?
+7. What are the main components of a Logic Block?
+8. What are logic blocks used for in the FPGA fabric?
+9. What is the difference between a "normal" LE and an ALM?
+10. Why have LEs been replaced by ALMs in modern Altera devices?
+11. What is the advantage of using a LUT to implement of equations?
+
+Slide Set 10, Page 88
+
+---
+
+### Page 89
+
+## Review Questions for Slide Set 10
+
+12. How many equations can a 4-input LUT implement?
+13. How many storage bits are required for 5-input LUT?
+14. Recall your three types of synthesizable processes. Which of them
+    can be implemented using a LUT? Which of them can be
+    implemented using an LE?
+15. What is the difference between a Multiplier and DSP block?
+16. How many Logic Blocks are required to implement 8 flipflops on a
+    Cyclone IV and on a Stratix 10?
+
+Slide Set 10, Page 89
+
+---
+
+### Page 90
+
+## Review Questions for Slide Set 10
+
+17. How many equations can a 4-input LUT implement?
+18. How many storage bits are required for 5-input LUT?
+19. Recall your three types of synthesizable processes. Which of them
+    can be implemented using a LUT? Which of them can be
+    implemented using an LE?
+20. What is the difference between a Multiplier and DSP block?
+21. How many Logic Blocks are required to implement 8 flipflops on a
+    Cyclone IV and on a Stratix 10?
+
+Slide Set 10, Page 90
+
+---
+
+### Page 91
+
+## Review Questions for Slide Set 10
+
+22. What is a heuristic algorithm?
+23. Why do we heuristic algorithms instead of trying to find the optimal
+    placement? What kind of problem is this?
+24. What is Hyper-Pipelining? Why is it useful?
+25. What happens during the routing phase?
+26. How does an FPGA support programmable routing?
+27. What is Timing Analysis? Why is it important?
+
+Slide Set 10, Page 91
+
+---
+
+### Page 92
+
+## Review Questions for Slide Set 10
+
+22. What is Dynamic Partial Reconfiguration?
+23. What is the difference between soft and hard processors?
+24. What soft processors are commercially available?
+25. What are the two main sources of flexibility in the FPGA fabric?
+
+Slide Set 10, Page 92
+
+---

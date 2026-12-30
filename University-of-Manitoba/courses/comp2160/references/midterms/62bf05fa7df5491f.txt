@@ -1,0 +1,359 @@
+# **The University of Manitoba**
+## Computer Science Department
+## Term Test 2
+
+**Date:** December 8, 2022
+**Course:** COMP2160 Programming Practices
+**Term:** Term Test 2
+**Page:** Page 1 of 6
+**Time:** 90 minutes
+**Instructors:** Eskicioglu & Dos Santos
+
+---
+
+### **NOTES**
+
+*   Write your name and student above below.
+*   There are 11 questions on this Test for a total of 30 points
+*   Do not remove the staple.
+*   This is a closed-book test.
+*   No aids of any kind are allowed.
+*   Write legibly. If we cannot read your answer, you do not get any points.
+
+**Good Luck!**
+
+---
+
+# **The University of Manitoba**
+## Computer Science Department
+## Term Test 2
+
+**Date:** December 8, 2022
+**Course:** COMP2160 Programming Practices
+**Term:** Term Test 2
+**Page:** Page 2 of 6
+**Time:** 90 minutes
+**Instructors:** Eskicioglu & Dos Santos
+
+---
+
+**1. When functionally decomposing a problem, you need to identify several parts of the problem. List two, and briefly explain how they help inform functional decomposition.**
+
+**Sample answer:**
+[Q5 points] Functional decomposition is the process of breaking down a large piece of code into smaller and simpler parts.
+When planning for (functional) decomposition, you need to plan before starting coding:
+*   Identify your data model
+*   Identify any invariants
+*   Identify how the data is input, modified, and output
+Each item above is [Q5 points].
+
+**2. What is the difference between coupling and cohesion?**
+
+**Sample answer:**
+*   [1 point] Cohesion refers to what a module can do.
+*   [1 point] Coupling refers how related (or dependent) two modules are towards each other.
+[Q5 points] For each, anything sounds like the above.
+
+**3. What is a debugger? Name and explain two (2) pieces of information that it provides?**
+
+**Sample answer:**
+*   [1 point] A debugger is a tool to find bugs in a program.
+*   [1 point, for any two] A debugger typically provides the following information:
+    *   Where (instruction) the program crashed.
+    *   The current state (contents) of variables
+    *   The current state (contents) of registers
+
+**4. How would you compile the program shapes.c, so that you can debug a segmentation fault error that is happening on the function shapeArea( Shape s ). List the commands necessary to compile and to run the debugger with a breakpoint on the function with the problem.**
+
+**Sample answer:**
+[1 point] First, compile shapes.c with:
+```bash
+clang -Wall -g shapes.c -o shapes
+```
+[1 point, Q5 points for the debugger (lldb) call, and Q5 for the debugger (lldb) instructions].
+Then, run debugger lldb:
+```bash
+$ lldb shapes
+(lldb) target create "shapes"
+Current executable set to .../shapes (x86_64).
+(lldb) b main
+(lldb) b shapeArea
+(lldb) run
+(lldb)
+```
+
+---
+
+# **The University of Manitoba**
+## Computer Science Department
+## Term Test 2
+
+**Date:** December 8, 2022
+**Course:** COMP2160 Programming Practices
+**Term:** Term Test 2
+**Page:** Page 3 of 6
+**Time:** 90 minutes
+**Instructors:** Eskicioglu & Dos Santos
+
+---
+
+**5. When optimizing your code (for space or time), what are the two (2) strategies you can make to improve your code? What kind of trade-offs are you making?**
+
+**Sample answer:**
+We can optimize for:
+1.  [Q5 points] temporal - time and
+2.  [Q5 points] spatial - space.
+[1 point] By optimizing for time, we might compromise for space, and by optimizing for space, we may compromise for time.
+
+**6. What is a profiler?**
+
+**Sample answer:**
+*   [2 points] A profiler is a tool that helps identify how long code takes to run.
+*   or
+*   [1 point] Anything else that mentions execution time or duration in a different way.
+
+**7. List the parts of a modular design and briefly explain them.**
+
+**Sample answer:**
+The two parts to modular design are:
+*   [1 point, Q5 points name and Q5 points explanation] The interface to your idea.
+*   [1 point, Q5 points name and Q5 points explanation] The implementation of your idea.
+
+**8. The Game Boy Advance represents colours as a 16 bit (2 byte) value, where each of red, green, and blue take 5 bits of space (one bit is left unused). The structure of the bits is _BBB BBGG GGGR RRRR (where _ is unused). For example, if:**
+*   red = 0x0008;
+*   green = 0x0003;
+*   blue = 0x001A;
+Then, color = 0x6868;
+
+**Complete the function below to generate this result:**
+```c
+typedef unsigned short int uint16_t; // 2 bytes
+uint16_t makeColour (uint16_t red, uint16_t green, uint16_t blue)
+{
+```
+
+**Sample answer:**
+```c
+uint16_t makeColour (uint16_t red, uint16_t green, uint16_t blue)
+{
+    uint16_t colour;
+    colour = red | green << 5 | blue << 10;
+    return colour;
+}
+```
+The key is to use the logic operations. They can be done one line at a time, or combined as above.
+
+---
+
+# **The University of Manitoba**
+## Computer Science Department
+## Term Test 2
+
+**Date:** December 8, 2022
+**Course:** COMP2160 Programming Practices
+**Term:** Term Test 2
+**Page:** Page 4 of 6
+**Time:** 90 minutes
+**Instructors:** Eskicioglu & Dos Santos
+
+---
+
+**9. Consider the following code segment (contained in the file my file.c):**
+```c
+status = checkStatus();
+if (status != 0 ) {
+    printf("there is a problem\n" );
+    errorFlag = 1;
+}
+```
+**(a) Add in the appropriate lines to the above code so that the printf statement is executed if and only if the symbol DEBUG is defined in the program.**
+
+**Sample answer:**
+```c
+status = checkStatus();
+if (status != 0) {
+#ifdef DEBUG
+    printf("there is a problem\n");
+#endif DEBUG
+    errorFlag = 1;
+}
+```
+
+**(b) Give the command required to compile my file.c with the printf statement included.**
+
+**Sample answer:**
+```bash
+clang -Wall -DDEBUG myfile.c
+```
+
+**10. The code below provides an implementation for deleting a string from a table of items. There is a bug in the code below (a logical error, you may safely assume that this code will not Segmentation Fault).**
+
+Hint: This table does not enforce an order on its contents during insertion.
+
+**table.c**
+```c
+Boolean delete (char const * const target ) {
+    Boolean deleted = false;
+    Node *curr = top;
+    Node *prev = NULL;
+
+    while (curr != NULL && strcmp( target, curr->string ) < 0) {
+        prev = curr;
+        curr = curr->next;
+    }
+
+    if (curr != NULL) {
+        if (prev != NULL ) prev->next = curr->next;
+        else
+            top = curr->next;
+
+        free (curr->string);
+        curr->string = NULL;
+        free (curr);
+        curr = NULL;
+        deleted = true;
+    }
+    return deleted;
+}
+```
+
+**(a) Complete the test declarations in main.c to expose the problem with the code.**
+
+**main.c**
+```c
+#define DELETE_TESTS
+char *inItems [DELETE_TESTS] = {
+Boolean expectedReturn [DELETE_TESTS] = {
+void testDelete () {
+    for (int i = 0; i < DELETE_TESTS; i++ ) {
+        insert(inItems[i] );
+    }
+
+    for (int i = 0; i < DELETE_ITEMS; i++) {
+        if (delete( inItems[(i)) != expectedReturn[i]) {
+            testsFailed++;
+```
+
+---
+
+# **The University of Manitoba**
+## Computer Science Department
+## Term Test 2
+
+**Date:** December 8, 2022
+**Course:** COMP2160 Programming Practices
+**Term:** Term Test 2
+**Page:** Page 5 of 6
+**Time:** 90 minutes
+**Instructors:** Eskicioglu & Dos Santos
+
+---
+
+```c
+        }
+    }
+}
+```
+
+**Sample answer:**
+```c
+#define DELETE_TESTS 5
+char *inItems [DELETE_TESTS] = { "2", "1", "5", "7", "3" };
+Boolean expectedReturn [DELETE_TESTS] = { false, true, true, false, true };
+```
+
+**(b) What is the erroneous behavior? Describe how your tests reveal this behavior?**
+
+**Sample answer:**
+The above `delete()` function deletes the element given in the argument. The `strcmp()` and `strncmp()` functions lexicographically compare the null-terminated strings s1 and s2. Because the result of the `strcmp()` function is compared with `<`, it may prematurely cause the loop to terminate, if the list is ordered.
+
+---
+
+# **The University of Manitoba**
+## Computer Science Department
+## Term Test 2
+
+**Date:** December 8, 2022
+**Course:** COMP2160 Programming Practices
+**Term:** Term Test 2
+**Page:** Page 6 of 6
+**Time:** 90 minutes
+**Instructors:** Eskicioglu & Dos Santos
+
+---
+
+**11. Consider the following definitions:**
+
+```c
+union DIMENSIONS {
+    struct RECT rectangle;
+    struct CIRCLE circle;
+    struct RIGHTTRIANGLE rightTriangle;
+};
+
+typedef struct SHAPE Shape;
+struct SHAPE {
+    // alternative: use a void pointer, and malloc it separately
+    union DIMENSIONS dim;
+    void (*print) (Shape *s, FILE *file);
+    double (*area) (Shape *s);
+    char *(*type)();
+};
+```
+
+**Write an implementation of a `rightTriangle` object, and its functions below:**
+`printRightTriangle`, `areaRightTriangle`, and `typeRightTriangle` functions
+
+**Sample answer:**
+A right triangle (or right-angled triangle) is a triangle in which one angle is a right angle (that is, a 90-degree angle), i.e., in which two sides are perpendicular.
+
+*   [1 point] **The definition of `rightTriangle`:**
+    ```c
+    struct RIGHTTRIANGLE // 1 Point
+    {
+        uint8_t b;
+        uint8_t h;
+    };
+    ```
+
+*   [2 points] **The implementation of `rightTriangle`:**
+    ```c
+    Shape makeRightTriangle (uint8_t b, uint8_t h) // 2 Point
+    {
+        struct RIGHTTRIANGLE rightTriangle = {
+            .b = b,
+            .h = h
+        };
+        Shape r;
+        r.dim.rightTriangle = rightTriangle;
+        r.print = printRightTriangle;
+        r.area = areaRightTriangle;
+        r.type = typeRightTriangle;
+        return r;
+    }
+    ```
+
+*   [1 point] **The implementation of `printRightTriangle`:**
+    ```c
+    void printRightTriangle (Shape *s, FILE *f) // 1 Point
+    {
+        fprintf(f, "Right Triangle dimensions: %d %d\n", s->dim.rightTriangle.b,
+                s->dim.rightTriangle.h);
+    }
+    ```
+
+*   [1 point] **The implementation of `areaRightTriangle`:**
+    ```c
+    double areaRectangle (Shape *s)
+    {
+        return (s->dim.rightTriangle.w * s->dim.rightTriangle.h) / 2.0;
+    }
+    ```
+
+*   [1 point] **The implementation of `typeRightTriangle`:**
+    ```c
+    char *typeRightRectangle ()
+    {
+        return "right triangle";
+    }
+    ```

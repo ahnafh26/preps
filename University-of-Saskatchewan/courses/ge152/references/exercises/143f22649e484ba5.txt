@@ -1,0 +1,185 @@
+# USASK RE-ENGINEERED First Year Engineering
+
+## GE 152 Electrical Circuits I
+
+### Circuits Assignment 4 Solution
+
+Due: Dec 8, 2022, 10:00 pm in Crowdmark\*
+
+\*NB: We will accept submissions in Crowdmark for grading until 11:59 pm. Any assignments submitted after this time will receive a grade of zero.
+
+Linked Type A Assignments: Type A Quiz 4 - Intermediate Circuit Analysis
+
+NB: in order to receive a grade on this Type B assignment, you will need to complete the linked Type A assignments by the due date above.
+
+NB: Canvas will also allow submissions on the above Type A assessments until 11:59 pm on the due date above.
+
+**RLOS Assessed:**
+2.4, 2.5
+
+---
+
+### **Problem 1: Question**
+
+1.  Consider the circuit diagram below. The circuit supplies power to the unknown resistive load, L.
+
+    a)  Determine the Thevenin equivalent circuit for the supplied circuit. Verify that your Thevenin equivalent is indeed equivalent to the original circuit by simulating both circuits using CircuitJS. Attach an exported image of both of your circuits from CircuitJS with the current and voltage "shown" (colors are shown on the diagram).
+
+    b)  Determine the Norton equivalent circuit for the supply circuit. This can be done using the original circuit or developing it from your Thevenin Equivalent circuit determined in part a).
+
+    [Circuit Diagram: A complex circuit with resistors, a voltage source (25V), and a current source (5mA). The load is represented by 'L'.]
+
+---
+
+### **Problem 1: Solution**
+
+**Given:** Circuit diagram and values as shown.
+
+**Find:** Thevenin equivalent circuit, verification using CircuitJS.
+
+**Assume:** Ideal wires, ideal sources, ideal resistors, exact values given, a load value of 1 kΩ for testing.
+
+**Analysis:**
+
+[Circuit Diagram: A complex circuit with resistors, a voltage source (25V), and a current source (5mA). The load is represented by 'L'. This is the same diagram as in the question.]
+
+The Thevenin voltage $E_T$ (at the open terminals in the circuit) needs to be determined. If the current through R2 is known, then the Thevenin voltage can be determined. Perform superposition:
+
+Suppress the current source:
+
+[Circuit Diagram: The original circuit with the current source removed and replaced by an open circuit. The voltage source (25V) remains.]
+
+The current through resistor R2 is defined as:
+
+$I_{R2} = \frac{25 V}{2 k\Omega + 2 k\Omega + 3 k\Omega + 1 k\Omega} = 3.125 mA$
+
+Now suppress the voltage source:
+
+[Circuit Diagram: The original circuit with the voltage source removed and replaced by a short circuit. The current source (5mA) remains.]
+
+The short circuit where the voltage source used to be eliminates the resistor R1 from the circuit, and as such the circuit can be redrawn as (combining series resistors):
+
+[Circuit Diagram: A simplified circuit with a 5mA current source, a 3kΩ resistor in parallel with a 2kΩ resistor, and a 5kΩ resistor in parallel with a 1kΩ resistor. Two currents, i1 and i2, are indicated.]
+
+Current divider rule can be used to determine the amount of current that flows to resistor R2, as designated by i1 in the above image:
+
+$i1 = 5 mA \times \frac{5 k\Omega}{3 k\Omega + 5 k\Omega} = 3.125 mA$
+
+Thus by using superposition, the current through R2 in the circuit is:
+
+$I_{R2} = 3.125 mA + 3.125 mA = 6.25 mA$
+
+Now the voltage at the top terminal can be determined as:
+
+$V_{top} = 25 V - 6.25 mA \times 2 k\Omega = 12.5 V$
+
+Now we must determine the voltage of the bottom terminal, as it is not directly connected to ground.
+
+The voltage drop across resistor R7 will be the same as the voltage at the bottom terminal. The current across it can be determined since the top terminal voltage is now known.
+
+By inspection, it is known that the current through R7 is the same as the current through R2, since 6.25 mA of current leaves to the right side of the circuit, and it must return back to the ground terminal of the voltage source. Therefore:
+
+$V_{R7} = 6.25 mA \times 1 k\Omega = 6.25 V$
+
+Thus the bottom terminal has a voltage of 6.25 V. So the Thevenin voltage can be found as:
+
+$V_{Thevenin} = 12.5 V - 6.25 V = 6.25 V$
+
+Now the Thevenin resistance must be found. This can be done by suppressing all sources and obtaining the resistance across the two terminals.
+
+[Circuit Diagram: The original circuit with both the voltage source and current source suppressed. Thevenin resistance (Rth) is indicated across the open terminals.]
+
+Note that resistor R1 is shorted out, and resistor R3 is disconnected, thus the circuit can be redrawn as:
+
+[Circuit Diagram: A simplified circuit showing the resistors relevant for calculating Rth. It includes a 3kΩ resistor in parallel with a 5kΩ resistor, and a 1kΩ resistor in parallel with another 1kΩ resistor.]
+
+Therefore the resistance is:
+
+$R_{th} = \frac{3 k\Omega \times 5 k\Omega}{3 k\Omega + 5 k\Omega} + 1 k\Omega + 1 k\Omega = 3.875 k\Omega$
+
+The finalized Thevenin circuit can be drawn as:
+
+[Circuit Diagram: The Thevenin equivalent circuit with a voltage source of 6.25V and a series resistor of 3.875 kΩ.]
+
+We can check the circuit by simulating a load of 1 kΩ for both circuits in CircuitJS:
+
+[CircuitJS Simulation: A representation of the original circuit and the Thevenin equivalent circuit, likely showing the same voltage and current across a load resistor.]
+
+The power delivered to the load resistor in each is the same, indicating that the Thevenin circuit is correct.
+
+(b)
+The Norton equivalent circuit can easily be found using our Thevenin circuit.
+
+$I_{Norton} = \frac{V_{Thevenin}}{R_{Thevenin}} = \frac{6.25 V}{3.875 k\Omega} = 1.613 mA$
+
+$R_{Norton}$ remains the same as $R_{Thevenin}$. Therefore, the Norton equivalent circuit can be drawn as:
+
+[Circuit Diagram: The Norton equivalent circuit with a current source of 1.613 mA and a parallel resistor of 3.875 kΩ.]
+
+**Conclusion:** The Thevenin equivalent circuit is as shown in a) with $V_{th} = 6.25 V$ and $R_{th} = 3.88 k\Omega$ and was verified using CircuitJS. The Norton equivalent circuit is as shown in b) with $I_{n} = 1.61 mA$ and $R_{N} = 3.88 k\Omega$.
+
+CircuitJS link for this original circuit can be found here.
+
+---
+
+### **Problem 2: Question**
+
+2.  Consider the circuit diagram below. The circuit supplies power to the unknown resistive load, $R_L$.
+
+    a)  Determine the value of the load that will result in maximum power transfer from the supply circuit to the load.
+
+    b)  Determine the value of the load that will result in 90% efficiency.
+
+    c)  Prove that your chosen load resistor in a) is allowing for maximum power transfer by plotting the power dissipated vs resistance for at least 6 load resistor values. Use CircuitJS to simulate the values for different load resistors. You do not have to submit anything from your simulations, but you do need to include your graph. The graph can be created by hand, Excel or Matlab.
+
+    [Circuit Diagram: A circuit with a voltage source (75V) and three series resistors (33kΩ, 16kΩ, 41kΩ). A load resistor RL is connected to the output.]
+
+---
+
+### **Problem 2: Solution**
+
+**Given:** Circuit diagram and values as shown.
+
+**Find:** Load value that results in maximum power transfer, load value that results in 90% efficiency, verify max power load value by plotting power dissipated vs. resistance for at least 6 resistor values.
+
+**Assume:** Ideal wires, ideal sources, ideal resistors, exact values given.
+
+**Analysis:**
+
+(a)
+Determine Thevenin resistance for the given circuit:
+
+$R_T = (33 k\Omega + 16 k\Omega) || 41 k\Omega =$
+
+[Circuit Diagram: Thevenin equivalent circuit for Problem 2, showing a 75V voltage source and the calculated Thevenin resistance $R_T$ in series with the load resistor $R_L$.]
+
+$R_T = \frac{(33 k\Omega + 16 k\Omega)(41 k\Omega)}{(33 k\Omega + 16 k\Omega) + (41 k\Omega)} = 22.3222 k\Omega$
+
+According to the maximum power transfer theorem, the load resistor value that results in maximum power transfer is $R_L = R_T = 22.3 k\Omega$.
+
+(b)
+Efficiency is given by:
+
+$\eta = \frac{P_{RL}}{P_{Total}} = \frac{R_L}{R_T + R_L}$
+
+Solve for $R_L$:
+
+$R_L = \frac{\eta R_T}{1 - \eta} = \frac{(0.9)22.3222 k\Omega}{1 - 0.9} = 200.899 k\Omega$
+
+(c)
+Table of load resistor values tested in CircuitJS:
+
+| $R_L$ (kΩ) | $P_{RL}$ (mW) |
+| :--------- | :------------ |
+| 1          | 10.3          |
+| 10         | 53.8          |
+| 22.3       | 62.9          |
+| 50         | 53.8          |
+| 100        | 37.6          |
+| 500        | 10.3          |
+
+[Graph: A plot of Power Dissipated ($P_{RL}$) in mW versus Load Resistance ($R_L$) in kΩ. The graph shows a curve peaking around 20-25 kΩ and then decreasing for higher values of $R_L$.]
+
+**Conclusion:** The load resistor value resulting in maximum power transfer is 22.3 kΩ. The load resistor value resulting in efficiency of 90% is 201 kΩ. The value resulting in power transfer being a maximum is shown in the graph of $P_{RL}$ vs. $R_L$ above.
+
+CircuitJS link for this original circuit can be found here.

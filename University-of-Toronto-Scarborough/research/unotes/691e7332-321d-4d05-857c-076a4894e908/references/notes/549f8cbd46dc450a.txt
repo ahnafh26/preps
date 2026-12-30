@@ -1,0 +1,561 @@
+# Factor Models: Understanding Risk Premiums and Performance
+
+## Weeks 4 and 5: Factor Models
+### MGFD10: Investments
+
+Yoshio Nozawa
+
+February 9, 2023
+
+---
+
+### Overview
+
+Let $M_t$ be investor's marginal utility of consumption, which measures how he/she appreciates an extra unit of consumption in time $t$.
+* We assume that the investor is risk-averse. Then, $M$ is decreasing in the level of consumption.
+  $\Rightarrow$ When he/she is hungry, $M_t$ is high.
+
+Under a fairly general condition (when "no-arbitrage condition" holds), we can show for any asset, risk premiums satisfy,
+
+$$ E[R_{i,t} - R_f^t] = -\frac{Cov(M_t, R_{i,t} - R_f^t)}{E[M_t]} $$
+
+$$ = -\frac{Cov(M_t, R_{i,t} - R_f^t)}{\sigma^2(M_t)} \frac{\sigma^2(M_t)}{E[M_t]} $$
+
+$$ = \beta_{M,i}\lambda $$
+
+That is, asset $i$'s risk premium is determined by its sensitivity with respect to $M$, and a slope parameter $\lambda$.
+
+---
+
+We "explain" risk premiums using the quantity of risk measured by $\beta$.
+
+This week, we address the following questions.
+
+*   In practice, what are the factors that drive $M_s$?
+*   How do we know if a particular specification of $M_s$ is good or bad?
+*   Do popular factor models (such as the CAPM and the Fama-French 3-factor model) perform well?
+
+But as investors, why do we care about factor models?
+
+*   We want to know whether high expected returns are a reflection of mispricing (i.e., you should buy) or risk exposure (i.e., there is no free lunch).
+*   We want to compare the performance of a stock/portfolio against passive benchmarks.
+
+---
+
+## Examples of $M$
+
+1.  **CAPM:** $M_t$ is a negative function of $RMRF_t$, where $RMRF_t$ is a return on the market portfolio in excess of risk-free rate. Then, stock $i$'s risk premiums is
+
+    $$ E[R_i - R_f^f] = \beta_{Mkt,i}\lambda_{Mkt} $$
+    where $\beta_{Mkt,i}$ is estimated by running a time-series regression,
+
+    $$ R_{i,t} - R_f^f = \alpha_i + \beta_i RMRF_t + \epsilon_{i,t} $$
+    and $\lambda_{Mkt}$ is the market risk premium, which is $E[RMRF_t]$.
+
+2.  **Fama-French 3-Factor Model:** $M_t$ is a combination of the market ($RMRF_t$), size ($SMB_t$), and value ($HML_t$) factors. Stock $i$'s risk premiums is
+
+    $$ E[R_i - R_f^f] = \beta_{Mkt,i}\lambda_{Mkt} + s_i\lambda_{SMB} + h_i\lambda_{HML} $$
+    where $\beta_{Mkt,i}, s_i, h_i$ is estimated by running a time-series regression,
+
+    $$ R_{i,t} - R_f^f = \alpha_i + \beta_i RMRF_t + s_i SMB_t + h_i HML_t + \epsilon_{i,t} $$
+    and $\lambda_{SMB}, \lambda_{HML}$ are the factor risk premiums, which are $E[SMB_t]$ and $E[HML_t]$.
+
+---
+
+## The CAPM
+
+---
+
+## Does the CAPM Work?
+
+If the model works, then we should see a linear relationship between average excess returns and betas. Do we?
+
+To test the model, we take the following steps:
+
+1.  First, form portfolios on the signals - this is the test assets you use to see if the model works.
+2.  For each portfolio, run a time-series regression,
+
+    $$ R_{p,t} - R_f = \alpha_p + \beta_p RMRF_t + \epsilon_{p,t} $$
+3.  Take the average of excess returns, and compare them with the model's prediction. Is $\hat{E}[R_{p,t} - R_f]$ similar to $\hat{\beta}_p E[RMRF_t]$? ($\hat{}$ means that the variable is estimated using the data.)
+4.  If the model is correct, we should see $\hat{\alpha}$ being close to zero for all test assets. In the figure, this means that each dot is close to the Security Market Line.
+
+---
+
+## Test of the CAPM Using the Size and B/M Sorted Portfolios
+
+Summary Statistics and the CAPM Regressions for Simple Monthly Percent Excess Returns on 25 Portfolios Formed on Size and BE/ME: 7/63-12/93, 366 Months
+
+| Size | Book-to-Market Equity (BE/ME) Quintiles |       |       |       |       |       |       |       |       |       |
+| :--- | :-------------------------------------- | :---- | :---- | :---- | :---- | :---- | :---- | :---- | :---- | :---- |
+|      | Low                                     | 2     | 3     | 4     | High  | Low   | 2     | 3     | 4     | High  |
+|      | **Panel A: Summary Statistics**         |       |       |       |       |       |       |       |       |       |
+|      | **Means**                               |       |       |       |       | **Standard Deviations** |       |       |       |       |
+| Small | 0.31                                    | 0.70  | 0.82  | 0.95  | 1.08  | 7.67  | 6.74  | 6.14  | 5.85  | 6.14  |
+| 2    | 0.48                                    | 0.71  | 0.91  | 0.93  | 1.09  | 7.13  | 6.25  | 5.71  | 5.23  | 5.94  |
+| 3    | 0.44                                    | 0.68  | 0.75  | 0.86  | 1.05  | 6.52  | 5.53  | 5.11  | 4.79  | 5.48  |
+| 4    | 0.51                                    | 0.39  | 0.64  | 0.80  | 1.04  | 5.86  | 5.28  | 4.97  | 4.81  | 5.67  |
+| Big  | 0.37                                    | 0.39  | 0.36  | 0.58  | 0.71  | 4.84  | 4.61  | 4.28  | 4.18  | 4.89  |
+
+---
+
+| Book-to-Market Equity (BE/ME) Quintiles |       |       |       |       |       |       |       |       |       |       |
+| :-------------------------------------- | :---- | :---- | :---- | :---- | :---- | :---- | :---- | :---- | :---- | :---- |
+| Size                                    | Low   | 2     | 3     | 4     | High  | Low   | 2     | 3     | 4     | High  |
+| **Panel B: Regressions:**               |       |       |       |       |       |       |       |       |       |       |
+|                                         | $R_i - R_f = \alpha_i + \beta_i(R_M - R_f) + e_i$ |       |       |       |       |       |       |       |       |       |
+|                                         | **α** |       |       |       |       | **t(α)** |       |       |       |       |
+| Small                                   | -0.22 | 0.15  | 0.30  | 0.42  | 0.54  | -0.90 | 0.73  | 1.54  | 2.19  | 2.53  |
+| 2                                       | -0.18 | 0.17  | 0.36  | 0.39  | 0.53  | -1.00 | 1.05  | 2.35  | 2.79  | 3.01  |
+| 3                                       | -0.16 | 0.15  | 0.23  | 0.39  | 0.50  | -1.12 | 1.25  | 1.82  | 3.20  | 3.19  |
+| 4                                       | -0.05 | -0.14 | 0.12  | 0.35  | 0.57  | -0.50 | -1.50 | 1.20  | 2.91  | 3.71  |
+| Big                                     | -0.04 | -0.07 | -0.07 | 0.20  | 0.21  | -0.49 | -0.95 | -0.70 | 1.89  | 1.41  |
+|                                         | **β** |       |       |       |       | **t(β)** |       |       |       |       |
+| Small                                   | 1.40  | 1.26  | 1.14  | 1.06  | 1.08  | 26.33 | 28.12 | 27.01 | 25.03 | 23.01 |
+| 2                                       | 1.42  | 1.25  | 1.12  | 1.02  | 1.13  | 35.76 | 35.56 | 33.12 | 33.14 | 29.04 |
+| 3                                       | 1.36  | 1.15  | 1.04  | 0.96  | 1.08  | 42.98 | 42.52 | 37.50 | 35.81 | 31.16 |
+| 4                                       | 1.24  | 1.14  | 1.03  | 0.98  | 1.10  | 51.67 | 55.12 | 46.96 | 37.00 | 32.76 |
+| Big                                     | 1.03  | 0.99  | 0.89  | 0.84  | 0.89  | 51.92 | 61.51 | 43.03 | 35.96 | 27.75 |
+|                                         | **$R^2$** |       |       |       |       |       |       |       |       |       |
+| Small                                   | 0.67  | 0.70  | 0.68  | 0.65  | 0.61  |       |       |       |       |       |
+| 2                                       | 0.79  | 0.79  | 0.76  | 0.76  | 0.71  |       |       |       |       |       |
+| 3                                       | 0.84  | 0.84  | 0.80  | 0.79  | 0.74  |       |       |       |       |       |
+| 4                                       | 0.89  | 0.90  | 0.87  | 0.80  | 0.76  |       |       |       |       |       |
+| Big                                     | 0.89  | 0.92  | 0.84  | 0.79  | 0.69  |       |       |       |       |       |
+
+Source: Fama and French, 1993, "Common Risk Factors in the Returns on Stocks and Bonds", Journal of Financial Economics 33, 3-56.
+
+---
+
+## Interpreting the Table
+
+This table reports the results of time-series regressions,
+
+$$ R_{i,t} - R_f^t = \alpha_i + \beta_i RMRF_t + \epsilon_i, \quad \text{for } t = 1, \dots, T. $$
+
+You fix portfolio $i$, and study the movements in returns over time.
+
+However, the point of the table is really on cross-section. You are comparing the coefficient estimates ($\beta_i$) across portfolios.
+
+*   Do small stocks have higher betas than large stocks?
+*   Do value stocks have higher betas than growth stocks?
+
+The interpretation of the statistics depends on your perspective. Given the goal of the analysis, some statistics become more or less important.
+
+*   Does a high $R$-squared mean that the model is a good model?
+*   How about t-statistics? Are large t-statistics for $\beta$ mean that the CAPM is a good model?
+*   Is it OK to assume that the CAPM beta is constant over time?
+
+---
+
+## Performance of the CAPM
+
+### Security Market Line Using 25 Portfolios Formed on Size and BE/ME
+
+[Figure: Scatter plot of E[Ri,t - Rf] against Beta (β), with a line representing the Security Market Line.]
+
+---
+
+## Performance of the CAPM: Summary
+
+The CAPM predicts a linear relationship between risk premiums and betas.
+
+The relationship does not hold in the data. Why?
+
+*   Small stocks have (only a bit) higher betas than large stocks.
+*   Growth stocks have higher betas than value stocks.
+
+Thus, it is the value effect that really invalidates the CAPM. These results lead to two potential interpretations:
+
+1.  The market is not efficient. Market efficiency means that stock prices fully reflect all available information*, such as the book-to-market ratio. Non-zero alphas mean that value stocks are underpriced.
+2.  The CAPM is not a good model. If we add more risk factors, the value effect can be rationally explained by risk.
+
+$\Rightarrow$ Which one is true? We will find out next!
+
+\* There are three versions of market efficiency: i) weak-form (past price data), ii) semistrong-form (all public information), and iii) strong-form (all information). See Chapter 11 of Bodie et al.
+
+---
+
+## Fama-French 3-Factor Model
+
+---
+
+## What is the Fama-French 3-Factor Model?
+
+The CAPM is not quite satisfactory for two reasons:
+
+*   It seems too simplistic to assume that investors' marginal utility of consumption just depends on (stock) market returns.
+*   In the data, the CAPM does not explain many signals, such as the B/M effect.
+
+$\Rightarrow$ Professors Eugene Fama and Kenneth French add two more risk factors that proxy for investors' hunger: size (SMB) and value (HML) factor.
+
+[Diagram illustrating the Fama-French factors with different portfolio characteristics.]
+
+*   **HML**
+*   **SMB**
+
+**Book/market (NYSE breaks)**
+
+$HML = (S/H + B/H)/2 - (S/L + B/L)/2$
+$SMB = (S/L + S/M + S/H)/3 - (B/L + B/M + B/H)/3$
+
+**Size (NYSE breaks)**
+
+---
+
+## Performance of the Factors
+
+*   Factor risk premiums are positive for both size and value factors.
+*   Correlation is relatively low, because this is a return on long-short strategies.
+
+Summary Statistics for the Monthly Explanatory Returns (in Percent): July 1963 to December 1991, 342 Observations
+
+| Name  | Mean | Std. | t(Mean) | Sharpe | Correlation |
+| :---- | :--- | :--- | :------ | :----- | :---------- |
+| RMRF  | 0.43 | 4.54 | 1.76    | 0.33   |             |
+| SMB   | 0.27 | 2.89 | 1.73    | 0.32   | 0.32        |
+| HML   | 0.40 | 2.54 | 2.91    | 0.55   | -0.38       |
+
+Source: Fama and French, "Common risk factors in stock and bond returns", Journal of Financial Economics, p14. The Sharpe ratio is annualized by multiplying the mean by 12 and the standard deviation by $\sqrt{12}$.
+
+For the latest performance, check out Kenneth French's website.
+
+---
+
+## Estimating the Model - Same as Before!
+
+1.  First, form portfolios on the signals - this is the test assets you use to see if the model works.
+2.  For each portfolio, run time-series regression,
+
+    $$ R_{p,t} - R_f = \alpha_p + \beta_p RMRF_t + s_p SMB_t + h_p HML_t + \epsilon_{p,t} $$
+3.  Take the average of excess returns, and compare them with the model's prediction. Is $\hat{E}[R_{p,t} - R_f]$ similar to $\hat{\beta}_p E[RMRF_t] + \hat{s}_p E[SMB_t] + \hat{h}_p E[HML_t]$? ($\hat{}$ denotes it is estimated using the data.)
+4.  If the model is correct, we should see $\hat{\alpha}_p$ being close to zero for all test assets. In other words, if you plot $\hat{E}[R_{p,t} - R_f]$ against $\hat{\beta}_p E[RMRF_t] + \hat{s}_p E[SMB_t] + \hat{h}_p E[HML_t]$, each portfolio should line up along the 45-degree line.
+
+---
+
+## Does the Fama-French 3-Factor Model Work?
+
+Fama and French (1996) test if the model explains the difference in average excess returns for the 25 portfolios sorted on size and B/M.
+
+*   They run 25 regressions, separately for each portfolio.
+*   Compare average excess returns for those 25 portfolios with what is predicted by the model.
+*   How does the model perform in explaining the average return difference across portfolios?
+
+Summary Statistics and Three-Factor Regressions for Simple Monthly Percent Excess Returns on 25 Portfolios Formed on Size and BE/ME: 7/63-12/93, 366 Months
+
+| Size | Book-to-Market Equity (BE/ME) Quintiles |       |       |       |       |       |       |       |       |       |
+| :--- | :-------------------------------------- | :---- | :---- | :---- | :---- | :---- | :---- | :---- | :---- | :---- |
+|      | Low                                     | 2     | 3     | 4     | High  | Low   | 2     | 3     | 4     | High  |
+|      | **Panel A: Summary Statistics**         |       |       |       |       | **Standard Deviations** |       |       |       |       |
+|      | **Means**                               |       |       |       |       |       |       |       |       |       |
+| Small | 0.31                                    | 0.70  | 0.82  | 0.95  | 1.08  | 7.67  | 6.74  | 6.14  | 5.85  | 6.14  |
+| 2    | 0.48                                    | 0.71  | 0.91  | 0.93  | 1.09  | 7.13  | 6.25  | 5.71  | 5.23  | 5.94  |
+| 3    | 0.44                                    | 0.68  | 0.75  | 0.86  | 1.05  | 6.52  | 5.53  | 5.11  | 4.79  | 5.48  |
+| 4    | 0.51                                    | 0.39  | 0.64  | 0.80  | 1.04  | 5.86  | 5.28  | 4.97  | 4.81  | 5.67  |
+| Big  | 0.37                                    | 0.39  | 0.36  | 0.58  | 0.71  | 4.84  | 4.61  | 4.28  | 4.18  | 4.89  |
+
+| Book-to-Market Equity (BE/ME) Quintiles |       |       |       |       |       |       |       |       |       |       |
+| :-------------------------------------- | :---- | :---- | :---- | :---- | :---- | :---- | :---- | :---- | :---- | :---- |
+| Size                                    | Low   | 2     | 3     | 4     | High  | Low   | 2     | 3     | 4     | High  |
+| **Panel B: Regressions:**               |       |       |       |       |       |       |       |       |       |       |
+|                                         | $R_i - R_f = \alpha_i + \beta_i(R_M - R_f) + s_i SMB + h_i HML + e_i$ |       |       |       |       |       |       |       |       |       |
+|                                         | **α** |       |       |       |       | **t(α)** |       |       |       |       |
+| Small                                   | -0.45 | -0.16 | -0.05 | 0.04  | 0.02  | -4.19 | -2.04 | -0.82 | 0.69  | 0.29  |
+| 2                                       | -0.07 | -0.04 | 0.09  | 0.07  | 0.03  | -0.80 | -0.59 | 1.33  | 1.13  | 0.51  |
+| 3                                       | -0.08 | 0.04  | 0.00  | 0.06  | 0.07  | -1.07 | 0.47  | -0.06 | 0.88  | 0.89  |
+| 4                                       | 0.14  | -0.19 | -0.06 | 0.02  | 0.06  | 1.74  | -2.43 | -0.73 | 0.27  | 0.59  |
+| Big                                     | 0.20  | -0.04 | -0.10 | -0.08 | -0.14 | 3.14  | -0.52 | -1.23 | -1.07 | -1.17 |
+|                                         | **β** |       |       |       |       | **t(β)** |       |       |       |       |
+| Small                                   | 1.03  | 1.01  | 0.94  | 0.89  | 0.94  | 39.10 | 50.89 | 59.93 | 58.47 | 57.71 |
+| 2                                       | 1.10  | 1.04  | 0.99  | 0.97  | 1.08  | 52.94 | 61.14 | 58.17 | 62.97 | 65.58 |
+| 3                                       | 1.10  | 1.02  | 0.98  | 0.97  | 1.07  | 57.08 | 55.49 | 53.11 | 55.96 | 52.37 |
+| 4                                       | 1.07  | 1.07  | 1.05  | 1.03  | 1.18  | 54.77 | 54.48 | 51.79 | 45.76 | 46.27 |
+| Big                                     | 0.96  | 1.02  | 0.98  | 0.99  | 1.07  | 60.25 | 57.77 | 47.03 | 53.25 | 37.18 |
+
+---
+
+| Book-to-Market Equity (BE/ME) Quintiles |       |       |       |       |       |       |       |       |       |       |
+| :-------------------------------------- | :---- | :---- | :---- | :---- | :---- | :---- | :---- | :---- | :---- | :---- |
+| Size                                    | Low   | 2     | 3     | 4     | High  | Low   | 2     | 3     | 4     | High  |
+| **Panel B: Regressions:**               |       |       |       |       |       |       |       |       |       |       |
+|                                         | $R_i - R_f = \alpha_i + \beta_i(R_M - R_f) + s_i SMB + h_i HML + e_i$ |       |       |       |       |       |       |       |       |       |
+|                                         | **s** |       |       |       |       | **t(s)** |       |       |       |       |
+| Small                                   | 1.47  | 1.27  | 1.18  | 1.17  | 1.23  | 39.01 | 44.48 | 52.26 | 53.82 | 52.65 |
+| 2                                       | 1.01  | 0.97  | 0.88  | 0.73  | 0.90  | 34.10 | 39.94 | 36.19 | 32.92 | 38.17 |
+| 3                                       | 0.75  | 0.63  | 0.59  | 0.47  | 0.64  | 27.09 | 24.13 | 22.37 | 18.97 | 22.01 |
+| 4                                       | 0.36  | 0.30  | 0.29  | 0.22  | 0.41  | 12.87 | 10.64 | 10.17 | 6.82  | 11.26 |
+| Big                                     | -0.16 | -0.13 | -0.25 | -0.16 | -0.03 | -6.97 | -5.12 | -8.45 | -6.21 | -0.77 |
+|                                         | **h** |       |       |       |       | **t(h)** |       |       |       |       |
+| Small                                   | -0.27 | 0.10  | 0.25  | 0.37  | 0.63  | -6.28 | 3.03  | 9.74  | 15.16 | 23.62 |
+| 2                                       | -0.49 | 0.00  | 0.26  | 0.46  | 0.69  | -14.66 | 0.34  | 9.21  | 18.14 | 25.59 |
+| 3                                       | -0.39 | 0.03  | 0.32  | 0.49  | 0.68  | -12.56 | 0.89  | 10.73 | 17.45 | 20.43 |
+| 4                                       | -0.44 | 0.03  | 0.31  | 0.54  | 0.72  | -13.98 | 0.97  | 9.45  | 14.70 | 17.34 |
+| Big                                     | -0.47 | 0.00  | 0.20  | 0.56  | 0.82  | -18.23 | 0.18  | 6.04  | 18.71 | 17.57 |
+|                                         | **$R^2$** |       |       |       |       | **s(e)** |       |       |       |       |
+| Small                                   | 0.93  | 0.95  | 0.96  | 0.96  | 0.96  | 1.97  | 1.49  | 1.18  | 1.13  | 1.22  |
+| 2                                       | 0.95  | 0.96  | 0.95  | 0.95  | 0.96  | 1.55  | 1.27  | 1.28  | 1.16  | 1.23  |
+| 3                                       | 0.95  | 0.94  | 0.93  | 0.93  | 0.92  | 1.44  | 1.37  | 1.38  | 1.30  | 1.52  |
+| 4                                       | 0.94  | 0.92  | 0.91  | 0.88  | 0.89  | 1.46  | 1.47  | 1.51  | 1.69  | 1.91  |
+| Big                                     | 0.94  | 0.92  | 0.87  | 0.89  | 0.81  | 1.19  | 1.32  | 1.55  | 1.39  | 2.15  |
+
+Source: Fama and French, "Multifactor Explanations of Asset Pricing Anomalies", Journal of Finance 1996, p58
+
+---
+
+## Does the Model Explains the Risk Premiums on the 25 Portfolios?
+
+### Fama-French 3-Factor Model's Prediction Versus the Average Excess Returns
+
+[Figure: Scatter plot comparing the Fama-French 3-Factor Model's predictions for average excess returns against the actual average excess returns for 25 portfolios.]
+
+---
+
+## How About Other Characteristics? - E/P, C/P
+
+Three-Factor Time-Series Regressions for Monthly Excess Returns (in Percent) on the LSV Equal-Weight Deciles: 7/63-12/93, 366 Months
+
+| Deciles      | 1    | 2    | 3    | 4    | 5    | 6    | 7    | 8    | 9    | 10   |
+| :----------- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **BE/ME**    | Low  |      |      |      |      | High |      |      |      |      |
+| Mean         | 0.42 | 0.50 | 0.53 | 0.58 | 0.65 | 0.72 | 0.81 | 0.84 | 1.03 | 1.22 |
+| α            | 0.08 | -0.02 | -0.09 | -0.11 | -0.08 | -0.03 | 0.01 | -0.04 | 0.03 | 0.00 |
+| t(α)         | 1.19 | -0.26 | -1.25 | -1.39 | -1.16 | -0.40 | 0.15 | -0.61 | 0.43 | -0.02 |
+| $R^2$        | 0.95 | 0.95 | 0.94 | 0.93 | 0.94 | 0.94 | 0.94 | 0.94 | 0.95 | 0.89 |
+| **E/P**      | Low  |      |      |      |      | High |      |      |      |      |
+| Mean         | 0.55 | 0.45 | 0.54 | 0.63 | 0.67 | 0.77 | 0.82 | 0.90 | 0.99 | 1.03 |
+| α            | 0.00 | -0.07 | -0.07 | -0.04 | -0.03 | 0.02 | 0.06 | 0.09 | 0.12 | 0.00 |
+| t(α)         | -0.07 | -1.07 | -0.94 | -0.52 | -0.43 | 0.24 | 1.01 | 1.46 | 1.49 | 0.05 |
+| $R^2$        | 0.91 | 0.95 | 0.94 | 0.94 | 0.94 | 0.94 | 0.94 | 0.94 | 0.92 | 0.92 |
+| **C/P**      | Low  |      |      |      |      | High |      |      |      |      |
+| Mean         | 0.43 | 0.45 | 0.60 | 0.67 | 0.70 | 0.76 | 0.77 | 0.86 | 0.97 | 1.16 |
+| α            | 0.02 | -0.08 | -0.07 | 0.00 | -0.04 | 0.00 | 0.00 | 0.05 | 0.06 | 0.01 |
+| β            | 1.04 | 1.06 | 1.08 | 1.06 | 1.05 | 1.04 | 0.99 | 1.00 | 0.98 | 1.14 |
+| s            | 0.45 | 0.50 | 0.54 | 0.51 | 0.55 | 0.50 | 0.53 | 0.48 | 0.57 | 0.92 |
+| h            | -0.39 | -0.18 | 0.07 | 0.11 | 0.23 | 0.31 | 0.36 | 0.50 | 0.67 | 0.79 |
+| t(α)         | 0.22 | -1.14 | -1.00 | -0.04 | -0.51 | 0.00 | 0.06 | 0.72 | 0.92 | 0.14 |
+| $R^2$        | 0.93 | 0.95 | 0.95 | 0.95 | 0.94 | 0.94 | 0.94 | 0.94 | 0.94 | 0.92 |
+
+---
+
+## How About Other Characteristics? - Sales Growth
+
+Three-Factor Time-Series Regressions for Monthly Excess Returns (in Percent) on the LSV Equal-Weight Deciles: 7/63-12/93, 366 Months
+
+| Deciles     | 1    | 2    | 3    | 4    | 5    | 6    | 7    | 8    | 9    | 10   |
+| :---------- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **5-Yr SR** | High |      |      |      |      |      |      |      |      | Low  |
+| Mean        | 0.47 | 0.63 | 0.70 | 0.68 | 0.67 | 0.74 | 0.70 | 0.78 | 0.89 | 1.03 |
+| α           | -0.21 | -0.06 | -0.03 | -0.01 | -0.04 | -0.02 | -0.04 | 0.00 | 0.04 | 0.07 |
+| β           | 1.16 | 1.10 | 1.09 | 1.03 | 1.03 | 1.00 | 0.99 | 1.00 | 0.99 | 1.02 |
+| s           | 0.72 | 0.56 | 0.52 | 0.49 | 0.52 | 0.51 | 0.50 | 0.57 | 0.67 | 0.95 |
+| h           | -0.09 | 0.09 | 0.21 | 0.20 | 0.24 | 0.33 | 0.36 | 0.47 | 0.50 | 0.50 |
+| t(α)        | -2.60 | -0.97 | -0.49 | -0.20 | -0.61 | -0.25 | -0.66 | 0.07 | 0.47 | 0.60 |
+| $R^2$       | 0.95 | 0.96 | 0.95 | 0.95 | 0.93 | 0.95 | 0.94 | 0.93 | 0.92 | 0.87 |
+
+Source: Fama and French, "Multifactor Explanations of Asset Pricing Anomalies", Journal of Finance 1996, p62
+
+---
+
+## C/P Ratio-Sorted Portfolios
+
+[Figure: Two plots showing average returns, alpha, beta, s, and h for C/P ratio-sorted portfolios.]
+
+---
+
+## 5-Year-Sales-Growth-Sorted Portfolios
+
+[Figure: Two plots showing average returns, alpha, beta, s, and h for 5-Year-Sales-Growth-Sorted portfolios.]
+
+---
+
+## Does the Model Explain Momentum and Return Reversal?
+
+Three-Factor Regressions for Monthly Excess Returns (in Percent) on Equal-Weight NYSE Portfolios Formed on Past Returns: 7/63-12/93, 366 Months
+
+**Portfolio formation months are t-11 to t-1**
+
+|          | 1    | 2    | 3    | 4    | 5    | 6    | 7    | 8    | 9    | 10   |
+| :------- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| Mean     | 0.00 | 0.46 | 0.61 | 0.55 | 0.72 | 0.68 | 0.85 | 0.90 | 1.08 | 1.31 |
+| α        | -1.15 | -0.39 | -0.21 | -0.22 | -0.04 | -0.05 | 0.12 | 0.21 | 0.33 | 0.59 |
+| β        | 1.14 | 1.06 | 1.04 | 1.02 | 1.02 | 1.02 | 1.04 | 1.03 | 1.10 | 1.13 |
+| s        | 1.35 | 0.77 | 0.66 | 0.59 | 0.53 | 0.48 | 0.47 | 0.45 | 0.51 | 0.68 |
+| h        | 0.54 | 0.35 | 0.35 | 0.33 | 0.32 | 0.30 | 0.29 | 0.23 | 0.23 | 0.04 |
+| t(α)     | -5.34 | -3.05 | -2.05 | -2.81 | -0.54 | -0.93 | 1.94 | 3.08 | 3.88 | 4.56 |
+| $R^2$    | 0.75 | 0.85 | 0.89 | 0.92 | 0.94 | 0.96 | 0.95 | 0.94 | 0.92 | 0.86 |
+
+**Portfolio formation months are t-59 to t-12**
+
+|          | 1    | 2    | 3    | 4    | 5    | 6    | 7    | 8    | 9    | 10   |
+| :------- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| Mean     | 1.16 | 0.81 | 0.77 | 0.76 | 0.74 | 0.72 | 0.72 | 0.73 | 0.54 | 0.42 |
+| α        | -0.18 | -0.16 | -0.13 | -0.07 | 0.00 | 0.02 | 0.06 | 0.10 | -0.07 | -0.12 |
+| β        | 1.13 | 1.09 | 1.07 | 1.04 | 0.99 | 1.00 | 1.00 | 1.01 | 1.06 | 1.15 |
+| s        | 1.50 | 0.83 | 0.67 | 0.59 | 0.47 | 0.38 | 0.35 | 0.40 | 0.45 | 0.50 |
+| h        | 0.87 | 0.54 | 0.50 | 0.42 | 0.34 | 0.29 | 0.23 | 0.13 | 0.00 | -0.26 |
+| t(α)     | -0.80 | -1.64 | -1.69 | -0.99 | 0.02 | 0.40 | 0.96 | 1.43 | -0.92 | -1.36 |
+| $R^2$    | 0.75 | 0.91 | 0.93 | 0.94 | 0.94 | 0.94 | 0.94 | 0.93 | 0.94 | 0.93 |
+
+Source: Fama and French, "Multifactor Explanations of Asset Pricing Anomalies", Journal of Finance 1996, p67
+
+---
+
+## Momentum Portfolios
+
+[Figure: Two plots showing average returns, alpha, beta, s, and h for Momentum portfolios.]
+
+---
+
+## Long-Term Reversal Portfolios
+
+[Figure: Two plots showing average returns, alpha, beta, s, and h for Long-Term Reversal portfolios.]
+
+---
+
+## Fama-French 3-Factor Model: Interpretation
+
+**Practical interpretation** of SMB and HML factors:
+
+*   These are returns on passive long-short strategies.
+*   SMB: Buy a group of small-cap stocks, short a group of large-cap stocks.
+*   HML: Buy a group of high B/M stocks (value), short a group of low B/M stocks (growth).
+*   You do not select individual stocks but buy and sell mechanically based on size and B/M.
+    $\Rightarrow$ Passive benchmark index used in industry.
+
+**Economic interpretation** of SMB and HML factors:
+
+*   Small stocks and value stocks are riskier because they move together, and tend to fall when investors are hungry for cash.
+    $\Rightarrow$ These two factors capture different aspects of investors' marginal utilities that are missed by the stock market.
+*   Often times, value firms are regarded as being in "distress" (low relative to BE), so it makes sense that these firms are "risky".
+
+---
+
+## Arbitrage Pricing Theory
+
+Arbitrage Pricing Theory states that, when the R-squared of the time-series regression is high, then $\alpha$ should be close to zero.
+
+$$ R_{i,t} - R_f^t = \alpha_i + \sum_k \beta_{i,k} F_{k,t} + \epsilon_{i,t} $$
+
+Why is it? Think about a strategy to go long on stock $i$ and short factors. Then, the return on the strategy is,
+
+$$ R_{i,t} - R_f^t - \sum_k \beta_{i,k} F_{k,t} = \alpha_i + \epsilon_{i,t} $$
+
+Recall, the R-squared is $R^2 = 1 - \frac{var(\epsilon)}{var(R_{i,t} - R_f^t)}$. Thus, a high R-squared implies small idiosyncratic risk, $var(\epsilon)$. Then, if $\alpha \neq 0$, the information ratio
+
+$$ \text{Information Ratio} = \frac{\alpha_i}{\sigma(\epsilon)} \text{ (=Sharpe Ratio of This Strategy)} $$
+
+becomes too large to be true as $\sigma(\epsilon)$ tends to zero.
+
+$\Rightarrow$ Fama-French 3-Factor model can be thought of as an example of the APT.
+
+For more information, refer to: Boadie et al., Investments, Ninth Edition, Chapter 10.
+
+---
+
+## Summary So Far and New Models
+
+Fama and French created the foundation of multifactor models based on stocks' characteristics. The fact that high B/M stocks have high $h$ means that the determinants of expected returns are not "who you are" but "how you behave".
+
+Recent models extend the Fama-French model by simply adding more factors constructed similarly to the size and value factors.
+
+*   Fama-French 5-Factor Model (2015): Market, Size, Value, Profitability and Investment
+*   Hou-Xue-Zhang 'Investment' 4-Factor Model (2015): Market, Size, Investment, and Profitability
+*   Stambaugh-Yuan 'Mispricing' 4-Factor Model (2017): Market, Size, Firm's Management, and Performance
+*   Daniel-Hirshleifer-Sun 'Behavioral' 3-Factor Model (2020): Market, Post-Earnings Announcement Drift, and Net Stock Issues
+
+(You should not memorize those. Once you understand how Fama and French construct the factors, it is enough because everything else is just the same method applied to different characteristics/signals.)
+
+---
+
+## Application of Factor Models
+
+---
+
+## Buffett's Alpha
+
+Warren Buffett is one of the most successful investors of all time. Buffettt runs Berkshire Hathaway, which owns both private and public companies.
+
+[Image: Infographic titled "BERKSHIRE HATHAWAY'S BIGGEST INVESTMENTS" showing cost of investment and market value for various companies. Below the infographic, a "yahoo! finance" logo and a quote from Warren Buffett.]
+
+Whether we're talking about socks or stocks, I like buying quality merchandise when it is marked down - Warren Buffett, Berkshire Hathaway Inc., Annual Report, 2008.
+
+---
+
+## Application: Buffett's Alpha - Cont'd
+
+[Table: Performance metrics for Berkshire Hathaway, Public Stocks, US Holdings, Private Holdings, and Overall Stock Market Performance across different sample periods.]
+
+|                | Berkshire Hathaway | Public Stocks (from 13F filings) | US Holdings | Private Holdings | Overall Stock Market Performance |
+| :------------- | :----------------- | :------------------------------- | :---------- | :--------------- | :------------------------------- |
+| **Sample**     | 1976-2017          | 1980-2017                        | 1984-2017   | 1976-2017        |                                  |
+| Beta           | 0.69               | 0.77                             | 0.29        | 1                |                                  |
+| Average excess return | 18.60%             | 12.00%                           | 9.30%       | 7.50%            |                                  |
+| Total volatility | 23.50%             | 16.20%                           | 20.60%      | 15.30%           |                                  |
+| Idiosyncratic volatility | 21.10%             | 11.20%                           | 20.10%      | 0.00%            |                                  |
+| Sharpe ratio   | 0.79               | 0.74                             | 0.45        | 0.49             |                                  |
+| Information ratio | 0.64               | 0.51                             | 0.35        | 0                |                                  |
+| Leverage       | 1.71               | 1                                | 1           | 1                |                                  |
+
+**Subperiod excess returns**
+
+|       |       |       |       |
+| :---- | :---- | :---- | :---- |
+| 1976-1980 | 41.2% | 31.5% | 7.3%  |
+| 1981-1985 | 28.6% | 21.3% | 18.4% | 4.8%  |
+| 1986-1990 | 17.3% | 12.6% | 9.6%  | 5.7%  |
+| 1991-1995 | 29.7% | 18.8% | 22.9% | 12.6% |
+| 1996-2000 | 14.9% | 12.1% | 8.7%  | 12.1% |
+| 2001-2005 | 3.2%  | 2.2%  | 1.8%  | 0.9%  |
+| 2006-2010 | 6.1%  | 4.1%  | 4.0%  | 2.5%  |
+| 2011-2015 | 10.8% | 9.9%  | 5.0%  | 12.1% |
+| 2016-2017 | 19.3% | 13.6% | 11.1% | 15.0% |
+
+Source: Frazzini, Kabiller, and Pedersen, "Buffett's Alpha", Financial Analyst Journal 74, pp35-55.
+
+---
+
+## Application: Buffett's Alpha - Cont'd
+
+Does Buffett's outperformance reflect his skill to pick stocks, or passive risk exposures?
+
+$$ R_t - R_f^t = \alpha\beta^1 MKT_t + \beta^2 SMB_t + \beta^3 HML_t + \beta^4 UMD_t + \beta^5 BAB_t + \beta^6 QMJ_t + \epsilon_t $$
+
+*   UMD$_t$: Momentum factor based on returns $t-12$ to $t-2$. (Long stocks with high past returns, short stocks with low past returns)
+*   BAB$_t$: Betting-against-beta factor. (Long stocks with low beta, and short stocks with high beta)
+*   QMJ$_t$: Quality-minus-junk factor. (Long stocks with high quality defined by profitability, growth, safe and high payout, and short stocks with low quality)
+
+[Table: Regression results for Berkshire Stock, 10/1976-3/2017, showing Alpha, MKT, SMB, HML, UMD, BAB, QMJ, $R^2$, and Obs.]
+
+|                 | Berkshire Stock, 10/1976-3/2017 |       |       |       |
+| :-------------- | :------------------------------ | :---- | :---- | :---- |
+| Alpha           | 13.40%                          | 11.00% | 8.50% | 5.40% |
+|                 | (4.01)                          | (3.30) | (2.55) | (1.55) |
+| MKT             | 0.69                            | 0.83  | 0.83  | 0.95  |
+|                 | (11.00)                         | (12.74) | (12.99) | (12.77) |
+| SMB             |                                 | -0.29 | -0.30 | -0.13 |
+|                 |                                 | (-3.11) | (-3.19) | (-1.17) |
+| HML             | 0.47                            | 0.31  | 0.40  |       |
+|                 | (4.68)                          | (2.82) | (3.55) |       |
+| UMD             | 0.06                            | -0.02 | -0.05 |       |
+|                 | (1.00)                          | (-0.25) | (-0.80) |       |
+| BAB             | 0.33                            | 0.27  |       |       |
+|                 | (3.79)                          | (3.04) |       |       |
+| QMJ             |                                 |       | 0.47  |       |
+|                 |                                 |       | (3.06) |       |
+| $R^2$           | 0.20                            | 0.25  | 0.27  | 0.29  |
+| Obs.            | 486                             | 486   | 486   | 486   |
+
+---
+
+## Summary
+
+We can explain why some stocks/portfolios earn higher average returns than others by using factor models.
+
+Separating "average returns" and "alphas" is important because we want to know what is the reward for risk exposures (beta), and what is the mispricing (alpha).
+
+This is the test of asset pricing models. If there is a perfect model, all alphas should be zero. In practice, they are not.
+
+Interpretation: non-zero alphas may be reflection of
+1.  Market inefficiency (i.e., existence of mispricing)
+2.  Wrong model
+
+We cannot tell which one is true, in general. (the "Joint-hypothesis problem").

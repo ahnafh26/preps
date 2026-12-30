@@ -1,0 +1,240 @@
+# HW4_Solutions
+March 7, 2023
+
+# 1 Homework 4
+
+For text answers, you will be given a space between ** ** to write your answer. You should
+remove the text "Write your answer here" and replace it will your answer. Do not remove the **
+** on either side.
+
+For questions requiring code to be written, you will be given a code cell starting with ## Write
+your code here. You should write all code for that question in that cell and run the cell before
+submitting. You can use comments in the cell also if it helps you explain your solution.
+
+Some questions may require you to write both code and text. In this case, you will be provided
+with both a code cell and a text box. You can write text either in the text box or using
+comments in the code cell.
+
+Try to make your submissions easy to read for the graders. Your file which you upload to Crowdmark
+should be named FirstName_LastName_HWNumber, for example Owen_Ward_HW0.
+
+## 1.1 Question 1 (5 points)
+
+Given the following output of a linear regression, construct a 90% confidence interval for $\beta_0$ and
+$\beta_1$.
+
+If you performed a hypothesis test $H_0: \beta_0 = 0$ vs $H_A: \beta_0 \neq 0$ at $\alpha = 0.1$, what result would you
+get from the regression output, without doing the test.
+
+Hint: You need to use the below output to get the degrees of freedom for these intervals
+
+```r
+[1]: url <- "https://www.openintro.org/data/csv/possum.csv"
+data <- read.csv(url)
+fit <- lm(skull_w ~ head_l, data = data)
+summary(fit)
+```
+
+Call:
+lm(formula = skull_w ~ head_l, data = data)
+
+Residuals:
+     Min       1Q   Median       3Q      Max
+-4.6263 -1.0783 -0.1128 0.6412 11.3465
+
+Coefficients:
+            Estimate Std. Error t value Pr(>|t|)
+(Intercept) -0.46871  5.62328  -0.083    0.934
+head_1       0.61934  0.06068  10.207  <2e-16 ***
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 2.201 on 102 degrees of freedom
+Multiple R-squared:  0.5053,	Adjusted R-squared:  0.5004
+F-statistic: 104.2 on 1 and 102 DF,  p-value: < 2.2e-16
+
+```r
+[1]: ## Write your code here
+t_val <- qt(.05, df = 102, lower.tail = FALSE)
+beta0_int <- c(-0.469 - t_val * 5.623, -0.469 + t_val * 5.623)
+beta0_int
+beta1_int <- c(.619 - t_val * 0.06, .619 + t_val * 0.06)
+beta1_int
+## because p value smaller than alpha, would reject HO for this test
+```
+
+```
+1. -9.80278625488114 2. 8.86478625488114
+1. 0.519404201441781 2. 0.718595798558219
+```
+
+## 1.2 Question 2 (5 points)
+
+Using the above regression fit, which is called `fit`, and is given below again for completeness,
+construct a 90% confidence interval for $y$ when $head\_1=100$.
+
+Construct a 90% prediction interval for $y$ when $head\_1=100$. Show the output of these two intervals.
+
+```r
+[6]: ## Write your code below
+## Explain your code using comments
+url <- "https://www.openintro.org/data/csv/possum.csv"
+data <- read.csv(url)
+fit <- lm(skull_w ~ head_l, data = data)
+
+new_data <- data.frame(head_1 = 100)
+predict(fit, newdata = new_data, interval = "confidence", level = 0.9)
+predict(fit, newdata = new_data, interval = "prediction", level = 0.9)
+```
+
+A matrix: 1 × 3 of type dbl
+     fit      lwr      upr
+1 61.46496 60.63826 62.29166
+
+A matrix: 1 × 3 of type dbl
+     fit      lwr      upr
+1 61.46496 57.71975 65.21016
+
+## 1.3 Question 3 (5 points)
+
+For the above data again, fit the log transformed linear regression
+
+$\log(Y) = \beta_0 + \beta_1 X + \epsilon$
+
+Construct and show the diagnostic plots from fitting this model. Based on the diagnostic plots, do
+you think a log transformed model is appropriate? Why/Why not?
+
+[8]: ## Write your answer here
+```r
+url <- "https://www.openintro.org/data/csv/possum.csv"
+data <- read.csv(url)
+log_fit <- lm(log(skull_w) ~ head_l, data = data)
+hist(log_fit$residuals)
+plot(x = log_fit$fitted.values, y = log_fit$residuals)
+qqnorm(log_fit$residuals)
+qqline(log_fit$residuals)
+```
+## Based on these residual plots, some evidence that this log transformed
+‘regression not reasonable, some residuals far from line in last plot
+
+[Figure: Histogram of log_fit$residuals]
+[Figure: Scatter plot of log_fit$fitted.values vs log_fit$residuals]
+[Figure: Normal Q-Q Plot of log_fit$residuals]
+
+## 1.4 Question 4 (5 points)
+
+Use the below output to interpret the coefficients. Use the output to perform a hypothesis test for
+$H_0: \beta_1 = 0$ vs $H_A: \beta_1 \neq 0$ at $\alpha = 0.05$ and explain the output.
+
+[4]:
+```r
+url <- "https://www.openintro.org/data/csv/cherry.csv"
+tree_data <- read.csv(url)
+tree_fit <- lm(log(volume) ~ diam, data = tree_data)
+summary(tree_fit)
+```
+
+Call:
+lm(formula = log(volume) ~ diam, data = tree_data)
+
+Residuals:
+     Min       1Q   Median       3Q      Max
+-0.22719 -0.11468  0.02889  0.07930  0.30436
+
+Coefficients:
+            Estimate Std. Error t value Pr(>|t|)
+(Intercept) 1.118997  0.104021  10.76  < 1.23e-11 ***
+diam        0.162566  0.007647  21.26  < 2e-16 ***
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 0.1314 on 29 degrees of freedom
+Multiple R-squared:  0.9397,	Adjusted R-squared:  0.9376
+F-statistic: 452 on 1 and 29 DF,  p-value: < 2.2e-16
+
+[ ]: ## Write your code here
+Write your answer here
+beta_0 tells us that when diam=0 the average value of the log volume is 1.12, which not really
+interpretable. beta_1 says that as we increase the diameter by 1 inch, on average the log of the
+volume will increase by 0.16 units.
+
+Because the p value in the output is less that 0.05, we would reject the null hypothesis, and conclude
+that there is a relationship between diameter and the log of the volume.
+
+## 1.5 Question 5 (5 points)
+
+For the same tree_data used in the previous question, which is shown again below, construct a
+quadratic regression where Y is the volume and X is the diameter. Use summary to compute the $R^2$
+for this model. How does this $R^2$ compare to the model without $X^2$, from the previous question?
+Do you think the quadratic term leads to a large improvement?
+
+[9]: ## Write your code here
+```r
+quad_fit <- lm(volume ~ diam + I(diam^2), data = tree_data)
+summary(quad_fit)
+```
+## $R^2$ goes from .93 to .958 when the quadratic term is added. Small
+→ improvement, already a strong model.
+## Not clear adding the quadratic term is a needed improvement.
+
+Call:
+lm(formula = volume ~ diam + I(diam^2), data = tree_data)
+
+Residuals:
+     Min       1Q   Median       3Q      Max
+-5.4889 -2.4293 -0.3718  2.0764  7.6447
+
+Coefficients:
+            Estimate Std. Error t value Pr(>|t|)
+(Intercept) 10.78627   11.22282   0.961  0.344728
+diam        -2.09214    1.64734  -1.270  0.214534
+I(diam^2)    0.25454    0.05817   4.376  0.000152 ***
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 3.335 on 28 degrees of freedom
+Multiple R-squared:  0.9616,	Adjusted R-squared:  0.9588
+F-statistic: 350.5 on 2 and 28 DF,  p-value: < 2.2e-16
+
+## 1.6 Question 6 (5 points)
+
+Using the penguins data set we saw previously, construct a linear regression with $Y$ being
+body_mass_g, $X_1$ being flipper_length_mm and $X_2$ being bill_length_mm. Use summary to
+display the output of this model, and interpret the coefficients. Given this output, what would you
+say about using bill_length_mm as a predictor for this model?
+Hint: Look at previous homeworks for how to load in the penguins data
+
+[10]: ## Write your code here
+```r
+library(palmerpenguins)
+peng_fit <- lm(body_mass_g ~ flipper_length_mm + bill_length_mm, data = penguins)
+summary(peng_fit)
+```
+## beta0 is the average weight when bill length and flipper length is 0,
+→doesn't make much sense
+## beta1 says that when we fix bill length, increasing flipper length by 1mm
+leads to an
+## increase in body mass by 48.1g, on average
+## beta2 says that when we fix flipper length, increasing bill length by 1mm
+→leads to an
+## increase in body mass by 6g, on average
+## however, the standard error for beta2 is large and the p-value is larger
+than alpha=0.05.
+## so no evidence to reject the null hypothesis that beta2 = 0
+
+Call:
+lm(formula = body_mass_g ~ flipper_length_mm + bill_length_mm,
+data = penguins)
+
+Residuals:
+    Min      1Q  Median      3Q     Max
+-1090.5 -285.7  -32.1  244.2  1287.5
+
+Coefficients:
+                    Estimate Std. Error t value Pr(>|t|)
+(Intercept)        -5736.897    307.959 -18.629  < 2e-16 ***
+flipper_length_mm   48.145      2.011  23.939  < 2e-16 ***
+bill_length_mm       6.047      5.180   1.168    0.244
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 394.1 on 339 degrees of freedom
+(2 observations deleted due to missingness)
+Multiple R-squared:  0.76,	Adjusted R-squared:  0.7585
+F-statistic: 536.6 on 2 and 339 DF,  p-value: < 2.2e-16

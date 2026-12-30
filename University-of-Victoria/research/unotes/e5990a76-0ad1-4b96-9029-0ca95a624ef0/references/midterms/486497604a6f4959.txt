@@ -1,0 +1,542 @@
+# **Midterm Exam CSC 115**
+
+**Thursday, 9 June 2022**
+
+Exam duration: 70 minutes
+Instructor: Celina Berg
+[redacted]
+
+UVic ID number: _________________________ (please print clearly!)
+
+Signature: _________________________
+
+***
+
+Students must check the number of pages in this examination paper before beginning to
+write, and report any discrepancy immediately.
+
+*   We will not answer questions during the exam. If you feel there is an error or ambiguity, write
+    your assumption and answer the question based on that assumption.
+*   Answer all questions on this exam paper.
+*   The exam is closed book. No books or notes are permitted.
+*   Electronic devices, including calculators, are not permitted.
+*   The marks assigned to each part are printed within brackets. Partial marks are available.
+*   There are fourteen (14) pages in this document, including this cover page.
+*   Pages 11 and 14 are left blank for scratch work. If you write an answer on that page, clearly
+    indicate this for the grader under the corresponding question.
+*   Clearly indicate only one answer to be graded. Questions with more than one answer will be
+    given a zero grade.
+*   It is strongly recommended that you read the entire exam through from beginning to end before
+    beginning to answer the questions.
+
+Page 1 of 13
+
+## Part 1 (18 marks)
+
+For the following questions, write your final answer in the box provided.
+Write "invalid" for those with syntax errors.
+
+a) What are the values of the variables $a$ and $b$ after the following code segment has executed?
+
+```java
+double a = 4.7;
+int b = 9;
+b = (int) ( a + b / (int) a );
+```
+
+a: [4.7]
+b: [6]
+
+Rubric:
+1 mark a value
+2 marks b value
+-1 order of operations error
+
+b) What are the values of the variables $a$ and $b$ after the following code segment has executed?
+
+```java
+int a = 2;
+int b = 5;
+b = b + a++;
+```
+
+a: [3]
+b: [7]
+
+Rubric:
+1 mark a value
+2 marks b value
+-1 order of operations error
+
+Page 2 of 13
+
+c) What is the output of the following program?
+
+```java
+public class Question {
+    public static void main(String[] args) {
+        int x = 5;
+        int y = 11;
+        foo(x, y);
+        System.out.println("main:" + x + "," + y);
+    }
+
+    public static void foo(int x, int y) {
+        int z = x;
+        x = y;
+        y = z;
+        System.out.println("foo:" + x + "," + y);
+    }
+}
+```
+
+Write only your final answer in this box:
+
+```
+foo:11,5
+main:5,11
+```
+
+Rubric:
+1 mark per line of output
+-1 if lines reversed
+0 if foo and main not printed as we cannot tell which function
+you are tracing
+
+Page 3 of 13
+
+d) Write the code to replace the `//` comment so that this program will calculate and print the cost
+of shipping a package of weight 12.7 kgs.
+
+```java
+public class Question {
+    public static void main(String[] args) {
+        double numKilograms = 12.7;
+        // your code to be inserted here
+        System.out.println("shipping cost is $:" + cost);
+    }
+
+    public static double calculateShipping(double weightKGs) {
+        // method body omitted intentionally
+        // do not complete this method
+    }
+}
+```
+
+Write only your final answer in this box:
+
+```java
+double cost = calculateShipping(numKilograms);
+```
+
+Rubric:
+1 mark function call correct
+1 mark store the result to cost variable
+-1/2 if cost not declared as a double
+
+Page 4 of 13
+
+e) What is the output of the following program?
+
+```java
+public class Question {
+    public static void main(String[] args) {
+        int[] data = {4, 8, 1, 7};
+        int count = 4;
+        foo(data, count );
+        System.out.println(data[0]);
+        System.out.println(data[3]);
+        System.out.println(count);
+    }
+
+    public static int foo(int[] array) {
+        int count = 0;
+        for (int i = 0; i < array.length; i++) {
+            if (array[i] > count) {
+                array[i]++;
+                count++;
+            }
+        }
+        return count;
+    }
+}
+```
+
+Write only your final answer in this box:
+
+```
+Error in code - this question was not graded
+Exam now out of 2 marks less.
+```
+
+Page 5 of 13
+
+f) Consider the following method with correct documentation but that contains a logic error in the
+implementation.
+
+To answer this question fix the error in the method by crossing out incorrect code and/or
+adding necessary code to make it correct.
+
+```java
+/*
+* myMax
+* Purpose: returns the max int value found in the given array
+* Parameters: int[] array
+* Example: if called with array {-9,-7,-2} it will return -2
+* Precondition: array is not null and array is not empty
+* Returns: int - the max integer value
+*/
+public static int myMax (int[] array) {
+    int max = 0; //= array[0]
+    for (int i = 0; i < array.length-1; i++) { //1;
+        if (array[i] > array[i+1]) { //max) {
+            max = array[i];
+        } else {
+            max = array[i+1];
+        }
+    }
+    return max;
+}
+```
+
+Rubric:
+1 mark for each error fixed,
+not including changing initialization of i to 1
+2 marks for test call that demonstrates error
+
+Write an example call to this method that would have demonstrated the error you found:
+
+Test call that has biggest earlier in the array but the second to
+last element is bigger than the last:
+```java
+int[] a = {-1, -4, -5};
+int result = myMax(a); // should be -1 but ends up being -4
+```
+
+Page 6 of 13
+
+## Part 2 (23 marks)
+
+Consider the Student Class written for you and that will be used in the following 4 questions.
+NOTICE the print statements added that will impact tracing questions.
+
+```java
+public class Student {
+    private static final int MINIMUM_DEGREE_CREDITS = 60;
+    private static String institutionName = "UVic";
+    private String sid;
+    private double gpa;
+    private int currentCredits;
+
+    public Student () {
+        String sid = "unknown";
+        double gpa = 0.0;
+        int currentCredits = 0;
+        System.out.println("A");
+    }
+
+    public Student (String sid, double gpa) {
+        this.sid = sid;
+        this.gpa = gpa;
+        this.currentCredits = 0;
+        System.out.println("B");
+    }
+
+    public void setSid (String sid) {
+        this.sid = sid;
+    }
+
+    public String getSid () {
+        return sid;
+    }
+
+    public void setGpa (double gpa) {
+        this.gpa = gpa;
+    }
+
+    public double getGpa () {
+        return gpa;
+    }
+
+    public void setCurrentCredits(int currentCredits){
+        this.currentCredits = currentCredits;
+    }
+
+    public int getCurrentCredits() {
+        return currentCredits;
+    }
+
+    public boolean equals(Student other) {
+        return this.sid.equals(other.sid);
+    }
+}
+```
+
+Page 7 of 13
+
+a) What is the output of the following program?
+
+```java
+public class Question {
+    public static void main(String[] args) {
+        Student s0;
+        System.out.println("C");
+        Student s1 = new Student("V1234", 8.2);
+        Student s2 = new Student("V5678", 7.5);
+        s0 = new Student();
+        System.out.println("D: " + s0.getSid());
+        System.out.println("E: " + s1.getSid());
+        System.out.println("F: " + s2.getSid());
+        s2 = s0;
+        s0.setSid("V8888");
+        System.out.println("G: " + s0.getSid());
+        System.out.println("H: " + s2.getSid());
+        Student[] students = {s1, s2};
+        students[1].setSid("V3333");
+        System.out.println("J: " + s0.getSid());
+        System.out.println("K: " + s1.getSid());
+        System.out.println("L: " + s2.getSid());
+        System.out.println("M: " + students[1].getSid());
+    }
+}
+```
+
+Write only your final answer in this box:
+
+```
+C
+B
+B
+A
+D: null
+E: V1234
+F: V5678
+G: V8888
+H: V8888
+J: V3333
+K: V1234
+L: V3333
+M: V3333
+```
+
+Rubric:
+3 marks for constructor output
+1 mark for each of D,E,F,G,H,J,K,L,M output
+
+Page 8 of 13
+
+b) What is the output of the following program?
+
+```java
+public class Question {
+    public static void main (String[] args) {
+        Student s0;
+        Student s1 = new Student("V1234", 8.2);
+        Student s2 = new Student("V5678", 7.5);
+        s0 = s1;
+        s2.setSid("V1234");
+        System.out.println("W: " + s0 == s1);
+        System.out.println("X: " + s2 == s1);
+        System.out.println("Y: " + s0.equals(s1));
+        System.out.println("Z: " + s2.equals(s1));
+    }
+}
+```
+
+Write only your final answer in this box:
+
+```
+B
+B
+W: true
+X: false
+Y: true
+Z: true
+```
+
+Rubric:
+1 mark for each of W, X, Y, Z output
+
+Page 9 of 13
+
+c) A portion of the Student class from page 6 is copied here for your convenience:
+
+```java
+public class Student {
+    private static final int MINIMUM_DEGREE_CREDITS = 60;
+    private static String institutionName = "UVic";
+    private String sid;
+    private double gpa;
+    private int currentCredits;
+    // getter/setter methods omitted here for space
+}
+```
+
+Consider the following documentation for methods to be added to the Student class.
+Add an X to the box beside the methods that can be defined as static methods. (negative marks
+for incorrect selections)
+Method implementations omitted intentionally - you do not need to implement them.
+
+Rubric
+1 mark for each correct, -0.5 for each incorrect
+
+[X]
+/* setInstitutionName
+* Purpose: sets institutionName to newName
+* Parameters: String newName
+* Returns: nothing
+*/
+
+[ ]
+/* higherGpa
+* Purpose: returns true if s1 has a higher gpa than
+* this Student, false otherwise
+* Parameters: Student s1
+* Precondition: s1 is not null
+* Returns: boolean
+*/
+
+[X]
+/* getNumberOfCreditsNeeded
+* Purpose: returns the number of credits Student s1 needs
+* to reach MINIMUM_DEGREE_CREDITS
+* Parameters: Student sl
+* Precondition: sl is not null
+* Returns: int
+*/
+
+[ ]
+/* anyHaveSameNumberOfCredits
+* Purpose: returns true if this Student has the same number of
+* currentCredits as any Student in otherStudents, false otherwise
+* Parameters: Student[] otherStudents
+* Precondition: otherStudents is not null
+* Returns: boolean
+*/
+
+[ ]
+/* getAllWithSameHireYear
+* Purpose: returns an array of the sids of all Students
+* in otherStudents that have a gpa higher than the gpa
+* of the given Student sl
+* Parameters: Student[] otherStudents, Student sl
+* Precondition: otherStudents and sl are not null
+* Returns: String[]
+*/
+
+Page 10 of 13
+
+d) If the Student class was changed and set to implement the following Person interface, what
+code would you need to add to the Student class?
+You do not need to write the code but clearly identify what you would need to add.
+
+```java
+public interface Person{
+    /* getName
+     * Purpose: returns the name of this Person
+     * Parameters: none
+     * Returns: String - the name
+     */
+    String getName();
+
+    /* setName
+     * Purpose: set the name of this Person to given name
+     * Parameters: String name
+     * Returns: nothing
+     */
+    void setName(String name);
+}
+```
+
+Write only your final answer in this box:
+
+Rubric:
+1 mark - Must add a String name field to the class
+1 mark - Must provide implementations of the methods getName and
+setName within the class (1 mark)
+
+Page 11 of 13
+
+## Part 3 (13 marks)
+
+Given the following interface:
+
+```java
+public interface IntegerList {
+    /* extend
+     * Purpose: adds the values in the given array
+     * to the end of this IntegerList
+     * Parameters: int[] array - values to be added
+     * Precondition: array is not null
+     * Returns: nothing
+     * Example:
+     * If this list contains the following 3 values in this order:
+     * 1, 2, 3
+     * after this method is called with the array {7, 9, 8, 5}
+     * this list will contain the following 7 values in this order:
+     * 1, 2, 3, 7, 9, 8,5
+     */
+    void extend(int[] array);
+} // end of IntegerList interface
+```
+
+Complete the required method for the IntegerArrayList class beginning below.
+Write only the required code in the box provided on the following page.
+Note: other methods you would expect in a list have been omitted for space.
+
+```java
+public class IntegerArrayList implements IntegerList {
+    private static final int INITIAL_SIZE = 10;
+    private int[] data; // array to hold list values
+    private int count; // number of values in this list
+
+    public IntegerArrayList() {
+        data = new int[INITIAL_SIZE];
+        count = 0;
+    }
+```
+
+Page 12 of 13
+
+```java
+// model solution (other solutions)
+public void expandByAndCopy(int size) {
+    int[] temp = new int[data.length + size];
+    for (int i=0; i<count; i++) {
+        temp[i] = data[i];
+    }
+    data = temp;
+}
+
+public void extend(int[] array) {
+    if ((count + array.length) >= data.length){
+        expandByAndCopy(array.length);
+    }
+    int destIndex = count;
+    for (int i=0; i<array.length; i++) {
+        data[destIndex] = array[i]; // Corrected temp to data
+        destIndex++;
+    }
+    count += array.length;
+}
+
+// Rubric:
+// 2 marks - method signature
+// 5 marks - expand and copy if needed
+//     1 done conditionally - only if more space is needed
+//     (data is NOT guaranteed to be full)
+//     1 creates new array bigger array and copies values
+//     1 new array is big enough to hold all new elements
+//     1 copies only count elements, not data.length
+//     (data is NOT guaranteed to be full)
+//     1 resets data to point to the new array
+// 2 marks - updates count field correctly
+//     -1 if updates it by the incorrect amount
+// 2 marks - copy elements to the correct location in data
+//     -1 for error
+// 2 marks - copy elements from the correct location in array
+//     -1 for error
+```
+// end of IntegerArrayList class
+
+Page 13 of 13

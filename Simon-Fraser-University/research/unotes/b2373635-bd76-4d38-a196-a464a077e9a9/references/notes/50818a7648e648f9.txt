@@ -1,0 +1,240 @@
+# CMPT477/777 Formal Verification
+
+## Lecture 7: First-Order Resolution
+
+Yuepeng Wang
+Fall 2022
+
+---
+
+## Overview
+
+* Clausal Form
+* First-Order Resolution
+
+---
+
+## Review: Clausal Form
+
+* A formula in FOL is said to be in clausal form if it obeys the following syntactic restrictions
+* The formula should be of the form ∀x₁... ∀xk. F(x₁, ..., Xk), i.e., only universally quantified variables
+* The inner formula F(x₁, ..., Xk) should be in Conjunctive Normal Form
+
+---
+
+## Converting to Equisat Clausal Form
+
+* Given a formula φ, there are five steps to convert it into an equisatisfiable clausal form
+* Make sure there are no free variables in φ
+* Convert resulting formula to Prenex Normal Form
+* Apply skolemization to remove existentially quantified variables (resulting formula in Skolem Normal Form)
+* The formula now is in the form of ∀x₁... ∀xk. F(x₁, ..., Xk), convert the inner formula F to CNF
+* Since all variables are universally quantified, drop explicit quantifiers and write the formula as a set of clauses
+
+---
+
+## Step 1: Removing Free Variables
+
+* Suppose a formula φ contains free variable x
+* How can we construct a formula φ' such that x is no longer free and φ' is equisatisfiable to φ?
+* Existentially quantify all free variables of φ
+* φ is satisfiable iff there exists some o ∈ U such that U, I, {x ↔ o} ⊨ φ
+* This is the same as saying φ is satisfiable iff U, I ⊨ ∃x. φ for some U, I
+
+---
+
+## Prenex Normal Form (PNF)
+
+* A formula is in Prenex Normal Form (PNF) if all of its quantifiers appear at the beginning of the formula
+$$ Q_1x_1,..., Q_nx_n. F(x_1, ..., x_n) $$
+where F is quantifier-free and $ Q_i \in \{\forall, \exists\} $
+* Is $ \forall x.\exists y.(p(x, y) \rightarrow q(x)) $ in PNF?
+* Is $ \forall x.((\exists y.p(x, y)) \rightarrow q(x)) $ in PNF?
+
+---
+
+## Step 2: Converting to PNF
+
+* Step 2a: Convert to Negation Normal Form
+* Similar to propositional logic but need new equivalences for distributing negation over quantifiers
+    $$ \neg\forall x.\varphi \iff \exists x.\neg\varphi $$
+    $$ \neg\exists x.\varphi \iff \forall x.\neg\varphi $$
+* Step 2b: Rename quantified variables as necessary so no two quantified variables have the same name
+* Step 2c: Move quantifiers to the front of formula
+$$ Q_1x_1,..., Q_nx_n. F' $$
+such that if $ Q_j $ is in the scope of quantifier $ Q_i $, then $ i < j $
+* Claim: formula in PNF is equivalent to the original formula
+
+---
+
+## Example
+
+* Convert the following formula to PNF
+$$ \forall x.(\neg(\exists y. (p(x, y) \wedge p(x, z))) \vee \exists y. p(x, y)) $$
+* Convert to NNF:
+$$ \forall x.(( \forall y. (\neg p(x, y) \vee \neg p(x, z))) \vee \exists y. p(x, y)) $$
+* Rename quantified variables:
+$$ \forall x. (( \forall y. (\neg p(x, y) \vee \neg p(x, z))) \vee \exists w. p(x,w)) $$
+* Move quantifiers:
+$$ \forall x. \exists w. (\neg p(x, y) \vee \neg p(x, z) \vee p(x, w)) $$
+or
+$$ \forall x.\exists w. \forall y. (\neg p(x, y) \vee \neg p(x, z) \vee p(x, w)) $$
+
+---
+
+## Step 3: Skolemization
+
+* After converting to PNF, we need to remove all existential quantifiers
+* Skolemization produces equisat formula without existential quantifiers
+* Suppose an existentially quantified variable y appears in the scope of quantifiers $ x_1, ..., x_k $
+* Skolemization: replaces y with function term $ f(x_1, ..., x_k) $ where f is a fresh function symbol
+* The new function f is called a Skolem function
+* What happens if y is not in scope of any quantifiers? Fresh object constant
+
+---
+
+## Skolemization: Intuition 1
+
+* Consider formula $ \exists x.F $
+* We know there is some object for which F holds, but we do not want to make any assumption about this object
+* Thus, we replace x with a fresh object constant c
+* The formula $ F[c/x] $ is equisatisfiable to $ \exists x.F $, but not equivalent
+
+---
+
+## Skolemization: Intuition 2
+
+* If existential variable x is in scope of universally quantified variables, we cannot replace it with an object constant
+* Consider formula: $ \forall x.\exists y.loves(x, y) $. What does it say?
+* Now, let's replace y with object constant c $ \forall x.loves(x, c) $
+* Clearly, very different meaning!
+* Want to describe two people can love different people? Introduce function constant: $ \forall x.loves(x, f(x)) $
+
+---
+
+## Skolem Normal Form
+
+* The formula after performing skolemization looks like this:
+$$ \forall x_1, ..., \forall x_n. F(x_1, ..., x_n) $$
+* This form is called Skolem Normal Form
+* Resulting formula not equivalent to the original formula, but equisatisfiable
+
+---
+
+## Converting to Clausal Form 1
+
+* Convert the following formula to clausal form
+$$ \forall y. (p(y) \wedge (\forall z. (r(z) \rightarrow q(y, z, w)))) $$
+* Step 1: Remove free variables
+$$ \exists w. \forall y.(p(y) \wedge \neg(\forall z. (r(z) \rightarrow q(y, z, w)))) $$
+* Step 2a: Convert to NNF
+$$ \exists w. \forall y.(p(y) \wedge (\exists z. (r(z) \wedge \neg q(y, z, w)))) $$
+
+---
+
+## Converting to Clausal Form 2
+
+* Step 2b: Rename quantified variables and move quantifiers out (in PNF)
+$$ \exists w. \forall y.\exists z.(p(y) \wedge r(z) \wedge \neg q(y, z, w)) $$
+* Step 3a: Skolemize w (easiest to start outside)
+$$ \forall y.\exists z. (p(y) \wedge r(z) \wedge \neg q(y, z, c)) $$
+* Step 3b: Skolemize z
+$$ \forall y. (p(y) \wedge r(f(y)) \wedge \neg q(y, f(y), c)) $$
+
+---
+
+## Converting to Clausal Form 3
+
+* In Skolem Normal Form
+$$ \forall y. (p(y) \wedge r(f(y)) \wedge \neg q(y, f(y), c)) $$
+* Step 4: Convert inner formula to CNF (already in CNF)
+* Step 5a: Drop universal quantifiers $ p(y) \wedge r(f(y)) \wedge \neg q(y, f(y), c) $
+* Step 5b: Write the formula as a set of clauses (in clausal form)
+$$ \{p(y)\}, \{r(f(y))\}, \{\neg q(y, f(y), c)\} $$
+
+---
+
+## A Word about Clausal Form
+
+* Consider the clausal form $ \{l_{1}, l_{2}, ..., l_{k}\}, ..., \{l'_{1}, l'_{2}, ..., l'_{m}\} $
+* Assuming clauses contain variables $ x_1, ..., x_n $. What is the FOL formula?
+$$ \forall x_1...\forall x_n.(l_1 \vee l_2 \vee ... \vee l_k) \wedge ... \wedge (l'_1 \vee ... \vee l'_m) $$
+* Universal quantifier distribute over conjunction
+$$ \forall x. F_1 \wedge F_2 \iff \forall x. F_1 \wedge \forall x. F_2 $$
+* The above formula is equivalent to
+$$ \forall x_1...\forall x_n. (l_1 \vee l_2 \vee ... \vee l_k) \wedge ... \wedge \forall x_1...\forall x_n. (l'_1 \vee ... \vee l'_m) $$
+
+---
+
+## A Word about Clausal Form
+
+* If we rename quantified variables, the resulting formula is equivalent to the original one
+$$ \forall x. F \iff \forall y. F[y/x] $$
+* The previous formula is equivalent to
+$$ \forall x_1... \forall x_n. (l_1 \vee l_2 \vee ... \vee l_k) \wedge ... \wedge \forall y_1... \forall y_n. (l'_1 \vee l'_2 \vee ... \vee l'_m)[y/x] $$
+* Thus, if two different clauses $ C_1 $ and $ C_2 $ contain same variable x, we can rename x to some other x' in one of $ C_1 $ or $ C_2 $
+
+---
+
+## Renaming Variables
+
+* We assume variables in each clause are renamed so different clauses contain different variables
+* Why?
+* Ensure we don't get conflicting names during resolution
+* Example: two clauses $ \{p(a, x)\} $ and $ \{\neg p(x,b)\} $
+* Rename to $ \{p(a, x)\} $ and $ \{\neg p(y, b)\} $
+
+---
+
+## First-Order Resolution
+
+* To apply first-order resolution, convert formula to clausal form
+* Rename variables to ensure each clause contains different variables
+* Resolution
+$$ \frac{\{A, B_1, ..., B_k\} \quad \{\neg C, D_1, ..., D_n\}}{\{B_1, ..., B_k, D_1, ..., D_n\}\sigma} (\sigma = mgu(A, C)) $$
+* The derivation of an empty clause from a set of clauses is called resolution refutation
+
+---
+
+## Example
+
+$$ \frac{\{A, B_1, ..., B_k\} \quad \{\neg C, D_1, ..., D_n\}}{\{B_1, ..., B_k, D_1, ..., D_n\}\sigma} (\sigma = mgu(A, C)) $$
+* What is the result of resolving the following clauses?
+$$ \{p(a, y), r(g(y))\} \quad and \quad \{\neg p(x, f(x)), q(g(x))\} $$
+* Mgu for $ p(a, y) $ and $ p(x, f(x)) $: $ [x \rightarrow a, y \leftrightarrow f(a)] $
+* Resolvent: $ \{r(g(f(a))), q(g(a))\} $
+
+---
+
+## Why Most General Unifiers?
+
+* Why do we need most general unifiers, not just any unifier?
+* Example: clauses $ \{happy(x), sad(x)\} $ and $ \{\neg sad(y)\} $
+* Most general unifier: $ [x \leftrightarrow y] $
+* Resolvent: $ \{happy(y)\} $
+* What does it mean in English?
+
+---
+
+## Why Most General Unifiers?
+
+* Same example: clauses $ \{happy(x), sad(x)\} $ and $ \{\neg sad(y)\} $
+* Suppose we have a less general unifier, e.g. $ [x \rightarrow Joe, y \rightarrow Joe] $
+* Resolvent: $ \{happy(Joe)\} $
+* Since "everyone is happy" implies "Joe is happy", former deduction is much better!
+* Using mgu ensures the deductions are as general as possible
+
+---
+
+## Example
+
+* Find a resolution refutation of the following clauses
+    $ C_1 $: $ \{happy(x), sad(x)\} $
+    $ C_2 $: $ \{\neg sad(y)\} $
+    $ C_3 $: $ \{\neg happy(mother(Joe))\} $
+* Resolve $ C_1 $ and $ C_2 $
+    * Mgu of $ sad(x) $ and $ sad(y) $: $ [x \leftrightarrow y] $
+    * Resolvent $ C_4 $: $ \{happy(y)\} $
+* Resolve $ C_4 $ and $ C_3 $
+    * Mgu of $ happy(y) $ and $ happy(mother(Joe)) $: $ [y \leftrightarrow mother(Joe)] $
+    * Resolvent $ C_5 $: $ \{\} $

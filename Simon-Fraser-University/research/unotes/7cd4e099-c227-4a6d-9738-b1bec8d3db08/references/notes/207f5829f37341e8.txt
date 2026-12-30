@@ -1,0 +1,419 @@
+# **Database Constraints**
+
+## Lecture Handout
+
+**Dr Eugenia Ternovska**
+Simon Fraser University
+
+### **Database Constraints**
+
+Updates to databases can be wrong in a variety of ways. For
+example,
+
+* There may be typographical and transcription errors
+* Data values may be outside of an allowed range
+* An interrelationship between data values can be violated
+
+These constraints can be written at the application level, however
+it is better to store these checks in the database and let the DBMS
+administer them. Duplication is avoided and the check is never
+"forgotten".
+
+Support for integrity constraints is present in most DBMSs, but
+support for "checks", "assertions" and "triggers" is considerably
+weaker.
+
+### **Integrity constraints**
+
+A constraint is a relationship among data elements that the
+DBMS is required to enforce.
+
+#### Kinds of Constraints
+
+* **Keys**, functional dependencies (FDs).
+* **Foreign-keys**, inclusion dependencies (INDs) or referential
+  dependencies.
+* **Value-based constraints**. Constrain values of a particular
+  attribute.
+* **Tuple-based constraints**. Specify relationship among
+  components.
+* **Assertions**: any SQL boolean expression.
+
+Instances that satisfy the constraints are called **legal**
+Many kinds of constraints can be expressed in Relational Algebra.
+
+### **Relational Algebra as a Constraint Language**
+
+There are two ways in which we can use expressions of relational
+algebra to express constraints.
+
+* If R is an expression of relational algebra, then R = Ø is a
+  constraint that says "The value of R must be empty," or,
+  equivalently, "There are no tuples in the result of R."
+* If R and S are expressions of relational algebra, then R ⊆ S is
+  a constraint that says "Every tuple in the result of R must
+  also be in the result of S." Of course the result of S may
+  contain additional tuples not produced by R.
+
+These ways of expressing constraints are equivalent in what they
+can express, but sometimes one or the other is clearer or more
+succinct.
+
+The two ways of expressing constraints are equivalent:
+
+R ⊆ S ⇔ (R − S = Ø)
+R = Ø ⇔ R ⊆ Ø
+
+Technically, Ø is not an expression of relational algebra, but since
+there are expressions that evaluate to Ø, e.g. R – R, we may as
+well use it.
+
+Equal-to-emptyset style of expressing constraints is most common
+in SQL, but sometimes it is easier to think in terms of set inclusion.
+
+### **Constraints involving permitted values in a context**
+
+A common type of constraints
+
+Often, quite straightforward, e.g.,
+"integers only" or "strings of length 20".
+
+A domain constraint for an attribute:
+
+#### Example
+
+Specify that the only legal values for the attribute BRANCH are
+Vancouver and Calgary.
+
+σ<sub>branch≠'Vancouver' ∧ branch≠'Calgary'</sub> (Account) = Ø
+
+### **Key constraints**
+
+A set of attributes forms a key for a relation if we do not allow two
+tuples in a relation instance to have the same values in all the
+attributes of the key.
+
+Account(AccNum, CustID, Balance)
+
+| Account  |       |        | Account  |       |        |
+| :------- | :---- | :----- | :------- | :---- | :----- |
+| **AccNum** | **CustID** | **Balance** | **AccNum** | **CustID** | **Balance** |
+| 123321   | cust3 | 1330.00  | 123321   | cust3 | 1330.00  |
+| 243576   | cust1 | -120.00  | 243576   | cust1 | -120.00  |
+|          |       |        | 243576   | cust1 | 654.00   |
+
+There should never be two accounts that have both the same
+AccNum and the same Custld.
+
+### **Foreign-key constraints**
+
+Foreign-key constraints assert that a value appearing in an
+attribute or attributes of one relation must also appear as a value
+in attribute or attributes that are a key of another relation.
+
+#### Example
+
+Every value for attribute custid in Account must appear
+among the values of the key custid in Customer
+
+π<sub>CustID</sub> (Account) ⊆ π<sub>CustID</sub> (Customer)
+
+### **Special cases of common types of dependencies: FDs, INDs**
+
+Key constraints and foreign key constraints are special cases of
+more general constraints, respectively:
+
+* Functional dependencies (FDs)
+* Inclusion dependencies (INDs) (or Referential Integrity
+  Constraints)
+
+We will study FDs and INDs in more detail.
+
+### **Functional dependencies (FDs)**
+
+Constraints of the form X → Y, where X, Y are sets of attributes
+
+#### Semantics
+
+A relation R satisfies X → Y if for every two tuples t₁, t₂ ∈ R
+π<sub>X</sub>(t₁) = π<sub>X</sub>(t₂) ⇒ π<sub>Y</sub>(t₁) = π<sub>Y</sub>(t₂)
+
+#### Intuition:
+
+The values for the X attributes
+**determine** the values for the Y attributes
+
+#### Trivial FDs:
+
+X → Y where Y ⊆ X
+
+### **Examples of FDs**
+
+| Employee | Department | Manager |
+| :------- | :--------- | :------ |
+| John     | Finance    | Smith   |
+| Mary     | HR         | Taylor  |
+| Susan    | HR         | Taylor  |
+| John     | Sales      | Smith   |
+
+Which of the following FDs would the above relation satisfy?
+
+* Department → Manager Yes
+* Manager → Department No
+* Employee → Department No
+* Employee, Manager → Department No
+
+### **Keys**
+
+Recall that a set of attributes forms a key for a relation if we do
+not allow two tuples in a relation instance to have the same values
+in all the attributes of the key.
+
+#### Semantics
+
+A set of attributes X is a key for relation R if for every t₁, t₂ ∈ R
+
+π<sub>X</sub>(t₁) = π<sub>X</sub>(t₂) ⇒ t₁ = t₂
+
+Special case of FD X → Y
+
+where Y is the **whole set of attributes** of a relation
+
+### **Key constraints in relational algebra**
+
+Account(AccNum, CustID, Balance, Branch) :
+
+| Account  |       |        |        |
+| :------- | :---- | :----- | :----- |
+| **AccNum** | **CustID** | **Balance** | **Branch** |
+| 123321   | cust3 | 1330.00  | London |
+| 243576   | cust1 | -120.00  | Paris  |
+
+no two distinct tuples agree on the AccNum component.
+
+### **Key constraints in relational algebra**
+
+Example: Express, algebraically, one of several implications of the
+key constraint: if two tuples agree on AccNum then they must also
+agree on the Balance.
+
+Idea: if we construct all pairs of Account tuples (t₁, t₂), we must
+not find a pair that agree in the AccNum component and disagree
+in the Balance component.
+
+σ<sub>A1.AccNum=A2.AccNum ∧ A1.Balance ≠ A2.Balance</sub> (A₁ × A₂) = Ø
+
+where A₁ is shorthand for the renaming of the whole relation :
+
+ρ<sub>A1(AccNum,CustID,Balance, Branch)</sub> (Account)
+
+and A₂ is a similar shorthand (i.e., a renaming of Account)
+
+### **Inclusion dependencies (INDs)**
+
+Constraints of the form R[X] ⊆ S[Y]
+where R, S are relations and X, Y are **sequences** of attributes
+
+#### Semantics
+
+R and S satisfy R[X] ⊆ S[Y] if
+for every t₁ ∈ R there exists t₂ ∈ S such that π<sub>X</sub>(t₁) = π<sub>Y</sub>(t₂)
+
+Important: the projection must respect the attributes order
+
+INDs are referential constraints : **link** the contents of one table
+with the contents of another table
+
+Foreign key: special case of IND R[X] ⊆ S[Y] where Y is key for S
+
+### **Examples of INDs**
+
+| Employees  |     | Departments |       |
+| :--------- | :-- | :---------- | :---- |
+| **Name**   | **Dep** | **Name**    | **Mgr** |
+| John       | Finance | Finance     | John  |
+| Mary       | HR      | HR          | Mary  |
+| John       | HR      | Sales       | Linda |
+| Linda      | Finance |             |       |
+| Susan      | Sales   |             |       |
+
+Which of the following INDs would the above relation satisfy?
+
+* Employees[Dep] ⊆ Departments[Name] Yes
+* Employees[Name] ⊆ Departments[Mgr] No
+* Departments[Mgr] ⊆ Employees[Name] Yes
+* Departments[Mgr,Name] ⊆ Employees[Name,Dep] No
+
+### **Implication of constraints**
+
+A set ∑ of constraints implies (or **entails**) a constraint φ if
+**every** instance that satisfies ∑ also satisfies φ
+
+Notation: Σ |= φ
+
+#### Implication problem
+
+Given ∑ and φ, does ∑ imply φ ?
+
+Important because
+
+* We never get the list of all constraints that hold in a database
+* The given constraints may look fine, but imply some bad ones
+* The given constraints may look bad, but imply only good ones
+
+### **Axiomatization of constraints**
+
+Set of rules (axioms) to derive constraints
+
+**Sound** every derived constraint is implied
+**Complete** every implied constraint can be derived
+
+Sound and complete axiomatization gives a procedure' such that
+Σ |= φ **if and only if** Σ' |= φ
+
+### **Notation**
+
+Attributes are denoted by A, B, C, ...
+
+If A and B are attributes, AB denotes the set {A, B }
+
+Sets of attributes are denoted by X, Y, Z, ...
+
+If X and Y are sets of attributes, XY denotes their union X ∪ Y
+
+If X is a set of attributes and A is an attribute,
+XA denotes X ∪ {A}
+
+### **Armstrong's axioms**
+
+Sound and complete axiomatization for FDs
+
+#### Essential axioms
+
+* **Reflexivity**: If Y ⊆ X, then X → Y
+* **Augmentation**: If X → Y, then XZ → Y Z for any Z
+* **Transitivity**: If X → Y and Y → Z, then X → Z
+
+#### Other axioms
+
+* **Union**: If X → Y and X → Z, then X → Y Z
+* **Decomposition**: If X → Y Z, then X → Y and X → Z
+
+### **Closure of a set of FDs**
+
+Let F be a set of FDs
+The closure F<sup>+</sup> of F is the set of all FDs **implied** by the FDs in F
+
+Can be computed using Armstrong's axioms
+
+Example
+Given F = {A → B, B → C}
+F<sup>+</sup> = F ∪ {A → C, AC → BC, AB → AC, AB → BC}
+∪ {all trivial FDs on A, B, C }
+
+### **Attribute closure**
+
+The closure C<sub>F</sub>(X) of a set X of attributes w.r.t. a set F of FDs
+is the set of attributes we can derive from X using the FDs in F
+(i.e., all the attributes A such that F |= X → A)
+
+#### Properties
+
+* X ⊆ C<sub>F</sub>(X)
+* If X ⊆ Y, then C<sub>F</sub>(X) ⊆ C<sub>F</sub>(Y)
+* C<sub>F</sub>(C<sub>F</sub>(X)) = C<sub>F</sub>(X)
+
+Solution to the implication problem:
+
+F |= Y → Z **if and only if** Z ⊆ C<sub>F</sub>(Y)
+
+### **Closure algorithm**
+
+Input: a set F of FDs, and a set X of attributes
+Output: C<sub>F</sub>(X), the closure of X w.r.t. F
+
+1.  unused := F
+2.  closure := X
+3.  while ((Y → Z) ∈ unused and Y ⊆ closure)
+    closure := closure ∪ Z
+    unused := unused - { Y → Z }
+4.  return closure
+
+Example
+Closure of A w.r.t. {AB → C, A → B, CD → A} (blackboard)
+
+### **Keys, candidate keys, and prime attributes**
+
+Let R be a relation with set of attributes U and FDs F
+X ⊆ U is a key for R if F |= X → U
+Equivalently, X is a key if C<sub>F</sub>(X) = U (why?)
+
+#### Candidate keys
+
+Keys X such that, for each Y ⊂ X, Y is not a key
+Intuitively, keys with a **minimal** set of attributes
+
+Prime attribute: an attribute of a candidate key
+
+### **Attribute closure and candidate keys**
+
+Given a set F of FDs on attributes U,
+how do we compute all candidate keys?
+
+1.  ck := Ø
+2.  G := DAG of the powerset 2<sup>U</sup> of U
+    * Nodes are elements of 2<sup>U</sup> (sets of attributes)
+    * There is an edge from X to Y if Y ⊆ X
+3.  Repeat until G is empty:
+    Find a node X without children
+    if C<sub>F</sub>(X) = U:
+      ck := ck ∪ {X}
+      Delete X and all its ancestors from G
+    else:
+      Delete X from G
+
+### **Implication of INDs**
+
+Given a set of INDs, what other INDs can we infer from it?
+
+#### Axiomatization
+
+* **Reflexivity**: R[X] ⊆ R[X]
+* **Transitivity**: If R[X] ⊆ S[Y] and S[Y] ⊆ T[Z], then R[X] ⊆ T[Z]
+* **Projection**: If R[X, Y ] ⊆ S [W, Z ] with |X| = |W|,
+  then R[X] ⊆ S[W]
+* **Permutation**: If
+  R[A<sub>1</sub>,...,A<sub>n</sub>] ⊆ S[B<sub>1</sub>,...,B<sub>n</sub>],
+  then R[A<sub>i1</sub>,...,A<sub>in</sub>] ⊆ S[B<sub>i1</sub>,...,B<sub>1n</sub>]
+  where i<sub>1</sub>,...,i<sub>n</sub> is a permutation of 1,...,n
+
+Sound and complete derivation procedure for INDs
+
+### **FDs and INDs together**
+
+Given a set F of FDs and an FD f, we can decide whether F |= f
+Given a set G of INDs and an IND g, we can decide whether G |= g
+
+What about F ∪ G |= φ for F ∪ G |= g?
+This problem is **undecidable**: no algorithm can solve it
+
+What if we consider only keys and foreign keys?
+The implication problem is still **undecidable**
+
+#### Unary inclusion dependencies (UINDs)
+
+INDs of the form R[A] ⊆ S[B] where A, B are attributes
+
+The implication problem for FDs and UINDs is decidable in PTIME
+
+### **Acknowledgements**
+
+[1] Database Systems: The Complete Book, 2nd Edition Hector
+Garcia-Molina, Jeffrey D. Ullman, Jennifer WidomPrentice Hall,
+2009
+[2] Database System Concepts, Seventh Edition Avi Silberschatz,
+Henry F. Korth, S. SudarshanMcGraw-Hill, March
+2019www.db-book.com
+
+Additional references and resources used in preparation of this
+course are listed on the course webpage or mentioned in slides.

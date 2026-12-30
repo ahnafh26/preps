@@ -1,0 +1,123 @@
+# **Quiz 4 Solutions**
+
+## Applied Linear Algebra
+### Math 232 - D100 (Spring 2021)
+
+---
+
+**(1) [1 pt each]** Answer each part with either TRUE or FALSE. You do not have to explain your choices.
+
+(a) If Ax = b has infinitely many solutions, then so does Ax = 0.
+(b) If Ax = b is inconsistent, then Ax = 0 has only the trivial solution.
+(c) The fewest number of hyperplanes in R⁴ that can intersect in a single point is four.
+(d) If Ax = b is consistent, then every vector in the solution set is orthogonal to every row vector of A.
+
+### Solution:
+
+(a) **TRUE**
+(See Theorems 3.5.1, 3.5.2, 3.5.3 for details)
+
+(b) **FALSE**
+(For example, if A =
+$$
+\begin{pmatrix}
+1 & 1 \\
+1 & 1
+\end{pmatrix}
+$$
+, x =
+$$
+\begin{pmatrix}
+x_1 \\
+x_2
+\end{pmatrix}
+$$
+, and b =
+$$
+\begin{pmatrix}
+0 \\
+1
+\end{pmatrix}
+$$
+. Then Ax = b is inconsistent, but Ax = 0 has solution x = (s, -s) for every s ∈ R.)
+
+(c) **TRUE**
+(In general, if there are k hyperplanes in Rⁿ, then the solution space is either empty, or has dimension at least n - k.)
+
+(d) **FALSE**
+For example if A = [1] and b = [1] and x = [x₁], then the system Ax = b is consistent, with solution x = [1]. But x is not orthogonal to the only row of A, since [1] · [1] = 1.
+
+---
+
+**(2) [2 pts each]** Determine whether the vectors are linearly independent. In each case, show your computation or give a reason.
+
+(a) v₁ = (-3, 0, 4), v₂ = (5, - 1, 2), v₃ = (1, 1, 3)
+(b) v₁ = (2, 5, 4), v₂ = (0, - 6, 2), v₃ = (2, 1, 8), v₄ = (4, - 3, 7)
+
+### Solution:
+
+(a) As we learned last week, we regard each vector vᵢ as a column vector, then we do row operations on the 3 × 3 matrix [ v₁ v₂ v₃ ] until we can decide whether or not all three of its columns will get a "leading 1".
+
+It is instructive to recall why this works: We must decide whether there is a nontrivial solution X = (x₁, x₂, x₃) to the homogeneous system x₁v₁ + x₂v₂ + x₃v₃ = 0. So we row reduce the augmented matrix [ v₁ v₂ v₃ | 0 ], until we know whether or not there are any free variables. We can ignore the last column in this process.
+
+Here is one of many ways to do this.
+
+$$
+\begin{bmatrix}
+-3 & 5 & 1 \\
+0 & -1 & 1 \\
+4 & 2 & 3
+\end{bmatrix}
+\xrightarrow{1/(−3)R₁ \rightarrow R₁}
+\begin{bmatrix}
+1 & -5/3 & -1/3 \\
+0 & -1 & 1 \\
+4 & 2 & 3
+\end{bmatrix}
+\xrightarrow{-4R₁ + R₃ \rightarrow R₃}
+\begin{bmatrix}
+1 & -5/3 & -1/3 \\
+0 & -1 & 1 \\
+0 & 14/3 & 13/3
+\end{bmatrix}
+\xrightarrow{R₂ \leftrightarrow R₃}
+\begin{bmatrix}
+1 & -5/3 & -1/3 \\
+0 & 14/3 & 13/3 \\
+0 & -1 & 1
+\end{bmatrix}
+\xrightarrow{R₂ \leftrightarrow R₃}
+\begin{bmatrix}
+1 & -5/3 & -1/3 \\
+0 & -1 & 1 \\
+0 & 14/3 & 13/3
+\end{bmatrix}
+\xrightarrow{3/14 R₂ \rightarrow R₂}
+\begin{bmatrix}
+1 & -5/3 & -1/3 \\
+0 & 1 & 13/14 \\
+0 & 14/3 & 13/3
+\end{bmatrix}
+\xrightarrow{-14/3 R₂ + R₃ \rightarrow R₃}
+\begin{bmatrix}
+1 & -5/3 & -1/3 \\
+0 & 1 & 13/14 \\
+0 & 0 & -5/7
+\end{bmatrix}
+\xrightarrow{-7/5 R₃ \rightarrow R₃}
+\begin{bmatrix}
+1 & -5/3 & -1/3 \\
+0 & 1 & 13/14 \\
+0 & 0 & 1
+\end{bmatrix}
+$$
+
+It is evident that every column will get a leading 1. So we can stop here, and conclude that v₁, v₂, v₃ are linearly independent.
+
+Recall the theory: We have no free variables, so the homogeneous system has only the trivial solution, (x₁, x₂, x₃) = (0, 0, 0). That is, the vectors are linearly independent.
+
+(b) These 4 vectors are linearly dependent , since their dimension is 3, and 4 > 3 (See Theorem 3.4.8 in the text).
+
+Recall the theory: If we row reduce the 3 × 4 matrix [ v₁ v₂ v₃ v₄ ], then there will be at most 3 leading 1 since there are only 3 rows. So there will be at least one free variable, and a non-trivial solution to the homogeneous linear system x₁v₁ + x₂v₂ + x₃v₃ + x₄v₄ = 0.
+
+Another correct (but inefficient) solution is to row reduce the matrix [ v₁ v₂ v₃ v₄ ] as in part (a), until it is evident that one of the columns will not have a lead- ing 1.

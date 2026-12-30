@@ -1,0 +1,313 @@
+# **Matrix Representation of Linear Transformations in Linear Spaces**
+
+## **WINTER 2022 MATH 361 - LINEAR SPACES WITH APPLICATIONS WEEK 4**
+
+January 31, 2022
+
+**Theorem:**
+Let $T \in \mathcal{L}(V, W)$ where $V$ and $W$ are vector spaces over a field $F$. Suppose $T$ is one-to-one on $V$ and let $T^{-1} : \text{Im}(T) \rightarrow V$ be its inverse. Then $T^{-1}$ is linear.
+
+**Proof:**
+We need to show that for any $x, y \in \text{Im}(T)$ and for any $a \in F$, we have
+$$T^{-1}(x + y) = T^{-1}x + T^{-1}y \quad \text{and} \quad T^{-1}(ax) = aT^{-1}x$$
+If $x, y \in \text{Im}(T)$, let $u, v \in V$ such that $Tu = x$ and $Tv = y$. By the cancellation identities,
+$Tu = x \Rightarrow u = T^{-1}x$ and $Tv = y \Rightarrow v = T^{-1}y$. It follows
+\begin{align*} T^{-1}(x + y) &= T^{-1}(Tu + Tv) \\ &= T^{-1}(T(u + v)) \\ &= u + v \\ &= T^{-1}x + T^{-1}y \end{align*}
+We also have
+\begin{align*} T^{-1}(ax) &= T^{-1}(aTu) \\ &= T^{-1}(T(au)) \\ &= au \\ &= aT^{-1}x \end{align*}
+
+**Remark:**
+From now on, when we talk about the inverse of $T \in \mathcal{L}(V, W)$ we will implicitly assume that $T$ is one-to-one and onto, i.e., $\text{Ker}(T) = \{0\}$ and $\text{Im}(T) = W$. In this case $T$ is an isomorphism. When that is not the case, we will explicitly mention it.
+
+**Example:**
+Consider the linear transformation $T: P_2 \rightarrow P_3$ defined by
+$$T(a_0 + a_1x + a_2x^2) = a_0x + a_1x^2 + a_2x^3$$
+$T$ is one-to-one, since $\text{Ker}(T) = \{0\}$. Indeed
+$$T(a_0 + a_1x + a_2x^2) = 0 \Rightarrow a_0x + a_1x^2 + a_2x^3 = 0 \Rightarrow a_0 = a_1 = a_2 = 0$$
+$\text{Im}(T) = \text{span}\{x, x^2, x^3\} \subset P_3$, but $\text{Im}(T) \neq P_3$.
+The inverse transformation $T^{-1} : \text{Im}(T) \hookrightarrow P_3 \rightarrow P_2$ is defined by:
+$$T^{-1}(a_1x + a_2x^2 + a_3x^3) = a_0 + a_1x + a_2x^2, \quad \text{for } a_1x + a_2x^2 + a_3x^3 \in \text{Im}(T)$$
+
+**Theorem:**
+Let $U, V, W$ be vector spaces over the same field $F$. Let $T \in \mathcal{L}(U, V)$ and $S \in \mathcal{L}(V, W)$. If $T$ and $S$ are invertible, then $S \circ T \in \mathcal{L}(U, W)$ is invertible and we have
+$$(S \circ T)^{-1} = T^{-1} \circ S^{-1}$$
+
+---
+
+**Proof:**
+We have two things to prove:
+*   $S \circ T$ is invertible
+*   $(S \circ T)^{-1} = T^{-1} \circ S^{-1}$
+
+**Matrix Representation of a Linear Transformation**
+
+Let $V$ be an $n$-dimensional vector space over a field $F$ and let $B = \{v_1, v_2, \dots, v_n\}$ be a basis of $V$. We know that every vector $v \in V$ can be expressed in a unique way as a linear combination of $v_1, v_2, \dots, v_n$. More specifically, there exist $\alpha_1, \alpha_2, \dots, \alpha_n \in F$ unique, such that
+$$v = \alpha_1 v_1 + \alpha_2 v_2 + \dots + \alpha_n v_n$$
+
+To identify the scalars $\alpha_1, \alpha_2, \dots, \alpha_n$, we introduce the notion of ordered basis: a basis of $V$ is called an ordered basis, if the order in which its elements are listed is important. For instance, $B_1 = \{(1,0,0), (0,1,0), (0,0,1)\}$ and $B_2 = \{(0,0,1), (1,0,0), (0,1,0)\}$ are two different ordered basis of $\mathbb{R}^3$.
+
+**Definition:**
+Let $V$ be an $n$-dimensional vector space over the field $F$ and let $B = \{v_1, v_2, \dots, v_n\}$ be an ordered basis of $V$. The coordinates of a vector $v \in V$ in the basis $B$ are the unique scalars $\alpha_1, \alpha_2, \dots, \alpha_n$ such that $v = \alpha_1 v_1 + \alpha_2 v_2 + \dots + \alpha_n v_n$. The column matrix
+$$
+\begin{bmatrix}
+\alpha_1 \\
+\alpha_2 \\
+\vdots \\
+\alpha_n
+\end{bmatrix}
+$$
+called the coordinate vector of $v$ in the ordered basis $B$. We will write $[v]_B = \begin{bmatrix} \alpha_1 \\ \alpha_2 \\ \vdots \\ \alpha_n \end{bmatrix}$.
+
+**Example:**
+Let $B = \{v_1 = (1, 1, 0), v_2 = (0, 1, 1), v_3 = (1, 0, 1)\}$ be an ordered basis of $\mathbb{R}^3$. Find the coordinate vector of $v = (2, 3, -1)$ in $B$.
+Writing $v = \alpha_1 v_1 + \alpha_2 v_2 + \alpha_3 v_3$
+$$(2, 3, -1) = \alpha_1 (1, 1, 0) + \alpha_2 (0, 1, 1) + \alpha_3 (1, 0, 1)$$
+leads to the system
+$$\begin{align*} \alpha_1 + \alpha_3 &= 2 \\ \alpha_1 + \alpha_2 &= 3 \\ \alpha_2 + \alpha_3 &= -1 \end{align*}$$
+Solving, we get $\alpha_1 = \frac{5}{2}$, $\alpha_2 = \frac{1}{2}$, $\alpha_3 = -\frac{1}{2}$. Hence, the coordinate vector of $v$ in the ordered basis $B = \{(1,1,0), (0,1,1), (1,0,1)\}$ is
+$$[v]_B = \begin{bmatrix} 5/2 \\ 1/2 \\ -1/2 \end{bmatrix}$$
+Notice that if we change the order and consider the ordered basis $B = \{(1,0,1), (1,1,0), (0,1,1)\}$, then the coordinate vector of $v$ in $B$ is $[v]_B = \begin{bmatrix} -1/2 \\ 5/2 \\ 1/2 \end{bmatrix}$.
+
+**Exercise:**
+Find the coordinate vector of $p(x) = 2 - x + x^2$ in the ordered basis $B = \{p_1(x) = 1 + x, p_2(x) = 1 + x^2, p_3(x) = x + x^2\}$ of $P_2$.
+**Answer:**
+$$[p]_B = \begin{bmatrix} 1 \\ 1 \\ 0 \end{bmatrix}$$
+
+---
+
+Let $V, W$ be finite dimensional vector spaces over the same field $F$. Let $B_V = \{v_1, v_2, \dots, v_n\}$ be an ordered basis of $V$ and $B_W = \{w_1, w_2, \dots, w_p\}$ be an ordered basis of $W$. Let $T \in \mathcal{L}(V, W)$. For $v \in V$, let
+$$[v]_{B_V} = \begin{bmatrix} x_1 \\ x_2 \\ \vdots \\ x_n \end{bmatrix}$$
+be its coordinate vector in the basis $B_V$, i.e., the unique numbers $x_1, x_2, \dots, x_n \in F$, such that $v = \sum_{j=1}^n x_j v_j$. Computing $T(v)$, we get
+$$T(v) = T\left(\sum_{j=1}^n x_j v_j\right) = \sum_{j=1}^n x_j T(v_j)$$
+This shows that $T(v)$ is completely determined if one knows $T(v_j)$, $1 \le j \le n$.
+
+Now for each $j = 1, 2, \dots, n$, $T(v_j) \in W$, let
+$$[T v_j]_{B_W} = \begin{bmatrix} a_{1j} \\ a_{2j} \\ \vdots \\ a_{pj} \end{bmatrix}$$
+be the coordinate vector of $T v_j$ in the basis $B_W$, i.e.,
+$$T v_j = a_{1j} w_1 + a_{2j} w_2 + \dots + a_{pj} w_p$$
+It follows
+$$[T(v)]_{B_W} = \sum_{j=1}^n x_j [T v_j]_{B_W}$$
+$$
+[T(v)]_{B_W} = \begin{bmatrix}
+x_1 & x_2 & \dots & x_n
+\end{bmatrix}
+\begin{bmatrix}
+a_{11} & a_{12} & \dots & a_{1n} \\
+a_{21} & a_{22} & \dots & a_{2n} \\
+\vdots & \vdots & \ddots & \vdots \\
+a_{p1} & a_{p2} & \dots & a_{pn}
+\end{bmatrix}
+\begin{bmatrix}
+w_1 \\
+w_2 \\
+\vdots \\
+w_n
+\end{bmatrix}
+$$
+The $p \times n$ matrix $A = \begin{bmatrix}
+a_{11} & a_{12} & \dots & a_{1n} \\
+a_{21} & a_{22} & \dots & a_{2n} \\
+\vdots & \vdots & \ddots & \vdots \\
+a_{p1} & a_{p2} & \dots & a_{pn}
+\end{bmatrix}$ called the matrix of the linear transformation $T: V \rightarrow W$, relative to the basis $B_V$ and $B_W$.
+Notice that the $j$th column of $A$ consist of the scalars used in writing $T v_j$ as a linear transformation of the ordered vectors $w_1, w_2, \dots, w_p$ in $B_W$.
+
+---
+
+## **Matrix of a Linear Transformation**
+
+**Definition:**
+Let $V, W$ be vector spaces over the same field $F$. Let $B_V = \{v_1, v_2, \dots, v_n\}$ and $B_W = \{w_1, w_2, \dots, w_p\}$ be ordered bases of $V$ and $W$, respectively.
+Let $T: V \rightarrow W$ be a linear transformation. The matrix of $T$ relative to the bases $B_V$ and $B_W$ is the $p \times n$ matrix $A$, whose columns are the coordinated vectors of $T(v_1), T(v_2), \dots, T(v_n)$ in the basis $B_W$. Hence,
+$$A = \begin{bmatrix} [T(v_1)]_{B_W} & [T(v_2)]_{B_W} & \dots & [T(v_n)]_{B_W} \end{bmatrix}$$
+When necessary, we will denote the matrix $A$ as: $A: [T]_{B_V}^{B_W}$.
+
+**Example:**
+Let $T : M_{2\times 2} \rightarrow P_2$ be the linear transformation defined by $T\left(\begin{bmatrix} a & b \\ c & d \end{bmatrix}\right) = (a-d)+(a+2b)x+(b-3c) x^2$.
+Find the matrix $A$ of $T$ relative to the canonical bases $B = \left\{E_1 = \begin{bmatrix} 1 & 0 \\ 0 & 0 \end{bmatrix}, E_2 = \begin{bmatrix} 0 & 1 \\ 0 & 0 \end{bmatrix}, E_3 = \begin{bmatrix} 0 & 0 \\ 1 & 0 \end{bmatrix}, E_4 = \begin{bmatrix} 0 & 0 \\ 0 & 1 \end{bmatrix}\right\}$ and $P = \{p_0(x) = 1, p_1(x) = x, p_2(x) = x^2\}$ of $M_{2\times 2}$ and $P_2$, respectively.
+
+**Solution:**
+$A$ is a $3 \times 4$ matrix, given by $A = [T(E_1)]_P [T(E_2)]_P [T(E_3)]_P [T(E_4)]_P$. We have
+\begin{align*} T(E_1) &= 1 + x \Rightarrow [T(E_1)]_P = \begin{bmatrix} 1 \\ 1 \\ 0 \end{bmatrix} \\ T(E_2) &= 2x + x^2 \Rightarrow [T(E_2)]_P = \begin{bmatrix} 0 \\ 2 \\ 1 \end{bmatrix} \\ T(E_3) &= -3x^2 \Rightarrow [T(E_3)]_P = \begin{bmatrix} 0 \\ 0 \\ -3 \end{bmatrix} \\ T(E_4) &= -1 \Rightarrow [T(E_4)]_P = \begin{bmatrix} -1 \\ 0 \\ 0 \end{bmatrix} \end{align*}
+Hence,
+$$A = \begin{bmatrix} 1 & 0 & 0 & -1 \\ 1 & 2 & 0 & 0 \\ 0 & 1 & -3 & 0 \end{bmatrix}$$
+
+**Example:**
+Let $T : \mathbb{R}^3 \rightarrow \mathbb{R}^2$ be the linear transformation defined by $T(x_1, x_2, x_3) = (x_1 - x_2 + x_3, -x_1 + 3x_2 - 2x_3)$.
+Find the matrix $A$ of $T$ relative to the canonical basis of $\mathbb{R}^3$ and the basis $B_{\mathbb{R}^2} = \{w_1 = (1, -1), w_2 = (2, 1)\}$ of $\mathbb{R}^2$.
+
+**Solution:**
+Recall that the canonical basis of $\mathbb{R}^3$ is $B_{\mathbb{R}^3} = \{e_1 = (1, 0, 0), e_2 = (0,1,0), e_3 = (0,0,1)\}$. The matrix $A$ of $T$ relative to the basis $B_{\mathbb{R}^3}$ and $B_{\mathbb{R}^2}$ is
+$$A = [T(e_1)]_{B_{\mathbb{R}^2}} [T(e_2)]_{B_{\mathbb{R}^2}} [T(e_3)]_{B_{\mathbb{R}^2}}$$
+We have
+$$T(e_1) = (1, -1) = 1 w_1 + 0 w_2 \Rightarrow [T(e_1)]_{B_{\mathbb{R}^2}} = \begin{bmatrix} 1 \\ 0 \end{bmatrix}$$
+$$T(e_2) = (-1, 3) = -\frac{1}{2} w_1 + \frac{3}{2} w_2 \Rightarrow [T(e_2)]_{B_{\mathbb{R}^2}} = \begin{bmatrix} -1/2 \\ 3/2 \end{bmatrix}$$
+and $T(e_3) = (1, -2) = -\frac{7}{5} w_1 + \frac{3}{5} w_2 \Rightarrow [T(e_3)]_{B_{\mathbb{R}^2}} = \begin{bmatrix} -7/5 \\ 3/5 \end{bmatrix}$
+Hence,
+$$A = \begin{bmatrix} 1 & -1/2 & -7/5 \\ 0 & 3/2 & 3/5 \end{bmatrix}$$
+
+---
+
+February 2, 2022
+
+**Theorem:**
+Let $V$ and $W$ are finite dimensional vector spaces over the field $F$. Let $B_V = \{v_1, v_2, \dots, v_n\}$ and $B_W = \{w_1, w_2, \dots, w_n\}$ be ordered bases of $V$ and $W$. If $T \in \mathcal{L}(V, Q)$, there exists a unique $n \times p$ matrix $A$ such that
+$$[T v]_{B_W} = A [v]_{B_V}, \quad \forall v \in V \quad (*)$$
+
+**Proof:**
+We already know that if we take $A = [[T(v_1)]_{B_W} [T(v_2)]_{B_W} \dots [T(v_n)]_{B_W}]$, then $(*)$ holds. To show the uniqueness of the matrix $A$, suppose there is another matrix $B$ such that $[w]_{B_W} = B[v]_{B_V}$. Subtracting, we get
+$$(A - B)[v]_{B_V} = 0, \quad \forall v \in V$$
+Let $x = [v]_{B_V}$. Since $[v]_{B_V}$ can be any non-zero vector in $F^n$, this implies $A - B = 0$.
+
+**Theorem:**
+Let $V$ and $W$ are finite dimensional vector spaces over the same field $F$. Let $T, S \in \mathcal{L}(V, W)$ and $\alpha \in F$. If $B_V = \{v_1, v_2, \dots, v_n\}$ and $B_W = \{w_1, w_2, \dots, w_p\}$ are ordered bases of $V$ and $W$, respectively, then
+$$[T + S]_{B_V}^{B_W} = [T]_{B_V}^{B_W} + [S]_{B_V}^{B_W} \quad \text{and} \quad [\alpha T]_{B_V}^{B_W} = \alpha[T]_{B_V}^{B_W}$$
+
+**Theorem:**
+Let $U, V, W$ be finite dimensional vector spaces over the same field $F$. Let $B_U, B_V, B_W$ be ordered bases of $U, V$ and $W$ respectively. If $T \in \mathcal{L}(U, V)$, $S \in \mathcal{L}(V, W)$, then $S \circ T \in \mathcal{L}(U, W)$ and we have
+$$[S \circ T]_{B_U}^{B_W} = [S]_{B_V}^{B_W} \cdot [T]_{B_U}^{B_V}$$
+
+**Proof:**
+Let $[u]_{B_U}$, $[T(u)]_{B_V}$ and $[S(T(u))]_{B_W}$ be the coordinate vectors of $u$, $T(u)$ and $S(T(u))$ in the bases $B_U, B_V, B_W$ respectively. Passing to the matrices in the equality
+$$(S \circ T)(u) = S(T(u)), \quad \forall u \in U$$
+we get
+$$[(S \circ T)(u)]_{B_W} = [S(T(u))]_{B_W}, \quad \forall u \in U$$
+Letting $A$ be the matrix of $T$ relative to the bases $B_U$ and $B_V$, $B$ be the matrix of $S$ relative to the bases $B_V$ and $B_W$ and $Q$ be the matrix of $S \circ T$ relative to the bases $B_U$ and $B_W$. We can write
+$$Q \cdot [u]_{B_U} = B \cdot [T(u)]_{B_V}$$
+$$Q \cdot [u]_{B_U} = B \cdot A \cdot [u]_{B_U}, \quad \forall u \in U$$
+$u$ being arbitrary in $U$, it follows $Q = B \cdot A$.
+
+---
+
+**Consequence**
+Let $V$ be a finite dimensional vector space over a field $F$, with ordered basis $B_V$ and let $T \in \mathcal{L}(V, V)$ be an isomorphism with inverse $T^{-1}$. Let $A, B$ be the matrices of $T$ and $T^{-1}$, relative to the basis $B_V$, respectively. Then $A$ is invertible and $B = A^{-1}$.
+
+**Proof:**
+It follows directly from the previous theorem with $S = T^{-1}$. Indeed,
+$$[T^{-1} \circ T]_{B_V}^{B_V} = [T^{-1}]_{B_V}^{B_V} [T]_{B_V}^{B_V} \implies I = B \cdot A$$
+Hence, $B = A^{-1}$.
+
+**Theorem:**
+Let $V$ and $W$ be two finite dimensional vector spaces over the field $F$ with dimensions $n$ and $p$, respectively. Let $M_{p \times n}(F)$ be the vector space of $p \times n$ matrices with entries in $F$. Then,
+*   $\mathcal{L}(V, W)$ and $M_{p \times n}(F)$ are isomorphic.
+*   $\dim(\mathcal{L}(V, W)) = \dim(V) \times \dim(W)$
+
+**Proof:**
+We will make use of the following result:
+Let $V$ be a vector space with basis $B = \{v_1, v_2, \dots, v_n\}$ and let $W$ be a vector space. Given any $u_1, u_2, \dots, u_n \in W$, there exists a unique linear transformation $T: V \rightarrow W$ such that $T(v_i) = u_i$, $i = 1, 2, \dots, n$. (*)
+
+To show that $\mathcal{L}(V, W)$ and $M_{p \times n}(F)$ are isomorphic, we need to find a linear transformation $\sigma : \mathcal{L}(V, W) \rightarrow M_{p \times n}(F)$ that is one-to-one and onto. To do that, consider $B_V = \{v_1, v_2, \dots, v_n\}$ an ordered basis of $V$, $B_W = \{w_1, w_2, \dots, w_p\}$ an ordered basis of $W$ and define $\sigma : \mathcal{L}(V, W) \rightarrow M_{p \times n}(F)$ by:
+$$\sigma(T) = [T]_{B_V}^{B_W} = \begin{bmatrix} [T v_1]_{B_W} & [T v_2]_{B_W} & \dots & [T v_n]_{B_W} \end{bmatrix}, \quad T \in \mathcal{L}(V, W)$$
+Based on a previous result, we have
+$$\sigma(T+S) = [T+S]_{B_V}^{B_W} = [T]_{B_V}^{B_W} + [S]_{B_V}^{B_W} = \sigma(T) + \sigma(S), \quad \forall T, S \in \mathcal{L}(V, W)$$
+and
+$$\sigma(\alpha T) = [\alpha T]_{B_V}^{B_W} = \alpha[T]_{B_V}^{B_W} = \alpha \sigma(T)$$
+This shows that $\sigma$ is a linear transformation from $\mathcal{L}(V, W)$ to $M_{p \times n}(F)$.
+
+To show that $\sigma$ is one-to-one, let $T \in \mathcal{L}(V, W)$ be such that $\sigma(T) = 0$. If $v \in V$, then
+$$[T v]_{B_W} = [T]_{B_V}^{B_W} [v]_{B_V} = \sigma(T) \cdot [v]_{B_V} = 0 \cdot [v]_{B_V} = 0$$
+Hence, $Tv = 0, \forall v \in V$. We conclude that $T = 0$.
+
+To show $\sigma$ is onto, let $A = [a_{ij}] \in M_{p \times n}(F)$ be an $n \times p$ matrix (this should be $p \times n$) and consider the vectors $u_1 = \sum_{i=1}^p a_{i1} w_i, u_2 = \sum_{i=1}^p a_{i2} w_i, \dots, u_n = \sum_{i=1}^p a_{in} w_i$ in $W$. By the result (*), there exists a unique $T \in \mathcal{L}(V, W)$ such that:
+$$T(v_j) = u_j = \sum_{i=1}^p a_{ij} w_i$$
+Then $[T v_j]_{B_W} = [u_j]_{B_W}$, for $1 \le j \le n$.
+$$[T v_j]_{B_W} = \begin{bmatrix} a_{1j} \\ a_{2j} \\ \vdots \\ a_{pj} \end{bmatrix}$$
+Hence,
+$$\sigma(T) = [T]_{B_V}^{B_W} = \begin{bmatrix} [T v_1]_{B_W} & [T v_2]_{B_W} & \dots & [T v_n]_{B_W} \end{bmatrix} = A$$
+
+---
+
+Thus, $\sigma$ is onto and therefore $\sigma : \mathcal{L}(V, W) \rightarrow M_{p \times n}(F)$ is an isomorphism.
+$\sigma : \mathcal{L}(V, W) \rightarrow M_{p \times n}(F)$ being an isomorphism, it transforms a basis of $\mathcal{L}(V, W)$ into a basis of $M_{p \times n}(F)$.
+It follows that,
+$$\dim(\mathcal{L}(V, W)) = \dim(M_{p \times n}(F)) = p \times n = \dim(W) \times \dim(V)$$
+
+## **Change of Coordinate Matrix**
+
+Let $V$ be a finite dimensional vector space over the field $F$ and let $a = \{a_1, a_2, \dots, a_n\}$ be a first ordered basis of $V$ and $B = \{b_1, b_2, \dots, b_n\}$ be a second ordered basis of $V$. Each of $b_1, b_2, \dots, b_n$ is a linear combination of $a_1, a_2, \dots, a_n$, therefore we have
+\begin{align*} b_1 &= p_{11} a_1 + p_{21} a_2 + \dots + p_{n1} a_n \\ b_2 &= p_{12} a_1 + p_{22} a_2 + \dots + p_{n2} a_n \\ &\vdots \\ b_n &= p_{1n} a_1 + p_{2n} a_2 + \dots + p_{nn} a_n \end{align*}
+If $v \in V$, let $[v]_a = \begin{bmatrix} x_1 \\ x_2 \\ \vdots \\ x_n \end{bmatrix}$ and $[v]_B = \begin{bmatrix} y_1 \\ y_2 \\ \vdots \\ y_n \end{bmatrix}$ be the coordinate vectors of $v$ in the bases $a$ and $B$, respectively. Thus,
+$$x_1 a_1 + x_2 a_2 + \dots + x_n a_n = y_1 b_1 + y_2 b_2 + \dots + y_n b_n$$
+Making use of $(*)$, we get
+\begin{align*} x_1 &= p_{11} y_1 + p_{12} y_2 + \dots + p_{1n} y_n \\ x_2 &= p_{21} y_1 + p_{22} y_2 + \dots + p_{2n} y_n \\ &\vdots \\ x_n &= p_{n1} y_1 + p_{n2} y_2 + \dots + p_{nn} y_n \end{align*}
+The $n \times n$ matrix $P = \begin{bmatrix}
+p_{11} & p_{12} & \dots & p_{1n} \\
+p_{21} & p_{22} & \dots & p_{2n} \\
+\vdots & \vdots & \ddots & \vdots \\
+p_{n1} & p_{n2} & \dots & p_{nn}
+\end{bmatrix}$ is called the change of coordinate matrix or the transition matrix from the first basis $a$ to the second basis $B$. It satisfies,
+$$[v]_a = P [v]_B, \quad \forall v \in V$$
+It transforms $B$-coordinate vectors into $a$-coordinate vectors. Based on $(*)$ the columns of $P$ consist of the coordinate vector of the elements of the second basis $B$ in the first basis $a$. Thus,
+$$P = \begin{bmatrix} [b_1]_a & [b_2]_a & \dots & [b_n]_a \end{bmatrix} = [I]$$
+and we have
+$$[v]_a = \begin{bmatrix} [b_1]_a & [b_2]_a & \dots & [b_n]_a \end{bmatrix} [v]_B$$
+
+**Example:**
+Consider the two ordered bases $a = \{a_1 = (1,1,1), a_2 = (1, 2, 1), a_3 = (1, 1, 2)\}$ and $B = \{b_1 = (3, 3, 4), b_2 = (1, 2, 2), b_3 = (2,2,3)\}$.
+1.  Find the change of coordinate matrix $P$ from the basis $a$ to the basis $B$.
+2.  Express $v = 2b_1 + 3b_2 - b_3$ in terms of $a_1, a_2, a_3$.
+
+1.  $P$ is defined by $P = [[b_1]_a [b_2]_a [b_3]_a]$. We have
+    \begin{align*} b_1 &= 3a_1 + 3a_2 + 4a_3 \\ b_2 &= 1a_1 + 2a_2 + 2a_3 \\ b_3 &= 2a_1 + 2a_2 + 3a_3 \end{align*}
+    Hence
+    $$[b_1]_a = \begin{bmatrix} 3 \\ 3 \\ 4 \end{bmatrix}, [b_2]_a = \begin{bmatrix} 1 \\ 2 \\ 2 \end{bmatrix}, [b_3]_a = \begin{bmatrix} 2 \\ 2 \\ 3 \end{bmatrix}$$
+    Thus
+    $$P = \begin{bmatrix} 3 & 1 & 2 \\ 3 & 2 & 2 \\ 4 & 2 & 3 \end{bmatrix}$$
+2.  Using $[v]_a = P [v]_B$, with $[v]_B = \begin{bmatrix} 2 \\ 3 \\ -1 \end{bmatrix}$, we get
+    $$[v]_a = \begin{bmatrix} 3 & 1 & 2 \\ 3 & 2 & 2 \\ 4 & 2 & 3 \end{bmatrix} \begin{bmatrix} 2 \\ 3 \\ -1 \end{bmatrix} = \begin{bmatrix} 6+3-2 \\ 6+6-2 \\ 8+6-3 \end{bmatrix} = \begin{bmatrix} 7 \\ 10 \\ 11 \end{bmatrix}$$
+    and so $v = 7a_1 + 10a_2 + 11a_3$.
+
+---
+
+February 4, 2022
+
+## **Dual Space of a Vector Space**
+
+Let $V$ be a vector space over a field $F$. It is easy to verify that $F$ itself is a vector space of dimension 1 over $F$.
+A linear transformation $T \in \mathcal{L}(V, F)$ is called a linear functional or a linear form on $V$. The following are examples of linear functionals.
+*   $T: \mathbb{R}^3 \rightarrow \mathbb{R}$ defined by $T(x_1,x_2, x_3) = 2x_1 + 3x_2 - 5x_3$ is a linear functional.
+*   $T: P(\mathbb{R}) \rightarrow \mathbb{R}$ defined by $T_p = p''(1) - 2p'(1)+ p(1)$ is a linear functional.
+*   $T: C[a, b] \rightarrow \mathbb{R}$ defined by $Tf = \int_a^b f(x)dx$ is a linear functional.
+Let $M_{n \times n}(F)$ be the vector space of the $n \times n$ matrices with entries in the field $F$. Then,
+$T: M_{n \times n}(F) \rightarrow F$ defined by $TA = \text{tr}(A) = a_{11} + a_{22} + \dots + a_{nn}$ is a linear functional.
+
+Let $V$ be a vector space over the field $F$ and $B_V = \{v_1, v_2, \dots, v_n\}$ be an ordered basis of $V$. For each $i = 1, 2, \dots, n$, define the transformation $f_i : V \rightarrow F$ by $f_i(v_j) = \delta_{ij}$ and for $v = \sum_{j=1}^n x_j v_j \in V$,
+$$f_i(v) = f_i\left(\sum_{j=1}^n x_j v_j\right) = \sum_{j=1}^n x_j f_i(v_j) = x_i$$
+Clearly $f_i$ is a linear functional for $i = 1, 2, \dots, n$. It is called the $i$th coordinate transformation with respect to the ordered basis $B_V$.
+
+**Definition:**
+Let $V$ be a vector space over a field $F$. The collection of all linear functionals on $V$, i.e., $\mathcal{L}(V, F)$ is called the dual space of the vector space $V$. It will be denoted by $V^*$ and $V'$.
+From the previous result, we know that if $V$ and $W$ are finite dimensional, then $\mathcal{L}(V, W)$ is finite dimensional and we have
+$$\dim(\mathcal{L}(V, W)) = \dim(V) \cdot \dim(W)$$
+In particular,
+$$\dim(V^*) = \dim(\mathcal{L}(V, F)) = \dim(V) \cdot \dim(F) = \dim(V)$$
+In fact, if $V$ is finite dimensional then $V$ and $V^*$ are isomorphic.
+
+**Theorem - Definition:**
+Let $V$ be a finite dimensional vector space over the field $F$ and let $B_V = \{v_1, v_2, \dots, v_n\}$ be an ordered basis of $V$. For $i = 1, 2, \dots, n$, let $v_i^* \in V^*$ be the $i$th coordinate transformation with respect to the basis $B_V$, i.e., $v_i^* \in \mathcal{L}(V, F)$ and $v_i^*(v_j) = \delta_{ij}$, $1 \le j \le n$.
+Then, $B_V^* = \{v_1^*, v_2^*, \dots, v_n^*\}$ is an ordered basis of $V^*$, called the dual basis of $B_V = \{v_1, v_2, \dots, v_n\}$.
+Furthermore, if $f \in V^*$, then
+$$f = f(v_1)v_1^* + f(v_2)v_2^* + \dots + f(v_n)v_n^*$$
+
+---
+
+**Proof:**
+Recall that $V^* = \mathcal{L}(V, F)$ has dimension $\dim(V) = n$.
+To show that $\{v_1^*, v_2^*, \dots, v_n^*\}$ is a basis of $V^*$, we only need to show that $v_1^*, v_2^*, \dots, v_n^*$ are linearly independent. So suppose, $\alpha_1 v_1^* + \alpha_2 v_2^* + \dots + \alpha_n v_n^* = 0$ for some $\alpha_1, \alpha_2, \dots, \alpha_n \in F$. Then, from
+$$(\alpha_1 v_1^* + \alpha_2 v_2^* + \dots + \alpha_n v_n^*)(v) = \alpha_i v_i^*(v) = \alpha_i \delta_{ij} = 0$$
+for some $v \in V$, it follows that $\alpha_i = 0$.
+Now let $f \in V^*$. By $B_V^* = \{v_1^*, v_2^*, \dots, v_n^*\}$ being a basis of $V^*$, there exist $\alpha_1, \alpha_2, \dots, \alpha_n \in F$, such that $f = \alpha_1 v_1^* + \alpha_2 v_2^* + \dots + \alpha_n v_n^*$. Evaluating at $v_j$, we have $f(v_j) = \alpha_1 v_1^*(v_j) + \alpha_2 v_2^*(v_j) + \dots + \alpha_n v_n^*(v_j) = \alpha_j$.
+Hence, $f = f(v_1)v_1^* + f(v_2)v_2^* + \dots + f(v_n)v_n^*$.
+
+**Example**
+Find the dual basis of the basis $B_{\mathbb{R}^3} = \{(1,-1,-1), (1,1,2), (2,1,3)\}$.
+Let $u_1 = (1,-1,-1)$, $u_2 = (1,1,2)$, $u_3 = (2,1,3)$. The dual basis is $\{u_1^*, u_2^*, u_3^*\}$ defined by $u_i^*(u_j) = \delta_{ij}$.
+Since $u_1^*(x,y,z) = ax+by+cz$, $u_1^*(u_1)=1, u_1^*(u_2)=0, u_1^*(u_3)=0$. It follows
+$$\begin{align*} a - b - c &= 1 \\ a + b + 2c &= 0 \\ 2a + b + 3c &= 0 \end{align*}$$
+Solving gives $a = 2, b = -1, c = -1$. So $u_1^*(x,y,z) = 2x - y - z$.
+Since $u_2^*(x,y,z) = ax+by+cz$, $u_2^*(u_1)=0, u_2^*(u_2)=1, u_2^*(u_3)=0$. It follows
+$$\begin{align*} a - b - c &= 0 \\ a + b + 2c &= 1 \\ 2a + b + 3c &= 0 \end{align*}$$
+Solving gives $a = -1, b = 1, c = 1$. So $u_2^*(x,y,z) = -x + y + z$.
+Since $u_3^*(x,y,z) = ax+by+cz$, $u_3^*(u_1)=0, u_3^*(u_2)=0, u_3^*(u_3)=1$. It follows
+$$\begin{align*} a - b - c &= 0 \\ a + b + 2c &= 0 \\ 2a + b + 3c &= 1 \end{align*}$$
+Solving gives $a = 1, b = -1, c = 0$. So $u_3^*(x,y,z) = x - y$.

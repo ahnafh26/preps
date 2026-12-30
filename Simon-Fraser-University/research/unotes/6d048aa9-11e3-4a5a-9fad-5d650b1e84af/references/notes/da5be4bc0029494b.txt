@@ -1,0 +1,419 @@
+# Understanding Regression Analysis and Causality in Observational
+
+## Page 1
+
+* You might end up thinking that your team members need to start eating more and you need to recruit heavy people of any height.
+* I recommend not removing variables from a regression just because they are correlated with other variables
+    * If they might have an effect on mean Y outside of their correlation, then it's stupid to remove them blindly
+    * If they can't possibly have an effect on mean Y other than through their rela-tionship with some other variables, then why were they in the model in the first place??
+    * This is good reason to remove them!
+* As much as anything, the important lesson here is to not take the results of a re-gression analysis of observational data as if they suggest CAUSALITY (cause-and-effect relationship)
+    * regression & causation
+    * In particular, any time there is uncertainty about which variables belong in the model, the chance of choosing wrong ones exists
+    * Wrong conclusions can result from this
+    * Be suspicious of any report that claims causal relationships from a regression
+    * "Association" is a better word, just like with categorical data.
+
+**Example: Age of Abalone (Lecture 19 scripts.R)**
+The abalone data are a good data set to demonstrate effects of collinearity on regression, because there is lots of correlation among lots of pairs of variables. See Figure 1. Recall that Rings is the response variable, and all others are candidate explanatory variables. All pairs of numeric explanatories have correlation of > 0.75 and several are > 0.9. This makes sense, because all of these measurements are different aspects of size.
+The strongest correlation is between Length and Diameter, so I will use these two variables to show what happens in when a linear regression contains highly correlated explanatory variables. I will fit three regression models: one with both Length and Diameter, one with just Length, and one with just Diameter. To save space, I have printed out only the coefficient table from the summary() of each these model fits by specifying the $coefficients element.
+
+```R
+> mod.ld = lm(log(Rings) ~ Length + Diameter, data=aba)
+> mod.d = lm(log(Rings) ~ Diameter, data=aba)
+> mod.l = lm(log(Rings) ~ Length, data=aba)
+>
+> # Print out only coefficient table from summary()
+> summary(mod.ld)$coefficients
+```
+
+|               | Estimate   | Std. Error | t value  | Pr(>|t|) |
+| :------------ | :--------- | :--------- | :------- | :------- |
+| (Intercept)   | 1.3895240  | 0.01703815 | 81.55371 | 0.000000e+00 |
+| Length        | -0.5827053 | 0.18903046 | -3.08260 | 2.065400e-03 |
+| Diameter      | 2.8476124  | 0.22875100 | 12.44852 | 5.904492e-35 |
+
+## Page 2
+
+[Figure: Scatterplot matrix of various abalone measurements against each other, showing pairwise correlations.]
+
+## Page 3
+
+```R
+> summary(mod.l)$coefficients
+              Estimate Std. Error  t value   Pr(>|t|)
+(Intercept) 1.334241 0.01674978 79.65724          0
+Length      1.739411 0.03115805 55.82540          0
+> summary(mod.d)$coefficients
+              Estimate Std. Error  t value   Pr(>|t|)
+(Intercept) 1.368014 0.01555961 87.92086          0
+Diameter    2.151764 0.03706632 58.05175          0
+```
+
+In a model together, we find that $\hat{\beta}_L = -0.58$ with $SE(\hat{\beta}_L) = 0.19$ and $t = -3.1$; while and $\hat{\beta}_D = 2.85$ with $SE(\hat{\beta}_L) = 0.23$ and $t = 12.5$. However, when each is allowed to be in its own model, we have $\hat{\beta}_L = 1.74$ (change in sign!) with $SE(\hat{\beta}_L) = 0.03$ (about 1/6 of the previous value) and $t = 55.8$ (MUCH more extreme). Similarly, $\hat{\beta}_D = 2.15$ with $SE(\hat{\beta}_L) = 0.04$ and $t = 58.1$. Why does $\hat{\beta}_L$ change so much? Even the sign is different!
+The fact that the variables are both strongly significant in a model together tells me that they are not "cancelling each other out" as can happen sometimes. On the contrary, in this situation, I would never get rid of one of these variables despite the correlation. It makes no sense to me to dump a useful variable out of a model for reasons that don't improve the model.
+Instead, what appears to be happening here is that the two variables are "playing off of each other". For a given diameter, longer abalone apparently have fewer rings than shorter. If Diameter has to try to explain this as well as its own effect, the parameter estimate needs to be smaller because the two variables are so correlated. When it is joined by Length, it can focus on explaining its own effect and let Length do its own part. Of course, there are several other variables that can enter into this model, so even the effects we see now could change if other variables were added.
+
+### 3 Variable Selection
+
+* There are sometimes good reasons to want to reduce size (number of variables) of a model
+    * Many responses are measurements of complex phenomena
+        * Lots of variables might be related, or just a few
+        * Researchers may not be 100% certain which ones are related and which ones aren't
+    * It is better to include variables that turn out not to help, than to omit variables that are important
+
+## Page 4
+
+* Recall from Lecture 16 that missing important variables is a serious model flaw
+* So it is not a bad thing to have too many variables
+* But we don't want to create models that are unnecessarily complicated
+    * We'd like to get rid of the seemingly useless ones.
+    * This process is called variable selection
+        * Sometimes called model selection, although that's technically a slightly different problem.
+* There are probably close to a thousand papers in the statistics literature on how to do variable selection
+    * Nothing is perfect because data are variable
+    * The random errors in a sample change from one sample to another
+    * In different samples, they make the response look more correlated or less correlated with different variables
+    * Parameter estimates might be randomly higher than the true parameter value, making the variable look more important than it really is.
+    * ...or lower and less important
+    * A useless variable may have an estimate that makes it look more important than a useful variable
+    * A given variable-selection method can choose different variables in different samples from the same population
+    * (Story about my work with a doctor from BC Children's Hospital studying Tourette's Syndrome.)
+* What we hope for from variable selection is to find all of the most important variables
+    * After that, we may find some of the slightly-important variables
+    * Want to avoid most of the unimportant variables
+    * It's like a diagnostic test, really: want high sensitivity to detect important vari-ables, and high specificity to avoid unimportant ones.
+* IDEALLY, the domain expert helps to identify sensible models
+    * These techniques are used when data owner can't do this with certainty or if they want to check their beliefs on the data
+* Here we introduce three main approaches to variable selection—two classical and one relatively newer—that are in common use today.
+    * We start with a "pool" of P potential explanatory variables
+    * Hope to reduce size of model to something smaller than P
+
+## Page 5
+
+Table 1: Demonstration of all subsets for P = 3 variables.
+
+| Model | $\mu_{Y|X}$       | Vars X1 | Vars X2 | Vars X3 |
+| :---- | :--------------- | :------ | :------ | :------ |
+| 1     | $g$              |         |         |         |
+| 2     | $g + \tau X_1$   | $\checkmark$ |         |         |
+| 3     | $g + \lambda X_2$ |         | $\checkmark$ |         |
+| 4     | $g + \gamma X_3$ |         |         | $\checkmark$ |
+| 5     | $g + \tau X_1 + \lambda X_2$ | $\checkmark$ | $\checkmark$ |         |
+| 6     | $g + \tau X_1 + \gamma X_3$ | $\checkmark$ |         | $\checkmark$ |
+| 7     | $g + \lambda X_2 + \gamma X_3$ |         | $\checkmark$ | $\checkmark$ |
+| 8     | $g + \tau X_1 + \lambda X_2 + \gamma X_3$ | $\checkmark$ | $\checkmark$ | $\checkmark$ |
+
+* None is perfect, but
+* They are easy to understand
+* There are functions to do them in R and other packages.
+
+### 3.1 All subsets selection $\rightarrow$ brute force step
+
+As the name suggests, do regression on all possible subsets out of the P available variables and pick the best one.
+
+* Not as easy as it sounds
+    * With P variables in a pool, there are $2^P$ possible models to consider. See Table 1 for example with $P = 3$.
+        * For example, with P = 10, this is over 1000.
+        * For P = 20, it is over 1 million models.
+* There are computational algorithms that shortcut the number of calculations needed
+* A statistic is computed on each model, balancing how well it fits (essentially its SSE) against how many variables it needs
+    * Called an INFORMATION CRITERION (IC)
+        * Popular ones called BIC and AIC
+        * Small values of the statistic are good
+        * Smallest value suggests a "best model"
+* Rerun the best model by itself and report the results
+
+## Page 6
+
+### 3.2 Stepwise Selection
+
+* Reduces computation by building models sequentially, one variable at a time
+* Different versions, forward selection, backward elimination, and hybrid methods that mix the two
+
+**Forward Selection**
+Add variables one at a time, choosing the best variable at each step
+
+1.  Start with no variables in the "permanent" model
+2.  Fit each variable by itself as a simple linear regression
+3.  Select whichever variable reduces SSE the most and add it to the permanent model.
+4.  Add each one of the remaining variables to the permanent model
+5.  Repeat steps 3 and 4 until all variables have been added (assuming that $n > P$)
+    (a) This creates a sequence consisting on one model of each size, 0, 1, 2, . . . , P variables
+6.  Compute the same statistic as for all subsets on these P+1 models and pick the best
+    (a) OR can stop adding variables if the reduction in SSE is smaller than some thresh-old, and use the last model as the best.
+
+**Backward Elimination**
+From full model with all variables, remove variables one at a time, eliminating the worst variable at each step
+
+1.  Start with all variables in the model (assuming that $n > P$)
+2.  Test significance of each variable in the model
+3.  Remove the one with the largest p-value (the worst variable)
+4.  Refit the new model
+5.  Repeat steps 2 and 4 until all variables have been eliminated
+    (a) This creates a sequence consisting on one model of each size, 0, 1, 2, . . . , P variables
+    (b) May not be the same sequence as from forward selection!
+6.  Compute the same statistic as for all subsets on these P+1 models and pick the best
+    (a) OR can stop eliminating variables if the p-value for the worst is too small
+
+## Page 7
+
+### 3.3 LASSO/Relaxed LASSO
+
+* LASSO is an acronym for "Least Absolute Selection and Shrinkage Operator"
+    * First developed in 1996, and has been studied and used a lot since then
+* Uses a "penalized" version of least squares to estimate regression parameters, where penalty is related to number of variables in model.
+* Runs in 1 step, but creates a sequence of models sort of like stepwise
+* Uses a completely different statistic to select the best model (cross-validation error)
+* Gives back parameter estimates that are different than the usual least squares estimates for the same model
+    * Usually "shrunk" toward 0, which is often a good thing but not always
+    * A different version, Relaxed LASSO undoes some of the shrinkage
+
+**Problems with all of these selection methods**
+
+1.  There are often other models with values of the statistic very close to the best model
+    * No simple standard error formula for this statistic!
+    * Maybe no real differences in performance among top models
+    * Best to think of chosen model as an "estimate" of the right variables, and not a definitive statement
+2.  The standard errors, p-values, confidence intervals, and prediction intervals for the selected model cannot be evaluated on the same data set that was used to select it!
+    (a) The mathematics that control all of the sampling distributions are invalidated by the probability process in the selection phase.
+    (b) This is not well known outside of the statistics literature
+        i. And not well enough known even inside it!
+    (c) So you can report estimates but not measures of uncertainty on them without using new data for the estimation.
+
+**Recommendations**
+
+* For variable selection in multiple linear regression, I prefer Relaxed LASSO among these methods.
+* I actually prefer something called Bayesian model averaging above any of these, because it can give standard errors on parameter estimates and probabilities on each variable
+
+## Page 8
+
+* I also like all subsets regression where the top, say, 5 models are reported along with their information criterion statistic.
+    * Allows readers to understand how much certainty/uncertainty there is in the selection of a single "best" model.
+
+**Example: Prostate Data (Lecture 19 scripts.R)**
+The prostate data is a more interesting set than abalone for variable selection—all variables are useful in abalone! I use the prostate data to show these three selection methods. In all three cases there are many more things that could be shown with ways to get different analyses. I seriously recommend consulting a statistician before trying any of these on your own data!
+In all of these functions, the data must be numeric. And factors need to be turned into indicators manually, e.g., using ifelse() to create them. We used this function before to create age groups for categorical variables.
+
+**All Subsets**
+Several R functions do all subsets selection. I will show the regsubsets() function from the leaps package. The regsubsets() function takes input a little dif-ferently from 1m() in that there is no formula. Instead, you list Y as y= and all of the explanatory variables as x=. You can make a special plot of the models ordered by their BIC values, from best to worst. The coef() function shows the parameter estimates from the best model.
+The results are below.
+
+```R
+> library(leaps)
+# Note: default is to limit to 8-variable models.
+# Add nvmax argument to increase when needed.
+> allsub1 <- regsubsets(x=pro[,1:8], y=pro[,9])
+>
+> # Plot of results in a special form to show importance of variables
+> plot(allsub1, main="All Subsets on Prostate data")
+> sum.all <- summary(allsub1)
+> # Parameter estimates from best model (inferences are not valid)
+> best.id = which.min(sum.all$bic)
+> coef(allsub1, id=best.id)
+```
+
+|             | (Intercept) | lcavol   | lweight | svi     |
+| :---------- | :---------- | :------- | :------ | :------ |
+|             | -0.7771566  | 0.5258519 | 0.6617699 | 0.6656666 |
+
+First, the plot in Figure 2 shows ALL stored models in a graphical display that makes it easy to see which variables are the most important. The models are ordered from best at the top to worse at the bottom. Each column is a variable, and a rectangle is shaded if that variable shows up in that model. For example, all variables contain an intercept by design, while the top model also contains lcavol, lweight, and svi. The worst model among those stored (not necessarily worst of all possible models) contains only pgg45.
+
+## Page 9
+
+[Figure: Graphical representation of models evaluated for all subsets selection. Each model is a row, sorted from smallest BIC (best) to largest BIC (worst). Each variable is a column. The column is shaded in a given row if that row's model contains that variable. Shading gets progressively lighter as BIC gets farther from the best.]
+
+It is useful to look at which variables have the most black in them, especially near the top. Clearly, lcavol is the most important variable, appearing in the top models of any size. Also lweight and svi appear frequently in the top models, while lcp is rarely seen.
+Fitting the best model leads to the estimated regression equation,
+
+$\hat{Y} = -0.78 + 0.53 \ast lcavol + 0.66 \ast lweight + 0.67 \ast svi$.
+
+**Stepwise** Next, I show stepwise selection. The function for this is step(), which does not need a special package loaded. This function uses a hybrid combination of forward and backward stepwise selection, where at each step, all variables are considered. If a variable has already been put into the model then a BIC value shows what would happen if it were removed. If it is not yet in the model, then a BIC value shows what would happen if it were added. Also, the BIC value for the current model is shown. So there are P + 1 different BIC values computed at each step, and the function selects
+
+## Page 10
+
+whichever model has the smallest BIC for the next step. If the current model is chosen, the algorithm stops.
+In the code below, I show how to use step() with BIC to select a best model starting with an empty model and considering models up to all variables. So I have to fit the smallest and largest possible models in 1m() first and use these to prime step(). These models are called initial and final below. Entering these objects in step() as shown and setting k= to be the log of the sample size (which I saved as n earlier), allows step() to proceed. I should note that one can instead run strictly forward or backward selection by setting direction= to be either "forward" or "backward" in step(). But I am happy enough with the hybrid method that is the default, although the three di fferent approaches can sometimes arrive at different models. The summary() for step() objects automatically prints the summary of an 1m() run on the final chosen model. The results are below.
+
+```R
+> # Save sample size for later calculations
+> n=nrow(pro)
+>
+> # Create smallest and largest models
+> initial <- lm(lpsa~ 1, data=pro)
+> final <- lm(lpsa ~ ., data=pro)
+>
+> # Default method in step() is a hybrid version of stepwise
+> # with possibility for both forward and backward steps,
+> # and a stopping rule.
+> # Can get others using direction= "forward" or "backward"
+>
+> # Run step() with smallest and largest models and k = log(n)
+> step1 <- step(object=initial, scope=list(upper=final),
++ k = log(n))
+Start: AIC=31.41
+lpsa ~ 1
+
+        Df Sum of Sq    RSS      AIC
+<none>                 127.918 31.412
++ lbph        1    4.136  123.782 32.799
++ age         1    3.679  124.239 33.156
++ lcavol      1   69.003   58.915 -39.217
++ svi         1   41.011   86.907  -1.508
++ lcp         1   38.528   89.389   1.224
++ lweight     1   24.019  103.899  15.814
++ pgg45       1   22.814  105.103  16.932
++ gleason     1   17.416  110.502  21.790
+
+Step: AIC=-39.22
+lpsa ~ lcavol
+```
+
+## Page 11
+
+```R
+        Df Sum of Sq    RSS      AIC
+<none>                  58.915 -39.217
++ lweight     1    7.173   51.742 -47.234
++ svi         1    5.237   53.677 -43.673
++ lbph        1    3.266   55.649 -40.174
++ pgg45       1    1.698   57.217 -37.479
++ lcp         1    0.656   58.259 -35.728
++ gleason     1    0.416   58.499 -35.329
++ age         1    0.003   58.912 -34.646
+- lcavol      1   69.003  127.918  31.412
+
+Step: AIC=-47.23
+lpsa ~ lcavol + lweight
+
+        Df Sum of Sq    RSS      AIC
+<none>                  51.742 -47.234
++ svi         1    5.174   46.568 -52.879
++ pgg45       1    1.816   49.926 -46.125
++ lcp         1    0.819   50.923 -44.207
++ gleason     1    0.716   51.026 -44.012
++ age         1    0.646   51.097 -43.878
++ lbph        1    0.444   51.298 -43.496
+- lweight     1    7.173   58.915 -39.217
+- lcavol      1   52.157  103.899  15.814
+
+Step: AIC=-52.88
+lpsa ~ lcavol + lweight + svi
+
+        Df Sum of Sq    RSS      AIC
+<none>                  46.568 -52.879
++ lbph        1    0.9730  45.595 -50.352
++ age         1    0.6230  45.945 -49.610
++ pgg45       1    0.5007  46.068 -49.352
++ gleason     1    0.3445  46.224 -49.024
++ lcp         1    0.0694  46.499 -48.448
+- svi         1    5.1737  51.742 -47.234
+- lweight     1    7.1089  53.677 -43.673
+- lcavol      1   24.7058  71.274 -16.169
+>
+> # summary() does lm() regression on the best model.
+> # Can save object for later use if you want.
+> summary(step1)
+```
+
+**Call:**
+
+## Page 12
+
+```R
+lm(formula = lpsa ~ lcavol + lweight + svi, data = pro)
+
+Residuals:
+    Min       1Q     Median       3Q      Max
+-1.77745 -0.45004 -0.00254  0.44305  1.57574
+
+Coefficients:
+            Estimate Std. Error t value Pr(>|t|)
+(Intercept) -0.77716  0.62300  -1.247  0.215367
+lcavol       0.52585  0.07486   7.024 3.49e-10 ***
+lweight      0.66177  0.17564   3.768 0.000289 ***
+svi          0.66567  0.20709   3.214 0.001798 **
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 0.7076 on 93 degrees of freedom
+Multiple R-squared:  0.6359,	Adjusted R-squared:  0.6242
+F-statistic: 54.15 on 3 and 93 DF,  p-value: < 2.2e-16
+```
+invalid evidence after In
+
+At the first step, starting from lpsa ~ 1 (intercept only), the best thing to do is add lcavol as seen by the fact that +lcavol is the top model in the list with a BIC of -39.2 (confusingly called AIC in the output). With this in the model, the next thing to do is add lweight (+lweight has BIC= ≠47.2). Next, svi is added, with BIC= #52.9. Finally, we see that the best thing to change is <none>, meaning that we cannot add or remove variables to improve the model. The algorithm is finished. The model is the same one selected by all subsets, although this does not always happen. The summary shows the 1m() fit and reveals the same parameter estimates that we computed above for all subsets.
+
+**LASSO** Finally, I show some bare-bones coding for LASSO. We use the function cv.glmnet() from the package glmnet. There is a lot more to this function than what I am showing. It is covered in more detail in STAT 452. cv.glmnet() also requires separate input of the response (y=) and the explanatory (x=) variables, but here the object given as x= must be in a matrix class. This can be achieved by using as.matrix() on data in a data frame. The cv.glmnet() function can do variable selection for a lot of different problems besides linear regression, so you have to tell it what kind of problem you are working on. Linear regression is done using family="gaussian". The coef() function prints the parameter estimates of all of the selected variables, showing also which variables were removed from the model. The predict() function can be used on the cv.glmnet() object to create estimate means, but the values of X at which this is to be done must be entered as newx=, rather than as newdata=, and they must be in matrix class as in the original function fit. Also, LASSO selects a model using a statistic that has some randomness in it. Rerunning the function can give different answers. Choose a seed in advance to get the same results each time. See below.
+
+## Page 13
+
+-random seed it'll be different
+
+```R
+> library(glmnet)
+> set.seed (283728609)
+> # Fit LASSO by cv.glmnet(). Have to specify y= and x= separately
+> # x= must be in matrix class (as.matrix() can work)
+> # family="gaussian" needed to do regression
+> lasso <- cv.glmnet(y=pro$lpsa, x=as.matrix(pro[,1:8]),
++ family="gaussian")
+```
+could be pro [9]
+
+```R
+> coef(lasso) # Print out coefficients at optimal model
+9 x 1 sparse Matrix of class "dgCMatrix"
+     s1
+(Intercept) 0.7820637
+lcavol      0.4485189
+lweight     0.2804033
+age
+lbph
+svi         0.3383490
+lcp
+gleason
+pgg45
+```
+
+The LASSO also selects the same three variables, lcavol, lweight, and svi. However, the parameter estimates are a little different, with the slopes having been shrunk toward 0 by the procedure.
+We can possibly reduce this shrinkage and get better parameter estimates using relaxed LASSO. This is done just by adding relax=TRUE to the cv.glmnet() call.
+
+```R
+> rlasso <- cv.glmnet(y=pro$lpsa, x=as.matrix(pro[,1:8]),
++ family="gaussian", relax = TRUE)
+>
+> coef(rlasso) # Print out coefficients at optimal model
+9 x 1 sparse Matrix of class "dgCMatrix"
+     s1
+(Intercept) 0.4641862
+lcavol      0.4642959
+lweight     0.3581495
+age
+lbph
+svi         0.4050569
+lcp
+gleason
+pgg45
+```
+relax Lasso
+
+The same variables are selected as with the original LASSO (this is sometimes not the case), and the slope parameter estimates are all slightly larger than with the original
+
+## Page 14
+
+LASSO. There is not a lot of difference here, but I have seen data sets where there is a larger difference.
+
+## 4 What to learn from this
+
+* Variable selection can be useful to remove unnecessary variables from a model
+* It is a complex process that has a lot of uncertainty
+    * It can be hard to express this uncertainty, other than by describing several models that are similar in performance to the one best.
+* Different methods are available and these can give different results.
+    * All subsets is a brute-force tool that tries to pick a best model by fitting all possible models
+    * Stepwise tries to cleverly uncover a good path from an empty model to a full model, or vice versa.
+    * LASSO both selects variables and also reduces sizes of parameter estimates, which is sometimes a good thing to do.
+    * Relaxed LASSO reduces this shrinkage, which is also sometimes a good thing to do.
+* Inferences following variable selection are not valid unless they are run on a separate data set
+    * (All theory for inference assumes that the model is known prior to performing analysis)
+* Models should not be taken as "correct", but rather as educated guesses.

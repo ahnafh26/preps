@@ -1,0 +1,76 @@
+# **6.pdf**
+
+## mov al, 25
+## mov DI,1000h
+## mynfc: mov [DI],al
+### ; starting from address DS:1000H
+## inc DI
+### ; write data to DS:DI
+## CMP DI,1010h
+### ; Increment DI to next address
+## JNE mynfc
+### ; check whether it is outside the address range..?
+## RET
+### ; if not jump to the instruction at mynfc
+### ; else program ends
+
+[Image: Register values and memory contents]
+*   registers
+    *   H L
+    *   AX 00 19
+*   0100:0002
+    *   01000: B0 176
+    *   01001: 19 025
+*   20
+*   20
+*   DI 1000
+*   DI 1001
+*   0100:0002
+    *   MOU AL, 019h
+    *   MOU DI, 01000h
+*   PRY
+*   DI 1010
+
+## Example 2.
+Write a program to store a series of 10 ascending data at memory location
+starting from DS:2000H. In this case, 110will be written into memory location at DS:2000H,
+210 will be written into DS:2001H, 310will be written into DS:2002H, so on and so forth. In
+this case, the LOOP instruction is used to monitor the stopping criterion (i.e. 10 data have
+been written).
+
+## mov al, 1
+### ; starting from address DS:2000H
+## mov DI, 2000H
+### ; total of 10 data to be written
+## mov CX, 10
+### ; write data to address DS: DI
+## mynfc: mov [DI], Al
+### ; increment the data to be written next
+## INC AL
+### ; increment the DI to point to next address
+## INC DI
+### ; decrease CX, jump to mynfc if CX≠0
+## Loop mynfc
+## RET
+
+---
+
+## Example 3.
+Addition of two numbers using jump instruction.
+
+## MOV AX, 5
+## MOV BX, 2
+## JMP calc
+## back: JMP stop
+## calc:
+## ADD AX, BX
+## JMP back
+## stop:
+## RET
+
+## Lab Tasks:
+1.  Write your class roll number, at memory location starting from DS:
+    1010H to
+    DS: 1100H.Show the status of register AX at start and the status of
+    memory
+    address at stating point and ending point

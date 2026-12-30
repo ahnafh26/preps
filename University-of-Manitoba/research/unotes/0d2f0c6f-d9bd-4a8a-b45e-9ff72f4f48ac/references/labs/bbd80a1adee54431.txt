@@ -1,0 +1,532 @@
+# **Cancer and triceps data**
+Hansford Sakura 0687163
+2023-02-25
+
+## **Introduction**
+First part of two part assign there will be second different dataset will use for this assign: a motivational part where you'll work an example with smoothing to demonstrate facility, and motivate the follow-up part.
+
+### **Part 1: Smoothing and Triceps Data**
+This data set is derived from an anthropocentric study of 892 females under 50 years in three Gambian villages in West Africa. The data has three variables: age, Intriceps (logarithm of triceps skinfold thickness) and triceps (triceps skinfold thickness).
+
+#### **loading the dataset of Triceps Data.**
+```r
+library(readr)
+triceps <- read.csv("triceps.csv")
+library (MultiKink)
+```
+```
+## ## Attaching package: 'MultiKink'
+## ## The following object is masked_by_ '.GlobalEnv':
+## ##
+## ## triceps
+```
+```r
+library(ggplot2)
+library(caret)
+```
+```
+## ## Loading required package: lattice
+```
+```r
+str(triceps)
+```
+```
+## 'data.frame': 892 obs. of 4 variables:
+## $ X : int 1 2 3 4 5 6 7 8 9 10
+## $ age : num 12.05 9.91 10.04 11.49 10.12 ...
+## $ lntriceps: num 1.22 1.39 1.44 1.44 1.48 ...
+## $ triceps : num 3.4 4 4.2 4.2 4.4 ...
+```
+```r
+names(triceps) [1:4]
+```
+```
+## [1] "X" "age" "lntriceps" "triceps"
+```
+
+#### **Visualizing the dataset of Set.seed & ggplot**
+```r
+library(caret)
+set.seed(1974)
+data(triceps)
+```
+[Image: Scatter plot showing triceps vs age with a blue point for each data point. The x-axis is labeled "age" and ranges from 0 to 50. The y-axis is labeled "triceps" and ranges from 0 to 30.]
+```r
+tri.age.plot <- ggplot(triceps, aes(x=age, y=triceps)) +
+geom_point (alpha=0.55, color="blue") +
+theme_minimal()
+tri.age.plot
+```
+[Image: Scatter plot showing triceps vs age with a blue point for each data point. The x-axis is labeled "age" and ranges from 0 to 50. The y-axis is labeled "triceps" and ranges from 0 to 30.]
+
+## **Linear models within the intervals defined by the knots.**
+The predict() for triceps and intriceps and age.
+```r
+pred <- predict(lm(triceps~age,
+data = triceps[triceps$age<9,]))
+pred2 <- predict(lm(triceps~age,
+data = triceps[triceps$age >=9 & triceps$age<10,]))
+pred <- predict(lm(triceps~age,
+data = triceps[triceps$age>=10 & triceps$age<20,]))
+pred <- predict(lm(triceps~age,
+data = triceps[triceps$age>=20 & triceps$age<30,]))
+pred <- predict(lm(triceps~age,
+data = triceps [triceps$age>=30 & triceps$age<40,]))
+pred <- predict(lm(triceps~age,
+data = triceps[triceps$age>=40,]))
+pred7<- predict(lm(triceps~age, data = triceps [triceps$age>=40 & triceps$age<50,]))
+```
+
+### **predict () and linear model with Intriceps**
+```r
+pred <- predict(lm(lntriceps~age,
+data = triceps[triceps$age<9,]))
+pred <- predict(lm(lntriceps~age,
+data = triceps[triceps$age >=9 & triceps$age<10,]))
+pred10 <- predict(lm(lntriceps~age,
+data = triceps [triceps$age>=10 & triceps$age <20,]))
+pred11 <- predict(lm(lntriceps~age,
+data = triceps[triceps$age>=20 & triceps$age <30,]))
+pred12<- predict(lm(lntriceps~age,
+data = triceps[triceps$age>=30 & triceps$age<40,]))
+pred13<- predict(lm(lntriceps~age,
+data = triceps[triceps$age>=40,]))
+pred14<- predict(lm(lntriceps~age, data triceps [triceps$age>=40 & triceps$age<50,]))
+```
+
+#### **Scatterplot after predict()**
+we can now add the segments to the scatter plot
+```r
+tri.age.plot +
+geom_line(data=triceps [triceps$age <9,],
+aes (y = pred1, x=age), size = 1, col="orange") +
+geom_line(data=triceps [triceps$age >=9 & triceps$age<10,],
+aes (y = pred2, x=age), size = 1, col="orange") +
+geom_line(data=triceps [triceps$age>=10 & triceps$age<20,],
+aes (y = pred3, x=age), size = 1, col="orange") +
+geom_line(data=triceps [triceps$age>=20 & triceps$age<30,],
+aes (y = pred4, x=age), size = 1, col="orange") +
+geom_line(data=triceps [triceps$age>=30 & triceps$age<40,],
+aes (y = pred5, x=age), size = 1, col="orange") +
+geom_line(data=triceps [triceps$age >=40 & triceps$age<50,],
+aes (y = pred7, x=age), size = 1, col="orange")
+```
+```
+## Warning: Using `size` aesthetic for lines was deprecated in ggplot2 3.4.0.
+## i Please use `linewidth instead.
+```
+[Image: Scatter plot showing triceps vs age with blue points. An orange line represents the predicted values based on linear models within age intervals. The x-axis is labeled "age" and ranges from 0 to 50. The y-axis is labeled "triceps" and ranges from 0 to 30.]
+```r
+pred7 <- predict(lm(triceps~ age + I((age
+-9)*(age>= 9)) +
+I((age -10)*(age >= 10)) +
+I((age -20)*(age >= 20)) +
+I((age -30)*(age >= 30)) +
+I((age -40)*(age >= 40))
+I((age -40)*(age >= 50)),
+data = triceps))
+tri.age.plot +
+geom_line( data= triceps,
+aes(y = pred7, x=age), size = 1, col= "orange" )
+```
+[Image: Scatter plot showing triceps vs age with blue points. An orange line represents the predicted values based on a piecewise linear model. The x-axis is labeled "age" and ranges from 0 to 50. The y-axis is labeled "triceps" and ranges from 0 to 30.]
+
+#### **First Model:**
+```r
+mod177<-glm(age~triceps+lntriceps, data = triceps, family = gaussian)
+summary (mod177)
+```
+```
+## ## Call:
+## ## glm(formula = age ~ triceps + lntriceps, family = gaussian, data = triceps)
+## ##
+## ## Deviance Residuals:
+## Min      1Q    Median        3Q       Max
+## -27.294  -7.880  -1.214   4.661   45.297
+##
+## ## Coefficients:
+## ## Estimate Std. Error t value Pr(>|t|)
+## ## (Intercept) -9.6833    4.2230 -2.293  0.02208 *
+## ## triceps      0.9004    0.2653  3.394  0.00072 ***
+## ## lntriceps    7.9122    3.0483  2.596  0.00960 **
+## ##
+## ## Signif. codes: 0'***' 0.001 '**' 0.01 '*' 0.05'.' 0.1 ' 1
+## ##
+## ## (Dispersion parameter for gaussian family taken to be 115.4535)
+## ##
+## ## Null deviance: 156031  on 891 degrees of freedom
+## ## Residual deviance: 102638  on 889 degrees of freedom
+## ## AIC: 6772.4
+## ##
+## ## Number of Fisher Scoring iterations: 2
+```
+[Image: Scatter plot showing triceps vs age with blue points. An orange line represents the smoothed relationship. The x-axis is labeled "age" and ranges from 0 to 50. The y-axis is labeled "triceps" and ranges from 0 to 30.]
+
+## **Your task is to fit a simple smoothing model, predicting the triceps skin thickness as a function of age.**
+You can use cubic regression splines with fixed degrees-of-freedom, provided you explore different df to determine the best choice of number of knots (df), or you can use a cross-validated smoothing spline as demonstrated in the lecture. Make sure you present one or two figures on the fit of the smoothed spline, and discuss the amount of smoothness and how good a fit you think the model provides.
+
+### **linear model with the natural cubic splines function**
+with age
+```r
+library(caret)
+set.seed( 1001)
+par( mfrow=c(1,5))
+#ns<-pred7
+tri.age.plot +
+stat_smooth( method = "lm",
+formula =
+y
+~ns(x, knots = c( 9, 10, 20, 30, 40, 50)),
+lty = 1, col = "blue") +
+stat_smooth( method = "lm",
+formula = y ~ ns(x, df= 6),
+lty = 1, col = "purple" )
+```
+```
+## ## Warning: Computation failed in `stat_smooth()`:
+## ## Caused by error in `ns()`:
+## ## ! could not find function "ns"
+## ## Warning: Computation failed in `stat_smooth()`:
+## ## Caused by error in `ns()`:
+## ## ! could not find function "ns"
+```
+[Image: Scatter plot showing triceps vs age with blue points. Two smoothed lines are plotted in blue and purple, representing different spline fits. The x-axis is labeled "age" and ranges from 0 to 50. The y-axis is labeled "triceps" and ranges from 0 to 30.]
+
+[Image: Scatter plot showing triceps vs age with blue points. A red dashed line represents a spline fit. The x-axis is labeled "age" and ranges from 0 to 50. The y-axis is labeled "triceps" and ranges from 0 to 30.]
+```r
+#ns<-pred14
+tri.age.plot+
+stat_smooth (method = "lm",
+formula = y~ns(x, knots = c(9,10,20,30,40,50)),
+lty 1, col = "red")
+## Warning: Computation failed in `stat_smooth()`
+## Caused by error in `ns()`:
+##! could not find function "ns"
+```
+[Image: Scatter plot showing triceps vs age with blue points. An orange dashed line represents a spline fit. The x-axis is labeled "age" and ranges from 0 to 50. The y-axis is labeled "triceps" and ranges from 0 to 30.]
+```r
+stat_smooth( method = "lm",
+formula = y~ns(x, df=20), lty = 1, col = "yellow" )
+## geom_smooth: se = TRUE, na.rm = FALSE, orientation = NA
+## stat smooth: method = lm, formula =
+y ~ ns(x, df = 20), se = TRUE, n = 80, fullrange = FALSE, level =
+## position_identity
+```
+### **final spline model with knots snd 5 different DF numbers.**
+```r
+library(caret)
+library(splines)
+set.seed( 1001)
+par( mfrow=c(1,5))
+ns <- pred10
+tri.age.plot +
+stat_smooth( method = "lm",
+formula = y~ns(x, knots = c(9, 10, 20, 30, 40, 50)),
+lty = 1, col = "blue" ) +
+stat_smooth( method = "lm",
+formula = y~ns(x, df=6),
+lty = 1, col = "purple" )
+```
+[Image: Scatter plot showing triceps vs age with blue points. Two smoothed lines are plotted in red and yellow, representing spline fits with different parameters. The x-axis is labeled "age" and ranges from 0 to 50. The y-axis is labeled "triceps" and ranges from 0 to 30.]
+```r
+#ns<-pred12
+tri.age.plot +
+stat_smooth( method = "lm",
+formula = y-ns(x, knots =
+c(9, 10, 20, 30, 40, 50)),
+lty = 1, col = "red" ) +
+stat_smooth( method = "lm",
+formula =
+y~ns(x, df=20),
+lty = 1, col = "yellow" )
+```
+[Image: Scatter plot showing triceps vs age with blue points. Two smoothed lines are plotted in orange and yellow, representing spline fits with different parameters. The x-axis is labeled "age" and ranges from 0 to 50. The y-axis is labeled "triceps" and ranges from 0 to 30.]
+```r
+#ns<-pred14
+tri.age.plot +
+stat_smooth( method = "lm",
+formula = y-ns(x, knots = c(9, 10, 20, 30, 40, 50)),
+lty = 1, col = "orange" ) +
+stat_smooth( method = "lm",
+formula = y~ns(x, df=30),
+lty = 1, col = "yellow" )
+```
+[Image: Scatter plot showing triceps vs age with blue points. Two smoothed lines are plotted in green and blue, representing spline fits with different parameters. The x-axis is labeled "age" and ranges from 0 to 50. The y-axis is labeled "triceps" and ranges from 0 to 30.]
+```r
+#ns<-predl
+tri.age.plot +
+stat_smooth( method = "lm",
+formula = y-ns(x, knots =
+c(9, 10, 20, 30, 40, 50)),
+lty = 1, col = "green" ) +
+stat_smooth( method = "lm",
+formula = y~ns(x, df=45),
+lty = 1, col = "blue")
+```
+[Image: Scatter plot showing triceps vs age with blue and grey shaded confidence interval. Two smoothed lines are plotted in blue and green, representing spline fits with different parameters. The x-axis is labeled "age" and ranges from 0 to 50. The y-axis is labeled "triceps" and ranges from 0 to 30.]
+
+#### **the first spline:**
+the data show there is a lot of coreffection with each other than cube regression model almost overlap each other in the whole plot but it change little when the age spline it increasing a little bit between 40-50 age with a DF at 6. second plot show that show that spline cube continue to have slight cube that start off small between 10-30 than get little higher and middle it overlap with triceps red line and stay overlap with triceps for the rest of the plot. Between 35-50 the red and yellow move little of over each other up and down between the two spline cube with a df of 20. Three plot spline cube line between orange and yellow 5-15 there is overlap with each other of coreffection but the higher in age, higher the spline cube show that the coreffection between change little for yellow spline which it has more cube the cube has a small loop but when you get 35-45 age the cube start to routing in the same length when it goes up and down than up again, until 50 age the cube goes straight up with Df = 30. Four plot it start off with cube spline continue small until 20-30 cube its getting higher and bigger but when it hit 30-35 cube goes up higher than between 20-30 with df =45 than 40 cube decrease than 45 the cube goes back up again than 50 it does linear line.
+
+Conclusion from this data set when you used smooth spline cube line you see that Age, Intriceps (logarithm of Triceps Skinfold Thickness) and Triceps (Triceps Skinfold Thickness). That the older you are th4 older thiner your skinfold thickness,triceps skinfold thinkess will be weaker and you have hard time healing from a Intriceps and triceps problem people. Who are young their Intriceps and Triceps will have better skin thinkess. Unless you have medical illness than it wouldn't matter what age you are or your skin is.
+
+## **Introduction: Two parts:**
+### **Part 2: Cancer**
+You now know how to perform rigorous variable selection through use of the lasso. Use this to simplify the variables down to a reasonable subset. You are not restricted to economically-oriented variables this time. As before, you are using TARGET (deathRate) variable as your response variable. Once you have your variables selected, examine their relationships with the death rate, and identify at least one as a candidate for a smooth relationship. Use a GLM framework to allow for smoothing to be included, and compare a basic model with no smoothing (after variable selection) to a version of the model which includes smoothing on some of the predictors. Make sure to discuss how you decided on your degrees-of-freedom for your smooth functions.
+
+#### **loading cancer_reg data from week #1**
+```r
+library (readr)
+cancer_reg <- read.csv("~/Desktop/Statisrical class/rmarkdown assig/assign #4 /cancer_reg.csv")
+names (cancer_reg)
+```
+```
+## [1] "avgAnnCount"           "avgDeathsPerYear"
+## [3] "TARGET_deathRate"      "incidenceRate"
+## [5] "medIncome"             "popEst2015"
+## [7] "povertyPercent"        "studyPerCap"
+## [9] "binnedInc"             "MedianAge"
+## [11] "MedianAgeMale"         "MedianAgeFemale"
+## [13] "Geography"             "AvgHouseholdSize"
+## [15] "PercentMarried"        "PctNoHS18_24"
+## [17] "PctHS18_24"            "PctSomeCol18_24"
+## [19] "PctBachDeg18_24"       "PctHS25_Over"
+## [21] "PctBachDeg25_Over"     "PctEmployed16_Over"
+## [23] "PctUnemployed16_Over"  "PctPrivateCoverage"
+## [25] "PctPrivateCoverageAlone" "PctEmpPrivCoverage"
+## [27] "PctPublicCoverage"       "PctPublicCoverageAlone"
+## [29] "PctWhite"              "PctBlack"
+## [31] "PctAsian"              "PctOtherRace"
+## [33] "PctMarriedHouseholds"  "BirthRate"
+```
+```r
+columns_to_keep<-c("TARGET_deathRate", "PctMarriedHouseholds", "PctAsian", "PctPublicCoverageAlone", "medInc")
+AA<-cancer_reg[columns_to_keep,]
+summary (AA)
+```
+```
+##     avgAnnCount popEst2015 povertyPercent avgDeathsPerYear TARGET_deathRate incidenceRate
+## Min. : NA      Min. : NA      Min. : NA      Min. : NA      Min. : NA      Min. : NA
+## 1st Qu.: NA      1st Qu.: NA      1st Qu.: NA      1st Qu.: NA      1st Qu.: NA      1st Qu.: NA
+## Median: NA      Median: NA      Median: NA      Median: NA      Median: NA      Median: NA
+## Mean : NaN      Mean : NaN      Mean : NaN      Mean : NaN      Mean : NaN      Mean : NaN
+## 3rd Qu.: NA      3rd Qu.: NA      3rd Qu.: NA      3rd Qu.: NA      3rd Qu.: NA      3rd Qu.: NA
+## Max. : NA      Max. : NA      Max. : NA      Max. : NA      Max. : NA      Max. : NA
+## NA's :9         NA's :9         NA's :9         NA's :9         NA's :9         NA'S :9
+##  studyPerCap       Geography       MedianAge     MedianAgeMale   MedianAgeFemale AvgHouseholdSize
+## Min. : NA      Length:9        Min. : NA      Min. : NA      Min. : NA      Min. : NA
+## 1st Qu.: NA      Class: character 1st Qu.: NA      1st Qu.: NA      1st Qu.: NA      1st Qu.: NA
+## Median: NA      Mode : character Median: NA      Median: NA      Median: NA      Median: NA
+## Mean : NaN      Class: character Mean : NaN      Mean : NaN      Mean : NaN      Mean : NaN
+## 3rd Qu.: NA      Mode : character 3rd Qu.: NA      3rd Qu.: NA      3rd Qu.: NA      3rd Qu.: NA
+## Max. : NA      Class: character Max. : NA      Max. : NA      Max. : NA      Max. : NA
+## NA's :9         NA's :9         NA's :9         NA's :9         NA's :9         NA's :9
+##  PercentMarried PctNoHS18_24 PctHS18_24 PctSomeCol18_24 PctBachDeg18_24 PctHS25_Over
+## Min. : NA      Min. : NA      Min. : NA      Min. : NA      Min. : NA      Min. : NA
+## 1st Qu.: NA      1st Qu.: NA      1st Qu.: NA      1st Qu.: NA      1st Qu.: NA      1st Qu.: NA
+## Median: NA      Median: NA      Median: NA      Median: NA      Median: NA      Median: NA
+## Mean : NaN      Mean : NaN      Mean : NaN      Mean : NaN      Mean : NaN      Mean : NaN
+## 3rd Qu.: NA      3rd Qu.: NA      3rd Qu.: NA      3rd Qu.: NA      3rd Qu.: NA      3rd Qu.: NA
+## Max. : NA      Max. : NA      Max. : NA      Max. : NA      Max. : NA      Max. : NA
+## NA's :9         NA's :9         NA's :9         NA's :9         NA's :9         NA's :9
+##  PctBachDeg25_Over PctEmployed16_Over PctUnemployed16_Over PctPrivateCoverage PctPrivateCoverageAlone PctEmpPrivCoverage
+## Min. : NA      Min. : NA      Min. : NA      Min. : NA      Min. : NA      Min. : NA
+## 1st Qu.: NA      1st Qu.: NA      1st Qu.: NA      1st Qu.: NA      1st Qu.: NA      1st Qu.: NA
+## Median: NA      Median: NA      Median: NA      Median: NA      Median: NA      Median: NA
+## Mean : NaN      Mean : NaN      Mean : NaN      Mean : NaN      Mean : NaN      Mean : NaN
+## 3rd Qu.: NA      3rd Qu.: NA      3rd Qu.: NA      3rd Qu.: NA      3rd Qu.: NA      3rd Qu.: NA
+## Max. : NA      Max. : NA      Max. : NA      Max. : NA      Max. : NA      Max. : NA
+## NA's :9         NA's :9         NA's :9         NA's :9         NA's :9         NA's :9
+##  PctPublicCoverage PctPublicCoverageAlone PctWhite        PctBlack        PctOtherRace    PctMarriedHouseholds
+## Min. : NA      Min. : NA      Min. : NA      Min. : NA      Min. : NA      Min. : NA
+## 1st Qu.: NA      1st Qu.: NA      1st Qu.: NA      1st Qu.: NA      1st Qu.: NA      1st Qu.: NA
+## Median: NA      Median: NA      Median: NA      Median: NA      Median: NA      Median: NA
+## Mean : NaN      Mean : NaN      Mean : NaN      Mean : NaN      Mean : NaN      Mean : NaN
+## 3rd Qu.: NA      3rd Qu.: NA      3rd Qu.: NA      3rd Qu.: NA      3rd Qu.: NA      3rd Qu.: NA
+## Max. : NA      Max. : NA      Max. : NA      Max. : NA      Max. : NA      Max. : NA
+## NA's :9         NA's :9         NA's :9         NA's :9         NA's :9         NA's :9
+##  BirthRate
+## Min. : NA
+## 1st Qu.: NA
+## Median: NA
+## Mean : NaN
+## 3rd Qu.: NA
+## Max. : NA
+## NA's :9
+```
+```r
+columns_to_keep<-c("TARGET_deathRate","PctUnemployed16_Over","PercentMarried", "PctPrivateCoverage","PctP")
+AB<-cancer_reg[,columns_to_keep]
+summary(AB)
+```
+```
+##  TARGET_deathRate PctUnemployed16_Over PercentMarried PctPrivateCoverage
+## Min. : 59.7       Min. : 0.400       Min. : 23.10       Min. :22.30
+## 1st Qu.:161.2       1st Qu.: 5.500       1st Qu.:47.75       1st Qu.:57.20
+## Median :178.1       Median : 7.600       Median:52.40       Median:65.10
+## Mean :178.7       Mean : 7.852       Mean :51.77       Mean :64.35
+## 3rd Qu.:195.2       3rd Qu.: 9.700       3rd Qu.:56.40       3rd Qu.:72.10
+## Max. :362.8       Max. :29.400       Max. :72.50       Max. :92.30
+##  PctPublicCoverage BirthRate        PctWhite   medIncome
+## Min. :11.20       Min. : 0.000       Min. : 10.20   Min. : 22640
+## 1st Qu.:30.90       1st Qu.: 4.521       1st Qu.: 77.30   1st Qu.: 38882
+```
+
+#### **doing a Lm and GLM**
+```r
+lm4 = lm(TARGET_deathRate ~ PercentMarried+PctPublicCoverageAlone+PctUnemployed16_Over+PctMarriedHouseho
+summary(lm4)
+```
+```
+##
+## Call:
+## lm(formula = TARGET_deathRate ~ PercentMarried + PctPublicCoverageAlone +
+##     PctUnemployed16_Over + PctMarriedHouseholds, data = cancer_reg)
+##
+## Residuals:
+##     Min      1Q  Median      3Q     Max
+## -121.756 -13.535   1.078  13.851 180.297
+##
+## Coefficients:
+##                     Estimate Std. Error t value Pr(>|t|)
+## (Intercept)         154.20177   5.29973  29.096  < 2e-16 ***
+## PercentMarried        0.41325   0.13900   2.973  0.00297 **
+## PctPublicCoverageAlone 1.47157   0.09976  14.752  < 2e-16 ***
+## PctUnemployed16_Over  1.18642   0.18538   6.400 1.80e-10 ***
+## PctMarriedHouseholds -0.67447   0.14055  -4.799 1.67e-06 ***
+## ---
+## Signif. codes: 0'***' 0.001 '**' 0.01 '*' 0.05'.' 0.1 ' 1
+##
+## Residual standard error: 24.51 on 3042 degrees of freedom
+## Multiple R-squared:  0.221, Adjusted R-squared:  0.2199
+## F-statistic: 215.7 on 4 and 3042 DF,  p-value: < 2.2e-16
+```
+```r
+lm1_v5 = lm1m (TARGET_deathRate ~ poly (medIncome, 2, raw=T)+PercentMarried+PctHS25_Over+poly(PctBachDeg25_Ove
+PctPrivateCoverage+PctPublicCoverageAlone+PctMarriedHouseholds+BirthRate
+, data = cancer_reg)
+summary(lm1_v5)
+```
+```
+##
+## Call:
+## lm(formula = TARGET_deathRate ~ poly(medIncome, 2, raw = T) +
+##     PercentMarried + PctHS25_Over + poly(PctBachDeg25_Over, 3,
+##     raw = T) + PctUnemployed16_Over + PctPrivateCoverage + PctPublicCoverageAlone +
+##     PctMarriedHouseholds + BirthRate, data = cancer_reg)
+##
+## Residuals:
+##     Min      1Q  Median      3Q     Max
+## -102.601 -12.286   0.562  12.505 163.697
+##
+## Coefficients:
+##                                       Estimate Std. Error t value Pr(>|t|)
+## (Intercept)                         2.088e+02 1.162e+01  17.976  < 2e-16 ***
+## poly(medIncome, 2, raw = T)1       -7.678e-04  2.265e-04  -3.390 0.000707 ***
+## poly(medIncome, 2, raw = T)2        7.319e-09  1.816e-09   4.030 5.72e-05 ***
+## PercentMarried                      2.853e-01  1.332e-01   2.143 0.032229 *
+## PctHS25_Over                        8.451e-01  9.846e-02   8.583  < 2e-16 ***
+## poly(PctBachDeg25_Over, 3, raw = T)1 -5.836e+00   9.093e-01  -6.418 1.60e-10 ***
+## poly(PctBachDeg25_Over, 3, raw = T)2  2.742e-01   5.120e-02   5.356 9.14e-08 ***
+## poly(PctBachDeg25_Over, 3, raw = T)3 -4.886e-03   8.872e-04  -5.508 3.94e-08 ***
+## PctUnemployed16_Over                1.174e+00   1.722e-01   6.817 1.12e-11 ***
+## PctPrivateCoverage                  3.200e-01   9.509e-02   3.366 0.000773 ***
+## PctPublicCoverageAlone              6.532e-01   1.586e-01   4.119 3.92e-05 ***
+## PctMarriedHouseholds               -1.036e+00   1.412e-01  -7.332 2.90e-13 ***
+## BirthRate                          -1.006e+00   2.106e-01  -4.780 1.84e-06 ***
+## ---
+## Signif. codes: 0'***' 0.001 '**' 0.01 '*' 0.05'.' 0.1 ' 1
+##
+## Residual standard error: 22.32 on 3034 degrees of freedom
+## Multiple R-squared:  0.3558, Adjusted R-squared:  0.3533
+## F-statistic: 139.7 on 12 and 3034 DF,  p-value: < 2.2e-16
+```
+```r
+mod46<- glm(TARGET_deathRate ~.- PercentMarried + PctAsian
++ PctPublicCoverageAlone + PctWhite + PctMarriedHouseholds,
+data = cancer_reg , family = gaussian)
+##summary(mod46)
+mod4BB<- glm(TARGET_deathRate ~.- Percent Married + PctAsian
++PctUnemployed16_Over+ PctEmployed16_Over + incidenceRate
+, data = cancer_reg , family = gaussian)
+```
+#### **doing Lambda**
+```r
+library( "glmnet" )
+```
+```
+## Loading required package: Matrix
+## Loaded glmnet 4.1-6
+```
+```r
+cancer_reg <- cancer_reg[complete.cases(cancer_reg), ]
+x <- model.matrix(PercentMarried ~ ., data = cancer_reg)[, -1]
+y <- cancer_reg$PctAsian
+grid <- 10^seq(from = -4, to = -1, length.out = 100)
+cancer_reg <- cancer_reg[complete.cases(cancer_reg), ]
+x <- model.matrix( PercentMarried ~ ., data = cancer_reg)[, -2]
+y <- cancer_reg$PctWhite
+grid <- 10^seq(from = -4, to = -1, length.out = 100)
+plot(AB)
+```
+[Image: A grid of scatter plots showing relationships between various variables. The x-axis and y-axis labels are not clearly legible but seem to represent different variables from the dataset.]
+
+```r
+lambda <- cancer_reg$lambda.min
+lambda
+```
+```
+## NULL
+```
+```r
+mod_ridge1 <- glmnet(x, y, alpha = 0.1, lambda = grid)
+plot(mod_ridge1)
+```
+```
+## Warning in regularize.values(x, y, ties, missing(ties), na.rm = na.rm):
+## collapsing to unique 'x' values
+```
+```r
+lambda1 <- cancer_reg$lambda.min
+lambda1
+```
+```
+## NULL
+```
+```r
+mod_ridge <- glmnet(x, y, alpha = 0.1, lambda = grid)
+plot(mod_ridge)
+```
+```
+## Warning in regularize.values(x, y, ties, missing(ties), na.rm = na.rm):
+## collapsing to unique 'x' values
+```
+[Image: A plot showing the coefficients of a regularized model against the L1 norm. Different colored lines represent different coefficients. The x-axis is labeled "L1 Norm" and ranges from 0 to 300. The y-axis is labeled "Coefficients" and ranges from -25 to 0.]
+```r
+lambda <- cancer_reg$lambda.min
+lambda
+```
+```
+## NULL
+```
+```r
+library(splines)
+mod <-smooth.spline(cancer_reg$PercentMarried, cancer_reg$incidenceRate)
+pred <- predict(mod)
+plot(cancer_reg$PercentMarried, cancer_reg$incidenceRate)
+lines(pred$x, pred$y, col = "blue", lty = 2, lwd = 2)
+```
+[Image: Scatter plot showing incidenceRate vs PercentMarried. A blue dashed line represents a smoothed spline fit. The x-axis is labeled "cancer_reg$PercentMarried" and ranges from 30 to 60. The y-axis is labeled "cancer_reg$incidenceRate" and ranges from 400 to 1000.]
+```r
+modA <-smooth.spline(cancer_reg$TARGET_deathRate,cancer_reg$PctUnemployed16_Over)
+pred <- predict(modA)
+plot(cancer_reg$TARGET_deathRate,cancer_reg$PctUnemployed16_Over)
+lines(pred$x, pred$y, col = "blue", lty = 2, lwd = 2)
+```
+[Image: Scatter plot showing PctUnemployed16_Over vs TARGET_deathRate. A blue dashed line represents a smoothed spline fit. The x-axis is labeled "cancer_reg$TARGET_deathRate" and ranges from 100 to 300. The y-axis is labeled "cancer_reg$PctUnemployed16_Over" and ranges from 0 to 25.]
+
+#### **the first smooth spline show that data starts upper curve on plot at 600 than around 30 amount it starts to straight out than little in to flat line for the rest of the plot data. The data overlap between little around 40-48, than the overlap has big correlation with the Percent Married and incidenceRate this start between 50-60, smooth spline line it's also flat line goes straight though that overlap. Than smooth spline line start to curve back little bit again after 60.**
+
+The major overlap of the correlation of the data from target_deathrate and Pctunemployment happens between 150 to 225 because there's a lot of the data clump together tightly between 150 and 200 that's why the smooth splines cuvrel starts to change but still keep it straight linear line.the smooth spline lines start little curve up ward then start having linear distribution cuvrel that's head up higher in plot. Smooth splines starts its distribution between 150 straight linear line of distribution and the spline cuvrel change it's pathway when it between 225 -260 than the spline cuvrel than starts to decrease the line of cuvrel. That data it self has lots of correlation between Target_deathrate and Pctunemplyment.
+
+So conclusion of this data is : The second plot from the data it show that target_death rate happens more to people who are Pctunemplyment and who don't have health care.

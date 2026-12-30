@@ -1,0 +1,412 @@
+# Outline
+
+**Week 10: Eigenvalues and eigenvectors**
+
+Course Notes: 6.1
+
+Goals: Understand how to find eigenvector/eigenvalue pairs, and use them to simplify calculations involving matrix powers.
+
+---
+
+## When Matrix Multiplication looks like Scalar Multiplication
+
+$$
+\begin{bmatrix} 2 & 0 \\ 0 & 2 \end{bmatrix} \begin{bmatrix} x \\ y \end{bmatrix} = 2 \begin{bmatrix} x \\ y \end{bmatrix}
+$$
+
+Recall: two vectors that are scalar multiples of one another are parallel.
+
+---
+
+## Reflections, Revisited
+
+[Graph showing the line y = x in a 2D Cartesian coordinate system.]
+
+$y = x$
+
+[Graph with the line y = x and an angle arc labeled pi/4 indicating an angle of 45 degrees.]
+
+$Ref_{\frac{\pi}{4}} = \begin{bmatrix} \cos(\frac{2\pi}{4}) & \sin(\frac{2\pi}{4}) \\ \sin(\frac{2\pi}{4}) & -\cos(\frac{2\pi}{4}) \end{bmatrix} = \begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix}$
+
+[Graph with the line y = x, an angle arc labeled pi/4, and a vector pointing into the second quadrant.]
+
+$Ref_{\frac{\pi}{4}} = \begin{bmatrix} \cos(\frac{2\pi}{4}) & \sin(\frac{2\pi}{4}) \\ \sin(\frac{2\pi}{4}) & -\cos(\frac{2\pi}{4}) \end{bmatrix} = \begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix}$
+
+[Graph with the line y = x, an angle arc labeled pi/4, and two vectors, one pointing into the second quadrant and one pointing into the fourth quadrant.]
+
+$Ref_{\frac{\pi}{4}} = \begin{bmatrix} \cos(\frac{2\pi}{4}) & \sin(\frac{2\pi}{4}) \\ \sin(\frac{2\pi}{4}) & -\cos(\frac{2\pi}{4}) \end{bmatrix} = \begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix}$
+
+[Graph with the line y = x, an angle arc labeled pi/4, and a vector pointing into the second quadrant, extending leftward.]
+
+$Ref_{\frac{\pi}{4}} = \begin{bmatrix} \cos(\frac{2\pi}{4}) & \sin(\frac{2\pi}{4}) \\ \sin(\frac{2\pi}{4}) & -\cos(\frac{2\pi}{4}) \end{bmatrix} = \begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix}$
+
+[Graph with the line y = x, an angle arc labeled pi/4, and two vectors pointing leftward and downward.]
+
+$Ref_{\frac{\pi}{4}} = \begin{bmatrix} \cos(\frac{2\pi}{4}) & \sin(\frac{2\pi}{4}) \\ \sin(\frac{2\pi}{4}) & -\cos(\frac{2\pi}{4}) \end{bmatrix} = \begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix}$
+
+[Graph with the line y = x, an angle arc labeled pi/4, and two vectors pointing leftward and downward, with a third vector pointing into the first quadrant.]
+
+$Ref_{\frac{\pi}{4}} = \begin{bmatrix} \cos(\frac{2\pi}{4}) & \sin(\frac{2\pi}{4}) \\ \sin(\frac{2\pi}{4}) & -\cos(\frac{2\pi}{4}) \end{bmatrix} = \begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix}$
+
+[Graph with the line y = x, an angle arc labeled pi/4, and two vectors pointing leftward and downward, with a third vector pointing into the first quadrant, and a fourth vector pointing into the fourth quadrant.]
+
+$Ref_{\frac{\pi}{4}} = \begin{bmatrix} \cos(\frac{2\pi}{4}) & \sin(\frac{2\pi}{4}) \\ \sin(\frac{2\pi}{4}) & -\cos(\frac{2\pi}{4}) \end{bmatrix} = \begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix}$
+
+$$
+\begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix} \begin{bmatrix} x \\ x \end{bmatrix} = 1 \cdot \begin{bmatrix} x \\ x \end{bmatrix}
+$$
+
+[Graph with the line y = x, an angle arc labeled pi/4, and two vectors pointing leftward and downward, with a third vector pointing into the first quadrant, and a fourth vector pointing into the fourth quadrant.]
+
+$Ref_{\frac{\pi}{4}} = \begin{bmatrix} \cos(\frac{2\pi}{4}) & \sin(\frac{2\pi}{4}) \\ \sin(\frac{2\pi}{4}) & -\cos(\frac{2\pi}{4}) \end{bmatrix} = \begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix}$
+
+$$
+\begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix} \begin{bmatrix} x \\ x \end{bmatrix} = 1 \cdot \begin{bmatrix} x \\ x \end{bmatrix}
+$$
+
+[Graph with the line y = x, an angle arc labeled pi/4, and two vectors pointing leftward and downward, with a third vector pointing into the first quadrant, and a fourth vector pointing into the fourth quadrant.]
+
+$Ref_{\frac{\pi}{4}} = \begin{bmatrix} \cos(\frac{2\pi}{4}) & \sin(\frac{2\pi}{4}) \\ \sin(\frac{2\pi}{4}) & -\cos(\frac{2\pi}{4}) \end{bmatrix} = \begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix}$
+
+$$
+\begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix} \begin{bmatrix} x \\ x \end{bmatrix} = 1 \cdot \begin{bmatrix} x \\ x \end{bmatrix}
+$$
+
+$$
+\begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix} \begin{bmatrix} x \\ x \end{bmatrix} = -1 \cdot \begin{bmatrix} x \\ x \end{bmatrix}
+$$
+
+---
+
+## Eigenvectors and Eigenvalues
+
+$$
+\begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix} \begin{bmatrix} x \\ x \end{bmatrix} = 1 \cdot \begin{bmatrix} x \\ x \end{bmatrix}
+$$
+
+The matrix $\begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix}$ has eigenvector $\begin{bmatrix} 1 \\ 1 \end{bmatrix}$ with eigenvalue 1.
+
+$$
+\begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix} \begin{bmatrix} x \\ -x \end{bmatrix} = -1 \cdot \begin{bmatrix} x \\ -x \end{bmatrix}
+$$
+
+The matrix $\begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix}$ has eigenvector $\begin{bmatrix} 1 \\ -1 \end{bmatrix}$ with eigenvalue -1.
+
+Given a matrix A, a scalar $\lambda$, and a NONZERO vector x with
+$$
+Ax = \lambda x
+$$
+we say x is an eigenvector of A with eigenvalue $\lambda$.
+
+---
+
+## Rotation Matrix Eigenvalues
+
+$Rot_{\theta} = \begin{bmatrix} \cos \theta & -\sin \theta \\ \sin \theta & \cos \theta \end{bmatrix}$
+
+Search for eigenvectors:
+
+$$
+\begin{bmatrix} \cos \theta & -\sin \theta \\ \sin \theta & \cos \theta \end{bmatrix} \begin{bmatrix} x \\ y \end{bmatrix} = \lambda \begin{bmatrix} x \\ y \end{bmatrix}
+$$
+
+[Graph showing a 2D Cartesian coordinate system with a vector rotated by an angle $\theta$. Two other vectors are shown: one along the positive x-axis and one along the positive y-axis.]
+
+$$
+\begin{bmatrix} \cos \theta & -\sin \theta \\ \sin \theta & \cos \theta \end{bmatrix} \begin{bmatrix} x \\ y \end{bmatrix} = \lambda \begin{bmatrix} x \\ y \end{bmatrix}
+$$
+
+[Graph showing a 2D Cartesian coordinate system with a vector rotated by an angle $\theta$. Two other vectors are shown: one along the positive x-axis and one along the positive y-axis. The angle $\theta$ is indicated.]
+
+$$
+\begin{bmatrix} \cos \theta & -\sin \theta \\ \sin \theta & \cos \theta \end{bmatrix} \begin{bmatrix} x \\ y \end{bmatrix} = \lambda \begin{bmatrix} x \\ y \end{bmatrix}
+$$
+
+[Graph showing a 2D Cartesian coordinate system with a vector rotated by an angle $\theta$. The vector is shown originating from the origin and pointing into the first quadrant.]
+
+$$
+\begin{bmatrix} \cos \theta & -\sin \theta \\ \sin \theta & \cos \theta \end{bmatrix} \begin{bmatrix} x \\ y \end{bmatrix} = \lambda \begin{bmatrix} x \\ y \end{bmatrix}
+$$
+
+[Graph showing a 2D Cartesian coordinate system with a vector rotated by an angle $\theta$. Two vectors are shown: one along the negative x-axis and one along the positive y-axis.]
+
+$$
+\begin{bmatrix} \cos \theta & -\sin \theta \\ \sin \theta & \cos \theta \end{bmatrix} \begin{bmatrix} x \\ y \end{bmatrix} = \lambda \begin{bmatrix} x \\ y \end{bmatrix}
+$$
+
+[Graph showing a 2D Cartesian coordinate system with a vector rotated by an angle $\theta$. Two vectors are shown: one along the negative x-axis and one along the positive y-axis. The angle $\theta$ is indicated.]
+
+$$
+\begin{bmatrix} \cos \theta & -\sin \theta \\ \sin \theta & \cos \theta \end{bmatrix} \begin{bmatrix} x \\ y \end{bmatrix} = \lambda \begin{bmatrix} x \\ y \end{bmatrix}
+$$
+
+[Graph showing a 2D Cartesian coordinate system with a vector rotated by an angle $\theta$. Two vectors are shown: one along the negative x-axis and one along the positive y-axis. The vector along the positive y-axis is highlighted.]
+
+$$
+\begin{bmatrix} \cos \theta & -\sin \theta \\ \sin \theta & \cos \theta \end{bmatrix} \begin{bmatrix} x \\ y \end{bmatrix} = \lambda \begin{bmatrix} x \\ y \end{bmatrix}
+$$
+
+[Graph showing a 2D Cartesian coordinate system with a vector rotated by an angle $\theta$. Two vectors are shown: one along the negative x-axis and one along the positive y-axis. The vector along the positive y-axis is highlighted.]
+
+$$
+\begin{bmatrix} \cos \theta & -\sin \theta \\ \sin \theta & \cos \theta \end{bmatrix} \begin{bmatrix} x \\ y \end{bmatrix} = \lambda \begin{bmatrix} x \\ y \end{bmatrix}
+$$
+
+In general, no (real) eigenvalues of $Rot_{\theta}$.
+
+---
+
+## Finding Eigenvectors, Given Eigenvalues
+
+Given: 7 is an eigenvalue of the matrix
+$$
+\begin{bmatrix} 1 & 2 & 4 \\ 2 & 4 & 1 \\ 4 & 1 & 2 \end{bmatrix}
+$$
+What is an eigenvector associated to that eigenvalue?
+
+An eigenvector $\begin{bmatrix} x \\ y \\ z \end{bmatrix}$ with eigenvalue 7 would satisfy this equation:
+
+$$
+\begin{bmatrix} 1 & 2 & 4 \\ 2 & 4 & 1 \\ 4 & 1 & 2 \end{bmatrix} \begin{bmatrix} x \\ y \\ z \end{bmatrix} = 7 \begin{bmatrix} x \\ y \\ z \end{bmatrix}
+$$
+
+In equation form:
+$x + 2y + 4z = 7x$
+$2x + 4y + z = 7y$
+$4x + y + 2z = 7z$
+
+In better equation form:
+$-6x + 2y + 4z = 0$
+$2x - 3y + z = 0$
+$4x + y - 5z = 0$
+
+Gaussian elimination on augmented matrix:
+$$
+\begin{bmatrix} -6 & 2 & 4 & | & 0 \\ 2 & -3 & 1 & | & 0 \\ 4 & 1 & -5 & | & 0 \end{bmatrix} \rightarrow \rightarrow \rightarrow \begin{bmatrix} 1 & 0 & -1 & | & 0 \\ 0 & 1 & -1 & | & 0 \\ 0 & 0 & 0 & | & 0 \end{bmatrix}
+$$
+
+Solutions:
+$$
+\begin{bmatrix} x \\ y \\ z \end{bmatrix} = s \begin{bmatrix} 1 \\ 1 \\ 1 \end{bmatrix}
+$$
+
+So these are the solutions to:
+$$
+\begin{bmatrix} 1 & 2 & 4 \\ 2 & 4 & 1 \\ 4 & 1 & 2 \end{bmatrix} \begin{bmatrix} x \\ y \\ z \end{bmatrix} = 7 \begin{bmatrix} x \\ y \\ z \end{bmatrix}
+$$
+
+The solutions to:
+$$
+\begin{bmatrix} 1 & 2 & 4 \\ 2 & 4 & 1 \\ 4 & 1 & 2 \end{bmatrix} \begin{bmatrix} x \\ y \\ z \end{bmatrix} = 7 \begin{bmatrix} x \\ y \\ z \end{bmatrix}
+$$
+are precisely the vectors:
+$$
+\begin{bmatrix} x \\ y \\ z \end{bmatrix} = s \begin{bmatrix} 1 \\ 1 \\ 1 \end{bmatrix}
+$$
+
+So, we can choose $\begin{bmatrix} 1 \\ 1 \\ 1 \end{bmatrix}$ as an example of an eigenvector with eigenvalue 7.
+
+---
+
+## Generalized Eigenvector Finding
+
+Suppose a matrix A has eigenvalue $\lambda$. Find an associated eigenvector x.
+$$
+Ax = \lambda x
+$$
+$$
+Ax - \lambda x = 0
+$$
+$$
+(A - \lambda I)x = 0
+$$
+
+---
+
+## Finding Eigenvectors from Eigenvalues
+
+The matrix
+$$
+\begin{bmatrix} 3 & 6 \\ 6 & -2 \end{bmatrix}
+$$
+has eigenvalues - 6 and 7.
+Find an eigenvector associated to each eigenvalue.
+
+$\lambda = -6, x = \begin{bmatrix} 2 \\ -3 \end{bmatrix}$
+$\lambda = 7, x = \begin{bmatrix} 3 \\ 2 \end{bmatrix}$
+
+Basis of $\mathbb{R}^2$: $\begin{bmatrix} 2 \\ -3 \end{bmatrix}$, $\begin{bmatrix} 3 \\ 2 \end{bmatrix}$
+
+The matrix
+$$
+\begin{bmatrix} 2 & 3 \\ 4 & 1 \end{bmatrix}
+$$
+has eigenvalues - 2 and 5.
+Find an eigenvector associated to each eigenvalue.
+
+$\lambda = -2, x = \begin{bmatrix} 3 \\ -4 \end{bmatrix}$
+$\lambda = 5, x = \begin{bmatrix} 1 \\ 1 \end{bmatrix}$
+
+Basis of $\mathbb{R}^2$: $\begin{bmatrix} 3 \\ -4 \end{bmatrix}$, $\begin{bmatrix} 1 \\ 1 \end{bmatrix}$
+
+---
+
+## How do we Find Eigenvalues, Though?
+
+First, a reminder ....
+
+---
+
+## Solutions to Systems of Equations
+
+Let A be an n-by-n matrix. The following statements are equivalent:
+1) Ax = b has exactly one solution for any b.
+2) Ax = 0 has no nonzero solutions.
+3) The rank of A is n.
+4) The reduced form of A has no zeroes along the main diagonal.
+5) A is invertible
+6) det(A) $\neq 0$
+
+[Image: A circular diagram showing the relationship between "invertible", "nonzero determinant", and "statements 1-4".]
+
+---
+
+## How do we Find Eigenvalues, Though?
+
+A matrix; $\lambda$ eigenvalue, x eigenvector (so x $\neq$ 0)
+
+$$
+Ax = \lambda x
+$$
+$$
+Ax - \lambda x = 0
+$$
+$$
+(A - \lambda I)x = 0
+$$
+$$
+(A - \lambda I)x = 0 \text{ has a nonzero solution}
+$$
+$$
+\det(A - \lambda I) = 0
+$$
+
+---
+
+## Find Eigenvalues and Associated Eigenvectors
+
+$\lambda$ eigenvalue $\Leftrightarrow \det(A - \lambda I) = 0$
+
+$A = \begin{bmatrix} 1 & 0 \\ 3 & -1 \end{bmatrix}$
+
+$B = \begin{bmatrix} 1 & 2 \\ 0 & 1 \end{bmatrix}$
+
+$\lambda = 1, \begin{bmatrix} 2 \\ 3 \end{bmatrix}$
+$\lambda = -1, \begin{bmatrix} 0 \\ 1 \end{bmatrix}$
+$\begin{bmatrix} 2 \\ 3 \end{bmatrix}, \begin{bmatrix} 0 \\ 1 \end{bmatrix}$ is a basis of $\mathbb{R}^2$
+
+$B = \begin{bmatrix} 1 & 2 \\ 0 & 1 \end{bmatrix}$
+
+$\lambda = 1, \begin{bmatrix} 1 \\ 0 \end{bmatrix}$
+NOT a basis of $\mathbb{R}^2!$
+
+$A = \begin{bmatrix} 1 & 4 & 5 \\ 0 & 2 & 6 \\ 0 & 0 & 3 \end{bmatrix}$
+
+$\lambda = 1, \begin{bmatrix} 1 \\ 0 \\ 0 \end{bmatrix}$
+$\lambda = 2, \begin{bmatrix} 4 \\ 1 \\ 0 \end{bmatrix}$
+$\lambda = 3, \begin{bmatrix} 29 \\ 12 \\ 2 \end{bmatrix}$
+
+$\begin{bmatrix} 1 \\ 0 \\ 0 \end{bmatrix}, \begin{bmatrix} 4 \\ 1 \\ 0 \end{bmatrix}, \begin{bmatrix} 29 \\ 12 \\ 2 \end{bmatrix}$ Basis of $\mathbb{R}^3$
+
+---
+
+## Using Eigenvalues to Compute Matrix Powers
+
+$A = \begin{bmatrix} 1 & 4 & 5 \\ 0 & 2 & 6 \\ 0 & 0 & 3 \end{bmatrix}$
+
+$\lambda = 1, k_1 = \begin{bmatrix} 1 \\ 0 \\ 0 \end{bmatrix}$
+$\lambda = 2, k_2 = \begin{bmatrix} 4 \\ 1 \\ 0 \end{bmatrix}$
+$\lambda = 3, k_3 = \begin{bmatrix} 29 \\ 12 \\ 2 \end{bmatrix}$
+
+$x = \begin{bmatrix} 47 \\ 16 \\ 2 \end{bmatrix} = 2 \begin{bmatrix} 1 \\ 0 \\ 0 \end{bmatrix} + 4 \begin{bmatrix} 4 \\ 1 \\ 0 \end{bmatrix} + \begin{bmatrix} 29 \\ 12 \\ 2 \end{bmatrix} = 2 k_1 + 4 k_2 + k_3$
+
+$Ax =$
+
+$Ax = A(2k_1 + 4 k_2 + k_3) = 2 Ak_1 + 4 Ak_2 + Ak_3$
+
+$Ax = A(2k_1 + 4 k_2 + k_3) = 2 Ak_1 + 4 Ak_2 + Ak_3 = 2k_1 + 4(2) k_2 + 3 k_3$
+
+$A^{10}x =$
+
+$A^{10}x = A^{10}(2k_1 + 4 k_2 + k_3)$
+
+$A^{10}x = A^{10}(2k_1 + 4 k_2 + k_3) = 2 A^{10}k_1 + 4 A^{10}k_2 + A^{10}k_3$
+
+$A^{10}x = A^{10}(2k_1 + 4 k_2 + k_3) = 2 A^{10}k_1 + 4 A^{10}k_2 + A^{10}k_3 =$
+
+$2k_1+4(2^{10})k_2+3^{10}k_3 = \begin{bmatrix} 2 \\ 0 \\ 0 \end{bmatrix} + \begin{bmatrix} 4(2^{12}) \\ 2^{14} \\ 0 \end{bmatrix} + \begin{bmatrix} 29 \cdot 3^{10} \\ 12 \cdot 3^{10} \\ 2 \cdot 3^{10} \end{bmatrix}$
+
+$= \frac{\begin{bmatrix} 2+2^{14}+29 \cdot 3^{10} \\ 2^{12}+12 \cdot 3^{10} \\ 2 \cdot 3^{10} \end{bmatrix}}{2 \cdot 3^{10}}$
+
+---
+
+## Random Walks and Eigenvalues
+
+|       | from pass | from fail |
+| :---- | :-------- | :-------- |
+| to pass | $\frac{1}{2}$ | $\frac{2}{3}$ |
+| to fail | $\frac{1}{2}$ | $\frac{1}{3}$ |
+
+$\lambda_1 = \frac{1}{6}, k_1 = \begin{bmatrix} 1 \\ -1 \end{bmatrix}$;
+$\lambda_2 = 1, k_1 = \begin{bmatrix} 2 \\ 3 \end{bmatrix}$
+
+Suppose your initial state is $x_0 = \begin{bmatrix} 1 \\ 0 \end{bmatrix}$. What happens after n tests?
+
+$x_0 = \frac{3}{5}k_1 + \frac{1}{5}k_2$
+
+$P^n x_0 = \frac{3}{5}P^n k_1 + \frac{1}{5}P^n k_2 = \frac{3}{5} (\frac{1}{6})^n k_1 + \frac{1}{5} (1)^n k_2$
+
+$\lim_{n\to\infty} P^n x_0 = \frac{1}{5}k_2 = \begin{bmatrix} 2/5 \\ 3/5 \end{bmatrix}$
+
+---
+
+## Complex Eigenvalues
+
+$A = \begin{bmatrix} 0 & 1 \\ -1 & 0 \end{bmatrix}$, $x = \begin{bmatrix} 2 \\ 3 \end{bmatrix}$
+
+Calculate $A^{90}x$.
+
+$\lambda_1 = i, k_1 = \begin{bmatrix} -i \\ 1 \end{bmatrix}$
+$\lambda_2 = -i, k_2 = \begin{bmatrix} i \\ 1 \end{bmatrix}$
+
+$x = (1.5 + i)k_1 + (1.5 - i)k_2$
+
+$A^{90}x = (1.5 + i)A^{90}k_1 + (1.5 - i)A^{90}k_2$
+$= (1.5 + i)(i)^{90}k_1 + (1.5 - i)(-i)^{90}k_2$
+$= (1.5 + i)(-1)k_1 + (1.5 - i)(-1)k_2 = \begin{bmatrix} -2 \\ -3 \end{bmatrix}$
+
+---
+
+## Complex Eigenvalues: A Neat Trick
+
+$A = \begin{bmatrix} 0 & 1 \\ -1 & 0 \end{bmatrix}$, $x = \begin{bmatrix} 2 \\ 3 \end{bmatrix}$
+
+$\lambda_1 = i, k_1 = \begin{bmatrix} -i \\ 1 \end{bmatrix}$
+$\lambda_2 = -i, k_2 = \begin{bmatrix} i \\ 1 \end{bmatrix}$
+
+The eigenvalues and eigenvectors are complex conjugates of one another.
+
+$Ax = \lambda x \Leftrightarrow \overline{Ax} = \overline{\lambda x} \Leftrightarrow \overline{A} \overline{x} = \overline{\lambda} \overline{x} \Leftrightarrow Ax = \overline{\lambda} x$
+
+Find all eigenvalues and eigenvectors of :
+$A = \begin{bmatrix} -3 & 5 \\ -2 & -1 \end{bmatrix}$
+
+$\det \begin{bmatrix} -3 & 5 \\ -2 & -1 \end{bmatrix} - \lambda \begin{bmatrix} 1 & 0 \\ 0 & 1 \end{bmatrix} = \det \begin{bmatrix} -3-\lambda & 5 \\ -2 & -1-\lambda \end{bmatrix} = \lambda^2 + 4\lambda + 13$
+
+Roots: $\frac{-4 \pm \sqrt{16 - 4(13)}}{2} = -2 \pm 3i$
+
+$\lambda_1 = -2 - 3i,$
+$x_1 = \frac{1+3i}{2}$
+
+$\lambda_2 = -2 + 3i,$
+$x_2 = \frac{1-3i}{2}$

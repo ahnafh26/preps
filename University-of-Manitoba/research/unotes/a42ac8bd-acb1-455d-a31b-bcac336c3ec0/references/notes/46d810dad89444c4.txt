@@ -1,0 +1,214 @@
+# Analysis of variance (ANOVA)
+
+Aayushi
+
+## Introduction
+
+* An ANOVA test is a way to find out if survey or experiment results are significant.
+* In other words, they help you to figure out if you need to reject the null hypothesis or accept the alternate hypothesis.
+* Basically, you're testing groups to see if there's a difference between them.
+* Examples:
+    * A group of psychiatric patients are trying three different therapies: counseling, medication and biofeedback. You want to see if one therapy is better than the others.
+    * Students from different colleges take the same exam. You want to see if one college outperforms the other.
+
+## ANOVA
+
+* Analysis of variance (ANOVA) assesses the differences between group means.
+* It is a statistical hypothesis test that determines whether the means of at least two populations are different.
+* At a minimum, you need a continuous dependent variable and a categorical independent variable that divides your data into comparison groups to perform ANOVA.
+
+## Types
+
+### One-way ANOVA
+
+* One-way ANOVA tests one factor that divides the data into at least two independent groups.
+
+### Two-way ANOVA
+
+* Two-way ANOVA tests include two factors that divide the data into at least four factor level combinations.
+* In addition to identifying the factors' main effects, these models evaluate interaction effects between the factors.
+
+## F-statistics
+
+* An F-statistic is the ratio of two variances
+* Variances measure the dispersal of the data points around the mean.
+* Higher variances occur when the individual data points tend to fall farther from the mean.
+* In ANOVA,
+
+$F = \frac{\text{between-groups variance}}{\text{within-group variance}}$
+
+* Between-sample variability is mostly influenced by the experimental factors (i.e., treatments)
+    * e.g., Diets with different protein content can affect milk production and quality
+* Within-sample variability is assumed to be random
+    * e.g., cows from the same breed, age, and management conditions show differences in milk production and quality (e.g., fat content)
+
+[Figure: Two bell curves showing between-sample and within-sample variability]
+
+## Procedure
+
+* Estimate the total sum of squares in the experiment as a measure of the total variability in the data
+* Partition the total sum of squares
+    * Between-sample variability (i.e., due to treatment)
+    * Within-sample variability (i.e., due to random causes)
+* Divide the partitioned sum of squares by their respective degrees of freedom, which results in the mean squares
+* Calculate the ratio of between- and within mean squares (i.e., F value)
+* The greater the F statistic is above 1, the greater the probability of statistical significance
+* Compare the F statistic to $F_{\text{critical}}$
+    * $F_{\text{df-numerator, df-denominator}}$
+
+## ANOVA Table
+
+### ANOVA table template
+
+| Source    | df    | SS        | MS              | F                     |
+| :-------- | :---- | :-------- | :-------------- | :-------------------- |
+| Treatment | t-1   | $SS_{between}$ | $SS_{between}/df$ | $M_{treatment} / MS(e)$ |
+| Error     | N-t   | $SS_{within}$  | $SS_{within}/df$  |                       |
+| Total     | N-1   | $SS_{total}$   |                 |                       |
+
+## Calculations
+
+* Compute the sum of squares within-samples (i.e., due to random error) as the difference between the total corrected sum of squares and the between-sample sum of squares
+
+$SS_{within} = SS_{y} - SS_{between}$
+
+* Compute the degrees of freedom (df) for each SS
+    * Total df = N-1 (total number of observations less 1)
+    * Between-sample df = t-1 (number of treatments or factor levels less 1)
+    * Within-sample df = N-t (total number of observations less the number of treatments or factor levels)
+
+* Compute Mean Squares (MS) for each SS source
+    * Mean square of treatments (between samples)
+
+$MS_{treatment} = \frac{SS_{between}}{df_{between}}$
+
+    * Mean square of the residuals or error [MS(e)]
+
+$MS(e) = \frac{SS_{within}}{df_{within}}$
+
+* Compute the F statistic
+
+$F = \frac{MS_{treatment}}{MS(e)}$
+
+* Compare F statistic to $F_{\text{critical}}$
+
+## Hypotheses
+
+* The null hypothesis: there is no difference in the population means of the different levels of factor A.
+* The alternative hypothesis: the means are not the same.
+
+## Example
+
+* An experiment was performed to assess the impact of different levels of irrigation on the growth rate of new transplanted Prunus trees. Four irrigation levels (i.e., 25%, 50%, 75%, and 100% of field capacity) were used and girth increase (3 replicates) was used as a measure of growth rate. Using ANOVA, indicate if the irrigation treatment caused a statistically significance difference in the tree growth rate.
+
+| Irrigation level (% of FC) | Girth increase (cm) | Sample total | Sample mean |
+| :------------------------- | :---------- | :----------- | :---------- |
+|                            | Rep 1       | Rep 2        | Rep 3       |
+| 25                         | 4.98        | 5.76         | 4.41        | 15.15       | 5.05        |
+| 50                         | 6.06        | 5.76         | 6.09        | 17.91       | 5.97        |
+| 75                         | 7.59        | 6.12         | 7.02        | 20.73       | 6.91        |
+| 100                        | 4.08        | 3.45         | 3.48        | 11.01       | 3.67        |
+|                            |             |              |             | $\Sigma y = 64.8$ |             |
+|                            |             |              |             | $(\Sigma y)^2 = 4199.04$ |             |
+|                            |             |              |             | $\Sigma y^2 = 369.41$ |             |
+
+$N=12; t=4; n=3 \quad CF = \frac{(\Sigma y)^2}{N} = \frac{4199.04}{12} = 349.92$
+
+$SS_y = \Sigma y^2 - CF = 369.41 - 349.92 = 19.49$
+
+$SS_{between} = \left[\frac{(\Sigma y_A)^2}{n_A} + \frac{(\Sigma y_B)^2}{n_B} + \frac{(\Sigma y_C)^2}{n_C} + \frac{(\Sigma y_D)^2}{n_D}\right] - CF$
+$SS_{between} = \left[\frac{(15.12)^2}{3} + \frac{(17.91)^2}{3} + \frac{(20.73)^2}{3} + \frac{(11.01)^2}{3}\right] - 349.92 = 17.16$
+
+$SS_{within} = SS_y - SS_{between} = 19.49 - 17.16 = 2.33$
+
+$df_{total} = N-1 = 12-1 = 11$
+$df_{between} = t-1 = 4-1 = 3$
+$df_{within} = df_{total} - df_{between} = 11-3 = 8$
+
+$MS_{treatment} = SS_{between} / df_{between} = 17.16/3 = 5.72$
+
+$MS(e) = SS_{within} / df_{within} = 2.33/8 = 0.29$
+
+$F \text{ statistic} = 5.72/0.29 = 19.59$
+
+$F_{\text{critical}} = F_{3,8} = 4.06$
+
+## ANOVA table
+
+| Source    | df | SS     | MS   | F     |
+| :-------- | :- | :----- | :--- | :---- |
+| Treatment | 3  | 17.16  | 5.72 | 19.59 |
+| Error     | 8  | 2.33   | 0.29 |       |
+| Total     | 11 | 19.49  |      |       |
+
+* F-value from table ($\alpha=0.05$, $df_1=3$, $df_2=8$) = 4.06
+* $F > F_{\text{critical}} \implies$ reject $H_0$
+* Irrigation treatment has an statistically significant effect on the growth rate of Prunus trees
+
+## Two way ANOVA- Hypotheses
+
+### Null hypotheses
+
+* There is no difference in the means of factor A
+* There is no difference in means of factor B
+* There is no interaction between factors A and B
+
+## Two way ANOVA
+
+### Two-way ANOVA table template
+
+| Source          | df                  | SS         | MS                     | F                               |
+| :-------------- | :------------------ | :--------- | :--------------------- | :------------------------------ |
+| Treatment A     | $t_A-1$             | $SS_A$     | $SS_A/df_A$            | $MS_{treatment A} / MS(e)$      |
+| Treatment B     | $t_B-1$             | $SS_B$     | $SS_B/df_B$            | $MS_{treatment B} / MS(e)$      |
+| A X B Interaction | $(t_A-1) \times (t_B-1)$ | $SS_{AxB}$ | $SS_{AxB}/df_{AxB}$    | $MS_{AxB} / MS(e)$              |
+| Error           | $t_A*t_B*(n-1)$     | $SS(e)$    | $SS(e)/df_{error}$     |                                 |
+| Total           | N-1                 | $SS(y)$    |                        |                                 |
+
+* Step 1: $SS_y$
+
+$SS_y = \Sigma y^2 - \frac{(\Sigma y)^2}{n}$
+
+* Step 2: Treatment SS (Factors A and B)
+
+$SS_{factor A} = \sum (\bar{y}_{i..} - GM)^2 \times rep \times Levels_{factor B}$
+$\downarrow$
+# of observations in each level (replicates)
+Grand mean (overall mean of all observations)
+Mean of the $i^{th}$ level of factor A across all levels of factor B
+
+$SS_{factor B} = \sum (\bar{y}_{.j.} - GM)^2 \times rep \times Levels_{factor A}$
+Mean of the $j^{th}$ level of factor B across all levels of factor A
+
+* Step 3: $SS(e)$
+
+$SS(e) = \sum_i \sum_j \sum_k (y_{ijk} - \bar{y}_{ij.})^2$
+Mean of observations at the $i^{th}$ level of factor A and the $j^{th}$ level of factor B
+$k^{th}$ observation in $i^{th}$ level of factor A and $j^{th}$ level of factor B
+
+* Some authors propose calculating the interaction SS first and then SS(e) by difference. The approach described here calculates SS(e) first and then the interaction SS by difference.
+
+* Step 4: SS interaction (AxB)
+
+$SS (AB) = SS_y - SS(e) - SS_{(A)} - SS_{(B)}$
+
+## Two way ANOVA
+
+* An experiment was performed to assess the impact of different levels of irrigation in conjunction with plant density on the growth rate of birch trees. Four irrigation levels (i.e., 0%, 33%, 66%, and 100% of field capacity) and three plant densities (i.e., 1, 2, and 5 plants/m2) were used as the levels of the experimental factors. Girth increase (cm; 5 replicates) was used as a measure of growth rate. Using a two-way ANOVA, indicate if the irrigation and plant density had a statistically significance effect on the tree growth rate.
+
+* Long format
+    * Factor A (Density), Factor B (Irrigation), Girth (Dependent variable)
+    * 5 replicates for each level of the factor
+    * Dataset continues up to 60 observations in total to include all levels of the two factors
+
+[Figure: A table showing long format data with columns for Density, Irrigation, and Girth, with annotations for dependent variable and replicates]
+
+## ANOVA
+
+| Source of Variation | SS        | df | MS        | F           | P-value   | F crit    |
+| :------------------ | :-------- | :- | :-------- | :---------- | :-------- | :-------- |
+| Sample              | 223.9     | 2  | 111.95    | 17.31186    | 2.18E-06  | 3.190727  |
+| Columns             | 479.3333  | 3  | 159.7778  | 24.7079     | 8.18E-10  | 2.798061  |
+| Interaction         | 49.96667  | 6  | 8.327778  | 1.287801    | 0.280782  | 2.294601  |
+| Within              | 310.4     | 48 | 6.466667  |             |           |           |
+| Total               | 1063.6    | 59 |           |             |           |           |

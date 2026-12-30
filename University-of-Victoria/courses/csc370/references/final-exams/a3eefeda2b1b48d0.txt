@@ -1,0 +1,220 @@
+# **Relational Algebra and SQL List Instructors Not Teaching Any.pdf**
+
+## **Page 1**
+
+NEVER ASK THIS MANY QUESTIONS AGAIN. Ask 1/2 at most
+
+**UNIVERSITY OF VICTORIA**
+Faculty of Engineering
+Department of Computer Science
+
+CSC 370 (Database Systems)
+Instructor: Daniel M. German
+
+Final Exam
+Aug 15, 2012
+
+Duration: 2 hrs
+This is a closed-book exam.
+
+This examination paper consists of 9 pages and 5 sections. Please bring any discrepancy to the attention of
+an invigilator. The number in parenthesis at the start of each question is the number of points the question
+is worth.
+
+Answer all questions.
+Please write your answers clearly.
+
+For instructor's use:
+
+|          | Score |
+|----------|-------|
+| 1 (27)   |       |
+| 2 (10)   |       |
+| 3 (10)   |       |
+| 4 (9)    |       |
+| 5 (14)   |       |
+| Total (70) |       |
+
+Page 1 of 9
+
+## **Page 2**
+
+For this exam, consider the following schema of a simple university database. It includes information
+about instructors, students, and the courses offered. Feel free to remove this page from the exam.
+
+*   The **Students** table contains the id of the student, his/her name, age, and gpa.
+    Students(sid: integer, sname: string,
+    age: integer, gpa: real)
+    *   Primary Key: sid
+*   The **Instructors** table contains information about instructors of the courses: their id, name and de-
+    partment they belong to.
+    Instructors(iid: string, iname: string, dept: string)
+    *   Primary Key: sid
+*   The **Courses** table contains information about courses: their id, their name, the department that offers
+    it, the id of its instructor, and the maximum number of students who can take it (maxenrol).
+    Courses(cid: string, cname: string,
+    dept: string, iid: string,
+    maxenrol:integer
+    )
+    *   Primary Key: cid
+    *   Foreign Key: iid references Instructors
+*   The table **Enrolled** contains what students are registered to which courses, and the grade they receive
+    (NULL if they have not received one yet).
+    Enrolled(sid: integer, cid: string,
+    grade: integer)
+    *   Primary Key: (sid,cid)
+    *   Foreign Key: sid references Students
+    *   Foreign Key: cid references Courses
+
+CSC 370
+PAGE 2
+
+## **Page 3**
+
+### 1. Relational Algebra and SQL
+
+For each of the following questions, provide a relational algebra expression to answer them, and its
+equivalent SQL query:
+
+(a) [3] List the iid of instructors that are not teaching any course.
+
+(b) [3] List the sId of those students who are older than student with sId = 12345;
+
+CSC 370
+PAGE 3
+
+## **Page 4**
+
+(c) [3] List the cId of all courses that have at least one student without a grade (its grade is NULL).
+Make sure you list each course only once (you cannot use DISTINCT).
+
+(d) [3] List the sId of students who are taking exactly 3 courses.
+
+(e) [3] For every student sId in the database, list the number of courses they are enrolled in (make
+sure you include students who are not taking any courses, i.e. the number of courses they are
+enrolled in is zero).
+
+(f) [3] List the sIds of the students who are enrolled in the most number of courses (there might be
+one or more student).
+
+CSC 370
+PAGE 4
+
+## **Page 5**
+
+(g) [3] What is the average age of the students who are taking at least one course? Make sure you
+average each student only once.
+
+(h) [3] List the sid of students that are taking cid csc370 and seng401?
+
+(i) [3] Assume a relation R(a, b). Write a query that projects the values of a, but each value of a is
+output only once (duplicates are removed). You can not use DISTINCT.
+
+CSC 370
+PAGE 5
+
+## **Page 6**
+
+### 2. Relational Model
+
+(a) [6] Convert the following ER-diagram to CREATE TABLE statements. Make sure you include all
+the necessary constraints. For the sake of simplicity, you can assume all the attributes are type
+CHAR(100).
+
+[Diagram showing entities Employees, Course, classroom, and relationships teaches, term. Employees has attributes ssn and name. Course has attributes courseId and term. The relationship 'teaches' connects Employees and Course. The entity 'classroom' is related to 'Course'. The entity 'term' is related to 'Course'. The 'teaches' relationship has an attribute 'year'.]
+
+(b) [4] We are currently designing a database. We have one entity: a movie, with three attributes: id,
+and name, and year. There is also a relationship between two movies, called Sequel. A movie
+can be a sequel of at most one movie. A movie can have any number of sequels. Draw the
+corresponding ER diagram.
+
+CSC 370
+PAGE 6
+
+## **Page 7**
+
+### 3. Security
+
+Our university database has the following users: Alice (who is the owner of the table Students), Peter,
+John, and Ben.
+
+(a) [3] Ben will be the owner of the table Enrolled. List the minimum privileges that he will need to
+obtain in order to be able to create such table. Explain your answer.
+
+(b) [2] Peter is expected to execute the query SELECT * from Enrolled, what are the minimal
+set of privileges he needs?
+
+(c) [3] Alice runs the following commands:
+
+GRANT SELECT ON Students TO John with GRANT Option;
+GRANT SELECT ON Students TO Peter;
+
+John then runs the following commands:
+
+GRANT SELECT ON Students TO Peter;
+GRANT SELECT ON Students TO Ben;
+
+Finally Alice decides to run:
+
+REVOKE SELECT on Students FROM John CASCADE;
+
+Draw the resulting grant diagram.
+
+(d) [2] After all these commands are executed, which users have the SELECT privilege on Students?
+
+CSC 370
+PAGE 7
+
+## **Page 8**
+
+### 4. Transactions
+
+Assume that the Courses database is currently in use at our university and that transactions exist to
+modify the database (add, remove, edit remove students, courses and instructors). These transactions
+always run as serializable. Many instances of the same transaction can happen at the same time. For
+each of the following transactions and isolation level, explain your answers.
+
+*   The impact of the specified isolation level will have on the query.
+*   Under the indicated isolation level, is the query always serializable? Why? (In other words, will
+    the effect of this transaction be the same as if no other transactions run at the same time?)
+
+(a) [4] Return the number of available spaces in a course (maxEnrol minus the number of students
+enrolled in that course). Run as READ UNCOMMITTED.
+
+(b) [5] Change the name of an existing course (updates cname). The transaction does not need to
+read the current name (i.e. the new name does not depend upon the previous name). Assume
+only this type of transaction can change the name of a course, and multiple instances of this
+transaction can exist. Run as READ COMMITTED.
+
+CSC 370
+PAGE 8
+
+## **Page 9**
+
+### 5. Indexes
+
+The Students table contains one million records. It is stored as an unsorted data file. Student's sids
+range from 1 to 1,000,000. The table is stored in a dense B+tree index on sid with a height of 3. Each
+data block can hold at most 100 records. There is no waste in the data file.
+
+The table has a secondary index on age (unclustered B+tree). 4% of the records of Students have age
+equal NULL. The remaining 96% contain values within the range 16-39 (it includes both 16 and 39).
+Assume age is uniformly distributed within this range. The index data blocks can hold at most 500
+records. On average, only 2/3 of the space in the index blocks is used.
+
+For each of the following queries.
+
+(a) [2] What is the number of blocks read in a sequential scan? Show all your work.
+
+(b) For each of the following queries, give two potential access paths. Calculate the cost (in number
+of block reads) of each path. Show all your work.
+i. [6] select * from Students where sid = 12345;
+
+CSC 370
+ii. [6] select * from Students where age = 20;
+
+End of examination
+Total pages: 9
+Total marks: 70
+
+PAGE 9

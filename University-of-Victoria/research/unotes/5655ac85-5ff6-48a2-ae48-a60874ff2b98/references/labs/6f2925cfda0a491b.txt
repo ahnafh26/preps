@@ -1,0 +1,252 @@
+# ELEC 567 Project -VLAN Setup Guidelines
+
+## Contents
+
+* **Project Part I** ............................................................................................................................... 2
+    * Installation and Configuration ..................................................................................................... 2
+    * Target Network ...................................................................................................................... 2
+    * Attack Machine ....................................................................................................................... 7
+    * Starting Up ............................................................................................................................ 8
+* **Project Part II** ............................................................................................................................... 9
+* **Appendix: Internet Connectivity Troubleshooting** .................................................................................. 10
+
+This document includes Project Part I setup guidelines and Part 2 guidelines.
+
+---
+
+## Project Part I
+
+A virtual image has been created that mirrors as much as possible the target network. The image
+can be downloaded at the link given in the project description. This document provides the
+instructions to install the virtual image.
+
+### Installation and Configuration
+
+#### Target Network
+
+The first step is to start up the virtual network and locate the LAN segment upon which it
+resides.
+
+Download and uncompress the NeptuneLAN.7z file, which contains the virtual network.
+After uncompressing, you'll see 1 file named Appliance, which represents a virtual LAN
+(VLAN) containing 3 machines on the target network.
+
+To install the image, start Virtualbox and select **File > Import Appliance**
+
+[Screenshot of Oracle VM VirtualBox Manager with "Import Appliance" highlighted]
+
+Browse to the uncompressed directory, and select the file:
+
+[Screenshot of file explorer window showing "NeptuneLAN" file selected]
+
+Select NeptuneLAN and Click **Open**. Click **Next**:
+
+Review and Keep the default. Click **Import** to finalize the importation.
+
+[Screenshot of "Appliance to import" window with defaults selected]
+
+[Screenshot of "Appliance settings" window]
+
+After completing the importation, you'll see the appliance iconized as follows:
+
+[Screenshot of VirtualBox Manager showing NeptuneLAN imported and listed]
+
+You can click on it to list the full network:
+
+[Screenshot of VirtualBox Manager showing NeptuneLAN expanded to list its components]
+
+The next step is the network setup. Each of the machines are pre-configured to be attached on 2
+network adapters: adapter 1 attached to NAT and adapter 4 attached to Host-Only. Host-only
+networking in VirtualBox allows the virtual machine to communicate with your hardware host,
+as well as any other virtual machines attached to the Host-only Adapter.
+
+You can reuse an existing host adapter (if it is unused) or create a new one. To create a new host
+adapter, from the VirtualBox main screen, on Global Tools:
+
+[Screenshot of VirtualBox Manager showing "Global Tools" dropdown with "Network" selected]
+
+Select **Network** from the drop down menu:
+
+[Screenshot of VirtualBox Manager showing the network settings panel]
+
+The following panel will be displayed:
+
+[Screenshot of VirtualBox Manager network settings showing an existing Host-Only Adapter]
+
+In the above screenshot, there is an existing Host-only that can be used. To create a new one,
+click on the **Create** button:
+
+[Screenshot of VirtualBox Manager network settings showing the "Create" button highlighted]
+
+A new adapter is created as shown above. Enable DHCP (by checking the box under DHCP
+Server):
+
+[Screenshot of VirtualBox Manager network settings showing a newly created Host-Only Adapter with DHCP enabled]
+
+Right click on the adapter and select **Properties**
+
+[Screenshot of VirtualBox Manager network settings showing a right-click menu on an adapter with "Properties" highlighted]
+
+This will display the adapter configuration as shown below:
+
+[Screenshot of VirtualBox adapter properties window]
+
+As we can see from the above figure the IP address for this adapter is 192.168.202.2 This tells us
+the address space that we need to scan later to find our target network (i.e. 192.168.202.2-254 in
+the above configuration).
+
+If we use the default adapter, the configuration will be as follows:
+
+[Screenshot of VirtualBox Manager showing the default Host-Only Adapter configuration]
+
+Now, you must check that the network configuration of each of the target machines are as
+expected. Select each of the machines (one at a time), and check that adapter 1 is attached to
+NAT and adapter 4 to the host-only adapter created earlier, as shown below.
+
+[Screenshot of NeptuneLAN machine settings, focusing on the Network tab, showing Adapter 1 attached to NAT and Adapter 4 to a Host-Only Adapter]
+
+Make sure, by clicking on **Advanced**, that **Cable Connected** is selected. This must be done for
+both adapters. Make sure also that for all machines **Allow VMs** is selected under **Promiscuous**
+**mode** (at least for Adapter 4).
+
+Make sure that you click on the **Ok** button to validate the settings. This must be done twice for
+each machine: once for adapter 1 (NAT) and another time for adapter 4 (Host-Only).
+
+#### Attack Machine
+
+The attack machine (i.e. your Kali VM) must be configured by assigning the same virtual
+networking settings as the target. This allows them to run on the same virtual LAN segment.
+
+To do that, right click on the Kali VM machine from the VBOX manager and select settings. Go
+to the Network section and configure your network by attaching the machine to NAT (if it is not
+yet) and the same "Host-only Adapter" you created in the previous steps. Press the OK button.
+See the following figure:
+
+[Screenshot of Kali VM machine settings, Network tab, showing similar network configuration to target machines]
+
+Like above, make sure that the **Cable Connected** option is selected for both adapters.
+
+#### Starting Up
+
+To perform the project, start the target machines and the attack machine in Kali. All machines
+should be up and running. You can start each machine individually, or as a group, by right-
+clicking on NeptuneLAN and **Start > Normal Start**.
+
+[Screenshot of VirtualBox Manager showing the option to start NeptuneLAN]
+
+Note that some of the machines may take some time to start (a few minutes).
+
+[Screenshots of the terminal windows of the running VMs, showing login prompts]
+
+---
+
+## Project Part II
+
+**Important note/warning:** it is assumed that the attacker does not have physical access to the
+target network. So all access should be performed (remotely) through the attack machine. Results
+obtained by analyzing directly the target machine are invalid, and will be assigned zero.
+
+Snort is installed and configured on Machine NeptuneR. The credentials to access this machine
+will be provided after the deadline for Part 1. In Part II (only) you can logon directly in
+NeptuneR as shown below:
+
+To store the alerts, you can create and specify any directory. Below I'm creating a directory
+called snort_log:
+
+```bash
+phoneta@neptunek:~$ sudo mkdir snort_log
+sudo: unable to resolve host neptuner
+[sudo] password for phoneta:
+pboneta@neptuneR:"$ Is
+pboneta@neptuneR:"$
+```
+
+Ignore the warning "sudo: unable to resolve host neptuneR".
+
+Start snort as follows:
+
+```bash
+pboneta@neptuneR:"/snort_log$ sudo snort -c /etc/snort/snort.conf -1/home/pbone
+ta/snort_log/-i enp0s10
+Preprocessor Object: SF_REPUTATION Version 1.1 <Build 1>
+Preprocessor Object: SF_SMTP Version 1.1 <Build 9>
+Preprocessor Object: SF_MODBUS Version 1.1 <Build 1>
+Preprocessor Object: SF_SSLPP Version 1.1 <Build 4>
+Preprocessor Object: SF_DMP3 Version 1.1 <Build 1>
+Preprocessor Object: SF_SIP Version 1.1 <Build 1>
+Preprocessor Object: SF_DCERPC2 Version 1.0 <Build 3>
+Preprocessor Object: SF_POP Version 1.0 <Build 1>
+Preprocessor Object: SF_FTPTELNET Version 1.2 <Build 13>
+Commencing packet processing (pid=1612)
+```
+
+To get the alerts, go to the specified directory. You can transfer the log file to Kali, and read it
+with a CSV reader such as libreoffice. To do that change the permissions for the log file as
+shown below:
+
+[Screenshot of terminal showing commands to change file permissions]
+
+On Kali log in NeptuneR using SFTP, as follows (make sure you remember the directory from
+where you are logging in, as the file will be transferred to it; below, I'm doing it from the
+Desktop):
+
+[Screenshots of Kali terminal showing SFTP connection and file transfer]
+
+As you can see, the file is on the Desktop; you can open it now.
+
+---
+
+## Appendix: Internet Connectivity Troubleshooting
+
+Sometimes, after configuring the VMs with the 2 different adapters (NAT and host-only),
+Internet access may not work. This is not an issue or even required for the machines in the
+VLAN, but it can be cumbersome for Kali. Note that by measure of University policy the
+machines in the drop-in lab do not have Internet access. So the discussion here is not applicable
+in the case of the drop-in lab.
+
+Below are some steps to recover Internet connection for Kali if necessary, after configuring it in
+the VLAN.
+
+Open a terminal and type `ifconfig -a` to display the available network interfaces:
+
+[Screenshot of Kali terminal showing `ifconfig -a` output]
+
+Above we can see that we have eth0 and eth1 (in addition of loopback lo).
+
+Open the file manager and go to the folder `/etc/network` and double click on the file `interfaces` to edit
+it:
+
+[Screenshot of Kali file manager showing the `/etc/network` directory and the `interfaces` file]
+
+Below is the content of the interfaces file on my Kali machine (yours may slightly be different):
+
+[Screenshot of the `interfaces` file content]
+
+In this case by adding configuration entries for interfaces eth0 and eth1.
+
+Save the interfaces file and reboot Kali. Then, open a terminal and type `ifconfig`:
+
+[Screenshot of Kali terminal showing `ifconfig` output after reboot and configuration changes]
+
+As it can be noted above, now eth0 and eth1 have IPv4 IP addresses assigned. And we can connect to
+the Internet as shown below:
+
+[Screenshot of Google search page open in Kali browser]
+
+This can also be the opportunity to install `leafpad` which is a nice text editor that may prove useful as
+we go:
+
+```bash
+root@kali:~# apt-get install leafpad
+Reading package lists... Done
+Building dependency tree
+Reading state information... Done
+Suggested packages:
+evince-gtk
+The following NEW packages will be installed:
+leafpad
+0 upgraded, 1 newly installed, 0 to remove and 352 not upgraded.
+Need to get 90.9 kB of archives.
+After this operation, 465 kB of additional disk space will be used.
+Get:1 http://kali.download/kali kali-rolling/main amd64 leafpad amd64 0.8.1
+```

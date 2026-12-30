@@ -1,0 +1,334 @@
+# Unit 6 Practice Questions
+
+You can use R to calculate a confidence interval or conduct a hypothesis test. The first step is always to enter the data set in R.
+
+## To conduct a z test for µ (when σ is known):
+
+First, type `install.packages("BSDA")`. Then type `library(BSDA)`. (You don't have to do this every time you want to conduct a z test. You only need to install the package once, and you only need to reference the library again if you have started a new R session since the last time you used it.)
+
+Use the command `z.test(x, mu = μ₀, sigma.x = σ, alternative = type)`, where x is the name you've given to the data set, µ₀ is the value of µ under the null hypothesis, and σ is the population standard deviation. Note: In the place of `type`, enter "greater" to conduct an upper-tailed test, enter "less" to conduct a lower-tailed test, and enter "two.sided" to conduct a two-tailed test.
+
+## To conduct a t test for µ (when σ is unknown):
+
+Use the command `t.test(x, mu = μ₀, alternative = type)`, where x is the name you've given to the data set and µ₀ is the value of µ under the null hypothesis. Note: In the place of `type`, enter "greater" to conduct an upper-tailed test, enter "less" to conduct a lower-tailed test, and enter "two.sided" to conduct a two-tailed test.
+
+The output for a z test and a t test will give you the test statistic and the P-value of the test. For a two sided test, it will also give a 95% confidence interval. If you want to use a different confidence level, you can specify that as an argument inside the parentheses (as you will see in some questions below. If you are doing a one-sided test, ignore the confidence interval that R calculates.
+
+## To conduct a z test for a proportion p:
+
+Use the command `prop.test(x, n, p = p₀, alternative = type, correct = FALSE)`, where x is the number of successes, n is the number of trials, and p₀ is the value of the population proportion under the null hypothesis. Note: In the place of `type`, enter "greater" to conduct an upper-tailed test, enter "less" to conduct a lower-tailed test, and enter "two.sided" to conduct a two-tailed test.
+
+*Note: The test statistic given by R is X². This is called a chi-square variable (which you will learn about in STAT 2000 if you take that course). The z statistic that we calculate is the square root of this X² value, so to verify your calculation of the test statistic, you will need to take the square root of the value given by R. The output will give some test statistic and the P-value of the test. (R uses a slightly different formula than we do to calculate a confidence interval for p).*
+
+*Note that calculations in R may differ slightly from your calculations, as it carries more decimal places.*
+
+---
+
+## 1.
+
+An RCVP officer would like to estimate the true mean speed of all vehicles along a particular stretch of highway. She measures the speeds of a simple random sample of 50 vehicles and calculates a mean speed of 112.8 km/h. The population standard deviation of speeds is known to be 14.3 km/h.
+
+a) Calculate a 91% confidence interval for the true mean speed of all vehicles on the highway.
+b) Provide an interpretation of the interval in (a).
+c) Calculate a 100% confidence interval for the true mean speed of all vehicles on this highway.
+d) What happens to the length of the confidence interval when the confidence level increases? Does it increase or decrease?
+
+---
+
+## 2.
+
+We would like to estimate the true mean height of all National Hockey League players. A random sample of 10 NHL players is selected and their heights are shown below:
+
+183 188 195 190 176 183 185 175 186 193
+
+Heights of NHL players are known to follow a normal distribution with standard deviation 6.3 cm.
+
+a) Calculate a 95% confidence interval for the true mean height of all NHL players.
+b) Provide an interpretation of the interval in (a).
+c) Calculate an 88% confidence interval for the true mean height of all NHL players.
+d) Use R to verify your calculations in (a) and (c).
+    Use the command `z.test(x, sigma.x = 6.3, conf.level = c)`, where x is the name you've given to the data set, and c is the confidence level of the interval you want to calculate (0.95 and 0.88). R will give the desired confidence level, as well as some other output. (Don't worry about this other output for now.)
+e) What happens to the length of the confidence interval when the confidence level decreases? (Does it increase or decrease?)
+
+---
+
+## 3.
+
+a) We measure the diameters for a random sample of 25 oak trees in a neighborhood. Diameters of oak trees in the neighborhood follow a normal distribution with standard deviation 8.253 cm. A confidence interval for the true mean diameter of all oak trees in the neighborhood is calculated to be (66.191, 72.969). What is the confidence level of this interval?
+
+b) We measure the service times for random samples of 30 customers at a bank. The standard deviation of service times for all customers is known to be 2.1 minutes. A confidence interval for the true mean service time is calculated to be (3.516, 5.081). What is the confidence level of this interval?
+
+---
+
+## 4.
+
+We would like to estimate the true mean annual electricity usage by all Canadian homes. Suppose that annual electricity usage follows a normal distribution with standard deviation 1499 kilowatt hours (kWh).
+
+a) What sample size is required to estimate the true mean annual electricity usage to within 400 kWh with 95% confidence?
+b) What sample size is required to estimate the true mean annual electricity usage to within 100 kWh with 95% confidence?
+c) For a given confidence level, how many times larger a sample size is required when we divide the desired margin of error by four?
+d) Using only the result from (a), what sample size would be required to estimate the true mean annual electricity usage to within 800 kWh with 95% confidence?
+e) What sample size is required to estimate the true mean annual electricity usage to within 100 kWh with 99% confidence?
+f) Comparing the results from (a) and (e), for a fixed margin of error, what happens to the required sample size when we increase the confidence level? (Does it increase or decrease?)
+
+---
+
+## 5.
+
+We would like to estimate the true mean amount of time (in minutes) Canadian teenagers spend on the internet per day. The population standard deviation of daily internet usage time is known to be 51.3 minutes.
+
+a) What sample size is required in order to estimate the true mean daily internet time to within 5 minutes with 98% confidence?
+b) What sample size is required in order to estimate the true mean daily internet time to within 15 minutes with 98% confidence?
+c) For a fixed confidence level, when we triple the desired margin of error, how many times smaller a sample size will be required?
+d) What sample size is required in order to estimate the true mean daily internet time to within 5 minutes with 90% confidence?
+e) Comparing the results from (a) and (d), for a fixed margin of error, what happens to the required sample size when we decrease the confidence level? (Does it increase or decrease?)
+f) The United States has ten times the population of Canada. Assuming equal standard deviations, how many American teenagers must be sampled in order to estimate the true mean amount of time American teenagers spend on the internet per day to within 3 minutes with 98% confidence?
+
+---
+
+## 6.
+
+The label on bottles of laundry detergent claims the bottles contain 10.8 ounces of detergent. There is, however, some variability in the filling process. The amount of laundry detergent per bottle is known to follow a normal distribution with standard deviation 2.5 ounces. A consumer advocate believes the true mean contents per bottle is less than the advertised amount. We take a random sample of 20 bottles and measure the contents. The mean amount of detergent for these 20 bottles is calculated to be 10.5 ounces.
+
+Conduct an appropriate hypothesis test at the 1% level of significance to test the consumer advocate's suspicion.
+
+---
+
+## 7.
+
+The Environmental Protection Agency (EPA) warns communities when their tap water is contaminated with too much lead. Drinking water is only considered safe if the mean concentration of lead is 15 parts per billion or less. The lead concentrations for 16 randomly selected water samples from one community are shown below:
+
+15.9 15.8 12.3 16.7 13.9 11.1 15.0 16.1
+11.9 13.3 18.0 15.5 17.6 21.3 10.8 13.6
+
+The sample mean is calculated to be 15.275. Lead concentrations in the community are known to follow a normal distribution with standard deviation 2.2 parts per billion.
+
+a) Construct a 95% confidence interval for the true mean lead concentration of water in the community.
+b) Provide an interpretation of the interval in (a).
+c) Conduct a hypothesis test at the 5% level of significance to determine whether there is significant evidence that the tap water in the community is unsafe.
+d) Provide an interpretation of the P-value of the test in (c).
+e) Use R to verify your calculations in the test in (c). (Ignore the confidence interval calculated by R.)
+f) Could the confidence interval in (a) have been used to conduct the test in (c)? Why or why not? If it could be used, what would the conclusion be, and why?
+
+---
+
+## 8.
+
+A machine is designed to fill automobile tires to a mean air pressure of 30 pounds per square inch (psi). The manufacturer tests the machine on a random sample of 12 tires. The mean air pressure for these 12 tires is calculated to be 30.5 psi. Fill pressures for the machine are known to follow a normal distribution with standard deviation 1.2 psi.
+
+a) Construct a 90% confidence interval for the true mean fill pressure for this machine.
+b) Provide an interpretation of the confidence interval in (a).
+c) Conduct a hypothesis test at the 10% level of significance to determine whether there is significant evidence that the true mean fill pressure differs from 30 psi.
+d) Provide an interpretation of the P-value of the test in (c).
+e) Could the confidence interval in (a) have been used to conduct the test in (c)? Why or why not? If it could be used, what would the conclusion be, and why?
+
+---
+
+## 9.
+
+A city's fire chief would like to conduct a hypothesis test at the 5% level of significance to determine if his fire department's mean response time is greater than the target time of 7 minutes. A random sample of 49 responses is timed, resulting in a mean of 8.1 minutes. The population standard deviation of response times is known to be 4.2 minutes.
+
+Conduct an appropriate hypothesis test.
+
+---
+
+## 10.
+
+A hospital administrator is concerned about the waiting times for patients in the emergency room. She records the waiting times (in minutes) of a random sample of 32 patients, which are shown below:
+
+133 263 99 192 101 318 202 120 36 195 167
+237 89 233 186 137 236 172 333 210 158 74
+165 321 219 124 203 371 136 160 81 192
+
+From these data, the sample mean is calculated to be 196.5 minutes. Suppose the standard deviation of all waiting times in this emergency room is known to be 78.4 minutes.
+
+a) We have no knowledge about whether waiting times follow a normal distribution. Why is it nevertheless appropriate to use inference methods which rely on the assumption of normality?
+b) Construct a 97% confidence interval for the true mean emergency waiting time for this hospital. Explain how you find the critical value.
+c) Provide an interpretation of the interval in (b).
+d) Conduct a hypothesis test at the 5% level of significance to determine whether the true mean emergency room waiting time differs from 3 hours (i.e., 180 minutes). Show all of your steps, including the hypotheses, the calculation of the test statistic and P-value, and a properly worded conclusion.
+e) Provide an interpretation of the P-value of the test in (d).
+f) Use R to verify your calculations for the confidence interval and the test in (b) and (d). To include the 97% confidence interval in the R output, follow the instructions for a two-sided z test, but add the argument `conf.level = 0.97` inside the parentheses.
+g) Could the confidence interval in (b) have been used to conduct the test in (d)? Why or why not? If it could be used, what would the conclusion be, and why?
+
+---
+
+## 11.
+
+The lengths (in seconds) of a random sample of ten randomly selected songs on the radio are shown below:
+
+212 180 247 300 200 241 177 222 196 230
+
+Lengths of songs on the radio are known to follow a normal distribution with standard deviation 28.8 seconds.
+
+a) Conduct a hypothesis test at the 10% level of significance to determine if the true mean length of all songs on the radio is less than 4 minutes (i.e., 240 seconds).
+b) Provide an interpretation of the P-value of the test in (a).
+c) Use R to verify your calculations in the test in (a). (Ignore the confidence interval calculated by R.)
+
+---
+
+## 12.
+
+An auto manufacturer makes a type of car that is known to have an average mileage of 31.5 miles per gallon on the highway. They want to put a smaller engine in this type of car, and they want to see if this increases the average mileage. They test the new engine on a random sample of eight cars. The mileages for this sample of cars are shown below:
+
+32.3 31.3 30.1 33.3 32.2 31.6 33.6 31.0
+
+The sample mean and sample standard deviation are calculated to be 32.1 mpg and 1 mpg, respectively. Mileages are known to follow a normal distribution.
+
+a) Calculate a 95% confidence interval for the true mean mileage with the new smaller engine.
+b) Provide an interpretation of the interval in (a).
+c) Conduct a hypothesis test at the 5% level of significance to determine whether the new smaller engine increases the mean mileage for this type of car.
+d) Provide an interpretation of the P-value of the test in (c).
+e) Use R to verify your calculations in the test in (c). (Ignore the confidence interval calculated by R.)
+
+---
+
+## 13.
+
+We select a random sample of 10 healthy adults and record their pulse rates. These 10 adults have a mean pulse rate of 75.27 beats per minute and a standard deviation of 7.39 beats per minute. Pulse rates of healthy adults are known to follow a normal distribution.
+
+a) Conduct a hypothesis test at the 10% level of significance to determine whether the true mean pulse rate of all healthy adults is less than 80 beats per minute.
+b) Provide an interpretation of the P-value of the test in (a).
+
+---
+
+## 14.
+
+The GPAs for a random sample of 30 students at a large university are recorded. These 30 students have a mean GPA of 3.22, with a standard deviation of 0.47. GPAs of students at the university are known to follow a normal distribution with standard deviation 0.55.
+
+Conduct a hypothesis test at the 5% level of significance to determine whether the true mean GPA of students at the university differs from 3.1.
+
+---
+
+## 15.
+
+The weights (in pounds) of a random sample of 16 Canadian Football League players are shown below:
+
+197 227 318 205 188 276 250 301
+214 192 223 212 208 183 210 975
+
+The sample mean is calculated to be 233.81 pounds and the sample standard deviation is calculated to be 11.09 pounds. Weights of CFL players are known to follow a normal distribution.
+
+a) Construct a 99% confidence interval for the true mean weight of all CFL players.
+b) Provide an interpretation of the interval in (a).
+c) Conduct a hypothesis test at the 1% level of significance to determine whether the true mean weight of all CFL players differs from 200 pounds.
+d) Provide an interpretation of the P-value of the test in (c).
+e) Use R to verify your calculations for the confidence interval in (a) and the test in (c). To include the 99% confidence interval in the R output, follow the instructions for a two-sided t test, but add the argument `conf.level = 0.99` inside the parentheses.
+f) Could the confidence interval in (a) have been used to conduct the test in (c)? Why or why not? If it could be used, what would the conclusion be, and why?
+
+---
+
+## 16.
+
+Lumber used for building houses must be monitored for strength. We would like to test whether the true mean compressive strength of spruce wood is greater than 5000 pounds per square inch. A random sample of 27 specimens of spruce wood is selected. The mean and standard deviation of compressive strengths for this sample are 5210 psi and 225 psi, respectively. Strengths are known to follow a normal distribution.
+
+a) If we would like to be very sure that µ > 5000 before we are willing to reject the null hypothesis, should we use a low value or a higher value of α? Explain.
+b) Conduct an appropriate hypothesis test at the 1% level of significance.
+
+---
+
+## 17.
+
+The pH levels of 11 samples of water selected from random locations in a large lake are shown below:
+
+6.82 6.33 7.01 6.55 6.73 7.16 6.80
+6.63 7.10 6.75 7.09 6.16 6.92 6.71
+
+The mean and standard deviation of pH levels for these 11 samples are calculated to be 6.8311 and 0.2132, respectively. pH levels in the lake are known to follow a normal distribution.
+
+a) Conduct a hypothesis test at the 5% level of significance to determine whether the true mean pH level in the lake is less than 7.0.
+b) Use R to verify your calculations in the test in (a). (Ignore the confidence interval calculated by R.)
+
+---
+
+## 18.
+
+Prior to distributing a large shipment of bottled water, a beverage company would like to determine if there is evidence that the true mean fill volume of all bottles differs from 600 ml, the amount stated on the label. A random sample of 11 bottles is selected. The sample has a mean of 598.8 ml and a standard deviation of 1.7 ml. Fill volumes are known to follow a normal distribution.
+
+a) Construct a 90% confidence interval for the true mean fill volume of all bottles of water in the shipment.
+b) Conduct a hypothesis test at the 10% level of significance to determine whether the true mean fill volume in the shipment differs from 600 ml.
+
+---
+
+The next two questions refer to the "Red Wine" data set. The data set contains information about a sample of red wines produced in a certain region of northern Portugal. To import the data, first download the file from the Data Sets folder in UM Learn. Save the file to your computer as a CSV file.
+
+Now in R, go to File > Import Dataset > From Text (base), and open the "Red Wine" data set that you saved on your computer. In the window that pops up, make sure Heading is selected. This tells R that the first row of the spreadsheet consists of the names of the variables rather than a specific individual. Now click Import.
+
+You will see the spreadsheet appear in the upper left panel. (Note that you never actually have to open and look at the data in the CSV file during this process. Once you import the file into R, all the data will be stored and can be accessed.)
+
+---
+
+## 19.
+
+We would like to construct a 99% confidence interval for the true mean citric acid content for red wines produced in the region. We would also like to conduct a hypothesis test at the 1% level of significance to determine if there is evidence that the true mean citric acid content differs from 0.9. The population standard deviation of citric acid content is known to be 0.15. Use the following code to calculate the confidence interval and conduct the appropriate test:
+
+`z.test(Red_Wine$citric_acid, mu = 0.2, sigma.x = 0.15, conf.level = 0.99)`
+
+Note that we are conducting a z test because the value of the population standard deviation σ was given. We could include the argument `alternative = "two.sided"` inside the parentheses, but if you don't tell it what alternative hypothesis to use, it uses a two-sided alternative by default. Note also that each time you want to conduct a z test for µ in a new R file, you will first need to type `library(BSDA)`. If you are using the same R file as you did for the previous questions involving z tests, you don't have to type this command.
+
+---
+
+## 20.
+
+We would like to construct a 90% confidence interval for the true mean chloride content for red wines produced in the region. We would also like to conduct a hypothesis test at the 10% level of significance to determine if there is evidence that the true mean chloride content differs from 0.08. Chloride contents of wines produced in the region are known to follow a normal distribution. Use the following code to calculate the confidence interval and conduct the appropriate test:
+
+`t.test(Red_Wine$chlorides, mu = 0.08, conf.level = 0.90)`
+
+Note that we are conducting a t test because the value of the population standard deviation σ was not given.
+
+---
+
+## 21.
+
+The Goods and Services Tax (GST) was introduced by Brian Mulroney's Conservative government in 1991. The unpopular new tax was created to help eliminate the ever growing national deficit. Although the GST was supposed to be a temporary measure, it remains in place today to the dismay of many Canadians. A polling firm would like to estimate the true proportion of Canadians who would like to see the GST eliminated completely.
+
+a) What sample size is required to estimate the true proportion to within 0.04 with 90% confidence?
+b) What sample size is required to estimate the true proportion to within 0.02 with 90% confidence?
+c) Comparing your answers to (a) and (b), for a fixed confidence level, how many times more individuals do we need to sample when we cut the margin of error in half?
+d) Using only the result from (a), what sample size is required to estimate the true proportion to within 0.05 with 90% confidence?
+e) What sample size is required to estimate the true proportion to within 0.04 with 95% confidence?
+f) Comparing your answers to (a) and (e), for a fixed margin of error, what happens to the required sample size when we increase the confidence level? (Does it increase or decrease?)
+g) Suppose we believe that about 90% of Canadians support the elimination of the GST. Using this estimate, what sample size is required to estimate the true proportion to within 0.04 with 90% confidence?
+h) Comparing your answers to (a) and (g), what happens to the required sample size as p moves further from 0.5?
+
+---
+
+## 22.
+
+A polling firm would like to estimate the true proportion of all Canadian voters who support a national gun registry. They survey a sample of 500 voters, 274 of whom support a gun registry.
+
+a) Construct a 95% confidence interval for the true proportion of Canadian voters who support a gun registry.
+b) Provide an interpretation of the interval in (a).
+c) Conduct a hypothesis test at the 5% level of significance to determine whether there is evidence that a majority (i.e., more than 50%) of Canadian voters support a gun registry.
+d) Provide an interpretation of the P-value of the test in (c).
+e) Use R to verify your calculations in the test in (c). (Ignore the confidence interval calculated by R.)
+
+---
+
+## 23.
+
+An electronics store receives a large shipment of electronic components from a manufacturer. They test a random sample of 100 components, and find that 12 of them are defective.
+
+a) Calculate a 90% confidence interval for the true proportion of all components in the shipment that are defective.
+b) The store manager will keep the shipment only if there is significant evidence that the true proportion of defective items is less than 0.05. Conduct an appropriate hypothesis test at the 10% level of significance to determine whether the shipment should be kept.
+c) Use R to verify your calculations in the test in (b). (Ignore the confidence interval calculated by R.)
+
+---
+
+## 24.
+
+In a random sample of 250 University of Manitoba students, 98 of them say they take a bus to the university.
+
+a) Construct a 90% confidence interval for the true proportion of U of M students who take a bus to the university.
+b) Provide an interpretation of the interval in (a).
+c) Conduct a hypothesis test at the 1% level of significance to determine whether there is evidence that the true proportion of U of M students who take a bus to the university differs from 0.35.
+d) Provide an interpretation of the P-value of the test in (c).
+e) Use R to verify your calculations in the test in (c). (Ignore the confidence interval calculated by R.)
+
+---
+
+## 25.
+
+We would like to conduct a hypothesis test to determine if more than three-quarters of university students think climate change is a global emergency. In a random sample of 800 university students, 616 said they believe climate change is an emergency.
+
+a) Conduct an appropriate hypothesis test at the 5% level of significance.
+b) Use R to verify your calculations in the test in (a). (Ignore the confidence interval calculated by R.)

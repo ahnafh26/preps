@@ -1,0 +1,75 @@
+# CPSC 413 Fall 2023 - Assignment 2
+
+Due no later than Wednesday, October 4, 2023, 18:00 (6:00pm)
+
+## 1. Crypto-attack
+
+Let N = {1,2,3,...} denote the set of positive integers. The size of an integer a ≥ 1 is $|a| = \lceil\log_2(a) + 1\rceil$, the number of bits in the binary representation of a. E.g. the size of 20231004 is 25 since there are 25 bits in its binary representation 1001101001011001101011100.
+
+Our good friend Beeblebrox uses a function $f : N \to N$ for all their encryptions. We know the following three properties about their one-way function:
+
+$$
+\begin{align*} f(1) &= 1 \\ \frac{1}{3}|a| \leq |f(a)| \leq 3|a| \\ |f(a)| &\leq |f(a + 1)| \end{align*}
+$$
+
+(1)
+(2)
+(3)
+
+for all $a \ge 1$. That is, the output string is within a factor of 3 of the length of the input string, and the function is monotone.
+
+We can access the function $f$ in the following manner: For any $a > 1$, we can query "What is $f$ on $a$?" to which Beeblebrox provides the answer $f(a)$. The cost of the query is $|a|$, the size of $a$. We can not access $f$ in any other ways. Our only method to learn information about $f$ is through queries to Beeblebrox.
+
+The decryption problem is: We are given an integer $y \ge 1$, and our task is to find an input $x$ such that $f(x) = y$. We are promised that such an $x$ exists. The input size of the instance $y$ is $n = |y|$, the number of bits in the binary representation of $y$.
+
+### Decryption problem
+
+*   **Input:** An integer $y$. A function $f$ that can be accessed only through queries to Beeblebrox.
+*   **Promise:** There exists at least one $x$ for which $f(x) = y$.
+*   **Output:** An integer $x$ for which $f(x) = y$.
+
+1.  Give an algorithm D that solves the decryption problem and that has polynomial cost, i.e., cost $O(|y|^c)$ for some constant $c > 0$.
+    State your algorithm clearly, unambiguously and succinctly. (See D2L Discussion board for details.) If an asymptotically faster algorithm exists, then give the faster algorithm.
+2.  Succinctly illustrate how your algorithm works on a non-trivial example.
+3.  Concisely argue why D solves the decryption problem.
+4.  Compute the complexity of your algorithm D. State your bound is terms of the input size $y$. Show your calculations and justify.
+
+The query model $Q_1$ above is unrealistic inexpensive in comparison to existing cryptographic techniques. We thus modify the query model to be a more expensive query model $Q_2$, which is as follows: We can access the function $f$ in the following manner: For any triplet $(a, b, z)$ satisfying that $f(b) = z$ and $a > b$, we can query: "I already know that $f(b) = z$. Now, what is $f$ on $a$?" to which Beeblebrox provides the answer $f(a)$. The cost of this query is $|a| \times h(a - b)$. Here $h(t)$ denotes the number of ones in the binary representation of the integer $t$. E.g., $h(157) = 5$, since the binary representation of the integer 157 is $10011101$ and it contains five bits that are one. So, if e.g. $a = 305$ and $b=148$, then $a-b = 157$ and thus $h(a-b)=5$.
+
+The cost of queries is higher under query model $Q_2$ than under query model $Q_1$, and thus our algorithm will have a higher cost.
+
+5.  Succinctly explain how we can modify the algorithm D to a new algorithm G that solves the decryption problem using query model $Q_2$.
+    Your algorithm G should have the same asymptotic cost under query model $Q_2$ as your algorithm D has under query model $Q_1$.
+
+    Create your algorithm so that tracking its bit complexity is clean, simple, easy to understand, and obvious. Give any potential pseudo-code as high-level pseudo-code. Avoid a "messy" answer. See e.g. the D2L Discussion board for discussions and references to examples on communicating algorithms.
+
+Perspective and background: In cryptography and other areas where we use computations on integers, we use the number of bits in our measure of complexity. Two statements from the Wikipedia page on key size are e.g. "Triple DES was designed to have a 168-bit key" and "asked whether 1024-bit RSA keys are dead." Track the bit complexity in your algorithms in ways that are clean, simple, easy to understand, and obvious. Overabundance of low-level bit-stuff is entirely unnecessary and only obfuscates. No excessive bit-fiddling stuff is necessary to attain a precise, accurate, unambiguous, optimal and correct answer. If your initial solution to the last question on the assignment is "messy," then reconsider and look for simpler algorithms, which are easy to analyze and communicate.
+
+---
+
+## Collaboration and plagiarism
+
+In brief: You are permitted to collaborate with up to two other enrolled students on this assignment. All collaborations must take place on an equal footing, and all collaborations must be declared.
+
+In more detail: You are welcome to collaborate with up to two other enrolled students on this assignment. Your collaborators must both be enrolled in our course (i.e., CPSC 413 — Fall 2023). You must clearly state whom your collaborators are, if any. All collaborations must take place on an equal footing, where all parties contribute equally to the discussion. Any conversation must be ended if all parties are not contributing equally. Everything you submit are required to be in your own words and written by you in its entire. Written collaboration is restricted to the development and discussion of potential answers. See D2L for further details.
+
+The use of published literature is allowed. If you use any published literature (texts, articles, websites, etc) to complete your assignment, you must quote your sources.
+
+You may read further about the regulations on plagiarism in the calendar here: http://www.ucalgary.ca/pubs/calendar/current/k-2.html. If you have any doubt whe-ther a collaboration is allowed or not, ask the lecturer before entering the collaboration.
+
+---
+
+## Submission
+
+You must submit your assignment on or before Wednesday, October 4, 2023, 18:00 (6:00pm). No late submissions will be accepted. The deadline is firm.
+
+Submission is done through Gradescope.ca. Submit your assignment as a single PDF file. Please name your PDF file using the format (LastnameFirstnameA2.pdf ).
+
+---
+
+## On the assessment of your work
+
+The assessment will include an evaluation of the writing and communication style. Specifically for this assignment, consider in particular how you word your answer to Question 5. You can find information and guidelines about writing about algorithms on the D2L Discussion Board under the topic "Assignments."
+
+---
+2

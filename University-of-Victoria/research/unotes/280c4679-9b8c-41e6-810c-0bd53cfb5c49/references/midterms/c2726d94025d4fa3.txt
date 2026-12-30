@@ -1,0 +1,110 @@
+# MIDTERM SENG440
+(A01 and A02 Sections)
+
+**Date:** JUNE 26, 2017
+**Room:** CLE-A127
+
+[redacted]
+[redacted]
+
+* This midterm exam has a total of 6 pages including this cover page
+* Students must count the number of pages and report any discrepancy immediately to the Invigilator
+* Write your solutions in the space provided
+* Attempt all questions. All three questions will be counted for your grade
+
+**Notes:**
+* You are allowed to bring your notes and any textbook to the exam
+* Electronic devices (laptop, hand calculator) are allowed as long as the WiFi feature is disabled
+* No other aids permitted
+* All work must be shown
+
+1/6
+
+## Question 1 (max. 9 marks)
+
+Assume a 32-bit processor with parallel computing capabilities. For the code below use the following software optimization techniques:
+
+*   Operator strength reduction (2 marks)
+*   Loop unrolling (1 mark)
+*   Software pipelining (2 marks)
+*   Use local variables instead of global variables (2 marks)
+*   Optimize the initialization, incrementation, and exit condition of the "for" loop (2 marks)
+
+**Latency figures:**
+*   Addition and subtraction = 1 cycle
+*   Logic operations = 1 cycle
+*   Shift = 1 cycle
+*   Comparison = 1 cycle
+*   Branch operations = 5 cycles
+*   Multiplication = 5 cycles
+*   Division = 15 cycles
+*   Memory access = 5 cycles
+
+```c
+short int i;
+
+void routine( unsigned short int *a,
+               unsigned short int *b,
+               unsigned short int *c,
+               unsigned short int *d) {
+  for (i=0; i<64; i++) {
+    a[i] = b[i] << (*d + 1);
+    if ( (a[i] % 8) == 7 )
+      *d = *d >> 8;
+    c[i] = (c[i] + a[i] + (*d)) % 255;
+  }
+}
+```
+
+Note: only operations with integers are allowed.
+
+2/6
+
+3/6
+
+## Question 2 (max. 3 marks)
+
+Four 8-bit 2's complement (signed) integers A, B, C, and D are packed into the 32-bit word stored in the memory of an ARM processor at address 0x36F0:
+
+```
+0x36F0    [ A (8 bits) ] [ B (8 bits) ] [ C (8 bits) ] [ D (8 bits) ]
+```
+
+Extract the 8-bit integer A into the 32-bit register Ra, the 8-bit register B into the 32-bit register Rb, the 8-bit register C into the 32-bit register Rc, and the 8-bit register D into the 32-bit register Rd.
+
+Hint: in ARM an address refers to a byte, not a word
+
+4/6
+
+## Question 3 (max. 8 marks)
+
+In the C code below, a similarity score between two image frames is calculated. This code is sequential, as it processes only one pair of pixels per iteration.
+
+*   Would it be possible to use SIMD (vector) operations? Justify your answer. (2 marks)
+*   Would interchanging the i-loop and the j-loop lower the number of cache misses? Justify your answer. (2 marks)
+*   Is there a need to operate with restrict-qualified pointers? Justify your answer. (2 marks)
+*   Would it be beneficial to use predicate operations? Justify your answer. (2 marks)
+
+```c
+char Frame_Ref[320][240], Frame_New[320][240];
+
+int similar( int No_of_Rows, int No_of_Columns) {
+  int i, j;
+  int diff, sum = 0;
+  for( j=0; j < No_of_Columns; j++)
+    for( i=0; i < No_of_Rows; i++) {
+      diff = Frame_Ref[i,j] - Frame_New[i,j];
+      if( diff < 0)
+        sum = sum - diff;
+      else
+        sum = sum + diff;
+    }
+  return sum;
+}
+```
+
+5/6
+
+END
+
+6/6

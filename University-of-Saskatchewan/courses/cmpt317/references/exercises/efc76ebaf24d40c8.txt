@@ -1,0 +1,86 @@
+# **Ex 3.6 a**
+
+Using only 4 colours, you have to colour a planar map so that no two adjacent regions have the same colour.
+Give a complete problem specification. How many possible states are there?
+
+*   **State Representation:** A state description specifies the color of each of the regions. The data structure to store each state could be a dictionary. Keys: name of the regions / values: color for each region or no color.
+*   **Initial State:** a planar map with no region colored.
+*   **Goal State:** A coloured planar map (with 4 colours) so that no two adjacent regions have the same colour.
+*   **Actions:** Assign a color to an uncolored region.
+*   **Transition Model:** Maps a state and action to a resulting state, so that the uncolored area is now colored and cannot be colored again.
+*   **Path cost:** Number of areas (Number of color assignments.). Each action costs 1.
+*   **# States:**
+    Each region has 5 possible colors (the 4 actual colors, and then also "uncolored"). So, say you only have 2 regions. Region 1 could currently have any of 5 possible colors associated. For EACH of those colors, Region 2 could ALSO have 5 possible colors. Note in particular that when we're counting states in this context, we're NOT enforcing the properties of the goal state. We're PURELY counting the raw number of states that could possibly be explored by a search. So in this case, 5 possibilities for region 1 times 5 possibilities for region 2 is 5x5 = 25 possible states.
+    If we have N states instead of 2 then the answer is 5N, because there are N regions and for each region there are 5 possibilities.
+
+***
+
+# **Ex 3.6 d**
+
+You have three jugs, measuring 12 I, 8 I, and 3 I, and a water faucet with infinite water.
+
+*   You can pour water from one jug to another, but you can only fill a jug, or empty the other.
+*   You can fill a jug from the faucet or empty a jug to the ground.
+*   You need to measure 1 I.
+
+Give a complete problem specification. How many possible states are there?
+
+*   **State Representation:** A state description specifies the amount of water in each of the jugs. The data structure to store each state could be a list of 3 elements, [x,y,z], each specify the current amount of the water in the jugs.
+*   **Initial State:** All 3 jugs are empty.
+*   **Goal State:** one of the jugs (does not matter which one) contains EXACTLY 1 L water and the contents of the other jugs do not matter.
+*   **Actions:** If we wanted to ENUMERATE the possible actions precisely (which we would need to do if we are going to code it), we would get the following full list:
+    *   Fill the 12-L jug
+    *   Fill the 8-L jug
+    *   Fill the 3-L jug
+    *   Empty the 12-L jug
+    *   Empty the 8-L jug
+    *   Empty the 3-L jug
+    *   Pour from 12 to 8
+    *   Pour from 8 to 12
+    *   Pour from 12 to 3
+    *   Pour from 3 to 12
+    *   Pour from 8 to 3
+    *   Pour from 3 to 8
+    For example, fill the 12 from the faucet, then fill the other two jugs from the 12. Then empty the 8 and 3 jugs to the ground. Finally, one gallon left in the 12.
+*   **Transition Model:** Maps a state and action to a resulting state, so that the Amount of water in each jug changes.
+*   **Path cost:** Number of actions.
+*   **# States:**
+    How many different values are for the amount of water in the 12-L jug? For each of those, how many possible values in the 8-L? And then the 3-L? Note here that we do not concern ourselves with whether every single one of these configurations is REACHABLE from a given initial state - that is potentially a far more difficult problem (and possibly what we're writing the search to solve in the first place!)
+
+***
+
+# **Ex 3.9**
+
+Three Wily robots and three Light robots are on one side of a river, with a boat that can hold only two robots.
+Get everyone across, without ever letting Wily robots outnumber Light robots on a riverbank (leaving Wily robots with ZERO Light robots is ok though).
+The boat can only cross the river if someone is in it - it is not, itself, an autonomous robot!
+
+1.  Without relying on any AI, find a solution
+2.  Give a complete problem specification
+3.  Draw a diagram of the state space
+4.  Why do humans have trouble with this problem?
+
+*   **State Representation:** A state description specifies the number of light and wily robots and also the boat in each side of the riverbank.
+    The data structure to store each state could be a tuple of 6 elements, [L, W, B_L, R, W_R, B_R] of integers listing the number of Light robots, Wily robots, and boat on the first side, and then the second side of the river.
+*   **Initial State:** All 3 light robots and 3 wily robots and the boat are on first side of the riverbank (left or right).
+*   **Goal State:** All 3 light robots and 3 wily robots and the boat are on second side of the riverbank (right or left).
+*   **Actions:** Transfer robots from the first side to the second side using the boat. So that the boat can only cross the river if someone is in it.
+    *   Transfer 1 W to the right.
+    *   Transfer 1 W to the left.
+    *   Transfer 1 L to the right.
+    *   Transfer 1 L to the left.
+    *   Transfer 2 W to the right.
+    *   Transfer 2 W to the left.
+    *   Transfer 2 L to the right.
+    *   Transfer 2 L to the left.
+    *   Transfer 1 W and 1 L to the right.
+    *   Transfer 1 W and 1 L to the left.
+*   **Transition Model:** Maps a state and action to a resulting state, so that the resulting states of a state are all the states that move 1 or 2 robot(s) and 1 boat from one side to another.
+*   **Path cost:** Number of actions.
+*   **# States:**
+    Left -----right
+    (13) * (2) * (4)
+    1
+    (2*2*2)*(2*2*2) = 2^6 = 64
+
+[Diagram: A state space graph with nodes representing states and edges representing transitions between states. The nodes are depicted as boxes containing numerical values and icons, suggesting different configurations of robots and a boat across a river. The graph has a circular structure with branches and connections. A legend indicates "Maxirataras" (likely referring to Light robots), "Carribols" (likely referring to Wily robots), and "Boat".]

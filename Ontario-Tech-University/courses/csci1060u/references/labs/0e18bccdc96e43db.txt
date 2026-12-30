@@ -1,0 +1,291 @@
+# Memory Management in C++
+
+## Lab 8
+
+### Overview
+
+This document describes a C++ program for memory management, allowing users to read, write, and search values within a simulated computer memory. It also includes functionality to display memory contents and rearrange values between memory registers.
+
+---
+
+### Code Structure
+
+The program is organized into several functions, each handling a specific memory operation.
+
+#### `readValue(string* memory)`
+
+*   **Purpose:** To read and display the value stored at a specified memory register.
+*   **Functionality:**
+    *   Prompts the user to enter a memory register index (0-9).
+    *   Validates the entered index.
+    *   If the index is valid, it prints the register index, its memory address, and the stored value.
+    *   If the index is invalid, it prints an error message.
+
+#### `writeValue(string* memory)`
+
+*   **Purpose:** To write text data into a specified memory register.
+*   **Functionality:**
+    *   Prompts the user to enter a memory register index (0-9).
+    *   Clears the input buffer to handle previous newline characters.
+    *   Prompts the user to enter text data.
+    *   Allows the user to enter multiple lines of text until a blank line is entered.
+    *   Stores the entered text in the specified memory register.
+    *   Confirms the data has been stored.
+
+#### `displayMemory(string* memory)`
+
+*   **Purpose:** To display the contents of all memory registers.
+*   **Functionality:**
+    *   Iterates through all `MEMORY_SIZE` registers.
+    *   For each register, it prints the register index, its memory address, and either the stored value or "Empty" if the register is not in use.
+
+#### `SearchMemory(string* memory)`
+
+*   **Purpose:** To search for and display memory registers containing a specific string.
+*   **Functionality:**
+    *   Prompts the user to enter a string to search for.
+    *   Clears the input buffer.
+    *   Iterates through all memory registers.
+    *   If a register contains the search string, it prints the register index, its memory address, and the stored content.
+    *   If no registers contain the search string, it prints a "not found" message.
+
+#### `swapValues(string* str1, string* str2)`
+
+*   **Purpose:** A helper function to swap the values pointed to by two string pointers (call by reference).
+*   **Functionality:**
+    *   Uses a temporary string variable to hold the value of `str1`.
+    *   Assigns the value of `str2` to `str1`.
+    *   Assigns the value of the temporary variable to `str2`.
+
+#### `rearrangeValues(string* memory)`
+
+*   **Purpose:** To allow the user to swap the values between two specified memory registers.
+*   **Functionality:**
+    *   Enters a loop that continues as long as the user wishes to swap.
+    *   Prompts the user to enter the indices of two memory registers to swap.
+    *   Validates the entered indices.
+    *   If indices are valid, it calls `swapValues` to perform the swap.
+    *   Asks the user if they want to swap again.
+
+#### `main()`
+
+*   **Purpose:** The main function that drives the program.
+*   **Functionality:**
+    *   Declares the `MEMORY_SIZE` array of strings to represent the computer memory.
+    *   Presents a menu of options to the user:
+        1.  Read value from memory
+        2.  Write value to memory
+        3.  Display memory contents
+        4.  Search values in memory
+        5.  Rearrange values in memory
+        6.  Exit
+    *   Uses a `switch` statement to execute the function corresponding to the user's choice.
+    *   The program continues to loop and display the menu until the user chooses to exit (option 6).
+
+---
+
+### Code Snippets
+
+```cpp
+#include <iostream>
+#include <iomanip>
+#include <algorithm>
+
+using namespace std;
+
+const int MEMORY_SIZE = 10; // Size of the computer memory
+string memory[MEMORY_SIZE]; // Computer memory
+
+/*
+Function to read value from memory
+The user chooses a memory register index (0-9), and the program should print both
+the address of that register as well as the value stored there.
+Print a message if the register index is not valid.
+*/
+void readValue(string* memory) {
+    // Prompt the user for the index of the memory register
+    // Read the user's input.
+    int index;
+    cout << "Enter the index of the register to read (0-9): ";
+    cin >> index;
+
+    // Check if the index is valid
+    if (index >= 0 && index < MEMORY_SIZE) {
+        //Show the data stored at the specified memory location if the number is acceptabl
+        cout << "Value at register " << index << " (" << &memory[index] << ") is: " << memory[index] << endl;
+    } else {
+        // Print an error message for an invalid index
+        cout << "Invalid register index. Please enter a valid index (0-9)." << endl;
+    }
+}
+
+/*
+Function to write value to memory
+The user chooses a memory register (0-9) and enters any amount of text to be stored in
+The user indicates when to stop using a blank line of text.
+*/
+void writeValue(string* memory) {
+    int writeAddress;
+    cout << "Enter the memory register to write (0-9): ";
+    cin >> writeAddress;
+    cin.ignore(); // Ignore the newline character from previous input to avoid errors
+
+    // Prompt the user to enter text data for the chosen memory register
+    cout << "Enter text to be stored in memory register " << writeAddress << " (Enter a blank line to stop):" << endl;
+
+    // Create a pointer to the memory register
+    string* ptr = &memory[writeAddress];
+    string input;
+
+    // Loop to read and store lines of text until a blank line is entered
+    while (getline(cin, input) && !input.empty()) {
+        // Store the input in the memory register using the pointer
+        *ptr = input;
+    }
+    cout << "Data has been stored in memory register " << writeAddress << "." << endl;
+}
+
+/*
+Function to display the memory contents
+Print the address of each memory register as well as the data stored there.
+There will be MEMORY_SIZE registers in total.
+*/
+void displayMemory(string* memory) {
+    cout << "Memory Contents:\n";
+    for (int index = 0; index < MEMORY_SIZE; ++index) {
+        cout << "Register " << index << " (" << &memory[index] << "): ";
+        // Check if the memory register is not empty
+        if (!memory[index].empty()) {
+            // If not empty, display the data stored in the memory register
+            cout << memory[index] << endl;
+        } else {
+            // If empty, indicate that the memory register is empty
+            cout << "Empty" << endl;
+        }
+    }
+}
+
+/*
+Function to search and print memory values containing the entered string.
+The user enters a string to search for, and the program should print all
+memory registers (with address) that contain the search string.
+If the string is not found in memory, print:
+"No memory values contain the entered string."
+*/
+void SearchMemory (string* memory) {
+    string searchStr;
+    cout << "Enter the string to search for: ";
+    cin.ignore(); // Clear the input buffer
+    getline (cin, searchStr);
+
+    bool found = false;
+    cout << "Memory Registers containing the string \"" << searchStr << "':\n";
+    for (int index = 0; index < MEMORY_SIZE; ++index) {
+        // Check if the current memory register contains the search string
+        if (memory[index].find(searchStr) != string::npos) {
+            found = true;
+            // If found, display the index, memory address, and content of the memory register
+            cout << "Register " << index << " (" << &memory[index] << "): " << memory[index] << endl;
+        }
+    }
+
+    // Check if any registers containing the search string were found
+    if (!found) {
+        cout << "No memory values contain the entered string." << endl;
+    }
+}
+
+/*
+Given two string pointers, swap the values they point to.
+*/
+void swapValues (string* str1, string* str2) {
+    // Create a temporary variable to store the value pointed to by str1
+    string temp = *str1;
+    // Set the value of str1 to be the same as the value pointed to by str2
+    *str1 = *str2;
+    // Set the value of str2 to be the same as the value originally stored in temp
+    *str2 = temp;
+}
+
+/*
+This function asks the user for 2 memory registers, and swaps the values there.
+It should use the swapValues function to swap the values.
+The only parameter is the computer memory.
+If the users wants to swap multiple times, allow them to do so until they indicate
+they do not want to.
+*/
+void rearrangeValues (string* memory) {
+    int swapAddress1, swapAddress2;
+    string* ptr1, *ptr2;
+    char swapAgain;
+
+    // Start a do-while loop to allow the user to keep swapping
+    do {
+        cout << "Enter the first memory register to swap (0-9): ";
+        cin >> swapAddress1;
+        cout << "Enter the second memory register to swap (0-9): ";
+        cin >> swapAddress2;
+
+        // Check if the entered indices are valid
+        if (swapAddress1 >= 0 && swapAddress1 < MEMORY_SIZE &&
+            swapAddress2 >= 0 && swapAddress2 < MEMORY_SIZE) {
+
+            ptr1 = &memory[swapAddress1];
+            ptr2 = &memory[swapAddress2];
+
+            // Call the swapValues function to swap the contents of the memory registers
+            swapValues(ptr1, ptr2);
+            cout << "Values in memory registers " << swapAddress1 << " and " << swapAddress2 << " have been swapped." << endl;
+        } else {
+            cout << "Invalid register index. Please enter valid indices (0-9)." << endl;
+        }
+
+        // Ask the user if they want to swap again
+        cout << "Do you want to swap again? (y/n): ";
+        cin >> swapAgain;
+    } while (swapAgain == 'y' || swapAgain == 'Y');
+}
+
+int main() {
+    string memory[MEMORY_SIZE]; // Computer memory
+    int choice;
+
+    do {
+        cout << "\nMemory Visualization Program" << endl;
+        cout << "1. Read value from memory" << endl;
+        cout << "2. Write value to memory" << endl;
+        cout << "3. Display memory contents" << endl;
+        cout << "4. Search values in memory" << endl;
+        cout << "5. Rearrange values in memory" << endl;
+        cout << "6. Exit" << endl;
+        cout << "Enter your choice: ";
+        cin >> choice;
+
+        switch (choice) {
+            case 1:
+                readValue(memory);
+                break;
+            case 2:
+                writeValue(memory);
+                break;
+            case 3:
+                displayMemory(memory);
+                break;
+            case 4:
+                SearchMemory(memory);
+                break;
+            case 5:
+                rearrangeValues(memory);
+                break;
+            case 6:
+                cout << "Exiting program..." << endl;
+                break;
+            default:
+                cout << "Invalid choice!" << endl;
+                break;
+        }
+    } while (choice != 6);
+
+    return 0;
+}
+```

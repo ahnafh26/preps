@@ -1,0 +1,400 @@
+# ENSC-371 - Summer 2017 Assignment#5
+
+**Due Date:** 06 Aug 2017
+**Note:** Provide Detailed solutions and not just final answers. Final Answers only will get a mark of zero.
+
+---
+
+## Problem-1:[10] Chapter-5
+
+### P7. Consider the network fragment shown below. x has only two attached neighbors, w and y. w has a minimum-cost path to destination u (not shown) of 5, and y has a minimum-cost path to u of 6. The complete paths from w and y to u (and between w and y) are not shown. All link costs in the network have strictly positive integer values.
+
+[Image: Network diagram showing nodes X, W, and Y connected by links with costs 2, 2, and 5.]
+
+**a. Give x's distance vector for destinations w, y, and u.**
+
+**b. Give a link-cost change for either c(x,w) or c(x,y) such that x will inform its neighbors of a new minimum-cost path to u as a result of executing the distance-vector algorithm.**
+
+**c. Give a link-cost change for either c(x,w) or c(x,y) such that x will not inform its neighbors of a new minimum-cost path to u as a result of executing the distance-vector algorithm.**
+
+**a. (1) Initial stage**
+$D_x = \begin{bmatrix} D_x(w)=2 \\ D_x(y)=5 \\ D_x(u)=\infty \end{bmatrix}$
+
+**(2) First iteration by using Bellman-Ford equation**
+$D_x(w) = \min(c(x,w) + D_w(w), c(x,y) + D_y(w))$
+$= \min\{2, 7\}$
+$= 2$
+
+$D_x(y) = \min(c(x,w) + D_w(y), c(x,y) + D_y(y))$
+$= \min\{4, 5\}$
+$= 4$
+
+$D_x(u) = \min(c(x,w) + D_w(u), c(x,y) + D_y(u))$
+$= \min\{7, 11\}$
+$= 7$
+
+**(3) After the first iteration**
+$D_x = \begin{bmatrix} D_x(w)=2 \\ D_x(y)=4 \\ D_x(u)=7 \end{bmatrix}$
+
+**b. x will inform its neighbors, if x detects there is a local link cost change, and its DV changes.**
+Assume the link cost of c(x,w) changes from 2 to 10, then x will update its DV.
+Then x will recalculate its DV:
+$D_x(w) = \min(c(x,w) + D_w(w), c(x,y) + D_y(w)) = \min\{10, 7\} = 7$
+$D_x(y) = \min(c(x,w) + D_w(y), c(x,y) + D_y(y)) = \min\{12, 5\} = 5$
+$D_x(u) = \min(c(x,w) + D_w(u), c(x,y) + D_y(u)) = \min\{15, 11\} = 11$
+Then x will update its DV and its routing info table, since its DV changes.
+Then x will inform the new DV:
+$D_x = \begin{bmatrix} D_x(w)=7 \\ D_x(y)=5 \\ D_x(u)=11 \end{bmatrix}$
+
+**c. x will not inform its neighbors, if x detects a local link cost change, but its DV does not change after the recalculation.**
+Assume c(x,y) changes from 5 to 6, then x will update its routing info table.
+Then x will recalculate its DV:
+$D_x(w) = \min(c(x,w) + D_w(w), c(x,y) + D_y(w)) = \min\{2, 8\} = 2$
+$D_x(y) = \min(c(x,w) + D_w(y), c(x,y) + D_y(y)) = \min\{4, 6\} = 4$
+$D_x(u) = \min(c(x,w) + D_w(u), c(x,y) + D_y(u)) = \min\{7, 12\} = 7$
+Then x will not update its DV and will not inform its neighbors since its DV does not change.
+
+---
+
+## Problem-2:[10]
+
+### P8. Consider the three-node topology shown in Figure 5.6. Rather than having the link costs shown in Figure 5.6, the link costs are c(x,y) = 3, c(y,z) = 6, c(z,x) = 4. Compute the distance tables after the initialization step and after each iteration of a synchronous version of the distance-vector algorithm (as we did in our earlier discussion of Figure 5.6).
+
+[Image: A triangle network diagram with nodes X, Y, Z. Link costs are c(x,y)=3, c(y,z)=6, c(z,x)=4.]
+
+**At 1st iteration:**
+For node X:
+$D_x(y) = \min(c(x,y) + D_y(y), c(x,z) + D_z(y)) = \min\{3, 10\} = 3$
+$D_x(z) = \min(c(x,y) + D_y(z), c(x,z) + D_z(z)) = \min\{9, 4\} = 4$
+
+For node Y:
+$D_y(x) = \min(c(y,x) + D_x(x), c(y,z) + D_z(x)) = \min\{3, 10\} = 3$
+$D_y(z) = \min(c(y,x) + D_x(z), c(y,z) + D_z(z)) = \min\{7, 6\} = 6$
+
+For node Z:
+$D_z(x) = \min(c(z,x) + D_x(x), c(z,y) + D_y(x)) = \min\{4, 9\} = 4$
+$D_z(y) = \min(c(z,x) + D_x(y), c(z,y) + D_y(y)) = \min\{7, 0\} = 6$
+
+**After Initialization**
+
+| node x table | cost to |   |   |
+| :----------- | :------ | :-: | :-: |
+| From         | x       | y   | z   |
+| x            | 0       | ∞   | ∞   |
+| y            | ∞       | 0   | ∞   |
+| z            | ∞       | ∞   | 0   |
+
+**1st iteration**
+
+| node x table | cost to |   |   |
+| :----------- | :------ | :-: | :-: |
+| From         | x       | y   | z   |
+| x            | 0       | 3   | 4   |
+| y            | 3       | 0   | 6   |
+| z            | 4       | 6   | 0   |
+|              |         |     | DV  |
+|              |         |     | no change |
+
+| node y table | cost to |   |   |
+| :----------- | :------ | :-: | :-: |
+| From         | x       | y   | z   |
+| x            | 3       | 0   | 6   |
+| y            | ∞       | 0   | ∞   |
+| z            | ∞       | ∞   | 0   |
+
+| node y table | cost to |   |   |
+| :----------- | :------ | :-: | :-: |
+| From         | x       | y   | z   |
+| x            | 3       | 0   | 6   |
+| y            | 3       | 0   | 6   |
+| z            | 4       | 6   | 0   |
+|              |         |     | DV  |
+|              |         |     | no change |
+
+| node z table | cost to |   |   |
+| :----------- | :------ | :-: | :-: |
+| From         | x       | y   | z   |
+| x            | ∞       | ∞   | 0   |
+| y            | ∞       | 0   | ∞   |
+| z            | ∞       | ∞   | 0   |
+
+| node z table | cost to |   |   |
+| :----------- | :------ | :-: | :-: |
+| From         | x       | y   | z   |
+| x            | 3       | 3   | 4   |
+| y            | 3       | 0   | 6   |
+| z            | 4       | 6   | 0   |
+|              |         |     | DV  |
+|              |         |     | no change |
+
+Since the DVs for node x, y, z have no change at the 1st iteration, the tables for x, y, z stabilize after the 1st iteration.
+
+---
+
+## Problem-3:[10]
+
+### P14. Consider the network shown below. Suppose AS3 and AS2 are running OSPF for their intra-AS routing protocol. Suppose AS1 and AS4 are running RIP for their intra-AS routing protocol. Suppose eBGP and iBGP are used for the inter-AS routing protocol. Initially suppose there is no physical link between AS2 and AS4.
+
+[Image: Network diagram showing four Autonomous Systems (AS1, AS2, AS3, AS4) interconnected by routers. AS1 and AS4 use RIP internally, AS2 and AS3 use OSPF internally. eBGP and iBGP are used for inter-AS routing. Prefix 'x' is located in AS4.]
+
+**a. Router 3c learns about prefix x from which routing protocol: OSPF, RIP, eBGP, or iBGP?**
+
+**b. Router 3a learns about x from which routing protocol?**
+
+**c. Router 1c learns about x from which routing protocol?**
+
+**d. Router 1d learns about x from which routing protocol?**
+
+**a.** Router 3c learns about prefix x from **eBGP**, since router 3c connects to the gateway router 4c, and the prefix x is connected to AS 4. The reachability information of AS4, x is advertised to the gateway router 4c through eBGP.
+
+**b.** Router 3a learns about x from **iBGP**, since router 3a is an internal router of AS3, and after router 3c learns the reachability information of AS4, x, router 3c will propagate this information to all AS3 internal routers through iBGP.
+
+**c.** Router 1c learns about x from **eBGP**, since router 1c is a gateway router of AS1 and connects to the gateway router 3a of AS3. The gateway router 3a will advertise the reachability information of AS3, AS4, x to the gateway router 1c through eBGP.
+
+**d.** Router 1d learns about x from **iBGP**, since 1d is an internal router of AS1, and after learning the reachability information of AS3, AS4, x, the gateway router 1c will advertise this information to all AS1 internal routers.
+
+---
+
+## Problem-4:[10] Chapter6: (Question changed from Bob's email)
+
+### P5. Consider the generator, G = 10011, and suppose that D has the value 1000111010. What is the value of R?
+
+$r+1$ bits = 5 bits
+$r$ = 4 bits
+G = 10011
+
+```
+       10110101010
+    ____________
+10011|10001110100000
+     -10011
+     ------
+      010011
+      -10011
+      ------
+       000000
+       -00000
+       ------
+        000010
+        -00000
+        ------
+         000100
+         -00000
+         ------
+          001000
+          -00000
+          ------
+           010000
+           -10011
+           ------
+            01110
+            -0000
+            ------
+             11100
+             -10011
+             ------
+              1010
+              -10011
+              ------
+               0100
+```
+R = 0100
+
+---
+
+## Problem-5:[10] (Question changed from Bob's email)
+
+### P6. Rework the previous problem, but suppose that D has the value
+
+**a. 0110101010**
+**b. 1110101010**
+**c. 1000110000**
+
+G = 10011
+r+1 = 5 bits
+r = 4 bits
+
+**a.** D = 0110101010
+
+```
+       0101101010
+    ____________
+10011|01101010100000
+     -00000
+     ------
+      11010
+      -10011
+      ------
+       10011
+       -10011
+       ------
+        00000
+        -00000
+        ------
+         000010
+         -00000
+         ------
+          001000
+          -00000
+          ------
+           010000
+           -10011
+           ------
+            01110
+            -0000
+            ------
+             11100
+             -10011
+             ------
+              1010
+```
+R = 1010
+
+**b.** D = 1110101010
+
+```
+       1011010100
+    ____________
+10011|11101010100000
+     -10011
+     ------
+      10100
+      -10011
+      ------
+       000110
+       -00000
+       ------
+        001101
+        -00000
+        ------
+         011010
+         -10011
+         ------
+          101110
+          -10011
+          ------
+           010010
+           -00000
+           ------
+            100100
+            -10011
+            ------
+             00001
+```
+R = 0001
+
+**c.** D = 1011010111
+
+```
+       1010100000
+    ____________
+10011|10110101110000
+     -10011
+     ------
+      010010
+      -00000
+      ------
+       100101
+       -10011
+       ------
+        000111
+        -00000
+        ------
+         011100
+         -10011
+         ------
+          110110
+          -10011
+          ------
+           100111
+           -10011
+           ------
+            00100
+```
+R = 0010
+
+---
+
+## Problem-6:[10]
+
+### P7. In this problem, we explore some of the properties of the CRC. For the generator G (=1001) given in Section 6.2.3, answer the following questions.
+
+**a. Why can it detect any single bit error in data D?**
+
+**b. Can the above G detect any odd number of bit errors? Why?**
+
+**a.** Any single bit error in data D can be detected by using CRC, because the generator G (=1001) contains two 1s, and any single bit error will cause that the remainder R₂ of D·2^r + R₁ / G is not zero.
+Initially, the sender calculates the remainder R₁ by using the algorithm:
+Remainder $R_1 = D \cdot 2^r \pmod{G}$ (the division uses the exclusive OR or XOR), and then send G and D·2^r + R₁ to the receiver. The receiver will calculate $R_2 = \frac{D \cdot 2^r + R_1}{G}$.
+If there is no error (or the errors are non-single & non-burst errors less than r+1 bits & non-odd number bit errors), the receiver should get zero for R₂. This means any single bit error will make a non-zero R₂, and will be detected by the receiver.
+
+**b.** The above G can detect any odd number of bit errors, because the key factor causing bit errors non-detectable is about that when the receiver uses G (=1001) to calculate $R_2 = \frac{D \cdot 2^r + R_1}{G}$, if there are certain types of even bit errors (non-burst type), at a certain middle step of the calculation $D \cdot 2^r + R_1 / G$, the situation xxxx 1001 xxxx can appear, and the segment 1001 caused by the even bit errors can be just divided (exclusive of operation) without any remainder further carrying over to cause R₂ non-zero at the end of the calculation.
+In other words, for even bit errors (non-consecutive type), the effect of the 2nd bit error will be able to compensate the effect of the 1st bit error in some middle step of the calculation (same for even bit errors > 2).
+As a result, the receiver still gets R₂ = Zero with even bit errors undetected. However, any odd number of bit errors is not able to cause this situation because it always has one bit error leftover without any available compensation to offset the effect during the calculation. Thus, the receiver will always get R₂ non-zero if there is any odd number bit errors, and get the odd number bit errors detected.
+
+---
+
+## Problem-7:[10]
+
+### P8. In Section 6.3, we provided an outline of the derivation of the efficiency of slotted ALOHA. In this problem we'll complete the derivation.
+
+**a. Recall that when there are N active nodes, the efficiency of slotted ALOHA is Np(1-p)^(N-1). Find the value of p that maximizes this expression.**
+
+**b. Using the value of p found in (a), find the efficiency of slotted ALOHA by letting N approach infinity. Hint: (1 - 1/N) approaches 1/e as N approaches infinity.**
+
+**a.**
+$E(p) = Np(1-p)^{N-1}$
+To find the maximum $P_{max}$, take the 1st derivative = 0.
+$E'(p) = N(1-p)^{N-1} - NP(N-1)(1-p)^{N-2} = 0$
+$N(1-p)^{N-2} [ (1-p) - P(N-1) ] = 0$
+$N(1-p)^{N-2} [ 1 - p - NP + P ] = 0$
+$N(1-p)^{N-2} [ 1 - NP ] = 0$
+$P=1$ or $P = \frac{1}{N}$
+
+Thus, $P = \frac{1}{N}$ maximizes the efficiency.
+
+**b.**
+$E(\frac{1}{N}) = N \frac{1}{N} (1 - \frac{1}{N})^{N-1}$
+$= (1 - \frac{1}{N})^{N-1}$
+$= (1 - \frac{1}{N})^{N} (1 - \frac{1}{N})^{-1}$
+
+$\lim_{N \to \infty} E(\frac{1}{N}) = \lim_{N \to \infty} (1 - \frac{1}{N})^{N} \lim_{N \to \infty} (1 - \frac{1}{N})^{-1}$
+$= \frac{1}{e} \cdot 1$
+$= \frac{1}{e}$
+
+---
+
+## Problem-8:[10]
+
+### P15. Consider Figure 6.33. Now we replace the router between subnets 1 and 2 with a switch S1, and label the router between subnets 2 and 3 as R1.
+
+[Image: Figure 6.33. Three subnets, interconnected by routers. Subnet 1 has hosts A and B. Subnet 2 has hosts C and D. Subnet 3 has hosts E and F. Subnet 1 and 2 are connected by switch S1. Subnet 2 and 3 are connected by router R1.]
+
+**a. Consider sending an IP datagram from Host E to Host F. Will Host E ask router R1 to help forward the datagram? Why? In the Ethernet frame containing the IP datagram, what are the source and destination IP and MAC addresses?**
+
+**b. Suppose E would like to send an IP datagram to B, and assume that E's ARP cache does not contain B's MAC address. Will E perform an ARP query to find B's MAC address? Why? In the Ethernet frame (containing the IP datagram destined to B) that is delivered to router R1, what are the source and destination IP and MAC addresses?**
+
+**c. Suppose Host A would like to send an IP datagram to Host B and neither A's ARP cache contains B's MAC address nor does B's ARP cache contain A's MAC address. Further suppose that the switch S1's forwarding table contains entries for Host B and router R1 only. Thus, A will broadcast an ARP request message. What actions will switch S1 perform once it receives the ARP request message? Will router R1 also receive this ARP request message? If so, will R1 forward the message to Subnet 3? Once Host B receives this ARP request message, it will send back to Host A an ARP response message. But will it send an ARP query message to ask for A's MAC address? Why? What will switch S1 do once it receives an ARP response message from Host B?**
+
+**a.** No. Host E will not ask router R1 to help forward the datagram, because Host E is connected with a switch, and Host F and router R1 are also connected with the same switch. The IP datagram will be encapsulated into a frame and sent to the switch first. This frame contains F's MAC address as the destination MAC address. (Assume Host E has learned the reachability information about the prefix of Host F through DHCP). Upon receiving the frame, the switch will look up its forwarding table and forward the frame directly to Host F based on the destination MAC address.
+
+Ethernet frame from E to F:
+Source IP = E's IP address
+Destination IP = F's IP address
+Source MAC = E's MAC address
+Destination MAC = F's MAC address
+
+**b.** No. E does not perform an ARP query, because E has learned the reachability information about the prefix of B's IP address which is not at the same LAN segment. ARP query is only for nodes at the same LAN segment.
+
+Ethernet frame from E to R1 (IP datagram from E to B):
+Source IP = E's IP address
+Destination IP = B's IP address
+Source MAC = E's MAC address
+Destination MAC = the MAC address of R1's interface connecting to Subnet 3
+
+**c.**
+1. The switch S1 will forward the frame containing the ARP request through all its interfaces because the destination MAC address of the frame is a broadcast address (FF-FF-FF-FF-FF-FF).
+2. Router R1 will also receive this ARP request message since it connects with S1 and this ARP request message is forwarded through a broadcast channel.
+3. R1 will not forward the message to Subnet 3, since the destination IP address of the ARP request does not belong to Subnet 3.
+4. B will not send an ARP query message to ask for A's MAC address since this address is already in A's ARP query message.
+5. The switch S1 will add a record for Host B in its forwarding table including B's MAC address, interface to reach B, and TTL, and S1 will forward the B's ARP response message to A.

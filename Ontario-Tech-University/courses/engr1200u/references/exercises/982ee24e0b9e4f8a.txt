@@ -1,0 +1,168 @@
+# Tutorial 5
+
+## Objective
+
+The purpose of this assignment is to get you started with C++ programming. You'll develop simple programs (with input and output) to solve simple mathematical and engineering problems.
+
+### 1. Triangle Area Calculation
+
+Write a C++ program that calculates and displays the area of a triangle, such as the one in Figure 1. The area is given by this formula: Area = ½ (base) × (height). Note that the program must prompt the user to enter the values for base and height in inches.
+
+[Figure: A two-dimensional triangle with sides labeled 'a', 'b' (base), and a vertical line labeled 'height'.]
+
+```cpp
+#include <iostream>
+
+int main() {
+    // Global Scope
+    double base, height;
+
+    std::cout << "Enter the value for the base (in inches): ";
+    std::cin >> base;
+
+    std::cout << "Enter the value for the height (in inches): ";
+    std::cin >> height;
+
+    double area = 0.5 * base * height;
+
+    std::cout << "The area of the triangle is: " << area << " square inches." << std::endl;
+
+    return 0;
+}
+```
+
+**Output from program execution:**
+
+```
+Enter the value for the base (in inches): 5
+Enter the value for the height (in inches): 7
+The area of the triangle is: 17.5 square inches.
+C:\Users\anasn\source\repos\Tutorial 5\Debug\Tutorial 5.exe (process 20012) exited with code 0.
+Press any key to close this window . . .
+```
+
+### 2. Sum of Integers
+
+Write a C++ program to calculate the sum of the integers between two numbers. The formula to calculate this sum is:
+
+$ S = \frac{n}{2} [2a + (n-1)d] $
+
+*   $n$ is the number of integers to be added.
+*   $a$ is the first number.
+*   $d$ is the difference between each number.
+
+Note that the program must prompt the user to enter the values of $a$ and $n$. For example, if the user wants to calculate the sum between 1 and 100, s/he would enter 1 for $a$ and 100 for $n$; and if the user wants to calculate the sum between 20 and 50, s/he would enter 20 for $a$ and 30 for $n$.
+
+```cpp
+#include <iostream>
+
+int main() {
+    int a, n;
+
+    std::cout << "Enter the first number (a): ";
+    std::cin >> a;
+
+    std::cout << "Enter the number of integers to be added (n): ";
+    std::cin >> n;
+
+    // int sum = (n / 2) * (2 * a + (n - 1) * d); // This formula would require 'd' which is not prompted
+    int sum = n * (2 * a + (n - 1)) / 2; // Assuming d=1 based on typical arithmetic progression sum
+
+    std::cout << "The sum of integers between " << a << " and " << (a + (n-1)) << " is " << sum << std::endl;
+
+    return 0;
+}
+```
+
+**Output from program execution:**
+
+```
+Enter the first number (a): 1
+Enter the number of integers to be added (n): 100
+The sum of integers between 1 and 100 is 5050
+C:\Users\anasn\source\repos\Tutorial 5\Debug\Tutorial 5.exe (process 3617) exited with code 0.
+Press any key to close this window . . .
+```
+
+### 3. Maximum Load on a Symmetrical Wooden Beam
+
+The maximum load that can be placed at the end of a symmetrical wooden beam, such as the rectangular beam shown in Figure 2, can be calculated as the following:
+
+$ L = \frac{S I}{d} $
+
+*   $L$ is the maximum weight in lbs of the load placed on the beam,
+*   $S$ is the stress in $lbs/in^2$,
+*   $I$ is the beam's rectangular moment of inertia in units of $in^4$, $d$ is the distance in inches that the load is placed from the fixed end of the beam (the "moment arm") and, $c$ is one-half the height in inches of the symmetrical beam.
+
+[Figure: A diagram of a rectangular wooden beam fixed at one end, with dimensions labeled. The length of the beam is $d = 8''$, the width is $b = 2''$, and the height is $h = 4''$.]
+
+For a 2" × 4" wooden beam, the rectangular moment of inertia is given by:
+
+$ I = \frac{\text{base} \times \text{height}^3}{12} = \frac{2 \times 4^3}{12} = 10.67 $
+
+$ c = \frac{1}{2}(4 \text{ in}) = 2 \text{ in} $
+
+#### a. Calculate Maximum Load for an 8-foot 2" × 4" Beam
+
+Using this information, write a C++ program that computes the maximum load in lbs that can be placed at the end of an 8-foot 2" × 4" wooden beam so that the stress on the fixed end is 3000 $lb/in^2$.
+
+```cpp
+#include <iostream>
+
+int main() {
+    double stress = 3000; // lb/in^2
+    double base = 2;      // inches
+    double height = 4;    // inches
+    double length = 8 * 12; // feet to inches
+
+    double moment_of_inertia = (base * std::pow(height, 3)) / 12;
+    double moment_arm = length; // Assuming d is the full length of the beam
+
+    double max_load = (stress * moment_of_inertia) / moment_arm;
+
+    std::cout << "The maximum load that can be placed at the end of the beam is " << max_load << " lbs" << std::endl;
+
+    return 0;
+}
+```
+
+**Output from program execution:**
+
+```
+The maximum load that can be placed at the end of the beam is 6000 lbs
+C:\Users\anasn\source\repos\Tutorial 5\Debug\Tutorial 5.exe (process 2544) exited with code 0.
+Press any key to close this window . . .
+```
+
+#### b. Calculate Maximum Load for a 3" × 6" Beam
+
+Use the program developed in Exercise 3a to determine the maximum load in lbs that can be placed at the end of a 3" × 6" wooden beam so that the stress on the fixed end is 3000 $lbs/in^2$.
+
+```cpp
+#include <iostream>
+#include <cmath> // For std::pow
+
+int main() {
+    double stress = 3000; // lb/in^2
+    double base = 3;      // inches
+    double height = 6;    // inches
+    double length = 8 * 12; // feet to inches (Assuming the same length as previous problem unless specified otherwise)
+
+    double moment_of_inertia = (base * std::pow(height, 3)) / 12;
+    double moment_arm = length; // Assuming d is the full length of the beam
+
+    double max_load = (stress * moment_of_inertia) / moment_arm;
+
+    std::cout << "The maximum load that can be placed at the end of the beam is: " << max_load << " lbs" << std::endl;
+
+    return 0;
+}
+```
+
+**Output from program execution:**
+
+```
+The maximum load that can be placed at the end of the beam is: 7500 lbs
+C:\Users\anasn\source\repos\Tutorial 5\Debug\Tutorial 5.exe (process 15404) exited with code 0.
+Press any key to close this window . . .
+```

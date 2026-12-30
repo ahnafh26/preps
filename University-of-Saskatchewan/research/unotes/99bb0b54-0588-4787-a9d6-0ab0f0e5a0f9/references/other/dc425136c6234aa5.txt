@@ -1,0 +1,41 @@
+# Major Assignment 3
+
+Do the following using your project from the 3 tiered architecture example.
+
+1. Add this method to the data tier:
+
+```csharp
+public void MovieUpdate(Movie MovieToUpdate)
+{
+    SqlConnection con = new
+    SqlConnection(Connections.ConnectionString());
+    SqlCommand cmd = new SqlCommand();
+    cmd.Connection = con;
+    cmd.CommandText =
+        "UPDATE Movies SET Title=@Title,Director=@Director WHERE Id=@Id";
+    cmd.Parameters.AddWithValue("@Title", MovieToUpdate.Title);
+    cmd.Parameters.AddWithValue("@Director", MovieToUpdate.Director);
+    cmd.Parameters.AddWithValue("@Id", MovieToUpdate.Id);
+    con.Open();
+    cmd.ExecuteNonQuery();
+    con.Close();
+}
+```
+
+2. Add this method to the business tier:
+
+```csharp
+public void Update(int id, string title, string director)
+{
+    Movie MovieToUpdate = new Movie(id, title, director);
+    MovieData md = new MovieData();
+    md.MovieUpdate(MovieToUpdate);
+}
+```
+
+3. Rebuild your project
+4. Set the update method of the object data source
+5. Set the auto generate edit button property to true.
+6. Test
+7. Create methods for insert and delete.
+8. Create SelectAllCategories and SelectAllByCategory methods.

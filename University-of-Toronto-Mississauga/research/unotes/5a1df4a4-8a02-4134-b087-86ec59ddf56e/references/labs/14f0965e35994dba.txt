@@ -1,0 +1,496 @@
+5/27/22, 5:43 PM
+BIO202_Lab2 - Jupyter Notebook
+**BIO202 Lab 2: Effect of Temperature on Metabolic Rate**
+
+Follow the instructions in this notebook to complete the worksheet.
+
+When you are done you can download this notebook as a PDF and submit the PDF on Quercus
+under Lab 2 Worksheet - Environmental Effects & Metabolic Rate.
+
+As a reminder - if you are unfamiliar with Jupyter and R complete the Welcome2JupyterHub and
+Learning R:Intro to R found in the assignments tab.
+
+Video Overview (https://youtu.be/qZnt7yuRAbI)
+
+### **Individual Information:**
+
+This assignment must be completed individually. The assignment is due **BEFORE** your next
+lab period. While you may discuss the assignment with the other students in your lab and consult
+the lab outline, be careful not to plagiarize - Your answers **MUST** be in your own words.
+
+Printing your name here is confirmation that your work adheres to the University of Toronto's Code
+of Behaviour on Academic Matters. Your confirmation means:
+
+*   You affirm that your answers represent your own work.
+*   You confirm that you did **NOT** act in such a way that would constitute cheating,
+    misrepresentation, or unfairness, including but not limited to, using unauthorized aids and
+    assistance, impersonating another person, and committing plagiarism.
+*   You understand that there will no tolerance towards academic dishonesty, and that cheating
+    can and will lead to automatic failure from the class as well as a report to the Academic
+    Integrity Committee.
+
+### **Instructions:**
+
+Fill in your name, TA, and Lab Section to the cell below.
+
+Code tip: Markdown requires two spaces at the end of a line to create a hard line break. Make
+sure there are two spaces after your names to trigger a line break between member names.
+
+Here is an example of the format:
+[redacted]
+TA: Lillian Eva Dyck
+Lab Section: PRA0101
+
+---
+
+Janet Smylie is an associate professor at the University of Toronto and is a leader in researching
+and addressing the challenges Indigenous people face in accessing health care.
+Lillian Eva Dyck was the first First Nations woman in Canada to earn a PhD. She was appointed
+to the Canadian Senate from 2005-2020 and advanced legislation to protect Indigenous women's
+rights.
+[redacted]
+Ta:Areej Al-Dailami
+Lab Section:PRA0101
+
+### **Data Collection**
+
+This worksheet will walk you through the data analysis for data that you collected during the
+practicals. Data analysis depends on data collected and managed in a specific way for this
+worksheet. You should have used a file called "BIO202_Lab2_dataTemplate.xlsx" found in the
+Quercus lab page for you to record your data in.
+
+Each observation should include four values:
+
+*   Trial #: a collection of mealworms was used to measure respiration in both temperatures in
+    replicates
+*   Mass: the total mass of mealworms
+*   Respiration rates: recorded in the lab
+*   Temperature: the rates were measured in two tempeature conditions (20C and 30C)
+
+### **Part 1: Data Import (3 marks)**
+
+Remember that JupyterHub cannot open Microsoft Excel spreadsheets directly. We'll need to
+create a new text file to import the information and start analyzing it with R
+
+Instructions
+
+*   Copy and paste the values from the excel sheet into a new text file named
+    `BIO202_lab2_table1.txt` within your BIO202_Lab2 folder you recently "fetch"-ed
+*   Make sure your data file is in the same folder with your lab notebook
+*   Use the R function `read.table()` to read your data into a `mealworm_df`
+*   Don't forget that if you have a header row at the top of your file you must tell
+    `read.table()` by including the argument `header=TRUE` in the `read.table()` function
+    call
+
+```R
+In [1]: mealworm_df <- read.table("BIO202_lab2_table1.txt", header=TRUE)
+print(mealworm_df)
+```
+
+```
+  Trial Mass Respiration Temperature
+1     1 1.96      257.4          20
+2     2 2.01      330.8          20
+3     3 2.04      336.7          20
+4     4 2.01      339.5          20
+5     5 2.01      327.6          20
+6     6 2.00      306.5          20
+7     1 1.96      428.5          30
+8     2 2.01      452.4          30
+9     3 2.01      444.7          30
+10    4 2.00      306.5          30
+11    5 2.04      549.5          30
+12    6 2.01      440.2          30
+```
+
+### **Part 2: Calculate Metabolic Rate (3 marks)**
+
+Metabolic rate is calculated as respiration rate per unit of mass (in grams):
+
+Metabolic rate = Respiration/Mass
+
+Create a new column in `mealworm_df` called `Metabolic_Rate` using your data.
+
+Hint:
+Remember in R you can make a new column from existing data. For example, you can make a
+column called `new_column` from `original_column` times 2 plus 5 as follows:
+
+`my_df$new_column <- (my_df$some_column *2) + 5`
+
+```R
+In [2]: mealworm_df$Metabolic_Rate<- (mealworm_df$Respiration)/(mealworm_df$Mass)
+print(mealworm_df)
+```
+
+```
+  Trial Mass Respiration Temperature Metabolic_Rate
+1     1 1.96      257.4          20     131.3265
+2     2 2.01      330.8          20     164.5771
+3     3 2.04      336.7          20     165.0490
+4     4 2.01      339.5          20     168.9055
+5     5 2.01      327.6          20     162.9851
+6     6 2.00      306.5          20     153.2500
+7     1 1.96      428.5          30     218.6224
+8     2 2.01      452.4          30     225.0746
+9     3 2.01      444.7          30     221.2438
+10    4 2.00      306.5          30     153.2500
+11    5 2.04      549.5          30     269.3627
+12    6 2.01      440.2          30     219.0050
+```
+
+```R
+In [3]: Metabolic_Rate<-(mealworm_df$Respiration)/(mealworm_df$Mass)
+print(Metabolic_Rate)
+```
+
+```
+ [1] 131.3265 164.5771 165.0490 168.9055 162.9851 153.2500 218.6224 225.0746
+ [9] 221.2438 153.2500 269.3627 219.0050
+```
+
+### **Presenting the Data**
+
+One of the best ways to visualize differences between two groups is using a boxplot
+
+A boxplot shows the median and the variation in the data as below:
+
+Video Overview (https://youtu.be/PMz9hC5nxes)
+
+[Figure: Diagram illustrating the components of a boxplot, including the box, whiskers, median, first quartile (Q1), third quartile (Q3), and minimum/maximum values.]
+
+*   The median is the point where half the measurements are larger and half are smaller
+*   The box represents the central 50% of the data
+*   The whiskers can extend up to 1.5x the width of the box (AKA the interquartile range 'IQR')
+*   Outliers are points outside of the maximum width of the whiskers
+
+### **Creating your own boxplot**
+
+The code to make a boxplot is very simple
+
+```R
+boxplot(my_values ~ my_grouping, data=my_df)
+```
+
+*   `my_values` is the name of a column in `my_df` that has the values you want to be plotted on
+    the y-axis.
+*   `my_grouping` is the name of another column in `my_df` that tells `boxplot()` which group
+    each value in `my_values` came from
+*   `data=my_df` means that those column names `my_values` and `my_grouping` came from
+    that dataframe.
+
+You could for example imagine you measured the weight of 10 cats and 12 dogs. You would have
+one column (`Weight`) with the 22 weight measurements and another column (`Animal`) that
+records whether that was the measuremnt of a dog or a cat. Run this code to make a box plot -
+you should see that dogs are both bigger, but also more variable!
+
+Run the cell below...
+
+```R
+In [4]: cat_dog_df <- read.table('cats_and_dogs.txt', header=TRUE)
+boxplot(Weight~Animal, data=cat_dog_df)
+```
+
+[Figure: Boxplot comparing the weight of cats and dogs, showing dogs are generally heavier and have greater weight variation.]
+
+### **Part 3: Visualizing Differences**
+
+#### **Part 3a: Create a box plot of Metabolic Rate by Temperature (8
+Marks)**
+
+In the cell below write your own code to make a box plot of the `Metabolic_Rate` you calculated
+above.
+
+Use the `Temperature` column to make each box correspond to the two temperatures the rates
+were calculated from.
+
+```R
+In [5]: boxplot(Metabolic_Rate~Temperature, data=mealworm_df)
+```
+
+[Figure: Boxplot showing the distribution of Metabolic Rate for two temperature groups (20°C and 30°C). The box for 30°C is higher and shows more spread than the box for 20°C.]
+
+#### **Part 3b: Write a figure caption in the cell below (7 mark)**
+
+In figure 3b a box plot is showcased showing the effect of temperatures, 20°C and 30°C, on the
+metabolic rate (respiration reate per gram of respiring tissue) of the Tenebrio molitor(mealworm).
+This data was collected using an oxygen gas Sensor, which was used to detect the concentration
+of oxygen gas of respiring meal worms in the Falcon Tube. The tube was surrounded in a 20°C or
+30°C environment (water). The sensor which was connected to LoggerPro software was used to
+see the oxygen levels in parts per million for 15 minutes in each temperature. The data that was
+collced was then used to find respiration rate in (ppm /O2 per minute). The metabolic rate was
+determined by dividing the respiration rate (measured in parts per million per minute) by the mass
+in grams.
+
+### **Part 4: Quantify the variation in your data**
+
+### **Mean and standard deviation**
+
+Because your rows are either measurenments taken at 20C or 30C, you need to separate them
+into two different dataframes and work out the mean and SD
+
+There are two obvious ways of doing this. The first is to simply divide the data into two dataframes
+based on temperature and then work out the mean and SD of each Metabolic Rate column... but
+there is a better way.
+
+### `aggregate()` function
+
+`aggregate()` helps you apply another function, like mean or sd to one of your data columns
+after grouping them by another data column. Consider the dog and cat example from above. We
+may want to work out the mean weight of dogs and cats:
+
+Video Recap (https://youtu.be/pdbDVsd4Cnc)
+
+```R
+In [6]: aggregate(cat_dog_df$Weight, by=list(cat_dog_df$Animal), FUN=mean)
+```
+
+```
+A data.frame: 2 × 2
+  Group.1         X
+  <chr>       <dbl>
+1 cat     4.361252
+2 dog    25.914581
+```
+
+The command takes this form
+
+*   The first argument is a column that has the values you want to analyze
+    (`cat_dog_df$Weight`)
+*   Next is the column that has which group each of the values came from (cat or dog) - you have
+    to add `list()` a round the name of that column
+*   Last is `FUN=mean` which stands for FUNction and mean is the name of an R function to
+    calculate the average. Similarly you could use `FUN=sd` to get the standard deviation
+
+#### **Part 4A: Calculate the average and standard deviation of metabolic rate**
+**(1 mark)**
+
+In the cell below, show the code to calculate the mean Metabolic Rate of the 20C and 30C tested
+temperatures.
+
+Make sure when your code is run, the values are visible so your TA can see them!
+
+```R
+In [7]: aggregate(mealworm_df$Metabolic_Rate, by=list(mealworm_df$Temp), FUN=mean)
+```
+
+```
+A data.frame: 2 × 2
+  Group.1         X
+    <int>     <dbl>
+1      20 157.6822
+2      30 217.7598
+```
+
+#### **Part 4B: Calculate the standard deviation of metabolic rate (1
+mark)**
+
+In the cell below, show the code to calculate the standard deviation of Metabolic Rate of the 20C
+and 30C tested temperatures.
+
+Make sure when your code is run, the values are visible so your TA can see them!
+
+Hint:
+
+*   The function `sd` calculates standard deviation
+
+```R
+In [8]: aggregate(mealworm_df$Metabolic_Rate, by=list(mealworm_df$Temperature), FUN=sd)
+```
+
+```
+A data.frame: 2 × 2
+  Group.1         X
+    <int>     <dbl>
+1      20 13.92952
+2      30 37.12767
+```
+
+### **Testing for a difference**
+
+A t-test is a statistical technique for check whether two groups being analyzed are truly different.
+Even when two groups differ, if the difference is really small or if the sample size is too low, then
+the groups may not truly differ ("significant difference)
+
+The t-test measures this difference and gives you a p-value. The p-value in a t-test is the
+probability that the two groups are actually the same - so when the p-value is small, it means they
+are probably different groups!
+
+Video recap (https://youtu.be/pixCBNCtG3c)
+
+The code to run a t-test in R is simple and looks a lot like the box plot. Here is an example with our
+dog and cat dataset!
+
+```R
+In [9]: cat_dog_df <- read.table('cats_and_dogs.txt', header=TRUE)
+t.test(Weight~Animal, data=cat_dog_df)
+```
+
+```
+Welch Two Sample t-test
+
+data: Weight by Animal
+t = -8.9636, df = 12.557, p-value = 8.204e-07
+alternative hypothesis: true difference in means between group cat and group do
+g is not equal to 0
+95 percent confidence interval:
+ -26.76672 -16.33993
+sample estimates:
+mean in group cat mean in group dog
+         4.361252          25.914581
+```
+
+In the code above you can see numerous outputs, like the mean of each group and also the p-
+value. In this case, the p-value is very small (8.204e-07 - this is a probability of 0.0000008204),
+meaning there there is a very low probability that dogs and cats have the same weight on average!
+
+#### **Part 4C: In the cell below run a t-test (1 Mark)**
+
+Your t-test should provide a p-value to test whether the Metabolic Fate differs when measured at
+20C and 30C
+
+Hint:
+
+*   Look at the code example above and re-purpose it for your t-test!
+*   Don't forget that Metabolic Rate comes first in the formula
+*   Make sure your TA can see the p-value! Either run the test or save the test result to an object
+    and print it
+
+```R
+In [10]: mealworm_df <- read.table("BIO202_lab2_table1.txt", header=TRUE)
+t.test(data=mealworm_df, Metabolic_Rate~Temperature)
+```
+
+```
+Welch Two Sample t-test
+
+data: Metabolic_Rate by Temperature
+t = -3.711, df = 6.3802, p-value = 0.008913
+alternative hypothesis: true difference in means between group 20 and group 30
+is not equal to 0
+95 percent confidence interval:
+ -99.12523 -21.02989
+sample estimates:
+mean in group 20 mean in group 30
+        157.6822         217.7598
+```
+
+### **Part 5: Understanding Your Data (16 marks)**
+
+#### **Question 1. What is the purpose/main question being addressed in this**
+**part of the lab? (2 marks)**
+
+*   Note: answer this question below in 4 sentences or less.
+
+The purpose of this lab is to examine the effects of different temperaturs (20°C and 30°C) on the
+respiration rate (ppm/O2/min/gram) and metabolic rate (ppm/O2/min/gram) on the species known
+as Tenebrio molitor (melaworm).The lab perticulary aims to identify whether repiration is limited by
+the rate of diffustion of oxygen into its mitochondria/enzymatic process.
+
+#### **Question 2. Do you expect to see an increase in the rate of respiration**
+**with increasing temperature? Why or why not? (2 marks)**
+
+*   Note: answer this question below in 4 sentences or less.
+
+I would think that as there is in increase in temperature the metabolic process will increase as well.
+This is due to the fact that at higher temperatures, there is an increces in kinetic energy. Which
+would relate to optimal level of enzymatic activities for rspiration processes. Increased enzymatic
+activity will increase respiration rate as well.
+
+#### **Question 3. What does the averaged data and Student's t-test reveal**
+**about the effect of temperature on metabolic rate in mealworms? (2**
+**marks)**
+
+*   Note: answer this question below in 4 sentences or less.
+
+The average data shoes that as the temperature increases the metabolic rate increases, the lower
+the temprature the mean value it has it becomes lower. The t-test indicates that the reults are
+statistically significant (p<0.05), which means that there is a probability that the two different
+temperatures (20°C and 30°C) have the same metabolic rate on average.
+
+#### **Question 4. Use the average metabolic rate values to calculate the Q10**
+**value for your experiment (i.e. Q10 for 20°C - 30°C).**
+
+#### **Question 4A. Write and execute the calculation using R. Display the Q10 value by using the**
+**print() (2 marks)**
+
+You can recalculate the mean values here or copy and paste from above.
+
+In coding, you should generally not copy and paste values - it means your code is less general and
+more likely to have mistakes.
+
+```R
+In [11]: R2 <-30
+R1 <-20
+Q10<-R2/R1
+print(Q10)
+```
+
+```
+[1] 1.5
+```
+
+#### **Question 4B. Write the units of R1 and R2 and Q10 from your above calculation. (1**
+**Mark)**
+
+R1 and R2 uses degrees celcius (°C). Q10 is a temperature coefficient which means it has no
+units.
+
+#### **Question 5. Based on the class results, is respiration limited by the**
+**diffusion of oxygen into the mitochondria or by enzymatic processes?**
+**Briefly explain (with reference to the relevant values). (3 marks)**
+
+*   Note: answer this question below in 4 sentences or less.
+
+Looking at the Q10 vlaue which has been calcaulted from the class results, the respiration is
+limited by the diffusion of oxygen into the mitochondria. The Q10 value of 1.5 is closer to the
+knwon Q10 vlaue for physical process (1.2) than the known Q10 value for enzymatic processes
+(2). With this information one can concluded that they can expect 50% increase in rate of reaction
+for each 10°C rise in temperature and that respiration (diffusion of oxygen into the mitochondria of
+meal worms) is predominanltly limited by physical processes.
+
+#### **Question 6. Briefly explain how climate change may have a significant**
+**impact on the physiology of poikilothermic/ectothermic animals. In**
+**your answer, you should include an explanation of what characterizes**
+**poikilothermic/ectothermic animals. (4 marks)**
+
+*   Note: answer this question below in 4 sentences or less.
+
+Many ectothermic animals dont have an internal regulation mechanism for temperature,insted their
+body temperature are dependant on the environment around them to regulate internal processes
+(e.g. metabolic and respiration rates). The rapid increase in temperature caused by global warming
+increases the external environment temperature, which cause san increase in respiration rates and
+metabolic activity. These orgnaisms will not be able to adapt as quickly to the rapidly changing
+temperatures, resulting in increased growth rates, faster ageing, and added thermal stresses to
+their body. For example, the Eastern Brook trout is dependent on cold water habitats, with the
+rapidly increasing water temperatures they are unable to maintain their own body temperatures,
+making them more vulnerable to extinction.
+
+### **Independent Assignment Submission**
+
+---
+
+### **Instructions**
+
+This independent assignment is due to Quercus one week after your practical session.
+
+When you've finished the worksheet, follow these instructions to complete your submission:
+
+1.  Save your work! Using the JupyterHub toolbar, select File > Save and Checkpoint
+2.  Run all your cells from the top to bottom by clicking Kernel > Restart & Run All. Check
+    that all your cells have run. If there were any errors, resolve the errors and redo steps 1-2. A
+    10% deduction may be applied if this step was not followed
+3.  Download a copy of your completed worksheet by using your browser's print and then
+    Save as a PDF feature.
+4.  Upload the completed worksheet PDF to Quercus by following the link provided on the
+    corresponding Lab page. Labs with both Group Worksheets and Individual Worksheets will
+    have separate links and due dates for submission.
+5.  Close this notebook using the JupyterHub toolbar, select File > Close and Halt
+
+\*Please note: Do not use the JupyterHub toolbar options to File > Download as > PDF as
+LaTeX (.pdf) in order to save your PDF as this does not work when there are images
+embedded (as we often have in our instructions). Make sure to save your pdf using your browser's
+print function. Chrome and Firefox have been more reliable, some students encounter issues using
+safari.
+
+More information about saving the worksheet as a PDF can be found in the course page
+"JupyterHub - How to Save & Submit Lab Worksheets"

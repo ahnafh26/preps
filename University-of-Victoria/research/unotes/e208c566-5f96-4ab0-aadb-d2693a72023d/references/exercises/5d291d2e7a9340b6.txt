@@ -1,0 +1,425 @@
+# **Operations Research II: Simulations**
+**Assignment 1**
+
+**Dr. Sudhakar Ganti**
+**Due date: 28 September 2023**
+
+Useful Tip: For a single channel queuing system, if $\lambda$ is the average arrival rate and $\mu$ is the average service (departure) service rate, then the "utilization" of the system is defined as $\rho = \lambda/\mu$. Please note that 1/$\lambda$ is the average inter-arrival (time between arrivals) time and 1/$\mu$ is the average service time.
+
+You can use any other alternate tools if you wish, but you have to code it. If so, please share your code with me. Please submit your solutions on Brightspace by the deadline. Thanks.
+
+---
+
+## **1. (Simulation Table)**
+
+A courier service receives shipping packages from both business and home customers with equal probability. Let us simulate the package arrivals by tossing a coin. Assume that a home customer is represented by the outcome "Heads" and a business customer by the outcome "Tails". The distribution of random time between package arrivals is specified as:
+
+| Toss     | Time between arrivals (in minutes) |
+| :------- | :--------------------------------- |
+| Head (H) | 20                                 |
+| Tail (T) | 10                                 |
+
+**Table 1: Distribution of time between Arrivals**
+
+Packages are processed by a single server in first-come-first-serve order. The processing time for each package is assumed to be constant at 5 minutes for each home customer and 10 minutes for each business customer. Construct a simulation table (similar to the one on Slide 26, Chapter 2 slides of class notes) for up to 20 customers. Assume the sequence for the 20 customers is: HHTHTHTHHTHHHTH. Start with simulation clock at t=0 and assume that system starts empty (i.e, the first customer H arrives to the system after 10 mins as specified by the toss). Create the event list in the chronological order of events in a table format. Include customer number (type) and whether the event is an arrival or a departure as well as simulation clock when that event will be processed. You can write a small program in any language of your choice or construct it manually.
+
+---
+
+## **2. (Performance Variables and Stats)**
+
+For the Problem 1 above, compute the following:
+
+a. Average service time as computed from your simulation table
+
+b. Average inter-arrival time as computed from your simulation table
+
+c. Server utilization as computed from your simulation table
+
+d. Theoretical Server utilization (calculate from theoretical average inter-arrival time and service times). Is there any discrepancy between this and the simulated results? If so why?
+
+e. Average time customer spends in the system
+
+f. Assume that the packages received from home and business customers are not of equal probability, but say, with a probability p a package is received from the home customers and with a probability 1 - p it is from the business customers.
+    1. What will be the average service time in terms of p?
+    2. What are the bounds of p so that the system is stable?
+
+---
+
+## **3. (Single Server Queue)**
+
+This problem is to study the Java example code of the single server queue provided on the course Brightspace site. `Single_Server_Java.zip` is in the Code Samples folder. Please note that you may need to compile the java files in this file set as per your platform. The simulation is run by: "java Sim xxxx", where xxxx is the initial seed number. Indicate the seed numbers that you used. Note that the mean service times and arrival times are just printed off from the input in the code provided.
+
+You need to modify the code so that you actually measure the actual inter-arrival and service times observed and then print the final averages for this exercise.
+
+a. What is the mean and type of distribution used for the inter-arrival time?
+
+b. What is the mean and type of distribution used for the service time?
+
+c. What is the theoretical server Utilization?
+
+d. Run the simulation for 10000 customers with two different seeds (two runs) and note the outputs: mean inter-arrival time, mean service time, server utilization and mean response time.
+
+e. Run the simulation for 50000 customers with two different seeds (two runs) and note the outputs: mean inter-arrival time, mean service time, server utilization and mean response time.
+
+f. What do you infer from the above runs?
+
+g. Change the service distribution to exponential with the same mean and note the outputs: mean inter-arrival time, mean service time, server utilization and mean response time for 10000 customers with two different seeds.
+
+h. Run the above simulation with 5 different seeds (five runs) for 50000 customers and note the mean inter-arrival time, mean service time, server utilization and mean response time in the program output. Calculate the mean and variance of each of these observed variables across the runs. What do you infer from the results? Are they any good?
+
+i. (For CSc 546 students only) This Java simulation code does not include any warm up period. Modify the code to start collecting statistics after a specified "warm up period". As discussed in the class, warm up period is used to establish a steady state behavior of the system. Instead of time, you can use a specified number of customers for the warm up period. Repeat the simulation listed just above (five runs of 5000 customers each) with two different sets of warm up periods: 1) warm up period ends after 100 customers; 2) warm up period ends after 1000 customers. What do you infer from these results?
+
+---
+
+## **4. (Single-Channel Queue)**
+
+Consider the single-channel (single-server) queue (example 2.5, Slides 24 to 30 of chapter 2 simulation examples). Let us suppose that the service distribution is changed to uniform (all values equally likely to occur) between 1 and 6 minutes. What is the expected service time? What is the system utilization? Re-run the excel simulation with this service distribution and compare the results with the original example.
+
+**Ques 4**
+
+| Service Time | Probability | Cumulative Probability | Random Digit Assignment |
+| :----------- | :---------- | :--------------------- | :---------------------- |
+| 1            | 0.1667      | 0.1667                 | 01 - 10                 |
+| 2            | 0.1667      | 0.334                  | 11 - 30                 |
+| 3            | 0.1667      | 0.501                  | 31 - 60                 |
+| 4            | 0.1667      | 0.667                  | 61 - 85                 |
+| 5            | 0.1667      | 0.834                  | 86 - 95                 |
+| 6            | 0.1667      | 1.000                  | 96 - 00                 |
+
+Expected Service Time: E s · P(s) = $\frac{1}{6} (1+2+3+4+5+6) = 3.5$
+
+System Utilization = $\frac{\lambda}{\mu} = \frac{3.5}{4.5} = 0.76$
+
+$\lambda = \frac{1}{T(\text{avg inter arrival time})} = \frac{1}{4.5}$ ; $\mu = \frac{1}{\text{Avg Service Time}} = \frac{1}{3.5}$
+
+c) Previous Observations: $\frac{\lambda}{\mu} = \frac{3.38}{4.59} = 0.73$
+
+There is an improvement of 3.5% by changing distribution to uniform.
+
+---
+
+## **5. (What if Scenario)**
+
+Let us re-visit the Able-Baker call center problem (Slides 31 to 39 of Chapter 2 class notes). Change the policy to "Baker" on who gets the call when the servers are idle and when a new call arrives; i.e., Baker is chosen instead of Able.
+
+a. Modify the posted spreadsheet of Call center problem to include this policy.
+
+b. Run one trail with 50 customers and report the performance metrics that you obtained through this simulation.
+
+c. Run an experiment with 200 trails and note the average caller delay with the modified policy. Compare this by repeating this experiment with the original policy. Which policy is better and why? Justify your analysis.
+
+**a) Done**
+
+**b) Performance Metrics for 50 customers with changed policy.**
+*i.e. Baker gets priority calls.*
+
+Total Simulation Time = 122
+Total delay = 0.37
+Avg Time b/w arrivals = 2.39
+Avg time in system = 4.44
+Avg time waiting = 1.6
+
+**c) Experiment with 200 trials**
+
+| Modified Policy (Baker in Priority) | Original Policy (Able in Priority) |
+| :---------------------------------- | :--------------------------------- |
+| Average: 0.87                       | Average: 0.81                      |
+| Median: 0.775                       | Median: 0.71                       |
+| Minimum Delay: 0.2                  | Minimum Delay: 0.22                |
+| Maximum Delay: 3.60                 | Maximum Delay: 3.01                |
+
+While two policies produce close results to one another the original policy has a slight advantage in the parameters of average delay time; median delay time.
+
+---
+
+## **6. (What if Scenario)**
+
+This problem looks at the effect of variance (what if scenarios) in the air-supply expedition:
+
+a. Set $\sigma_x = 650$ meters and $\sigma_y = 300$ meters in the spreadsheet of target hitting example. Conduct a simulation of 200 trials. What was the average number of hits?
+
+b. Repeat above with a simulation of 400 trials. What was the average number of hits?
+
+c. Set $\sigma_x = 50$ meters and $\sigma_y = 250$ meters in the spreadsheet of target hitting example. Conduct a simulation of 200 trials. What was the average number of hits?
+
+d. Set $\sigma_x = 50$ meters and $\sigma_y = 500$ meters in the spreadsheet of target hitting example. Conduct a simulation of 200 trials. What was the average number of hits?
+
+e. Set $\sigma_x = 2\sigma_y$. What is the value of $\sigma_x$ if the average number of hits is to be about 0.6 based on on experiment of 400 trials?
+
+f. What do you infer from these simulations?
+
+**Ques 6**
+
+1) 200 trials with $\sigma_x = 650$, $\sigma_y = 300$. Avg number of hits = 4.10
+2) 400 trials with $\sigma_x = 650$, $\sigma_y = 300$. Avg number of hits = 3.96
+3) 200 trials with $\sigma_x = 50$, $\sigma_y = 250$. Avg number of hits = 9.35
+4) 200 trials with $\sigma_x = 50$, $\sigma_y = 500$. Avg number of hits = 6.49
+5) 400 trials with $\sigma_x = 2\sigma_y$. Avg number of hits = 0.6 ; $\sigma_x$ by hit & trial 1900
+
+f) Inference
+For $\sigma_x$ values greater than $\sigma_y$ we get a better chance of hitting the target. When $\sigma_x : \sigma_y :: 1:5$ is satisfied; we observe highest hitting average. For any ratio greater than $\sigma_x : \sigma_y :: 1:10$ the chance of hitting the target decreases. Lastly when $\sigma_x > \sigma_y$, there is very less chance of hitting the target.
+
+---
+
+## **7. (Parameter Estimation)**
+
+This problem is to use simulation for "parameter estimation". Parameter estimation is the technique in which you conduct an experiment, observe a given variable and draw conclusions about the validity of that variable. Assume that you are given a weighted coin. When you toss the coin, the outcome is heads with probability p and tails with probability 1 - p. Write a simple program (in any language or tool of your choice) to estimate the parameter p. That is, conduct the experiment and observe the number of heads. Then $\hat{p}$ is estimated as $\hat{p}$ = number of heads observed/number of tosses. Run the simulation until it simulates 10000 tosses.
+
+a. When p = 0.3, what is its estimated value, $\hat{p}$? What is the normalized estimation error, calculated as $|\hat{p} - p| / p$?
+
+b. When p = 0.1, what is its estimated value, $\hat{p}$? What is the normalized estimation error, calculated as $|\hat{p} - p| / p$?
+
+c. when p = 0.001, what is its estimated value, $\hat{p}$? What is the normalized estimation error, calculated as $|\hat{p} - p| / p$?
+
+d. when p = 0.0001, what is its estimated value, $\hat{p}$? What is the normalized estimation error, calculated as $|\hat{p} - p| / p$?
+
+e. What can you conclude from this experiment? What is your suggestion to reduce the normalized estimation error? Please try your solution to see if it works well.
+
+**Qus 7 for 10,000 tosses ; seed = 12345**
+
+a) p = 0.3 estimated $\hat{p}$ = 0.2998
+Normalized error = 0.00734
+
+b) p = 0.1 estimated $\hat{p}$ = 0.1001
+Normalized error = 3.99
+
+c) p = 0.001 estimated $\hat{p}$ = 0.0016
+Normalized error = 0.399
+
+d) p = 0.0001 estimated $\hat{p}$ = 0.00023
+Normalized error = 1.00
+
+e) In conclusion the probability of head decrease error keeps increasing. Maybe increasing number of trials can help in reducing your error.
+
+---
+
+## **8. (Queue Behavior)**
+
+(For CSc 546 students only) The single-channel Java simulation code that is provided to you uses FIFO (First-In-First-Out) queuing structure to en-queue and de-queue customers. The purpose of this problem is to study performance of the system if the queue is changed to a LIFO (Last-In-First-Out). Modify the code provided to achieve the LIFO order to service customers. Compare the performance of LIFO order of service with the FIFO order by running appropriate simulations.
+
+---
+
+**Ques 2**
+
+1) Avg Service Time = $\frac{\text{Total service Time}}{\text{Total customers}} = \frac{100}{15} = 6.67$
+
+2) Avg Interarrival Time = $\frac{\text{Sum of all times between arrival}}{\text{# of arrivals - 1}} = \frac{250}{14} = 17.85$
+
+3) Server Utilization = $\frac{\lambda}{\mu} = \frac{6.67}{17.85} \approx 0.37$
+
+d) Theoretical Server Utilization:
+Expected service time = $\sum p \cdot s$
+$ = \frac{5+10}{2} = \frac{15}{2}$
+$\frac{1}{\mu} = \frac{15}{2}$
+
+Expected Inter arrival time
+$ = \frac{10+20}{2} = \frac{30}{2}$
+$\frac{1}{\lambda} = \frac{30}{2}$
+
+$\rho = \frac{\lambda}{\mu} = \frac{2}{30} \times \frac{15}{2} = \frac{1}{2} = 50\%$
+
+e) Avg time spent in system: $\frac{\text{Total time customers spend in system}}{\text{total number of customers}} = \frac{100}{15} = 6.67$
+
+f) 1) Avg service time: $S_{avg} = p \cdot S_H + (1-p) \cdot S_T$
+$= p \cdot 5 + (1-p) \cdot 10$
+$= 10 - 5p$
+
+2) Bounds of p are $0 \le p < 1$; consider the following cases.
+
+**P = 0.3**
+Mean interarrival Time = $10 \times 0.3 + 20 \times 0.7 = 3 + 14 = 17$
+Mean service Time = $10 \times 0.3 + 5 \times 0.7 = 3 + 3.5 = 6.5$
+$\rho = \frac{\lambda}{\mu} = \frac{1}{17} \times 6.5 < 1$
+
+**P = 0.7**
+Mean interarrival Time = $10 \times 0.7 + 20 \times 0.3 = 7 + 6 = 13$
+Mean service Time = $10 \times 0.7 + 5 \times 0.3 = 7 + 1.5 = 8.5$
+$\rho = \frac{\lambda}{\mu} = \frac{1}{13} \times 8.5 < 1$
+
+**P = 0**
+Mean interarrival Time = $10 \times 0 + 20 \times 1 = 20$
+Mean service Time = $10 \times 0 + 5 \times 1 = 5$
+$\rho = \frac{\lambda}{\mu} = \frac{1}{20} \times 5 < 1$
+
+There is no counter example in above examples is above range is justified.
+
+---
+
+**Ques 3**
+
+a) Mean Interarrival time: 4.30 Minutes (Seed 5)
+Type of Distribution: Exponential
+
+b) Mean Service Time: 3.21 Minutes (Seed 5)
+Type of Distribution: Normal
+
+c) Theoretical Server Utilization = $\frac{\lambda}{\mu} = \frac{1}{4.5} \times \frac{3.2}{1} = \frac{32}{45} = 0.712$
+
+$\lambda = \frac{1}{\text{Mean Interarrival time}}$
+$\mu = \frac{1}{\text{Mean Service time}}$
+
+d) Simulation with 10,000 customers (Normal Distribution) $\rightarrow$ Service Time
+
+| Seed = 43          | Seed = 413         |
+| :----------------- | :----------------- |
+| Mean Inter arrival Time = 4.44 Minutes | Mean Inter arrival Time = 4.49 Minutes |
+| Mean Service Time = 3.19 | Mean Service Time = 3.20 |
+| Server Utilization = 0.72 | Server Utilization = 0.713 |
+| Mean Response Time = 7.541 | Mean Response Time = 7.42 |
+
+e) Simulation with 50,000 customers (Normal Distribution)
+
+| Seed = 41          | Seed = 413         |
+| :----------------- | :----------------- |
+| Mean Inter arrival Time = 4.5 Minutes | Mean Inter arrival Time = 4.48 Minutes |
+| Mean Service Time = 3.20 | Mean Service Time = 3.26 |
+| Server Utilization = 0.71 | Server Utilization = 0.71 |
+| Mean Response Time = 7.24 | Mean Response Time = 7.42 |
+
+g) Exponential Distribution
+Simulation with 10,000 customers
+
+| Seed = 71          | Seed = 123         |
+| :----------------- | :----------------- |
+| Mean Inter arrival Time = 4.43 Minutes | Mean Inter arrival Time = 4.54 Minutes |
+| Mean Service Time = 3.24 | Mean Service Time = 3.21 |
+| Server Utilization = 0.73 | Server Utilization = 0.70 |
+| Mean Response Time = 12.72 | Mean Response Time = 10.49 |
+
+h)
+
+| Seed                 | 7    | 71   | 123  | 4137 | 6725 | Mean |
+| :------------------- | :--- | :--- | :--- | :--- | :--- | :--- |
+| Mean Inter arrival Time | 4.49 | 4.50 | 4.49 | 4.52 | 4.51 | 4.51 |
+| Mean Service Time    | 3.18 | 3.20 | 3.20 | 3.23 | 3.19 | 3.20 |
+| Server Utilization   | 0.701| 0.711| 0.712| 0.715| 0.706| 0.713|
+| Mean Response time   | 11.33| 11.37| 10.87| 11.14| 10.94| 11.11|
+
+g) Inference:
+The system has been able to maintain a good consistency with varying loads of 1000, 10000 and 50000. Even in worst case of 50000 customers the system was able to maintain a response time of 7.42 minutes which close to best case of 1000 customers at 7.54 minutes. Overall the system had 71% of utilization rate; that is the system was stable during varying workloads.
+
+---
+
+**4. Consider the single-channel (single-server) queue (example 2.5, Slides 24 to 30 of chapter 2 simulation examples). Let us suppose that the service distribution is changed to uniform (all values equally likely to occur) between 1 and 6 minutes. What is the expected service time? What is the system utilization? Re-run the excel simulation with this service distribution and compare the results with the original example.**
+
+**Ques 4**
+
+| Service Time | Probability | Cumulative Probability | Random Digit Assignment |
+| :----------- | :---------- | :--------------------- | :---------------------- |
+| 1            | 0.1667      | 0.1667                 | 01 - 10                 |
+| 2            | 0.1667      | 0.334                  | 11 - 30                 |
+| 3            | 0.1667      | 0.501                  | 31 - 60                 |
+| 4            | 0.1667      | 0.667                  | 61 - 85                 |
+| 5            | 0.1667      | 0.834                  | 86 - 95                 |
+| 6            | 0.1667      | 1.000                  | 96 - 00                 |
+
+Expected Service Time: E s · P(s) = $\frac{1}{6} (1+2+3+4+5+6) = 3.5$
+
+System Utilization = $\frac{\lambda}{\mu} = \frac{3.5}{4.5} = 0.76$
+
+$\lambda = \frac{1}{T(\text{avg inter arrival time})} = \frac{1}{4.5}$ ; $\mu = \frac{1}{\text{Avg Service Time}} = \frac{1}{3.5}$
+
+c) Previous Observations: $\frac{\lambda}{\mu} = \frac{3.38}{4.59} = 0.73$
+
+There is an improvement of 3.5% by changing distribution to uniform.
+
+---
+
+**5. (What if Scenario)**
+
+Let us re-visit the Able-Baker call center problem (Slides 31 to 39 of Chapter 2 class notes). Change the policy to "Baker" on who gets the call when the servers are idle and when a new call arrives; i.e., Baker is chosen instead of Able.
+
+a. Modify the posted spreadsheet of Call center problem to include this policy.
+
+b. Run one trail with 50 customers and report the performance metrics that you obtained through this simulation.
+
+c. Run an experiment with 200 trails and note the average caller delay with the modified policy. Compare this by repeating this experiment with the original policy. Which policy is better and why? Justify your analysis.
+
+**a) Done**
+
+**b) Performance Metrics for 50 customers with changed policy.**
+*i.e. Baker gets priority calls.*
+
+Total Simulation Time = 122
+Total delay = 0.37
+Avg Time b/w arrivals = 2.39
+Avg time in system = 4.44
+Avg time waiting = 1.6
+
+**c) Experiment with 200 trials**
+
+| Modified Policy (Baker in Priority) | Original Policy (Able in Priority) |
+| :---------------------------------- | :--------------------------------- |
+| Average: 0.87                       | Average: 0.81                      |
+| Median: 0.775                       | Median: 0.71                       |
+| Minimum Delay: 0.2                  | Minimum Delay: 0.22                |
+| Maximum Delay: 3.60                 | Maximum Delay: 3.01                |
+
+While two policies policies produce close results to one another the original policy has slight advantage. the parameters of average delay time; median delay time
+
+---
+
+**6. (What if Scenario)**
+
+This problem looks at the effect of variance (what if scenarios) in the air-supply expedition:
+
+a. Set $\sigma_x = 650$ meters and $\sigma_y = 300$ meters in the spreadsheet of target hitting example. Conduct a simulation of 200 trials. What was the average number of hits?
+
+b. Repeat above with a simulation of 400 trials. What was the average number of hits?
+
+c. Set $\sigma_x = 50$ meters and $\sigma_y = 250$ meters in the spreadsheet of target hitting example. Conduct a simulation of 200 trials. What was the average number of hits?
+
+d. Set $\sigma_x = 50$ meters and $\sigma_y = 500$ meters in the spreadsheet of target hitting example. Conduct a simulation of 200 trials. What was the average number of hits?
+
+e. Set $\sigma_x = 2\sigma_y$. What is the value of $\sigma_x$ if the average number of hits is to be about 0.6 based on on experiment of 400 trials?
+
+f. What do you infer from these simulations?
+
+**Ques 6**
+
+1) 200 trials with $\sigma_x = 650$, $\sigma_y = 300$. Avg number of hits = 4.10
+2) 400 trials with $\sigma_x = 650$, $\sigma_y = 300$. Avg number of hits = 3.96
+3) 200 trials with $\sigma_x = 50$, $\sigma_y = 250$. Avg number of hits = 9.35
+4) 200 trials with $\sigma_x = 50$, $\sigma_y = 500$. Avg number of hits = 6.49
+5) 400 trials with $\sigma_x = 2\sigma_y$. Avg number of hits = 0.6 ; $\sigma_x$ by hit & trial 1900
+
+f) Inference
+For $\sigma_x$ values greater than $\sigma_y$ we get a better chance of hitting the target. When $\sigma_x : \sigma_y :: 1:5$ is satisfied; we observe highest hitting average. For any ratio greater than $\sigma_x : \sigma_y :: 1:10$ the chance of hitting the target decreases. Lastly when $\sigma_x > \sigma_y$, there is very less chance of hitting the target.
+
+---
+
+**7. (Parameter Estimation)**
+
+This problem is to use simulation for "parameter estimation". Parameter estimation is the technique in which you conduct an experiment, observe a given variable and draw conclusions about the validity of that variable. Assume that you are given a weighted coin. When you toss the coin, the outcome is heads with probability p and tails with probability 1 - p. Write a simple program (in any language or tool of your choice) to estimate the parameter p. That is, conduct the experiment and observe the number of heads. Then $\hat{p}$ is estimated as $\hat{p}$ = number of heads observed/number of tosses. Run the simulation until it simulates 10000 tosses.
+
+a. When p = 0.3, what is its estimated value, $\hat{p}$? What is the normalized estimation error, calculated as $|\hat{p} - p| / p$?
+
+b. When p = 0.1, what is its estimated value, $\hat{p}$? What is the normalized estimation error, calculated as $|\hat{p} - p| / p$?
+
+c. when p = 0.001, what is its estimated value, $\hat{p}$? What is the normalized estimation error, calculated as $|\hat{p} - p| / p$?
+
+d. when p = 0.0001, what is its estimated value, $\hat{p}$? What is the normalized estimation error, calculated as $|\hat{p} - p| / p$?
+
+e. What can you conclude from this experiment? What is your suggestion to reduce the normalized estimation error? Please try your solution to see if it works well.
+
+**Qus 7 for 10,000 tosses ; seed = 12345**
+
+a) p = 0.3 estimated $\hat{p}$ = 0.2998
+Normalized error = 0.00734
+
+b) p = 0.1 estimated $\hat{p}$ = 0.1001
+Normalized error = 3.99
+
+c) p = 0.001 estimated $\hat{p}$ = 0.0016
+Normalized error = 0.399
+
+d) p = 0.0001 estimated $\hat{p}$ = 0.00023
+Normalized error = 1.00
+
+e) In conclusion the probability of head decrease error keeps increasing. Maybe increasing number of trials can help in reducing your error.
+
+---
+
+## **8. (Queue Behavior)**
+
+(For CSc 546 students only) The single-channel Java simulation code that is provided to you uses FIFO (First-In-First-Out) queuing structure to en-queue and de-queue customers. The purpose of this problem is to study performance of the system if the queue is changed to a LIFO (Last-In-First-Out). Modify the code provided to achieve the LIFO order to service customers. Compare the performance of LIFO order of service with the FIFO order by running appropriate simulations.

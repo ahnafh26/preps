@@ -1,0 +1,84 @@
+# **Problem 1**
+
+a) The shape of the distribution is right-skewed where the tail follows the lump of data to
+the right. Since the majority of flights fall below zero minutes, where some flights
+have even been departing early, therefore, they have been doing a good job at
+keeping the flights on time.
+
+[Figure: Histogram showing the frequency of departure delays in minutes, with the x-axis ranging from 0 to 1400 and the y-axis labeled "Frequency" ranging from 0 to 150000.]
+
+`hist(flights$dep_delay, xlab = "dep. delay in minutes", main = "Histogram of Departure Delays from New York")`
+
+b) I expect the mean to be greater than the median because the maximum departure
+delay was 1301, whereas the minimum departure delay was -43.
+Mean = 12.56 minutes
+Median = -2 minutes
+
+The results are compatible with my expectation. Because the variation is great
+considering the min and max values, we have to take all of those values into account
+when calculating the mean. However, because departure delays are most frequent
+below zero minutes, we'd expect the median to be within that smaller range.
+
+c) IQR = 16
+SD = 40.07
+
+The results are compatible with my prediction because the standard deviation
+correlates with the mean which is greater than the median which correlates with IQR.
+
+d) i. `quantile(flights$dep_delay, 0.25) = -5`
+   `quantile(flights$dep_delay, 0.50) = -2`
+   `quantile(flights$dep_delay, 0.95149) = 90`
+There are more flights that are delayed than those that are not delayed.
+
+ii. 1 - 0.95149 = 0.04851 or 4.85% that flights will be delayed by more than 90min.
+
+e) The worst departure time is at night because it has the greatest median of departure
+delays and has a larger interquartile range that goes beyond 0 minutes of delay,
+which poses a high risk for passengers to be late leaving at that time.
+
+[Figure: Box plots showing the distribution of departure delays for flights in the afternoon, morning, and night. The y-axis is labeled "Departure Delay (min)" and ranges from 0 to 1000. The x-axis is labeled "Time of Day".]
+
+`plot(x = flights$dep_day_period,`
+  `y = flights$arr_delay,`
+  `xlab = "Time of Day",`
+  `ylab = "Departure Delay (min)")`
+
+f) i. There is a positive linear relationship between the arrival and departure times.
+
+ii. `cor(flights$dep_delay, flights$arr_delay) = 0.915`, which indicates a strong positive
+slope because the correlation coefficient almost equals 1.
+
+g) `b₁(slope) = 0.822`
+   `r = 0.915`
+   `sdep = 40.07` (standard deviation of flights$dep_delay)
+   `sarr = 44.63` (standard deviation of flights$arr_delay)
+   `bo (intercept) = 6.892`
+   (mean of flights$arr_delay) = 12.56
+   (mean of flights$dep_delay) = 6.90
+
+   Regression line: = 6.892 + 0.822?
+
+h) Since the rate of change is almost equal to 1, there is a relative 1:1 ratio between
+departure delay times and arrival delay times meaning they are closely correlated.
+
+i) According to the original scatter plot, there is a positive linear relationship between
+arrival delay vs departure delay. After a regression line is fit and the residuals are
+plotted, the resulting mean of the residuals is calculated to be zero, which means it's
+a linear fit. Therefore, the regression model is adequate.
+
+j) `?(2) = 2.464`
+   `?(2) = 11` (row 1)
+   `?(2) = 8.536`
+
+The residual is close to zero, but not quite zero, so we anticipate our friend to arrive
+late but not by 2 hours.
+
+k) i. `P(more than 1 hr / EWR) = 11324 / 117127 = 0.097`
+
+ii. `P(more than 1 hr / LGA) = 7890 / 28317 = 0.279`
+
+iii. `P(over 1 hr late) = 28317 / 327346 = 0.087`
+
+`P(more than 1 hr / EWR) != P(over 1 hr late)`
+
+Hence, origin and time late more than one hour are not independent.

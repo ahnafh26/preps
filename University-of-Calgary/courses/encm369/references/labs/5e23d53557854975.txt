@@ -1,0 +1,89 @@
+# ENCM 369 Winter 2023.
+**Solutions for Lab 10, Exercise B.**
+Solutions author: Norm Bartley
+
+## Question 3
+
+### Part (a)
+
+Relative to Figure 8.12 in the textbook, the number of words per block is now 8, and the cache size increases to 16 KiB. Following the calculation given in Question 2,
+
+$S = \frac{2^{14} \text{ bytes}}{2^3 \frac{\text{ words}}{\text{ block}} \times 2^2 \frac{\text{ bytes}}{\text{ word}}} = 2^{14-3-2} = 2^9 \text{ blocks} = 512 \text{ blocks}.$
+
+### Part (b)
+
+The address split is: 2 bits for the byte offset; 3 bits for the block offset, for a total of $2^3$ words; 9 set bits, for a total of $2^9 = 512$ blocks; 18 remaining bits for the tag.
+
+```
+31                                            14 13                               5 4  2 1  0
+-------------------------------------------------------------------------------------------------
+                                  18-bit search tag                               9-bit set      00
+-------------------------------------------------------------------------------------------------
+                                       32-bit address
+                                                                    3-bit block offset
+                                                         2-bit byte offset
+```
+
+### Part (c)
+
+The total number of SRAM cells in this cache is calculated as follows. Each block contains:
+
+*   1 V-bit;
+*   18 tag bits;
+*   8 data words $\times$ 32 $\frac{\text{bits}}{\text{ word}}$ = 256 data bits;
+
+for a total of $256 + 18 + 1 = 275 \frac{\text{bits}}{\text{ block}}$. Finally, there are $275 \frac{\text{bits}}{\text{ block}} \times 512 \text{ blocks} = 140,800 \text{ bits}$.
+
+## Question 4
+
+### Part (a)
+
+Here, the word size is $2^6 = 64$ bits, so there are 8 bytes per word. We have:
+
+$64 \frac{\text{ bytes}}{\text{ word}} = 8 \frac{\text{ bytes}}{\text{ word}} \times N \frac{\text{ words}}{\text{ block}}$
+
+giving $N = 8 \frac{\text{ words}}{\text{ block}}$. Following the calculation in Question 3 for this 32 KiB cache,
+
+---
+
+$S = \frac{2^{15} \text{ bytes}}{2^3 \frac{\text{ words}}{\text{ block}} \times 2^3 \frac{\text{ bytes}}{\text{ word}}} = 2^{15-3-3} = 2^9 \text{ blocks} = 512 \text{ blocks}.$
+
+For a 44-bit address, the split is: 3 bits for the byte offset; 3 bits for the block offset, making a total of $2^3$ words; 9 bits for the set, making a total of $2^9 = 512$ blocks; 29 remaining bits for the tag.
+
+```
+43                                              15 14                              6 5  3 2  0
+-------------------------------------------------------------------------------------------------
+                                   29-bit search tag                                 9-bit set     000
+-------------------------------------------------------------------------------------------------
+                                        44-bit address
+                                                                     3-bit block offset
+                                                          3-bit byte offset
+```
+
+### Part (b)
+
+Repeating Part (a) for a L2-cache size of 4 MiB,
+
+$S = \frac{2^{22} \text{ bytes}}{2^3 \frac{\text{ words}}{\text{ block}} \times 2^3 \frac{\text{ bytes}}{\text{ word}}} = 2^{22-3-3} = 2^{16} \text{ blocks} = 65,536 \text{ blocks}.$
+
+The number of set bits has expanded to 16 for the L2 cache, and the tag has shrunk to 22 bits.
+
+```
+43                                              22 21                              6 5  3 2  0
+-------------------------------------------------------------------------------------------------
+                                   22-bit search tag                                16-bit set     000
+-------------------------------------------------------------------------------------------------
+                                        44-bit address
+                                                                     3-bit block offset
+                                                          3-bit byte offset
+```
+
+### Part (c)
+
+The total number of SRAM cells in the L2-cache is calculated as follows. Each block contains:
+
+*   1 V-bit;
+*   22 tag bits;
+*   8 data words $\times$ 64 $\frac{\text{bits}}{\text{ word}}$ = 512 data bits;
+
+for a total of $512 + 22 + 1 = 535 \frac{\text{bits}}{\text{ block}}$. Finally, there are $535 \frac{\text{bits}}{\text{ block}} \times 65,536 \text{ blocks} = 35,061,760 \text{ bits}$.

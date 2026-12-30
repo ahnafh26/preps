@@ -1,0 +1,148 @@
+# CMPT 354 Fall 2019
+## Database Systems
+### Martin Ester
+### Sample Midterm with Solution
+
+## Problem 1: RA queries (40 marks)
+
+Consider the following schema of a University database:
+
+*   **Student**(sid: integer, name: string, address: string, gpa: real)
+*   **Enrollment**(sid: integer, cid: integer, semester: integer, grade: real)
+*   **Section**(cid: integer, semester: integer, taught by: integer)
+*   **Course**(cid: integer, title: string, department: string)
+
+The relation Enrollment records that a Student sid enrolled in Section (cid, semester) and obtained the given grade. The primary key of a relation consists of all its underlined attributes. There are foreign key constraints between (Enrollment.cid, Enrollment.semester) and (Section.cid, Section.semester), Enrollment.sid and Student.sid, and Section.cid and Course.cid.
+
+Formulate the following queries in Relational Algebra.
+
+a) Find the names of Students who have taken at least one Section with a grade of at least 2.0.
+$$
+\pi_{sname}((\sigma_{grade \geq 2.0} Enrollment) \infty Student)
+$$
+
+b) Find the names of Students who have taken all Courses offered by department "CMPT".
+$$
+\pi_{name}((\underbrace{Enrollment}_{cid} / / \underbrace{\pi_{cid}(\sigma_{department="CMPT"} Course)}_{cid}) \infty Student)
+$$
+
+c) Find the cid of Courses that have been taught in some semester by Instructor 1 and in some semester by Instructor 2 but never by Instructor 3.
+$$
+(\rho_{Cids1}(\pi_{cid}(\sigma_{taught\_by=1} Section)) \cap \rho_{Cids2}(\pi_{cid}(\sigma_{taught\_by=2} Section))) - \rho_{Cids3}(\pi_{cid}(\sigma_{taught\_by=3} Section))
+$$
+
+d) Find the Students who have taken at least three different Courses (with different cid).
+
+## Problem 2: SQL queries (40 marks)
+
+Consider the University database from Problem 1. Formulate the following queries in SQL. You can use either Standard SQL or SQL Server SQL. Write SQL keywords in CAPITAL letters.
+
+a) Find the names of Students who have taken at least one Section with a grade of at least 2.0.
+
+```sql
+SELECT S.name
+FROM Student S, Enrollment E
+WHERE S.sid = E.sid AND E.grade>=2.0;
+```
+
+b) Find the names of Students who have taken all Courses taught by Instructor 7.
+
+```sql
+SELECT S.name
+FROM Student S
+WHERE NOT EXISTS
+((SELECT S.cid
+FROM Section S
+WHERE S.taught_by = 7)
+EXCEPT
+(SELECT E.cid
+FROM Enrollment E
+WHERE E.sid = S.sid AND E.cid = S.cid));
+```
+
+Alternative:
+
+```sql
+SELECT S.name
+FROM Student S
+WHERE NOT EXISTS
+(SELECT *
+FROM Section S
+WHERE S.taught_by = 7 AND NOT EXISTS
+(SELECT *
+FROM Enrollment E
+WHERE E.sid = S.sid AND E.cid = S.cid));
+```
+
+c) Find the cid of Courses that have been taught in some semester by Instructor 1 and in some semester by Instructor 2 but never by Instructor 3.
+
+```sql
+((SELECT C.cid
+FROM Course C
+WHERE C.taught_by = 1)
+INTERSECT
+(SELECT C.cid
+FROM Course C
+WHERE C.taught_by = 2))
+EXCEPT
+(SELECT C.cid
+FROM Course C
+WHERE C.taught_by = 3);
+```
+
+d) Find the sid and the number of the Courses for Students who have taken at least three different Courses (with different cid) with a grade of at least 2.0.
+
+```sql
+SELECT E.sid, COUNT(DISTINCT cid)
+FROM Enrollment E
+WHERE E.grade>=2.0
+GROUP BY S.sid
+HAVING COUNT(DISTINCT cid) >= 3;
+```
+
+## Problem 3: Multiple Choice Questions (20 marks)
+
+Mark your answers for the following questions with a BIG "X" in the row directly under the question. Note that multiple answers may be correct. Here are the rules for marking:
+
+(1) For every question, mark at least one answer. If you do not mark any answer, you get 0 marks for that question.
+(2) If you mark a wrong answer, you get 0 marks.
+(3) If you mark at least one correct answer (and no wrong answer) but miss some correct answer(s), you get 1 mark.
+(4) You get 2 marks if you mark all correct answers (but no wrong answer).
+
+a) Given a relation R
+
+| K = X | K ⊆ X | Y = X | Y ⊂ X |
+| :---- | :---- | :---- | :---- |
+|       |       |       |       |
+
+Answer(s) to a)
+
+b) Given the functional dependencies X->Z holds and X->Y and Y->Z, we know that . . .
+
+| X->Z does not hold | Y->X holds | Y->X may hold |
+| :------------------ | :--------- | :------------ |
+|                     |            |               |
+
+Answer(s) to b)
+
+c) If a relation R(A,B,C) with the only key A is in BCNF, then the functional dependency . . .
+
+| A->B possible | is A->B impossible | is B->C possible | is B->C impossible |
+| :------------ | :----------------- | :--------------- | :----------------- |
+|               |                    |                  |                    |
+
+Answer(s) to c)
+
+d) Every non-empty Entity Relationship diagram . . .
+
+| Contains at least one relationship set | Contains at least one entity set | Contains at least two attributes | Contains at least three attributes |
+| :------------------------------------- | :------------------------------- | :------------------------------- | :--------------------------------- |
+|                                        |                                  |                                  |                                    |
+
+Answer(s) to d)
+
+e) When translating an Entity Relationship diagram into a relational schema . . .
+
+| Every relationship set is translated into two tables | Every entity set is translated into a table | Most entity sets are translated into a table | Every relationship set is translated into a table |
+| :------------------------------------------------- | :------------------------------------------ | :------------------------------------------- | :------------------------------------------------ |
+|                                                    |                                             |                                              |                                                   |

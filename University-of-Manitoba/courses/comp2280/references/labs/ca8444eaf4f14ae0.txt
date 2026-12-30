@@ -1,0 +1,61 @@
+# Implementing Recursive Quicksort for Sorting Data Items
+
+Due Date Wednesday, April 5th at 4:30pm
+
+**Notes**
+
+*   Show all your work.
+*   All written answers must be submitted as markdown or PDF files. Word doc files and pictures of your work will not be accepted.
+*   For programming questions, hand in your source program only.
+
+**Programming Part:**
+
+## Question 1 [20 marks]
+
+Implement a recursive quicksort for sorting the n 16-bit data items stored in the array Data in ascending order. Declare two labels n and Data to hold the # of data items and the actual data to be sorted respectively. You may assume that the data values to be sorted are between 0 and 127. Before performing the sort, print the data elements, treating each as an ASCII character. Once the data has been sorted, print the contents of the array, treating each element as an ASCII character. For testing your program, use the data found in data.asm.
+
+Your output should look something like:
+Unsorted data: 9 6 3 0 1 2 8 7 5 4
+Sorted data: 0 1 2 3 4 5 6 7 8 9
+
+Implement your solution by creating a routine `partition` that accepts as parameters a pointer to an array and start and end index values. The routine will use the contents of `array[start]` as the pivot and returns the index of the pivot value (after partitioning). Your quicksort routine will then make use of `partition` to perform the sort. Hint: implementing a swap routine may prove useful for completing `partition`.
+
+Include pseudo-code comments (etc, as seen in the assignment 4 sample solution) for each of your routines. You are free to use any and all sample solutions for previous assignments (and/or labs) to complete your solution. At a minimum you must use the push and pop routines provided in a4q1.asm. Note that you shouldn't require print since I'm ensuring that array contains ASCII values.
+
+**Bonus**
+
+Using the merge code from a3q2.asm, implement a merge sort. To receive any bonus marks you must perform a recursive sort without allocating more than one scratch array to hold temporary results (i.e. no local arrays should ever be allocated on the runtime stack).
+
+**Written Part:**
+
+## Question 1 [15 marks]
+
+Appendix C of the textbook provides details on the LC-3 CPU architecture. Figure C.3 provides the complete CPU structure, including control points (Table C.1 lists their valid values), while Figure C.2 provides the state machine describing the complete instruction cycle. Further, Figure C.9 provides a table encoding micro-instructions for all of the LC-3 operations (only worry about the control points shown in Figure C.3). Use this table as a template for your solution. Note that the table includes SR1MUX, which doesn't exist in the CPU, but doesn't include SR2MUX, which does exist in the CPU. If you need to use SR2MUX you can relabel SR1MUX and use one of its bits.
+
+Provide the micro-instructions required to execute the following code (don't worry about timing and assume the first instruction has already been fetched, but the PC has yet to be incremented):
+
+```assembly
+LD R1, Data
+ADD R1, R1, R2
+ST R1, Data2
+```
+
+Along with your micro-instructions, include documentation that explains what is happening on each line of microcode. Describe the operation being performed and outline (as seen in class) how the micro-instruction's bits are causing the operation to be performed correctly.
+
+## Question 2 [10 marks]
+
+Draw the diagram for a finite state machine that detects whether or not a received message is valid. Characters/bytes (of which we can receive any possible value) are received one at a time and valid messages begin with the character 'T' followed by the character 'S' and end with the character 'T' followed by the character 'E'.
+
+Since messages can contain any and all possible values they can, of course, contain 'T' bytes. All such 'T's within a message will be received as two (2) consecutive 'T' bytes (thus differentiating themselves from 'TS' and 'TE'). So, if you receive two 'T' characters that indicates a single 'T' in the actual message.
+
+Your machine will ignore bytes until a 'T' followed by an 'S' is received. Upon receiving the 'S' it will initialize a sum to zero (0). Now your machine must look for a 'T', taking all other bytes and adding them to the sum (we're computing a simple checksum). On receiving a 'T', one of the following occurs (hint: these are separate transitions):
+
+*   If the next byte is another 'T', add 'T' to the sum and continue to receive bytes,
+*   If the next byte is an 'E' and the sum is zero (0), indicate a valid message,
+*   If the next byte is an 'E' and the sum is not zero (0), indicate a corrupt message,
+    or
+*   If the next byte is not an 'E' and is not a 'T', indicate a corrupt message.
+
+For cases 2, 3, and 4, return to waiting for the start of a new message.
+
+This finite state machine has an initial state but no terminating states. Outputs/actions should be included on transitions. As an example, the label S|sum=0 would indicate that the machine is transitioning on input 'S' and the action is to set the sum to zero. If there is no action to be performed (e.g. the sum is not being changed/set), use the action None. Finally, note that your states do not require labels and not including a sum value test as part of a transition's input label implies "don't care" (or, more accurately, all values of sum). Both of these exceptions simply allow for your diagram to be less cluttered.

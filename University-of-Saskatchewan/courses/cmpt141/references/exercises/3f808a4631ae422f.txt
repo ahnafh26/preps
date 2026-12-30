@@ -1,0 +1,165 @@
+# **Name:** Eveline Chaza
+[redacted]
+# **NSID:** rsh051
+
+.data
+# @arg:
+# $a0 <- i
+# $a1 <- j
+# $a2 <- k
+# @ret:
+# return value specified above is in $v0
+# @side:
+# no side effects
+prompt: .asciiz "Enter an integer\n"
+result: .word 0
+
+main:
+.text
+#prompt user to enter integer
+li $v0,4
+la $a0, prompt
+syscall
+#get user input
+li $v0,5
+syscall
+# store input in variable
+#check if its less that zero
+blt $v0,$zero,end
+move $t4, $v0
+#prompt user to enter integer
+li $v0,4
+la $a0,prompt
+syscall
+#get user input
+li $v0,5
+syscall
+# store input in variable
+#check if its less that zero
+blt $v0,$zero,end
+move $a1, $v0
+#prompt user to enter integer
+li $v0,4
+la $a0, prompt
+syscall
+#get user input
+li $v0,5
+syscall
+# store input in variable
+#check if its less that zero
+blt $v0,$zero,end
+move $a2, $v0
+# store first int into $a0
+move $a0, $t4
+jal func
+move $a0, $v0
+li $v0,1
+syscall
+end: li $v0,10
+syscall
+
+func:
+bne $a0, $zero, notbc
+bne $a1, $zero, notbc
+bne $a2, $zero,notbc
+#not base case
+# if any of the parameters are not 0, it's not base case
+# otherwise, it is a base case, save `1` into $v0 and return
+li $v0,1
+jr $ra
+notbc:
+addi $sp, $sp,-20
+sw $a0,0($sp)
+sw $a1,4($sp)
+sw $a2,8($sp)
+# (sp+12) will be reserved for 1st callback
+# (sp+16) will be reserved for 2nd callback
+# f((k+1)//2, j//2, (I-j)//2)
+move $t0,$a0
+move $t1, $a1
+move $t2, $a2
+addi $a0,$t2,1
+srl $a0, $a0,1
+srl $a1,$t1,1
+sub $a2,$t0,$t1
+# a0 == (k+1)//2
+# a1 == j // 2
+bge $a2, $zero,positive
+sub $a2, $zero, $a2
+positive:
+srl $a2,$a2,1 # a2 == (I-j)//2
+# function call preserving both stack and $ra
+addi $sp, $sp,-4
+sw $ra,0($sp)
+jal func
+# $ra is updated to next line
+# so need to restore the $ra once the called func returns
+lw $ra,0($sp)
+addi $sp, $sp,4
+# now the `func`has returned, with return value in $v0
+# want to save this first callback to (sp+16)
+sw $v0,12($sp)
+lw $a2,8($sp)
+lw $a1,4($sp)
+lw $a0,0($sp)
+# now $a0-$a2 is old `i`, `j`, `k`
+# now the first function call is done
+# do 2nd function call
+# f((I+k)//2, k//2, (j+1)//2)
+move $t0, $a0
+move $t1, $a1
+move $t2, $a2
+add $a0,$a2, $t0
+srl $a0, $a0,1
+srl $a1, $t2,1
+addi $a2, $t1,1
+srl $a2,$a2,1
+addi $sp, $sp,-4
+sw $ra,0($sp)
+jal func
+lw $ra,0($sp)
+addi $sp, $sp,4
+# (I+k)//2
+#k//2
+# (j+1)//2) i, j, k has been updated and loade
+# now the return value of 2nd func call is in $v0
+sw $v0,16($sp)
+lw $a2,8($sp)
+lw $a1,4($sp)
+lw $a0,0($sp)
+#i, j,kis the old value
+# f(k//4, I//4, j//4)
+# do 3rd func call
+move $t0, $a0
+move $t1, $a1
+move $t2, $a2
+srl $a0,$t2,2
+# 1st param
+srl $a1,$t0,2
+# 2nd param
+srl $a2,$t1,2
+# 3rd param
+# i, j, k has been updated
+addi $sp, $sp,-4
+sw $ra,0($sp)
+jal func
+lw $ra,0($sp)
+addi $sp, $sp,4
+
+# now the return value of 3rd func call is in $v0
+# want to have (1st result)+(2nd result)+(3rd result)+1 in $v0
+lw $t0,12($sp)
+# 1st result
+add $v0,$v0,$t0
+# $v0 = 1st + 3rd
+lw $t0,16($sp)
+# 2nd result
+add $v0,$v0,$t0
+# $v0 = 1st + 3rd + 2nd
+addi $v0,$v0,1
+# $v0 = f_1+ f_2 + f_3 + 1
+# now the return sum is in $v0
+# and don't need the 5 blocks that was on stack
+addi $sp, $sp,20
+# restore the stack
+jr $ra

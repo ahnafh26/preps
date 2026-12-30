@@ -1,0 +1,299 @@
+# **STAT 1000 - Assignment 3**
+[redacted]
+2022-11-25
+
+## Instructions
+
+To complete this assignment, add code as needed into the R code chunks given below, and, where applicable,
+replace the "Delete me" and add in your own text response. Be sure when adding in text responses to never
+copy-paste symbols from outside of the document. Only use the symbols on your keyboard. Do not delete
+the question text, or modify any other part of the code except for the "author" in Line 3.
+
+All calculation output must be visible in the final document, and all text responses should be in complete
+English sentences. When you are done You may speak to your class mates about ideas and what func-
+tions/optional arguments you may need to use but you may not directly show your code/output to your
+classmates. To be clear, you may talk as much as you like but you can not look directly at someone else's
+completed work, and you cannot share your code with any of your classmates. If you have an issue that you
+can't resolve without someone looking at your work (e.g. you get an error when knitting your document),
+please see the Help Centre in 311 Machray Hall. To compile this document as a PDF to submit or to view
+your intermediate work/output (I suggest you compile it after every question), click on the knit button above
+this window.
+
+To properly see the questions, complete the setup and then knit this .Rmd file to .PDF and view the output.
+You will have a link in your email that takes you to the Crowdmark submission page. Once you have
+completed the worksheet, knit it to PDF and upload your output to Crowdmark. Also, upload your .Rmd
+file to Crowdmark where prompted. To see where your .Rmd file is saved, click File > Save As in the top-left
+[redacted]
+(Line 3). Do not alter the title or the date. Please note that if you do not submit a knit .PDF file, you will
+be given a grade of zero.
+
+After you knit your assignment to PDF, check your code chunks. If your code at any point runs off the page,
+find the nearest comma, click to the right of it, and press Enter (or Return if you are on a Mac). This will
+force a break in the code so that it goes onto the next line. All of your code must be readable in the final
+submission.
+
+Your full submission is due by 11:59 p.m. on November 25th. Crowdmark may allow you to submit late, but
+you will be given an automatic grade of zero. Be sure to change the author of this file to your own name and
+[redacted]
+
+### Setup [1 mark]
+
+0. Import the Company dataset, available on the UMLearn page. Make sure you have "Heading" set to
+"Yes" when you import the data, and make sure you name the object Company. [1 mark]
+
+```R
+Company <- read.csv("C:/Users/garap/OneDrive/Desktop/Stat 1000/Company.csv")
+```
+
+This dataset contains the following information for each employee:
+
+*   ENum: The employee's unique Employee Number.
+*   Ages: The employee's age (in years).
+*   Earnings: The employee's yearly salary (in $).
+*   Department: The employee's department. The abbreviations are: Mfg (Manufacturing), RD (Research
+    and Development), Admin (Administration), Xport (Transportation), CS (Customer Service).
+
+The line of code below will shuffle your data, and make the code unique to you. After importing the data,
+[redacted]
+arrow at the top-right hand side of the code chunk. This part is not worth marks, but you will receive a
+five-mark deduction on your assignment if it is not completed correctly.
+
+```R
+set.seed(7931748)
+Company$Ages = Company$Ages + round(runif(2982, 0, 1))
+Company$Earnings = Company$Earnings + round(runif(2982, 0, 1000))
+fillStdev = round(runif (1, 1, 2), 2)
+pillMean = round(runif (1, 159, 161), 2)
+pillStdev = round(runif (1, 5, 6), 2)
+numPills = round(runif(1, 40, 50), 0)
+```
+
+Make sure you import your data and shuffle it before beginning the assignment questions.
+
+## Questions [24 marks]
+
+1.  Using the employee numbers, obtain a simple random sample of 200 employees from this company.
+    Name the new dataframe containing the 200 selected employees as CompanySRS. [2 marks]
+
+    ```R
+    sample.employees <- (sample(Company$ENum, 200))
+    CompanySRS = Company [sample.employees, ]
+    ```
+
+2.  Create a barplot of the department of each employee in the sample obtained in Question 1. Set an
+    appropriate title for the x- and y-axes. [2 marks]
+
+    ```R
+    barplot(table(CompanySRS$Department), main = "Employee Departments", xlab = "Departments",
+            ylab = "Counts", col = "lightskyblue")
+    ```
+
+    [Figure: Barplot showing the counts of employees per department in the CompanySRS sample. The x-axis is labeled "Departments" and the y-axis is labeled "Counts". The departments shown are Admin, CS, Mfg, RD, and Xport. The counts for each department are approximately equal.]
+
+In the following four questions, we will obtain a stratified random sample of size 200 from this company that
+ensures an equal number of employees from each department.
+
+3.  Create 5 new dataframes, each containing a single department. In particular: create a new dataframe
+    called Company.Mfg that contains only employees in manufacturing; create a new dataframe called
+    Company.RD that contains only employees in Research and Development; etc. [1 mark.]
+
+    ```R
+    Company.Mfg = Company[Company$Department == "Mfg", ]
+    Company.RD = Company[Company$Department == "RD", ]
+    Company.Admn = Company[Company$Department == "Admin", ]
+    Company.CS = Company[Company$Department == "CS", ]
+    Company.Xprt = Company[Company$Department == "Xport", ]
+    ```
+
+4.  Using the employee numbers, use the `sample` function to take a sample of size 40 from each of the 5
+    dataframes created in the previous question. Only retain the vectors of employe numbers at this stage.
+    [1 mark]
+
+    ```R
+    sample.Mfg = sample(Company.Mfg$ENum, 40)
+    sample.RD = sample(Company.RD$ENum, 40)
+    sample.Admn = sample(Company.Admn$ENum, 40)
+    sample.CS = sample(Company.CS$ENum, 40)
+    sample.Xprt = sample(Company.Xprt$ENum, 40)
+    ```
+
+5.  Use the `c` function to combine the five vectors of employee numbers obtained in the previous question
+    into a single vector. [1 mark]
+
+    ```R
+    sample.stratified = c(sample.Mfg,sample.RD
+    ,sample.Admn,sample.CS,sample.Xprt)
+    ```
+
+6.  Use the vector of sample elements to create a new dataframe that is a stratified random sample of
+    employees. Name the new dataframe CompanySTRAT. [1 mark]
+
+    ```R
+    CompanySTRAT = Company[sample.stratified, ]
+    ```
+
+7.  Create a barplot of the department of each employee in the sample obtained in Question 8. Set an
+    appropriate title for the x- and y-axes. [1 mark]
+
+    ```R
+    barplot(table(CompanySTRAT$Department),
+            xlab = "Departments",
+            ylab = "Counts", col = "red")
+    ```
+
+    [Figure: Barplot showing the counts of employees per department in the CompanySTRAT sample. The x-axis is labeled "Departments" and the y-axis is labeled "Counts". The departments shown are Admin, CS, Mfg, RD, and Xport. Each department has a count of 40 employees.]
+
+8.  Calculate the median age and the median earnings within the Simple Random Sample and the Stratified
+    Sample. [1 mark]
+
+    ```R
+    median(CompanySRS$Ages)
+    ```
+
+    ```
+    ## [1] 31
+    ```
+
+    ```R
+    median(CompanySRS$Earnings)
+    ```
+
+    ```
+    ## [1] 85888.5
+    ```
+
+For the following questions, use the Company dataframe. Do not use the CompanySRS or CompanySTRAT
+samples.
+
+9.  Create a histogram of the Earnings vector. Set an appropriate label for the x-axis, as well as an
+    appropriate title. [1 mark]
+
+    ```R
+    hist(Company$Earnings, breaks = 10, main = "Employee earnings", xlab = "Earnings",
+         ylab = "Counts", col = "firebrick1")
+    ```
+
+    [Figure: Histogram of employee earnings. The x-axis is labeled "Earnings" and the y-axis is labeled "Counts". The histogram shows a distribution skewed to the right, with most employees earning between 50,000 and 100,000 dollars.]
+
+10. What is the skew of this distribution? [1 mark]
+
+    right-skewed graph
+
+11. Calculate the mean and standard deviation of the Earnings vector. [1 mark]
+
+    ```R
+    mean(Company$Earnings)
+    ```
+
+    ```
+    ## [1] 84974.74
+    ```
+
+    ```R
+    sd(Company$Earnings)
+    ```
+
+    ```
+    ## [1] 27132.43
+    ```
+
+12. From the Earnings vector, use the `replicate` function to create another vector containing 5000 sample
+    means from samples of size 200 each. [1 mark]
+
+    ```R
+    x = replicate(5000, mean(sample(Company$Earnings, 200)))
+    ```
+
+13. Create a histogram of the vector obtained in the previous Question. Use 40 breaks. [1 mark]
+
+    ```R
+    hist(x, breaks = 40)
+    ```
+
+    [Figure: Histogram of sample means of employee earnings. The x-axis is labeled "x" and the y-axis is labeled "Frequency". The histogram shows a distribution that is approximately bell-shaped and centered around 84,000.]
+
+14. Compare the histogram from Question 13 to Question 9. Does the histogram from Question 13 appear
+    to be approximately Normally distributed? What theorem might explain this? [1 mark]
+
+    The histogram in question 13 is approximately normally distributed, while question 9 histogram is right
+    skewed. The Central limt theoram explains the reason for the question 13 histogram to be a normally
+    distributed.
+
+For the following questions, use `pnorm` and `qnorm`. You do not have to show your intermediate steps, but
+you may not use any statistical tables to answer the following questions.
+
+This company is responsible for the manufacturing and bottling of a certain type of medication. Part of
+their factory process is to fill 100ml vials. It is known that their fill process is Normally distributed, with a
+mean of 100ml, and a standard deviation of 1.96ml. (Knit this file and view the PDF to see the standard
+deviation).
+
+15. What proportion of vials have a fill volume below 99ml? [1 mark]
+
+    ```R
+    pnorm(99, 100, 1.96)
+    ```
+
+    ```
+    ## [1] 0.3049542
+    ```
+
+16. The lightest 10% of bottles have a fill volume below what level? [1 mark]
+
+    ```R
+    qnorm(0.1, 100, 1.96)
+    ```
+
+    ```
+    ## [1] 97.48816
+    ```
+
+17. What proportion of vials have fill volumes between 99ml and 101ml? [1 mark]
+
+    ```R
+    pnorm(101, 100, 1.96) - pnorm(99, 100, 1.96)
+    ```
+
+    ```
+    ## [1] 0.3900915
+    ```
+
+18. What should the standard deviation of this process be brought to so that 95% of all vials are filled
+    within 1ml of the mean? (Do not use the 68-95-99.7 rule for this question.) [1 mark]
+
+    ```R
+    pnorm(101, 100, 0.51) - pnorm(99, 100, 0.51)
+    ```
+
+    ```
+    ## [1] 0.9500958
+    ```
+
+The company also presses pills. The weights of these pills have a Normal distribution with a mean weight of
+160.81mg, and a standard deviation of 5.95mg. Suppose that one bottle of pills contains a random sample
+of 46 pills each. (Knit this file and view the PDF to see the mean, standard deviation, and number of pills).
+
+19. Suppose that we take a random bottle of pills. What is the probability that the pills in this bottle
+    have a mean weight under 160mg?
+
+    ```R
+    pnorm(160, 160.81, 5.95/sqrt(46))
+    ```
+
+    ```
+    ## [1] 0.1779232
+    ```
+
+20. What is the interquartile range of bottle weights? [1 mark]
+
+    ```R
+    qnorm(0.75, 160.81, 5.95)-qnorm(0.25, 160.81, 5.95)
+    ```
+
+    ```
+    ## [1] 8.026428
+    ```
+
+21. Are the probability calculations in the previous two questions exact or an approximation? Why? [2
+    mark]
+
+    The probability calculations are an exact as the sample size is greater than 30 and it is a normal distribution.

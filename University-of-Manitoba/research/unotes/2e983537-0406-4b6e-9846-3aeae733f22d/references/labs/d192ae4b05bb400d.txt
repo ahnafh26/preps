@@ -1,0 +1,128 @@
+# **University of Manitoba**
+
+**ECE 3790: Engineering Algorithms**
+**Winter 2021**
+
+**Assignment 2: Gradient Descent**
+**April 6, 2021**
+
+The purpose of this assignment is to give you some experience with Gradient Descent.
+
+**Important:** This assignment can be performed in groups of two and feel free to interact with your classmates.
+
+Each group is responsible for turning in an assignment report that includes the answers requested at the end of the Problem Statement and a title page.
+
+The due date is 11:59pm April 18th.
+
+**Important:** Please include the following signed statement with your submission.
+
+I (We), [insert name(s)] attest that the work I am (we are) submitting is my (our) own work and that it has not been copied/plagiarized from online or other sources. Any sourced material used for completing this work has been properly cited. [Signature(s)]
+
+**Also Important:** Assignments done in pairs must be submitted with a short paragraph outlining each partner's contribution.
+
+---
+
+## **Assignment 2: Gradient Descent**
+**April 6, 2021**
+
+### **Objective Functions, Gradients, and Step Sizes**
+
+Consider the following objective function:
+
+$g(x) = ||Ax - b||^2 = r^T r$, where $r = Ax - b$.
+
+that quantifies the error in a matrix equation $Ax = b$.
+
+In order to apply Gradient Descent to this objective function, we need to compute the gradient. It can be shown that:
+
+$\nabla g_x = 2 A^T(Ax - b) = 2 A^T r$
+
+With this information, you can readily apply gradient descent assuming you know the step-size $\alpha$. As discussed in class there are a few ways to choose $\alpha$:
+
+*   Set $\alpha$ to some value (which may stay constant or change through the iterative process).
+*   Use a line search to find the value of $\alpha$.
+*   Determine $\alpha$ analytically.
+
+As you are implementing a line search for Lab 5 (and we won't assume that it works), we won't make you do a line search here. Instead we will investigate what happens when we set the value of $\alpha$ to a fixed constant, or we determine $\alpha$ analytically.
+
+We will provide you with the analytic value of $\alpha$ to minimize $g(x + \alpha d)$ where $d$ is some search direction and you are currently at location $x$. We can derive this by simply evaluating the derivative of $g(x + \alpha d)$ with respect to $\alpha$ and setting it to zero. We have:
+
+$g(x + \alpha d) = ||A(x + \alpha d) - b||^2 = ||r + \alpha Ad||^2 = ||r||^2 + \alpha 2r^T Ad + \alpha^2 ||Ad||^2$
+
+Differentiating this expression with respect to $\alpha$ and setting $dg(\alpha)/d\alpha = 0$ gives:
+
+$\alpha = \frac{-r^T Ad}{||Ad||^2}$
+
+---
+
+## **Assignment 2: Gradient Descent**
+**April 6, 2021**
+
+### **The Problem**
+
+We know that linear regression problems boil down to solving the following system of equations in the least-squares sense:
+
+$$
+\begin{bmatrix}
+1 & x^{(1)} \\
+1 & x^{(2)} \\
+1 & x^{(3)} \\
+\vdots & \vdots \\
+1 & x^{(N)}
+\end{bmatrix}
+\begin{bmatrix}
+a_0 \\
+a_1
+\end{bmatrix}
+=
+\begin{bmatrix}
+y^{(1)} \\
+y^{(2)} \\
+y^{(3)} \\
+\vdots \\
+y^{(N)}
+\end{bmatrix}
+$$
+
+While we could solve this problem using the Moore-Penrose Pseudo-inverse (as you are doing in Lab 5), we can also minimize $|| Ax - b||^2$ using Gradient Descent. This is mostly an exercise to get you familiar with Gradient Descent, it is one of many iterative approaches that could also be applied to solving large systems of linear equations.
+
+Create some noisy linear data (or reuse some data from Lab 5) and perform linear regression by applying Gradient Descent to minimize $g(x)$ for the appropriate matrix equation. Note that $x$ just contains $a_0$ and $a_1$.
+
+Determine the minimum of $g(a_0, a_1)$ using Gradient Descent in the following configurations:
+
+*   Using a constant step-size $\alpha$. We leave it to you to determine an appropriate fixed-size $\alpha$ that works for this problem (see the Discussion Questions below).
+*   Using the analytic value of $\alpha$ provided above.
+
+Ideally you would want to write your gradient descent function using function pointers, but this isn't necessary (you can hard-code things if that makes your life easier). Your function should keep track of the value of the objective function (as a function of iteration) and the value of $(a_0, a_1)$ at each iteration. Your function should continue to loop until some maximum number of iterations is reached, or until some other error tolerance stopping condition is reached.
+
+An interesting feature of this problem is that you can view convergence of the problem in two spaces. First, you can generate a grid of points over $a_0$ and $a_1$, and then, for each point in this space, you can plot $g(x) = g(a_0, a_1)$. Alternatively, you can just visualize the regression line $y = a_0 + a_1 x$ for different values of $a_0$ and $a_1$ to see how closely they fit the data.
+
+Using one of these two methods, show that your gradient descent is working by visualizing convergence to the solution: either as points in the $(a_0, a_1)$ space as a function of iteration,
+
+---
+
+## **Assignment 2: Gradient Descent**
+**April 6, 2021**
+
+or as a series of regression plots that show the line converging to the best-fit line. You should also produce a plot of the value of $g(a_0, a_1)$ as a function of iteration.
+
+Note that the following code can be used to generate samples over the space $a_0, a_1$ for the purposes of plotting, where $G$ contains values of of $g(a_0, a_1)$ for the ranges of $a_0$ and $a_1$ specified.
+
+```
+a0 = linspace(a0min, a0max, na0);
+a1 = linspace(almin, almax, na1);
+[A0, A1] = meshgrid(a0,a1);
+contour (A0, A1, G);
+```
+
+### **Discussion Questions**
+
+1.  What validation have you provided to show that your gradient descent implementation works? Discuss the plots you are submitting.
+2.  Discuss the difference in performance between the fixed step-size $\alpha$ and the analytic $\alpha$ in terms of the numbers of iterations to converge to the solution. How did you choose the fixed step-size?
+3.  Did your algorithm converge for every choice of fixed step-size? If not, what causes the algorithm to diverge?
+4.  Can we always use an analytic value of $\alpha$ when minimizing a general function $f(x)$? Why or why not?
+5.  Suppose you didn't have a closed-form expression for the objective function, that is you only have a black box that you can pass inputs into and get function evaluations out of. Can you still apply Gradient Descent? If so, how? (Hint: can you approximate derivatives numerically? If so how?).
+
+**Hand in:**
+
+Your code, plots, and answers to the discussion questions.

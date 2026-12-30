@@ -1,0 +1,219 @@
+# **STAT 1000 - Assignment 3**
+
+Khoi Nguyen, Cu (7960916)
+2023-04-10
+
+## **Instructions**
+
+To properly view the assignment questions, knit this file to .PDF and view the output.
+
+To enter your answers, add code as needed into the R code chunks given below, and, where applicable, replace the "Delete me; " and add in your own text response. Be sure when adding in text responses to never copy-paste symbols from outside of the document. Only use the symbols on your keyboard. Do not delete the question text, or modify any other part of the code except for the "author" in Line 3. All numerical and graphical answers must be done using R, unless stated otherwise.
+
+[redacted]
+
+After you knit your assignment to PDF, check your code chunks. If your code at any point runs off the page, find the nearest comma, click to the right of it, and press Enter (or Return if you are on a Mac). This will force a break in the code so that it goes onto the next line. All of your code must be readable in the final submission.
+
+All calculations and output must be visible in the final document, and all text responses should be in complete English sentences. Your work should be done using the same formatting, functions, and packages as in your labs and course notes, unless otherwise specified. You may speak to your class mates about ideas and what functions/optional arguments you may need to use but you may not directly show your code/output to your classmates.
+
+Your full submission is due by 11:59 p.m. on Monday, April 10. Crowdmark may allow you to submit late, but you will be given an automatic grade of zero if you do. If you have an issue that you can't resolve without someone looking at your work (e.g., you get an error when knitting your document), please see the Help Centre in 311 Machray Hall.
+
+---
+
+## **Setup [1 mark]**
+
+[redacted]
+
+0. Load in the BSDA package, and import the Marathon100 dataset. Make sure that the object is named Marathon100. Make sure you have "Heading" set to "Yes" when you import the data. [1 mark]
+
+```r
+library(BSDA)
+```
+
+```
+## Loading required package: lattice
+##
+## Attaching package: 'BSDA'
+##
+## The following object is masked from 'package:datasets':
+##
+## Orange
+```
+
+```r
+Marathon100 <- read.csv("~/Desktop/UoM/STAT 1000/Assignment 3/Marathon100.csv")
+str (Marathon100)
+```
+
+```
+## 'data.frame':	100 obs. of 2 variables:
+##  $ Age    : int  48 27 49 28 30 25 48 41 46 60
+##  $ Minutes: num  308 239 247 208 242
+```
+
+The block of code below will isolate a sample of 80 of these observations, which is the dataset that you will be working with.
+
+[redacted]
+
+```r
+seed.number = 7960916
+set.seed(seed.number)
+if(!exists("Marathon100")) Marathon100 = data.frame(x=rep(0, 80))
+Marathon100 = Marathon100[sample(1:NROW(Marathon100), 80),]
+```
+
+Make sure you complete this setup stage before beginning your assignment!
+
+## **Questions [24 marks]**
+
+Now that you have completed the setup, the dataset Marathon100 should contain only 80 observations. Check your environment in the top-right and verify that you see the dataset "Marathon100" and that it says "80 obs. of 2 variables".
+
+This dataset contains the ages and run times (in minutes) for 80 runners in the 2017 Boston Marathon. Your goal is to test whether the mean time of this sample is greater than 231 minutes, at the $\alpha = 0.1$ level of significance. The standard deviation of run times is assumed to be 42 minutes.
+
+### 1. Use z.test to produce a p-value for the appropriate test of significance. [4 marks]
+
+```r
+z.test(Marathon100$Minutes,
+       alternative = "greater",
+       mu = 231, sigma.x = 42)
+```
+
+```
+##
+## One-sample z-Test
+##
+## data: Marathon100$Minutes
+## z = 2.8646, p-value = 0.002087
+## alternative hypothesis: true mean is greater than 231
+##
+## 95 percent confidence interval:
+## 236.7278     NA
+##
+## sample estimates:
+## mean of x
+## 244.4516
+```
+
+### 2. Based on the output of this test, give a fully worded conclusion. [2 marks]
+
+Based on the sample data and the z-test analysis at the $\alpha = 0.1$ level of significance, we reject the null hypothesis and conclude that there is enough evidence to suggest that the mean run time of the population is greater than 231 minutes.
+
+### 3. Give an interpretation of the p-value for this test, in the context of this question. [2 marks]
+
+We have significant evidence at the 10% level that the mean time of this sample is greater than 231 minutes.
+
+### 4. Use z.test to produce a 90% confidence interval for the true mean run time, based on the provided sample. Also, type the interval below to two decimal places. [3 marks]
+
+```r
+z.test(Marathon100$Minutes,
+       alternative = "two.sided", sigma.x = 42, conf.level = 0.90)
+```
+
+```
+##
+## One-sample z-Test
+##
+## data: Marathon100$Minutes
+## z = 52.058, p-value < 2.2e-16
+## alternative hypothesis: true mean is not equal to 0
+##
+## 90 percent confidence interval:
+## 236.7278 252.1754
+##
+## sample estimates:
+## mean of x
+## 244.4516
+```
+
+The 90% confidence interval for the true mean run time based on the provided sample is (236.7278, 252.1754), rounded to two decimal places.
+
+### 5. Provide an interpretation of the confidence interval above, in the context of this question. [2 marks]
+
+The lower limit of the interval is 236.7278 minutes, which means we are 90% confident that the true mean run time is at least 236.7278 minutes. The upper limit of the interval is 252.1754 minutes, which means we are 90% confident that the true mean run time is no more than 252.1754 minutes.
+
+### 6. Could the interval from Question 4 have been used to conduct the hypothesis test from Question 1? If so, what would the conclusion be, and why? If not, why not? [2 marks]
+
+Yes, we can use interval from question 4 to conduct the hypothesis test from question 1. Because the confidence level in question 4 (0.90) and level of significance in question 1 (0.10) add up to one and the test is two-sided.
+
+### 7. Use the nsize function to determine the sample size required to calculate a 90% confidence interval for the true mean run time, with a margin of error of under 5 minutes. [3 marks]
+
+```r
+nsize(5, sigma=42, conf.level= 0.90)
+```
+
+```
+##
+## The required sample size (n) to estimate the population
+## mean with a 0.9 confidence interval so that the margin
+## of error is no more than 5 is 191
+```
+
+### 8. Using only the output from Question 7, what would the minimum sample size be to produce a 90% confidence interval for the true mean run time, with a margin of error of under 3 minutes? [1 mark]
+
+Hint: Just use R as a calculator here.
+
+```r
+nsize(3, sigma=42, conf.level= 0.90)
+```
+
+```
+##
+## The required sample size (n) to estimate the population
+## mean with a 0.9 confidence interval so that the margin
+## of error is no more than 3 is 531
+```
+
+Suppose that a random sample of 50 runners is taken, and a mean age of 45.81 is obtained (knit this file to PDF to see the mean age) Suppose that your goal is to test whether the mean age of 2017 Boston Marathon runners differs from 44 years, at the $\alpha = 0.01$ level of significance. Assume that the standard deviation of ages is 11 years.
+
+### 9. Using R as a basic calculator, determine the test statistic for the appropriate test of significance. [1 mark]
+
+```r
+z.stat =(45.54-44)/( 11/sqrt( 50))
+z.stat
+```
+
+```
+## [1] 0.9899495
+```
+
+### 10. Use pnorm to determine the p-value of the appropriate test of significance.
+
+```r
+result =1-pnorm(z.stat, 0,1)
+result
+```
+
+```
+## [1] 0.1610994
+```
+
+---
+
+Suppose you wish to construct a 99% confidence interval for the true mean age of 2017 Boston Marathon runners.
+
+### 11. Use qnorm to determine the critical value (i.e., the z-star value) for the 99% confidence interval, to 6 decimal places.
+
+```r
+z_star <- abs(qnorm(0.005, lower.tail = FALSE))
+z_star
+```
+
+```
+## [1] 2.575829
+```
+
+### 12. Use R as a calculator to determine the margin of error for the 99% confidence interval. [1 mark]
+
+```r
+z_star <- 2.575829 # from previous question
+s <- 11
+n <- 50
+z_star * (s / sqrt(n))
+```
+
+```
+## [1] 4.00705
+```
+
+### 13. Could the resulting confidence interval be used to conduct the hypothesis test from Questions 9 - 10? If so, what would your conclusion be, and why? If not, why not? [2 marks]
+
+Yes, it can be used to conduct the hypothesis test. Because the test is two-sided, and the confidence level and level of significance add up to one.

@@ -1,0 +1,404 @@
+# Stat 305 lec 16 print.pdf
+
+## Page 1
+
+* one is the optimal regression line (the "least squares estimate")
+* the other is a horizontal line at the sample mean Y, ӯ
+Each observationy; has two different predictions made for it:
+* One from the optimal regression line, Yi
+* One from the sample mean line, ӯ
+The points on the plot will tend to be "closer on average" to the regression line
+predictions than to the mean line
+"Closer on average" can be measured by comparing SUMS OF SQUARES
+* For the regression line, it's called the SUM OF SQUARED ERRORS, SSE:
+$$ SSE = \sum_{i=1}^{n} (Y_i – \hat{Y}_i)^2 $$
+* For the mean line it's called the TOTAL SUM OF SQUARES, TSS:
+$$ TSS = \sum_{i=1}^{n} (Y_i – \bar{y})^2 $$
+Unless $\hat{\beta}_1$ is miraculously estimated to be exactly 0, the SSE for the regression is
+less than the TSS for the constant mean
+* This is because the estimates we use for $\beta_0$ and $\beta_1$ deliberately minimized
+SSE across all possible pairs of numbers for these parameters.
+* The stronger the linear relationship is, the greater the difference between TSS
+and SSE.
+* This difference is referred to as the SUM OF SQUARES FOR REGRESSION,
+(SSR).
+So SSR = TSS – SSE.
+It measures how much of the TSS is "explained" or "accounted for" by
+the regression on X
+The ratio of SSR to TSS measures the fraction or percentage of the total variability in
+Y that is accounted for by regression on X.
+This is called the COEFFICIENT OF DETERMINATION, a fancy name for a simple
+concept
+It is represented by the symbol, $R^2 = SSR/TSS = (TSS – SSE)/TSS = 1-SSE/TSS$
+It is usually referred to by its symbolic name, R-SQUARED
+There is a reason we use this symbol $R^2$: In a simple linear regression model, it
+turns out to be mathematically identical to the square of the Pearson correlation
+coefficient, $r$
+* $R^2 = r^2$
+* $r$ is a measure of strength of
+a linear relationship
+
+## Page 2
+
+Figure 1: $R^2$ values (red scribbles) and correlations of different
+sizes and signs for various data structures. (Credit: James Neill,
+https://commons.wikimedia.org/wiki/File:Correlation_examples.png, amended by me)
+
+[Image: Scatterplots showing different correlations with corresponding R-squared values.]
+
+### 2.1 Interpreting $R^2$
+
+* $R^2$ is a unitless index
+* It always takes on values between 0 and 1, since it is the square of the Pearson
+correlation, which lies between 0 and 1
+* See Figure 1.
+    * If points lie tight to a line in either direction, then $R^2$ gets close to 1
+    * If there is very little linear relationship, then $R^2$ is close to 0.
+    * There are no negative values of $R^2$
+    * regression is more effective than a straight
+      line
+The world is in love with $R^2$ and many (uninformed) users think that it represents
+something meaningful about the quality of their model.
+You can find scales online that tell you what is a "good" or "great" $R^2$.
+These are nonsense—Context matters!
+* Some phenomena have more variability to them than others
+* A wildlife biologist might be thrilled by $R^2 = 0.4$, while an electrical engineer
+might be embarrassed because their $R^2 = 0.9$ is too low to be meaningful.
+Also, a high $R^2$ should not be taken to mean that the model is "correct"
+* Increasing/decreasing curved relationships with low variability have large $R^2$,
+but a straight line is clearly the wrong model
+* A low $R^2$ does not mean that the mean fails to follow a linear relationship
+* Might just be lots of variability around it.
+Simply put, $R^2$ measures the fraction of variability in Y that was explained by the
+linear regression on X.
+While it is technically a "model-evaluation statistic", it is a very limited one.
+
+## Page 3
+
+EXAMPLE: Prostate Data: lpsa vs. lcavol (Lecture 16 scripts.R) We return
+to the regression between log-PSA (lpsa) and log-cancer-volume (lcavol). The summary()
+function on an lm() object produces the $R^2$ value for regression as shown below:
+
+```R
+> # Show the summary again
+> summary(mod1)
+```
+
+Call:
+lm(formula = lpsa ~ lcavol, data = pro)
+
+Residuals:
+Min       1Q     Median       3Q     Max
+-1.67624 -0.41648  0.09859  0.50709  1.89672
+
+Coefficients:
+            Estimate Std. Error t value Pr(>|t|)
+(Intercept)  1.50730    0.12194  12.36 <2e-16 ***
+lcavol       0.71932    0.06819  10.55 <2e-16 ***
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 0.7875 on 95 degrees of freedom
+Multiple R-squared:  0.5394,	Adjusted R-squared:  0.5346
+F-statistic: 111.3 on 1 and 95 DF,  p-value: < 2.2e-16
+
+The value is presented as Multiple R-squared. Here we see $R^2 = 0.54$. So about 54% of the
+total variability in log-PSA values is accounted for by the regression on log-cancer-volume.
+And that's all we can conclude. We can't say that the model fit is good or bad. Note that
+0.54 is exactly the square of the correlation we estimated earlier, 0.73.
+lecture 13
+
+### 3 Model Assumptions
+
+* All models are wrong. Some are useful. -G.E.P. Box
+* Everything we do is an approximation. -T.M. Loughin
+* Is our model a useful summary of the data?
+* Is it a reasonable approximation to what the population looks like?
+Recall that our model was stated as
+$$ Y = \beta_0 + \beta_1 X + \epsilon $$
+where $\epsilon$ is distributed as Normal with mean of 0 and variance of $\sigma^2$.
+
+## Page 4
+
+* This model is wrong, but we fit it anyway
+* We hope it's a reasonable approximation to reality, but if it's not, we may have
+    * Meaningless estimates for slope and intercept parameters
+    * Horrible estimates of means and predicted values
+    * Tests that give wrong results more often that what we expect
+    * Confidence and prediction intervals that are too narrow or too wide and don't
+      cover their targets with the right probabilities.
+* So it's worth checking whether the assumptions made by our model are at least
+reasonable approximations to the truth
+* Not all assumptions are equally important, so let's unpack what
+  $$ Y = \beta_0 + \beta_1 X + \epsilon $$
+  etc., assumes about the population, roughly in order of importance:
+
+1.  The population mean for Y depends on one explanatory variable, X.
+    * Unlikely! Most phenomena are influenced by multiple factors
+    * But have we captured the most important variable, and would other variables
+      "explain" much less variability than this one?
+    * Will deal with this in later lectures on MULTIPLE REGRESSION
+2.  If 1 variable suffices (or is all we have), the mean of Y follows a straight line
+    pattern across all conceivable values of X
+    * Unlikely in real problems! Most measurements have upper and lower practical
+      limits and relationships change as we get close to them
+    * But is a straight line a reasonable approximation to whatever the actual shape
+      of the relationship is?
+    * Will check this through RESIDUAL PLOTS below
+3.  The errors ($\epsilon$) from one observation do not influence errors for another
+    * Often violated in time series or when measurements are sampled in groups
+    * If there is any influence or correlation among errors, is it serious?
+    * Can sometimes check this with certain time-ordered residual plots, or by
+      knowing whether study design allows correlated observations
+4.  The model applies to all available data, and there are no erroneous, contaminated,
+    or inappropriate measurements (sometimes called outliers)
+    * These happen by accident, but they happen: data entry errors, measurement
+      or processing errors, subjects that should not have been sampled
+    * If they happen, are they at least not so obvious that they mess up an analysis?
+    * Can partly check this in RESIDUAL PLOTs below
+5.  The error variance $\sigma^2$ is constant
+    * Many measurements have a lower limit that constrains potential variability;
+      small measurements often have small variability compared to larger ones (less
+      variability in baby weights than in adult weights)
+
+[Image: A plot of height vs. weight with a curved line.]
+[Image: A plot of some variable vs. time showing an upward trend.]
+
+## Page 5
+
+Table 1: Simple linear regression assumptions in Tom's order of importance (1 is most
+important, 6 is least)
+
+| Importance | Violation                                                               |
+| :--------- | :---------------------------------------------------------------------- |
+| 1          | One or more explanatory variables have been left out of the model       |
+| 2          | The regression function is not linear                                   |
+| 3          | The error terms are correlated                                          |
+| 4          | The data are contaminated or contain unexpected values (outliers)       |
+| 5          | The error variance $\sigma^2$ is not constant                           |
+| 6          | The errors do not come from a normal distribution                       |
+
+* Is it at least not massively different across the range of X?
+    * Will check this through residual plots below
+6.  The errors are normally distributed
+    * I don't think that anything is exactly normally distributed
+    * Is it at least sort of vaguely mound-shaped?
+    * This is overrated as a thing to worry about. If it's wrong, it usually has a
+      very minor effect on estimates and inferences as long as other more important
+      assumptions are satisfied..
+    * Will check this through a special residual plot below
+* I have summarized these for you as violations of their respective assumptions in Table
+  1.
+* To demonstrate some of these problems, I simulated data from the linear regression
+  model, then tweaked it in various ways to create different features in the data
+* See Figure 2 for some scatterplots depicting some of these concerns
+
+### 4 Residual Plots
+
+* In the last lecture, we learned about residuals
+    * A residual is the difference between an observed response $y_i$ and the estimated
+      mean or predicted value $\hat{y}_i$ at that $x_i$.
+    $$ e_i = y_i \neq \hat{y}_i $$
+* Some properties of residuals
+    * Closer to 0 where model mean is close to data
+    * Farther from 0 where model mean is far from data
+
+## Page 6
+
+Figure 2: Scatterplots of 6 data sets. Top left is sampled exactly from the linear model,
+$Y = \beta_0 + \beta_1 X + \epsilon$, where each $\epsilon$ is independent and sampled from a Normal distribution
+with mean of 0 and variance of $\sigma^2$. The rest have various violated assumptions as indicated
+by their titles.
+
+[Image: Six scatterplots showing different data patterns and relationships.]
+
+## Page 7
+
+* Positive when observation lies above estimated mean
+* Negative when observation lies below estimated mean
+$$ \sum_{i=1}^{n} e_i = 0 $$
+* Many model assumptions are reflected in the residuals and can be identified more easily
+  if we make various plots of the residuals and look for specific problems
+* Adding a LOWESS smooth trend line to help spot when the mean residual moved
+  far from 0
+
+1.  A scatterplot of residuals vs. fitted values (estimated means), $e_i$ vs. $\hat{y}_i$, or
+    against $x_i$ (See Figure 3)
+    * should look like a "cloud of points" scattered randomly around line at 0 if model
+      is correct.
+    * Shows nonlinearity in true mean by having a curved pattern
+    * Shows outliers by having a small number of extreme $e_i$ values
+    * Shows non-constant variance
+    * Adding a "smooth curve fit" helps to see how the residuals' mean might change
+      across the plot.
+
+[Image: A sketch of a scatterplot showing residuals vs. fitted values with a "cloud of points" and a trend line.]
+
+## Page 8
+
+[Image: Residual plots for six different data sets, with some handwritten annotations indicating good fit, curvature, funnel shape, and scale-location plot.]
+
+Figure 3: Residual plots $e_i$ vs. $\hat{y}_i$ of 6 data sets shown in Figure 2, with LOWESS mean
+curve shown in red.
+
+## Page 9
+
+2. "Scale-Location plot" plots a function of residuals that is designed to reflect the errors'
+   variability relative to the mean (See Figure 4)
+   * (a) Really good at spotting non-constant variance
+   * (b) Looks like a random-looking cloud of points (flat-looking red line) if no problem
+   * (c) Variance often increases as mean increases, which shows up on these plots as an
+     increasing trend
+
+## Page 10
+
+[Image: Scale-location plots for six different data sets, with annotations indicating no slope, relatively flat, non-constant variance, and a funnel shape.]
+
+Figure 4: Scale-Location plots $e_i$ vs. $\hat{y}_i$ of 6 data sets, one exactly from the model, and the
+rest with various violated assumptions.
+(a) Other model flaws can cause this plot to look abnormal.
+
+## Page 11
+
+* all assumptions are satisfied
+3. A normal probability plot or normal QQ plot is a special plot that plots observed
+   residuals against where they should lie if they follow a normal distribution exactly.
+   (See Figure 5)
+   * (a) Mainly used for spotting non-normality in the $\epsilon$ distribution
+       * i. Points should lie relatively close to 45-degree line model fits
+       * ii. No big deal if there is some wiggle to the line or points fall a little away at
+         the ends
+       * iii. Should be the last thing you look at, because it has "low specificity"
+           * A. Shows weird patterns when OTHER problems exist besides non-normality
+   * (b) Non-normal distributions have patterns depending on the actual distribution of
+     the errors
+       * i. U-shaped curve (both ends above line, middle below) is common, indicating
+         skewness toward large values
+           * A. Not a terrible thing, but in extreme cases should be aware of it
+       * ii. Having high end above the line and low end below it is common, indicating
+         that points may fall into tails more often than normal expects
+           * A. Not at all a big deal, unless there is a strong compensation in the opposite
+             directions toward the middle (cubic-looking shape)
+* Using these plots:
+    * Make the main residual plot of $e_i$ vs $\hat{y}_i$ first to check whether your model has some
+      serious flaws, especially curvature, possible outliers.
+    * FIX THESE FLAWS AND RE-FIT NEW MODEL BEFORE MOVING ON!
+    * Can make Scale-location plot, but if the nonconstant variance problem is serious
+      enough, it probably will show up in the first plot.
+    * Curvature and outliers can sometimes interfere with this plot and make it
+      look like there is non-constant variance
+* I never make a normal plot unless someone insists.
+    * "Normality is the least of your worries."
+    * If everything else about the model looks good, then don't sweat nonnormality.
+    * If you have other problems, then this plot is useless.
+
+## Page 12
+
+[Image: Normal QQ plots for six different data sets, with annotations indicating skewed to the right.]
+
+Figure 5: Normal QQ plots $e_i$ vs. $\hat{y}_i$ of 6 data sets, one exactly from the model, and the rest
+with various violated assumptions.
+
+## Page 13
+
+[Image: Residual plots for a specific regression (Ipsa vs. Icavol) including Residuals vs Fitted, Normal Q-Q, Scale-Location, and Residuals vs Leverage.]
+
+Figure 6: Residual plots from lm() for the regression of Ipsa vs. lcavol .
+
+* relatively
+  similar
+  &
+  no outliers
+* don't
+  reject
+  normality
+* does the
+  skewness
+  keep going
+
+EXAMPLE: Prostate Data: Ipsa vs. lcavol (Lecture 16 scripts.R) We return to
+the regression between log-PSA ( lpsa ) and log-cancer-volume ( lcavol) to produce residual
+plots. The plot() function has a version that can be applied to objects created by lm()
+to produce residual plots automatically (e.g., plot(mod1) ). We used it here, along with a
+setting to put all four default plots onto the same frame in a grid. The results are in Figure
+6.
+The plot of residuals against fitted values shows a fairly random-looking cloud of points
+with only a small variation in mean. The mean does not move deeply positive or negative,
+as it did in the top left panel of Figure 3, so we don't need to worry about curvature here. I
+also don't see any outliers sticking out far from the rest of the data, nor an obvious "funnel"
+shape indicating non-constant variance.
+Next I look at the Scale-Location plot, which shows no obvious increasing trend, nor any
+other particular pattern. Finally, even though there's little point to it, I can look at the
+
+## Page 14
+
+Normal "Q-Q" plot. The bulk of the data lie pretty close to the line, indicating that the
+middle of the distribution is fairly normal. The high points are higher than the line and
+the low points are lower, suggesting slightly "heavy tails", or a distribution that has data
+farther from the middle than what the middle of the data expect. But these effects actually
+curve back toward the line on each side, reducing any concerns. This is easily close enough
+to normal for me to trust the normal approximation to the sampling distributions of our
+statistics.
+
+### 5 What if something's wrong?
+
+* If the model doesn't fit, what should we do about it?
+    * It depends on what is found to be wrong, and by how much.
+    * Generally, mild violations are noted and ignored, especially among the last three items
+      in Table 1.
+    * focus on this
+      population
+      without the outher
+      ⇓
+      further study
+      is needed
+    * Model is an APPROXIMATION!
+        * These are not going to hurt the mean estimates, predictions, or inferences very
+          much
+        * P-values and confidence interval probabilities are still approximately correct.
+    * So we focus on problems with missing variables, nonlinearity, and correlated errors.
+        * Missing variables (almost always true):
+            * If you know what they are and have measured them, use them! (Do multiple
+              linear regression)
+            * If you don't know what they are, or have no additional variables to work
+              with, then interpret results cautiously as a very rough initial approximation
+              to the population truth.
+            * Remember all of the problems with wrong conclusions that we ran into
+              with conditional probabilities when we try to do too simple an analysis
+              on a complex problem
+        * Nonlinearity
+            * If you can see nonlinearity in a residual plot, then you know that you are
+              estimating the mean wrong.
+            * This is something that you usually want to correct
+            * If there is also nonconstant variance, try replacing Y with log(Y), $\sqrt{Y}$,
+              or (rarely) $Y^2$
+            * If variance seems pretty stable, try replacing X with log(X) or $\sqrt{X}$
+            * Try adding $x^2$ to the model and fitting multiple linear regression
+
+## Page 15
+
+* Try using flexible regression techniques like statistical (machine) learning
+  (STAT 452).
+* Correlated errors
+    * This is a systemic problem that arises from how data were collected.
+    * Usually requires using different analysis techniques like Time Series for measurements
+      over time (STAT 485), or mixed models for grouped data (STAT 850).
+* Severe outliers should be dealt with by checking the legitimacy of the data
+    * If an error, fix it
+    * If valid observation, run analysis with and without to see if conclusions
+      change.
+    * If they do, report both, because you don't know what is right!
+* Severely nonconstant variance mainly only affects confidence intervals for means
+  and prediction intervals.
+    * But can affect them severely, so an alternative technique is needed
+    * Often fixed with log(Y), especially if there is also curvature
+    * If not, or if this creates curvature where there wasn't any before, then use an
+      alternative analysis technique
+
+### 6 What to learn from this
+
+1.  $R^2$ is a commonly cited statistic measuring what fraction of the apparent random
+    variability in the responses is actually explained by a regression on X.
+2.  Models have assumptions that are supposed to be met before results are to be believed.
+3.  Residuals are useful quantities that carry information about the fit of the model.
+4.  Residual plots can be used to help diagnose potential violations of model assumptions.

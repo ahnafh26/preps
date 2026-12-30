@@ -1,0 +1,76 @@
+# COMP236 Lab 06 - Introduction to Regular Expressions
+
+Read or skim each of the following references and complete the lab assignment below.
+
+## A) Readings: Regular Expressions
+
+**The Linux Command Line**, by William E. Shotts Jr.
+https://learning.oreilly.com/library/view/the-linux-command/9781492071235/
+
+1) Part 3: Common Tasks and Essential Tools
+a) Skim:
+Under Part 3: Common Tasks and Essential Tools,
+Chapter 19 - Regular Expressions
+
+Follow the tutorial steps in Chapter 19 to practice using regular expressions with the `grep` command line tool, the `less` pipe and the `vim` editor.
+
+b) Hand-in: Submit the `grep` and/or `sed` commands with the regular expressions you used to answer:
+* Part D) 2 c and Part E) 2 b
+
+## B) Demonstration:
+
+Follow the in class Lecture and Demonstration of various REGEX concepts.
+
+## C) Lab Set-up:
+
+1.  This lab makes use of a text version of Shakespeare's play ", Hamlet, originally downloaded from project Gutenberg ( http://www.gutenberg.org/ebooks/1524).
+
+    Download this file: Hamlet.txt from the COMP236 course page (not from this link - the source file has been modified and is now somewhat different) and use it as a source document for the following exercises.
+
+## D) Using Regular Expressions in grep and vim:
+
+1.  Practice some simple Regular Expressions: In a terminal session: use the following patterns to familiarize yourself with some regular expressions. Fill in the missing descriptions and regular expressions in the table.
+
+    a.  Use the `grep` command with the line number (`-n`) switch and the `more` or `less` pipe:
+        `grep 'REGEX PATTERN' filename -n | more`
+
+        With the following patterns to familiarize yourself with some regular expressions. After experimenting, fill in the missing descriptions and regular expressions.
+
+    b.  Also: try each pattern in a `vim` search (type `:/` then the pattern in command line mode).
+
+    | Simple Pattern | Actual Regular Expression | Meaning                                                                                                                                                               |
+    | :------------- | :------------------------ | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+    | `Ham.`         | `Ham\.`                   | Lines containing the literal string "Ham.": an 'H' followed by an 'a' then an 'm' and finally a literal period '.'. What does the period mean here?                       |
+    | `Ham.`         | `Ham\.`                   | Lines containing the literal string "Ham.": an 'H' followed by an 'a' then an 'm' and finally a literal period '.'. What does the period mean here?                       |
+    | `[.*]`         | `\[.*\]`                  | Lines containing a stage direction, shown in literal square brackets in the script: a literal '[' followed by any character '.' occurring 0 or more times '*' followed by a literal ']'. |
+    | `^[.*]$`       | `^\[.*\]$`                | Single line stage directions (that start and end on a line): at the start of a line, match a literal '[' followed by any character '.' occurring 0 or more times '*' followed by a literal ']' then immediately followed by an end of line. |
+    | `H(am or )`    | `H\(am\|or\)`             | Lines containing the literal string "Ham" or the literal string "Hor": an 'H' followed by a group made of 'am' or 'or'.                                                    |
+    | `^H(am|or)`    | `^H\(am\|or\)`            | Lines containing 'Hamlet' or 'Laertes'.                                                                                                                               |
+    |                |                           | Lines containing 'Hamlet' and 'Laertes': A group of: any character '.' 0 or more times, followed by 'Haml' followed by 0 or more characters followed by 'Laer' or another group in reverse: 0 or more characters followed by 'Laer' then 0 or more characters and then 'Haml'. |
+
+2.  Extract Image Elements from HTML: Use Firefox to browse the cbc.ca website http://www.cbc.ca/ for a page with 3 or more images (or a complex site of your choice with many static images - sometimes the cbc site does not have many accessible images). Save the html from the page to your local machine and write `grep` expressions to accomplish the following:
+
+    a.  Find all the image tags in the document: (i.e. find `<img ...attributes ...>`) and write them (by redirecting) into the file `cbcimgtags.txt`.
+    b.  Find all the image paths with file names in the document (i.e. find the text between double quotes in the `src=""` attributes inside `<img>` tags) and write these to the file `cbcimgfilepaths.txt`.
+    c.  Find all the image file names in the document (i.e. find the text between a double quote or a path forward slash `/` followed by `.jpg` or `.jpeg` or `.gif`) and write these to the file `cbcimgnames.txt`.
+
+## E) Using sed (stream editor):
+
+1.  In a terminal session, use the `sed` command:
+    `sed 's/FIND REGEX PATTERN/REPLACE TEXT/g' inputfile > outputfile`
+
+    And in `vim` also try:
+    `:%s/FIND REGEX PATTERN/REPLACE TEXT/g`
+
+    To accomplish the following replacements. You may find `vim` easier to visualize (and you can use the `u` command to undo and retry your replacements), but make sure you can use the `sed` command as well. Output the results to a new file `hamletA.txt`, `hamletB.txt` etc. for each task.
+
+    a.  Remove the abbreviated character names - replace every instance of 'Ham.' with 'Hamlet' and (in a separate command) every instance of 'Laer.' with 'Laertes'.
+    b.  Replace the square brackets in stage directions with `-=` for `[` and `=-` for `]`. Use two separate replacement commands.
+    c.  Replace the square brackets in stage directions with `-=` for `[` and `=-` for `]`. Use a single replacement command and use the capturing parentheses and the special `/2` matching sub-expression sequence to stand for the matched portion between square brackets: use the pattern: `( [ ) (.*)]` to be replaced by `-=\2=-`
+        `:%s/\(\[\)\(.*\)\]/-=\2=-/g`
+
+2.  Again using the cbc.ca page http://www.cbc.ca/ - (or your site from question B 2) copy it to your Documents (or other working folder) folder and write `sed` commands to accomplish the following:
+
+    a.  Change the path of all image tags to be `'\newimages\'`.
+    b.  Replace all the heading tags `<h1>` `</h1>` or `<h2>` `</h2>` heading tags with `<p>` and `</p>` tags. Try this with two replacement commands and again with only one command using capturing parentheses as in 1 c above.
+    c.  Replace all the anchor tags `<a>` `</a>` tags with `<span>` and `</span>` tags. Again try this with two replacement commands and again with only one command using capturing parentheses.

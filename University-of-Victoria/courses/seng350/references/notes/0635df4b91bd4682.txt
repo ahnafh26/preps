@@ -1,0 +1,426 @@
+# SENG 350
+## Documenting Interfaces
+
+SENG 350 - Jens Weber
+1
+
+SENG 350 - Jens Weber
+2
+Some terminology
+
+SENG 350 - Jens Weber
+3
+# Interface
+An interface is a boundary across which two
+elements meet and interact or communicate
+with each other.
+
+SENG 350 - Jens Weber
+4
+# Interface document
+An interface document is a specification of
+what an architect chooses to make publicly
+known about an element in order for other
+entities to interact or communicate with it.
+
+SENG 350 - Jens Weber
+5
+# Actor
+An element's actors are the other elements,
+users, or systems with which it interacts
+
+SENG 350 - Jens Weber
+6
+# Resource
+A resource of an interface represents a
+function, method, data stream, global variable,
+message endpoint, event trigger, or any
+addressable facility within that interface.
+
+SENG 350 - Jens Weber
+7
+# Some principles
+* all elements have interfaces
+* an element's interface is separate from its implementation
+* an element can have multiple interfaces
+* elements not only provide but may also require interfaces
+* multiple actors may interact with an element through its interface at the same
+time
+* interfaces can be extended by generalization
+* somtimes it's useful to distinguish interface types from interface instances
+
+SENG 350 - Jens Weber
+8
+# Interface Documentation
+* architect choses what a user of the interface needs to know
+* possibly different sections for different stakeholders who have
+different needs
+* interfaces are documented as part of a view
+* if different views refer to the same interface, document only in
+one view and add reference
+* interfaces may or may not have an identity of their own
+
+SENG 350 - Jens Weber
+9
+# Notation informal (left)ft UML (right)
+
+[Diagram showing informal and UML notation for interfaces and interactions]
+
+SENG 350 - Jens Weber
+10
+# Interfaces can be
+shown separate
+from any element
+that realizes them
+
+[Diagram illustrating interfaces being shown separately from the elements that implement them, with UML notation including interfaces, realization, and usage relationships.]
+
+SENG 350 - Jens Weber
+11
+# Indicating interfaces in
+diagrams removes
+ambiguity
+what does figure a mean? b or c?
+
+[Diagrams illustrating different ways to represent interfaces in diagrams, labeled (a), (b), and (c), with a key defining elements, interfaces, and interactions.]
+
+SENG 350 - Jens Weber
+12
+# Template for Interface
+Doc.
+* Identity may be more than a name (e.g., a version number)
+* Resources
+* Syntax (e.g., signature)
+* Semantics What does the resource doti
+* explain parameters and return values
+* any observable changes to the element's state
+* events raised or messages sent
+* side effects
+* atomic or interruptable
+* usage restrictions
+* Error handling: error conditions and exceptions
+
+[Image of a document titled "Interface Documentation" with sections listed.]
+Interface Documentation
+Section 1. Interface Identity
+Section 2. Resources
+For each resource: - Syntax
+- Semantics
+- Error Handling
+Section 3. Data Types and Constants
+Section 4. Error Handling
+Section 5. Variability
+Section 6. Quality-Attribute Characteristics
+Section 7. Rationale and Design Issues
+Section 8. Usage Guide
+
+SENG 350 - Jens Weber
+13
+# Kinds of errors
+
+[Diagram illustrating a hierarchy of error types associated with a resource, including general categories and specific examples.]
+
+SENG 350 - Jens Weber
+14
+# Template for Interface
+Doc.
+* Data Types and Constants (possibly used by several
+resources)
+* Error handling (common to all or many resources)
+* Variability (does the interface allow elements to be
+configured?)
+* Quality Attribute Characteristics (e.g.,
+performance, reliability, etc.)
+* Rationale and Design Issues (why? alternatives?
+compromises? future?)
+* Usage Guide: (overall protocol, code snippets,
+sequence diagrams, etc.)
+
+[Image of a document titled "Interface Documentation" with sections listed.]
+Interface Documentation
+Section 1. Interface Identity
+Section 2. Resources
+For each resource: - Syntax
+- Semantics
+- Error Handling
+Section 3. Data Types and Constants
+Section 4. Error Handling
+Section 5. Variability
+Section 6. Quality-Attribute Characteristics
+Section 7. Rationale and Design Issues
+Section 8. Usage Guide
+
+SENG 350 - Jens Weber
+15
+# Stakeholders of interface documentation
+* developers of realizing element
+* testers
+* developers of using element
+* analysts (e.g., performance analysts)
+* architects (e.g., looking for asset reuse)
+* project managers (e.g., estimating complexity / time)
+
+SENG 350 - Jens Weber
+16
+# Examples of Interface
+Documentation
+ZIP Component API
+
+SENG 350 - Jens Weber
+17
+SAMPLE INTERFACE DOCUMENTATION
+Section 1. Interface Identity
+DSAVandBzip: Offers operations to compress, extract, list contents, and delete files from a standard zip file.
+Section 2. Resources
+void Zip(string[] filesToZip, string zipFile,
+bool savePath, int compressionLevel)
+Compress the specified files and folder and add them to the specified zip file. Does not put a file system lock on files when reading
+them. If the destination zip file doesn't exist, create it.
+Parameters:
+* filesToZip: array with the names of the files or folders to be zipped. If an item is a folder, all files and folders inside the folder are
+zipped recursively.
+* zipFile: pathname to the destination zip file that will hold the zipped content.
+* savePath: if true, the items in the zip file will keep the original pathname relative to the folder specified in filesToZip; if false, path
+information will be removed.
+* compressionLevel: varies from 1 (minimum compression, but faster to zip and unzip) to 4 (maximum compression, but slower).
+
+SENG 350 - Jens Weber
+18
+Preconditions:
+* Files listed in filesToZip exist and are not locked.
+* The folder where the specified zipFile is located already exists, the current user has write permission on it, and there is enough disk
+space.
+Postconditions:
+* On success, the zip file is created and closed. The original files that were zipped are also closed and remain unchanged.
+Possible error codes: 201, 203, 206, 211, 215, 252, 300
+void Zip(string[] filesToZip, string zipFile, bool
+savePath)
+Same as zip() using the default compressionLevel. See "Section 5. Variability."
+
+SENG 350 - Jens Weber
+19
+void Unzip(string zipFile, string destFolder, bool overwrite)
+Extract and decompress all items inside the specified zip file and save them to the specified destination folder. If a zipped file has a rel-
+ative path associated to it, the pathname is appended to the destination folder. If the corresponding subfolders don't exist in the destina-
+tion, they are created.
+Parameters:
+* zipFile: pathname to the destination zip file that holds the zipped content.
+* destFolder: pathname to the folder where the zipped files will be extracted to.
+* overwrite: if true, simply overwrite existing files and folders with the same name in the destination folder.
+Preconditions:
+* Specified zip file is valid and nonempty.
+* The destination folder already exists, the current user has write permission on it, and there is enough disk space.
+Postconditions:
+* The zip file is closed and its contents unchanged. The extracted files are closed at the end and contain the exact content of the origi-
+nal file prior to compression.
+Possible error codes: 201, 206, 207, 252, 300
+
+SENG 350 - Jens Weber
+20
+Zipltem[] GetItems(string zipFile)
+Get a list of the contents of the specified zip file. Return an array of ZipItem objects in the order they were added to the zip file. Each
+zip item can be a file or a folder. This operation does not involve decompressing the files.
+Parameters:
+* zipFile: pathname to the destination zip file that holds the zipped content.
+Preconditions:
+* Specified zip file is valid and nonempty.
+Postconditions:
+* The zip file is closed and its contents unchanged.
+Possible error codes: 201, 206, 207
+long ErrorCode
+Global read-only variable that contains the error code of the last operation or zero if the operation was successful. See "Section 4. Error
+Handling for more information.
+
+SENG 350 - Jens Weber
+21
+* struct ZipItem-represents an item (file or folder) inside a zip file. Attributes:
+- string Name: name of the file or folder
+-string Path: path to the zipped item
+- DateTime Modified: last modified on this date/time
+- long OriginalSize: size in bytes of original file
+- long CompressedSize: size in bytes of compressed file
+-byte Type: indicates whether it's a file or a folder. Use constants FOLDER and FILE.
+* const byte FOLDER = 1
+
+SENG 350 - Jens Weber
+22
+Section 4. Error Handling
+Upon failure or when certain preconditions are not satisfied, all operations set the ErrorCode global variable. Possible error codes are:
+* 201-Zip file is not valid.
+* 203-Cannot create zip file.
+* 206-Cannot allocate memory.
+* 207-Cannot open zip file.
+* 211-Cannot open file/folder to zip.
+* 215-Zip file is same as the input file.
+* 252-Cannot create files for swapping.
+* 254-Unknown error when modifying zip file.
+* 300-Disk is full or protected.
+
+SENG 350 - Jens Weber
+23
+Section 5. Variability
+* The component may be deployed as a Windows service or as a DLL to be loaded by a caller application.
+* Windows registry keys are used for configurable properties, which are read by the component at load time:
+- Default compression level
+- Whether a log file is created with results of last operations
+- Location of the log file
+
+SENG 350 - Jens Weber
+24
+Section 6. Quality Attribute Characteristics
+The compression level will affect performance and disk space. If the level is higher, the zip or unzip operation will take longer. However,
+the operation will require less disk space as the resulting compressed file is smaller. The normal compression ratio obtained at com-
+pression level 4 is similar to the ratio obtained using commercial data compression tools, such as WinZip or WinRAR.
+Operations that create or update a zip file require disk space for temporary files. The amount of space is not bigger than the size of the
+zip file.
+The execution time of zipping a file is log-linear (n log n) proportional to the size of the file.
+The operations in the interface are thread safe and can be called by multiple simultaneous users.
+
+SENG 350 - Jens Weber
+25
+Section 7. Rationale and Design Issues
+Different compression levels were created to improve the flexibility for users that require maximum compression ratio ver-
+sus users that need just a simple and fast compression component.
+Section 8. Usage Guide
+* Example of calling the component to zip some files:
+011 Import("DSAVandBzip.d11")
+Public static extern void Zip(string[] filesToZip, string zipFile, bool
+savePath, int compressionLevel);
+string[] myFiles new string[3];
+myFiles[0] = "C:\SEI\DSA\Chapter2.doc";
+myFiles[1] = "C:\temp\new.css";
+myFiles[2] = "C:\SEI\DSA\TOC.docx":
+Zip(myFiles, "C:\SEI\DSA\test.zip", true, 4);
+
+SENG 350 - Jens Weber
+26
+# Example 2: Interface to a SOAP Web Service
+* https://wiki.sei.cmu.edu/sad/index.php/
+OpcPurchaseOrderServiceInterface Documentation
+* https://wiki.sei.cmu.edu/sad/index.php/
+OpcOrderTrackingServiceInterface Documentation
+
+SENG 350 - Jens Weber
+27
+# Tools and Standards for Interface
+Documentation
+* REST interfaces
+* Swagger: https://www.youtube.com/watch?v=G3FQc5hcV2U
+* RAML: https://www.youtube.com/watch?v=tGcfv7HsAnE
+* OpenAPI: https://www.youtube.com/watch?v=6kwmWpTig
+
+SENG 350 - Jens Weber
+28
+[Image of a webpage related to OpenAPI, showing version information, conference details, and links for contributions and bug reporting.]
+
+SENG 350 - Jens Weber
+29
+# A Simple OpenAPI Spec
+```yaml
+openapi: 3.0.0
+info:
+version: 1.0.0
+title: Sample API
+description: A sample API to illustrate OpenAPI concepts
+paths:
+/list:
+get:
+description: Returns a list of stuff
+responses:
+'200':
+description: Successful response
+```
+
+SENG 350 - Jens Weber
+30
+# Meta informations
+```yaml
+openapi: 3.0.0
+info:
+version: 1.0.0
+title: Simple Artist API
+description: A simple API to illustrate OpenAPI concepts
+servers:
+- url: https://example.io/v1
+# Basic authentication
+components:
+securitySchemes:
+BasicAuth:
+type: http
+scheme: basic
+security:
+- BasicAuth: []
+paths: {}
+```
+
+SENG 350 - Jens Weber
+31
+# Paths
+```yaml
+paths:
+/artists:
+get:
+description: Returns a list of artists
+parameters:
+- name: limit
+in: query
+description: Limits the number of items on page
+schema:
+type: integer
+- name: offset
+in: query
+description: Specifies the page number of the artists to be displayed
+schema:
+type: integer
+```
+
+SENG 350 - Jens Weber
+32
+```yaml
+responses:
+'200':
+description: Successfully returned a list of artists
+content:
+application/json:
+schema:
+type: array
+items:
+type: object
+required:
+- username
+properties:
+artist_name:
+type: string
+artist_genre:
+type: string
+albums_recorded:
+type: integer
+username:
+type: string
+'400':
+description: Invalid request
+content:
+application/json:
+schema:
+type: object
+properties:
+message:
+type: string
+```
+
+SENG 350 - Jens Weber
+33
+[Screenshot of the SwaggerHub interface displaying the Swagger Petstore API documentation.]
+
+SENG 350 - Jens Weber
+34
+# Summary
+* All elements have interfaces.
+* Representing interfaces in graphical view removed ambiguity
+* Document interface in view where they appear (and reference
+from other views)
+* Standard template for interface documentation
+* Important to include semantic info in documentation
+
+SENG 350 - Jens Weber
+35

@@ -1,0 +1,232 @@
+# **MIDTERM 2 KEY**
+# **(Version 1)**
+
+## Problem 2. (4 points)
+
+In people with Northern European ancestry, the probability of any given person being lactose intolerant is 0.46. Suppose you randomly select 25 people with Northern European ancestry. Please use this information to answer the following questions.
+
+Let X = # of selected people who are lactose intolerant.
+Then X ~ binomial (n=25, p=0.46)
+
+### a. Of the selected people, how many would we expect to be lactose intolerant?
+Answer: 11.5 people Do not round your answer.
+
+E(x) = np = 25 (0.46) = 11.5
+
+### b. What is the absolute value of the standard deviation of the number of selected people who would be lactose intolerant?
+Answer: 2.4920 people Round to at least FOUR digits after the decimal if necessary.
+
+SD(X) = √VAR(x) = √np(1-p) = √25(0.46)(1-0.46) = √6.21 = 2.4920
+
+### c. What is the probability that more than 10 of the selected people would be lactose intolerant?
+Answer: 0.6538 Round to at least FOUR digits after the decimal if necessary.
+
+P(X>10) = 1 - P(X≤10)
+
+> 1 - pbinom(10, size=25, p=0.46)
+[1] 0.6537581
+> sum(dbinom(11:25, size=25, p=0.46))
+[1] 0.6537581
+*two different ways in R*
+
+### d. What is the probability that between 5 and 11 (inclusive) of the selected people would be lactose intolerant?
+Answer: 0.5005 Round to at least FOUR digits after the decimal if necessary.
+
+P(5 ≤ X ≤ 11) = P(X≤11) - P(x≤4)
+
+> pbinom(11, size=25, p=0.46) - pbinom(4, size=25, p=0.46)
+[1] 0.5004735
+> sum(dbinom(5:11, size=25, p=0.46))
+[1] 0.5004735
+*two different ways in R*
+
+## Problem 3. (2 points)
+
+A plane is destined for Seattle for a brief layover. Of the 39 pieces of luggage on the plane, 18 pieces are Vancouver-bound and 21 pieces are Calgary-bound. On the ground in Seattle, a security officer randomly selects 25 pieces of luggage to inspect. Please use this information to answer the following questions.
+
+### a. What is the probability that there are exactly 14 Vancouver-bound pieces of luggage in the 25 selected pieces?
+Answer: 0.0716 Round to at least FOUR digits after the decimal if necessary.
+
+Let X = # of Vancouver-bound pieces in the selection of 25.
+Then X ~ hypergeometric (m=18, n=21, K=25). We want P(X=14).
+
+> dhyper(14, m=18, n=21, k=25)
+[1] 0.07155097
+
+### b. What is the probability that there are fewer than 15 Calgary-bound pieces of luggage in the 25 selected pieces?
+Answer: 0.7566 Round to at least FOUR digits after the decimal if necessary.
+
+Let Y = # of Calgary-bound pieces in the selection of 25.
+Then Y ~ hypergeometric (m=21, n=18, k=25).
+P(Y < 15) = P(Y ≤ 14)
+
+> phyper(14, m=21, n=18, k=25)
+[1] 0.7565613
+> sum(dhyper(0:14, m=21, n=18, k=25))
+[1] 0.7565613
+*two different ways in R*
+
+## Problem 4. (4 points)
+
+At the Dalhousie Station C-Train stop, people get off the train at an average of 71.878 people per hour. Please use this information to answer the following questions.
+
+Let X = # of people who get off the C-Train at Dalhousie Station in a given hour.
+Then X ~ Poisson (λ=71.878 people per 1 hour)
+
+### a. What is the probability that exactly 73 people will get off the C-Train at the Dalhousie Station in a given hour?
+Answer: 0.0462 Round to at least FOUR digits after the decimal if necessary.
+
+P(X = 73)
+
+> dpois(73, lambda=71.878)
+[1] 0.04623484
+
+### b. What is the probability that at most 55 people will get off the C-Train at the Dalhousie Station in a given 0.75-hour period?
+Answer: 0.5942 Round to at least FOUR digits after the decimal if necessary.
+
+*Note: repammatrize λ! Original λ = 71.878 per 1 hour. New λ = 71.878 (0.75) per 1(0.75) hour*
+(λ = 53.9085)
+
+P(X ≤ 55)
+
+> ppois(55, lambda=0.75*71.878)
+[1] 0.5941925
+> sum(dpois(0:55, lambda=0.75*71.878))
+[1] 0.5941925
+*two different ways in R*
+
+### c. What is the probability that fewer than 0.029 hours pass between successive people getting off the C-Train at the Dalhousie Station?
+Answer: 0.8756 Round to at least FOUR digits after the decimal if necessary.
+
+Let Y = amount of time that passes between successive people getting off the C-Train.
+Then Y ~ exponential (p=1/λ = 1/71.878 = 0.0139)
+
+*Note: remember with the pexp() function that rate = 1/p. Here, 1/p = 1/(1/71.878) = 71.878 = λ, so I am okay just entering λ for my rate parameter!*
+
+P(Y < 0.029)
+
+> pexp(0.029, rate=71.878)
+[1] 0.875626
+
+### d. Suppose 0.2 hours have already passed between successive people getting off the C-Train at the Dalhousie Station. Given this
+information, what is the probability that at least 0.3 hours in total will pass between successive people getting off the C-Train at the
+Dalhousie Station?
+Answer: 0.0008 Round to at least FOUR digits after the decimal if necessary.
+
+[Figure: A graph showing a probability density function for an exponential distribution with the x-axis labeled Y and marked at 0, 0.2, and 0.3. The area to the right of 0.2 is shaded, and the area to the right of 0.3 is also shaded.]
+
+P(Y ≥ 0.3 | Y ≥ 0.2) = P(Y ≥ 0.3 ∩ Y ≥ 0.2) / P(Y ≥ 0.2) = P(Y ≥ 0.3) / P(Y ≥ 0.2)
+
+> (1 - pexp(0.3, 71.878))/(1 - pexp(0.2, 71.878))
+[1] 0.0007557499
+
+Or we could use the memoryless property!
+P(Y ≥ 0.3 | Y ≥ 0.2) = P(Y ≥ (0.3 - 0.2)) = P(Y ≥ 0.1)
+
+> 1 - pexp(0.1, 71.878)
+[1] 0.0007557499
+
+## Problem 5. (3 points)
+
+Dolly plays a game that consists of throwing a dart at a target three times. The table below shows the number of times the target could be
+hit, the amount of prize money (in dollars) earned per number of hits, and the probabilities that Dolly will hit the target each number of
+times.
+
+*Note that you must complete ALL parts of this question to receive any marks, but carried forward errors will be given partial marks.*
+
+### a. Complete the missing value in the following table. Do NOT round your answer!
+
+| Hits | Prize (in dollars) | Probability |
+|------|--------------------|-------------|
+| 0    | 2                  | 0.16        |
+| 1    | 3                  | 0.29        |
+| 2    | 7                  | 0.44        |
+| 3    | 10                 | 0.11        |
+
+1 - 0.16 - 0.44 - 0.11 = 0.29
+
+### b. What is the expected prize money amount that Dolly will earn playing this game? Let X = prize money won from game.
+Do NOT round your answer and do not enter a dollar sign ($) in your answer!
+Answer: 5.37
+
+E(X) = ∑xᵢpᵢ = 2(0.16) + 3(0.29) + 7(0.44) + 10(0.11)
+= 0.32 + 0.37 + 3.08 + 1.1
+= 5.37
+
+> x = c(2, 3, 7, 10)
+> p = c(0.16, 0.29, 0.44, 0.11)
+> sum(x*p)
+[1] 5.37
+*Here is code for doing this calculation in R.*
+
+### c. Dolly decides to give 19% of her winnings, plus an additional $11, to her friend. What is the expected amount of money Dolly will give to
+her friend?
+Answer: 12.0203 Round to at least FIVE decimals if necessary and do not enter a dollar sign ($) in your answer!
+
+Let Y = amount of money Dolly gives to her friend.
+Then Y = 0.19X + 11
+
+E(Y) = E(0.19X + 11)
+= 0.19E(X) + 11
+= 0.19(5.37) + 11
+= 12.0203
+
+## Problem 6. (3 points)
+
+A website allows you to spin a simulated spinner. This spinner can land on one of the following values: 1, 2, 3, 4, 5, or 6. The following is the
+probability distribution table for X, the outcome of this spinner on a single spin.
+
+| P(X) |
+|------|
+| 1    | 0.13 |
+| 2    | 0.18 |
+| 3    | 0.12 |
+| 4    | 0.05 |
+| 5    | 0.16 |
+| 6    | 0.36 |
+
+Please use this information to answer the following questions.
+
+### a. You spin the spinner 25 times. What is the probability that your outcome will be a 2 fewer than 4 times?
+Answer: 0.3171 Round to at least FOUR digits after the decimal if necessary.
+
+Let Y = # of times your spinner lands on a 2. Then Y ~ binomial (n=25, p=0.18)
+
+P(Y < 4) = P(Y ≤ 3)
+
+> sum(dbinom(0:3, size=25, p=0.18))
+[1] 0.3170806
+> pbinom(3, size=25, p=0.18)
+[1] 0.3170806
+*two different ways in R*
+
+### b. Your friend spins the spinner 12 times. What is the probability that their fourth 5 will occur on their 8th spin?
+Answer: 0.0114 Round to at least FOUR digits after the decimal if necessary.
+
+*"Modified binomial way:"* 1 2 3 4 5 6 7 8 . . . 12
+↑ ↑ ↑ ↑ ↑ ↑ ↑ ↑
+3rd "5" in 7 trials 4th "5"
+
+Let W = # of times the spinner lands on a 5.
+
+P(W=3) * 0.16
+
+*"Negative binomial way:"*
+s = size = 4
+prob = p = 0.16
+Let Q = # of trials (spins) to get s "success" (4 5's).
+We want P(Q=8)
+
+> dbinom(3, size=7, p=0.16)*0.16
+[1] 0.01141997
+> dnbinom(8-4, size=4, prob=0.16)
+[1] 0.01141997
+
+### c. Suppose you wish to model Y, the number of times the online spinner is spun in a given hour. Which of the following distributions
+would be most appropriate to model Y?
+A. Hypergeometric
+B. Binomial
+C. Poisson
+D. Exponential
+
+*Note: We are counting the number of times an event occurs in a given interval/amount of time! We model that sort of thing with a Poisson distribution.*

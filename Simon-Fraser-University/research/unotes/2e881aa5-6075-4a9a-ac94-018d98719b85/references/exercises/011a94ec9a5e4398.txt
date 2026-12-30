@@ -1,0 +1,147 @@
+# **ECON 333 - Summer 2023**
+**Thomas Vigié**
+
+## **ECON 333: Statistical Analysis of Economic Data¹**
+
+### **Problem Set 7 solutions**
+
+**1. Consider a model to explain the consumption of manga in a given year for different countries:**
+
+$manga_i = \beta_0 + \beta_1 income_i + \beta_2 avgprice_i + \beta_3 Easian_i + u_i$
+
+where $manga_i$ is the amount of manga sales in country $i$, $income_i$ is income per capita, $avgprice_i$ is the average price for a manga, $Easian_i$ is a binary variable equal to 1 if country $i$ is in East Asia and $u_i$ is the error term. Assume the conditional expectation of $u_i$ given all the other covariates is equal to 0.
+
+**(a) We are interested in estimating the price elasticity of demand for manga. What is it equal to using the model above?**
+
+**Answer:** The definition of elasticity is:
+
+$\eta_p = \frac{\partial Q}{\partial P} \frac{P}{Q}$
+
+Using the notation of the model:
+
+$\eta_p = \frac{\partial manga_i}{\partial avgprice_i} \frac{avgprice_i}{manga_i}$
+
+$= \beta_2 \frac{avgprice_i}{\beta_0 + \beta_1 income_i + \beta_2 avgprice_i + \beta_3 Easian_i + u_i}$
+
+**As it changes as income, avgprice or easian change**
+
+**(b) Assume the price elasticity of demand is constant. Does the model above reflect that property? If not, propose a model that does and show it.**
+
+**Answer:** With the regression equation above, the price elasticity of demand is not constant. If we assume it is constant, we can use the log-log model:
+
+$lnmanga_i = \beta_0 + \beta_1 income_i + \beta_2 lnavgprice_i + \beta_3 Easian_i + u_i$
+
+Now, to get the price elasticity of demand, we can take the exponential on both sides to get:
+
+$manga_i = exp(\beta_0 + \beta_1 income_i + \beta_2 lnavgprice_i + \beta_3 Easian_i + u_i)$
+
+$= e^{\beta_0} e^{\beta_1 income_i} e^{\beta_2 lnavgprice_i} e^{\beta_3 Easian_i} e^{u_i}$
+
+$= e^{\beta_0} e^{\beta_1 income_i} (avgprice_i)^{\beta_2} e^{\beta_3 Easian_i} e^{u_i}$
+
+$= e^{\beta_0} e^{\beta_1 income_i} avgprice_i^{\beta_2} e^{\beta_3 Easian_i} e^{u_i}$
+
+The price elasticity of demand is now:
+
+**Cancels out**
+
+$\eta_p = \frac{\partial manga_i}{\partial avgprice_i} \frac{avgprice_i}{manga_i}$
+
+$= \beta_2 \frac{(avgprice_i)^{\beta_2 - 1}}{e^{\beta_0} e^{\beta_1 income_i} (avgprice_i)^{\beta_2} e^{\beta_3 Easian_i} e^{u_i}} \times avgprice_i$
+
+$= \beta_2 \frac{avgprice_i^{\beta_2 - 1}}{e^{\beta_0} e^{\beta_1 income_i} avgprice_i^{\beta_2} e^{\beta_3 Easian_i} e^{u_i}} \times avgprice_i$
+
+$= \beta_2 \frac{avgprice_i^{\beta_2}}{e^{\beta_0} e^{\beta_1 income_i} avgprice_i^{\beta_2} e^{\beta_3 Easian_i} e^{u_i}}$
+
+$= \beta_2$
+
+**Here it's constant because it doesn't change**
+
+The elasticity is now constant! And it coincides with $\frac{\partial lnQ}{\partial lnP}$. Hence:
+
+$\eta_p = \frac{\partial Q}{\partial P} \frac{P}{Q} = \frac{\partial ln Q}{\partial ln P}$
+
+**(c) After thinking about it, avgprice$_i$ could be an endogenous variable. Explain why that would be the case.**
+
+**Answer:** $avgprice_i$ could be correlated with the amount of anime released in country $i$ for instance, influencing the demand for manga and thus the price set by publishers. More generally, any variable that might influence the demand for manga should be correlated with its price. One can also think about cultural aspects that will influence the demand for manga. For instance, The second biggest manga market is France (Japan being first), due to a history of importing anime in the 80's and 90's that made manga a part of many French people's childhood.
+
+**(d) We suspect some form of heteroskedasticity as follows: $V[u_i | avgprice_i, income_i, Easian_i] = \sigma^2 income_i$. Explain why this form of heteroskedasticity is justified and transform the model to go back to homoskedastic errors.**
+
+**Answer:** This form of heteroskedasticity suggests that the higher the income per capita, the more volatile the sales of manga will be (as $u_i$ is part of the dependent variable $manga_i$). We can support that claim with the idea that manga is not a priority for low incomes, whereas not all people with high incomes are interested in manga. Households with low income probably spend little in manga whether they are manga fans or not, whereas among individuals with high incomes, fans might spend a substantial amount while indifferent people will spend nothing. It suggests that as income increases, the purchase of manga vary more across people. We could extend that idea to countries, where low income countries probably spend little in manga whereas among high income countries, manga sales will vary more depending on taste for manga.
+
+**(e) Transform the model to go back to homoskedastic errors.**
+
+**Answer:** Since the form of heteroskedasticity is known, we can divide all the variables by the part of the standard deviation of $u_i$ that is not constant to get:
+
+$\frac{lnmanga_i}{income_i} = \beta_0 \frac{1}{income_i} + \beta_1 \frac{income_i}{income_i} + \beta_2 \frac{lnavgprice_i}{income_i} + \beta_3 \frac{Easian_i}{income_i} + \frac{u_i}{income_i}$
+
+Define the new notation with *:
+
+$lnmanga^*_i = \beta_0 W^*_i + \beta_1 + \beta_2 lnavgprice_i^* + \beta_3 Easian_i^* + u_i^*$
+
+where $lnmanga^*_i = \frac{lnmanga_i}{income_i}$, $W^*_i = \frac{1}{income_i}$, $avgprice_i^* = \frac{avgprice_i}{income_i}$, $Easian_i^* = \frac{Easian_i}{income_i}$, $u_i^* = \frac{u_i}{income_i}$
+
+Note that a new variable is attached to the intercept, $W^*_i$, and the variable associated with $\beta_1$ is now a constant! It became an intercept due to the nature of the variance of the error term. An OLS estimation of that new regression will still deliver consistent and unbiased estimates of the coefficients of interest. But this regression is not the one to use for the interpretation of the results, the same way its R² will make little sense to look at.
+
+**2. Consider a binary variable $Y_i$, that could potentially depend on some variable $X_i$.**
+
+**(a) What is the expectation of $Y_i$ conditional on $X_i$?**
+
+**Answer:** Using the definition of the expectation:
+
+$E[Y_i|X_i = x_i] = 1 \times P(Y_i = 1|X_i = x_i) + 0 \times P(Y_i = 0|X_i = x_i)$
+
+which is equal to $P(Y_i = 1|X_i = x_i)$.
+
+**(b) Consider the following linear model:**
+
+$Y_i = \beta_0 + \beta_1 X_{i,1} + \beta_2 X_{i,2} + ... + \beta_k X_{i,k} + u_i$
+
+where $Y_i$ is a binary variable, i.e. it is equal to 1 or 0. The covariates can be either continuous or discrete variables.
+Assuming $E[u_i |X_{i,1}, X_{i,2}, ..., X_{i,K}] = 0$, what is the expectation of $Y_i$ conditional on $X_{i,1}, X_{i,2}, ..., X_{i,k}$ using the model above? Using your answer from (a), deduce what $P(Y_i = 1|X_{i,1}, X_{i,2}, ..., X_{i,K})$ is as a function of $x_{i,1}, x_{i,2}, ..., x_{i,K}$.
+
+**Answer:**
+
+$E[Y_i|X_{i,1}, X_{i,2}, ..., X_{i,K}] = \beta_0 + \beta_1 x_{i,1} + \beta_2 x_{i,2} + ... + \beta_k x_{i,k}$
+
+So, when the dependent variable is binary, the conditional expectation gives us an expression for the probability that the dependent variable is equal to 1! Estimating this model will allow to predict that probability based on the value of the covariates. Note that the upper case $X_{ik}$ in the expectation got replaced by lower case $x_{i,k}$ in the following expression. That is because the condition of the expectation is that $X_{i,k} = x_{i,k}$, i.e. we fix the value of the random variable $X_{i,k}$ to some $x_{i,k}$. When writing conditional probabilities/expectations/variances, the statement $|X_i$ means $|X_i = X_i$.
+
+**(c) Once estimated, the model can be written**
+
+$\hat{y}_i = \hat{\beta}_0 + \hat{\beta}_1 x_{i, 1} + \hat{\beta}_2 x_{i, 2} + ... + \hat{\beta}_k x_{i, k}$
+
+**What is the interpretation of $\hat{y}_i$?**
+
+**Answer:** $\hat{y}_i$ is the prediction of the probability that $Y_i$ equals 1. Thus, it is not only equal to 1 and 0. It can be equal to any number.
+
+**(d) What is the estimated impact of an increase in $X_{i,1}$ of $\Delta X_{1}$?**
+
+**Answer:** A change in $X_{i,1}$ will impact the probability of $Y_i$ being equal to 1:
+
+$\Delta P(Y_i = 1|X_i) = \hat{\beta}_1 \Delta X_{i,1}$
+
+so the estimated impact will be $\hat{\beta}_1$.
+
+**(e) Consider an example such regressions with the following results (inlfi is a binary variable):**
+
+$inlf_i = 0.586 - 0.0034 nwifeinci + 0.038 educ_i + 0.039 expi + 0.016 age_i - 0.262 kidslt6_i$
+
+**What is the predicted probability of $inl f_i = 1$ for a woman with $nwifeinci = 50, educ_i = 8, expi = 5, age_i = 30, kidslt6 = 1$? Comment.**
+
+**Answer:** The predicted probability will be
+
+$0.586 - 0.0034 \times 50 + 0.038 \times 8 + 0.039 \times 5 + 0.016 \times 30 - 0.262 \times 1 = -0.0025$
+
+A negative probability! This example highlights the major shortcomings of such models: One can get predicted probabilities above 1 or below 0, which makes no sense. It comes from the fact that the model does not impose restrictions on what predictions could be, so there are combinations of values of the covariates that result in these nonsensical probabilities. These models stay useful for predictions when the covariates values are around their average value. Moreover, the estimated coefficients still reflect the direction of the marginal effects and their significance remains meaningful.
+
+**(f) Is the $R^2$ any useful for such regressions?**
+
+**Answer:** The $R^2$ computes the distance between the predicted values and the average value of the dependent variable. The dependent variable is either 0 or 1 here, so its average will be equal to the proportion of observations which are equal to 1. The predictions can be any number however, so looking at their distance is not meaningful. Instead, we can assess how accurate the predictions are by making a 1-0 prediction $\hat{y}_i = 1$ if $\hat{y}_i > 0.5$, and 0 otherwise. A way to predict the dependent variable if the corresponding predicted probability is more in favor of a 1 or a 0. Then, we can compare $\hat{y}_i$ with $y_i$ and look at the proportion of observations the model correctly predicts. It a different goodness-of-fit measure used for such settings.
+
+**(g) Compute the conditional variance $V[Y_i|X_{i, 1}, ..., X_{i,K}]$. Is it constant?**
+
+**Answer:** Since $Y_i$ is a Bernoulli variable, its conditional variance is
+
+$V[Y_i|X_{i, 1}, ..., X_{i,K}] = P(Y_i = 1 |X_{i, 1}, ..., X_{i,K})(1 - P(Y_i = 1 |X_{i, 1}, ..., X_{i,K}))$
+
+It depends on the value of the covariates since $P(Y_i = 1 |X_i = x_1) \neq P(Y_i = 1 |X_i = x_2)$. Hence, these models called Linear Probability Models (LPM) always feature heteroskedasticity! One will have to estimate the model by GLS or use heteroskedasitcity-robust standard errors in order to conduct correct inference.

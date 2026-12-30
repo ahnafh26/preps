@@ -1,0 +1,116 @@
+# **Imposing Restrictions on Croquet Fixtures Program Fairness and**
+
+## **Question:**
+
+The first solution counted by the Croquet Fixtures Program would not be acceptable to the organiser of a croquet tournament. Player 1 always plays on lawn 1 and thereby has an unfair advantage.
+
+Modify the program so as to impose two extra restrictions. First, every player must play twice on three of the lawns and once on the remaining lawn and, secondly, a player may not play two consecutive games on the same lawn. Print out the first solution found in the following form:
+
+```
+12 35 14 27 48 57 68 2 2 1 2
+34 17 26 18 67 38 25 2 2 2 1 2 2
+56 28 37 45 23 16 47 1 2 2 2 2 2 1
+78 46 58 36 15 24 13 2 1 2 2 2 2 12
+```
+
+The last eight columns show the lawn counts for each player. The first row indicates that players 3 and 6 play only once on the first lawn but the other players each play twice on that lawn.
+
+(10 Marks)
+
+## **Solution:**
+
+```java
+import java.util.Scanner;
+
+public class CroquetFixtures {
+
+    public static void main(String[] args) {
+        int numLawns = 4;
+        int numPlayers = 8;
+        int[][] lawnCounts = new int[numLawns][numPlayers];
+
+        // Initialize array to keep track of which lawns each player has played on
+        int[][] playerLawns = new int[numPlayers][numLawns];
+
+        // Initialize array to keep track of which players have played on each lawn
+        int[][] lawnPlayers = new int[numLawns][numPlayers];
+
+        // Initialize array to keep track of which players have played consecutively on the
+        // same lawn
+        int[][] consecutiveLawns = new int[numPlayers][numLawns];
+
+        // Initialize variables to keep track of current player and lawn
+        int currPlayer = 0;
+        int currLawn = 0;
+
+        // While loop to run through all possible combinations
+        while (currPlayer < numPlayers) {
+            // Check if player has played twice on three of the lawns and once on the
+            // remaining lawn
+            if (checkLawnCounts(lawnCounts, currPlayer)) {
+                // Check if player has played two consecutive games on the same lawn
+                if (!checkConsecutiveLawns(consecutiveLawns, currPlayer, currLawn)) {
+                    // Update lawn counts and player lawns arrays
+                    lawnCounts[currLawn][currPlayer]++;
+                    playerLawns[currPlayer][currLawn] = 1;
+                    lawnPlayers[currLawn][currPlayer] = 1;
+
+                    // Update consecutive lawns array
+                    updateConsecutiveLawns(consecutiveLawns, currPlayer, currLawn);
+
+                    // Move to next player and reset current lawn
+                    currPlayer++;
+                    currLawn = 0;
+                } else {
+                    // Move to next lawn
+                    currLawn++;
+                }
+            } else {
+                // Move to next player and reset current lawn
+                currPlayer++;
+                currLawn = 0;
+            }
+
+            // If all lawns have been checked for current player, move back to first lawn and
+            // go to next player
+            if (currLawn >= numLawns) {
+                currLawn = 0;
+                currPlayer++;
+            }
+        }
+
+        // Print out solution in desired format
+        for (int i = 0; i < numLawns; i++) {
+            for (int j = 0; j < numPlayers; j++) {
+                System.out.print(lawnPlayers[i][j] + " ");
+            }
+            System.out.println();
+        }
+
+        for (int i = 0; i < numPlayers; i++) {
+            for (int j = 0; j < numLawns; j++) {
+                System.out.print(lawnCounts[j][i] + " ");
+            }
+            System.out.println();
+        }
+    }
+
+    // Method to check if player has played twice on three of the lawns and once on the
+    // remaining lawn
+    public static boolean checkLawnCounts(int[][] lawnCounts, int player) {
+        // ... implementation missing ...
+        return false; // Placeholder
+    }
+
+    // Helper method to update the consecutive lawns array
+    public static void updateConsecutiveLawns(int[][] consecutiveLawns, int player, int lawn) {
+        // ... implementation missing ...
+    }
+
+    // Helper method to check for consecutive games on the same lawn
+    public static boolean checkConsecutiveLawns(int[][] consecutiveLawns, int player, int lawn) {
+        // ... implementation missing ...
+        return false; // Placeholder
+    }
+}
+```

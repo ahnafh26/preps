@@ -1,0 +1,110 @@
+# ECON 333 - Summer 2023
+Thomas Vigié
+
+## ECON 333: Statistical Analysis of Economic Data¹
+
+### Problem Set 3 solutions
+
+1. A potential estimator of the standard deviation of a random variable $X_i$ is
+$$ \hat{\sigma}_n \equiv \frac{1}{n} \sum_{i=1}^{n} \sqrt{(X_i - \bar{X})^2} $$
+where $\bar{X}$ denotes the sample average. Assume we observe a sample of $n$ i.i.d. random variables $X_i$ whose expectation is equal to $\mu$.
+
+(a) Show this estimator is biased.
+
+Answer: We need to compute $E[\hat{\sigma}_n^2]$. We are going to use a trick: Make $\mu$ appear by adding it and subtracting it, so the expression is unchanged:
+$$ \hat{\sigma}_n^2 = \frac{1}{n} \sum_{i=1}^{n} (X_i - \bar{X})^2 $$
+$$ = \frac{1}{n} \sum_{i=1}^{n} (X_i - \mu + \mu - \bar{X})^2 $$
+$$ = \frac{1}{n} \sum_{i=1}^{n} [(X_i - \mu)^2 + 2 (X_i - \mu) (\mu - \bar{X}) + (\mu - \bar{X})^2] $$
+$$ = \frac{1}{n} \sum_{i=1}^{n} (X_i - \mu)^2 + \frac{1}{n} \sum_{i=1}^{n} 2 (X_i - \mu) (\mu - \bar{X}) + \frac{1}{n} \sum_{i=1}^{n} (\mu - \bar{X})^2 $$
+
+The second term can be rearranged by noting that $\sum_{i=1}^{n} (X_i - \mu) = n\bar{X} - n\mu = n(\bar{X} - \mu)$ (see problem set 1, exercise 1) so that the second term becomes $\frac{1}{n} \times 2 \times (\mu - \bar{X}) \times n \times (\bar{X} - \mu) = -2(\bar{X} - \mu)^2$. The third term can be written $\frac{1}{n} \times n \times (\mu - \bar{X})^2 = (\mu - \bar{X})^2 = (\bar{X} - \mu)^2$ as $i$ does not appear in the sum. Finally:
+$$ \hat{\sigma}_n^2 = \frac{1}{n} \sum_{i=1}^{n} (X_i - \mu)^2 - (\bar{X} - \mu)^2 $$
+
+Time to take the expectation:
+$$ E[\hat{\sigma}_n^2] = E \left[ \frac{1}{n} \sum_{i=1}^{n} (X_i - \mu)^2 - (\bar{X} - \mu)^2 \right] $$
+$$ = \frac{1}{n} \sum_{i=1}^{n} E[(X_i - \mu)^2] - E[(\bar{X} - \mu)^2] $$
+The term $E[(X_i - \mu)^2]$ is the definition of $V[X]$ denoted $\sigma^2$, and the second term is the definition
+
+¹All rights reserved ©2023 Thomas Vigié.
+
+1
+
+of $V[\bar{X}]$ which we know to be $\sigma^2/n!$ We end up with:
+$$ E[\hat{\sigma}_n^2] = \frac{1}{n} \sum_{i=1}^{n} \sigma^2 - \frac{\sigma^2}{n} $$
+$$ = \frac{1}{n} \times n \sigma^2 - \frac{\sigma^2}{n} $$
+$$ = \sigma^2 - \frac{\sigma^2}{n} $$
+$$ = \frac{n-1}{n} \sigma^2 $$
+
+The expectation $E[\hat{\sigma}_n^2]$ is not equal to $\sigma^2$: It is biased. But we can modify $\hat{\sigma}_n^2$ to be unbiased:
+$$ E\left[ \frac{1}{n-1} \sum_{i=1}^{n} (X_i - \bar{X})^2 \right] = \frac{n}{n-1} E[\hat{\sigma}_n^2] = \frac{n}{n-1} \frac{n-1}{n} \sigma^2 = \sigma^2 $$
+Cancel $n$ on both sides, and divide both sides by $n-1$ so that:
+$$ E\left[ \frac{1}{n-1} \sum_{i=1}^{n} (X_i - \bar{X})^2 \right] = \sigma^2 $$
+This is why the sample variance usually uses $\frac{1}{n-1}$ instead of $n$. The resulting estimator is unbiased. By default, R uses that formula.
+
+(b) Show $\hat{\sigma}_n^2$ is consistent.
+
+Answer: We can use the expression derived previously:
+$$ \hat{\sigma}_n^2 = \frac{1}{n} \sum_{i=1}^{n} (X_i - \mu)^2 - (\bar{X} - \mu)^2 $$
+The first term is a sample average, and by the law of large numbers, it converges to the expectation $E[(X_i - \mu)^2 ] = \sigma^2$. In the second term, $\mu$ is fixed so it does not converge to any other number, but we know that $\bar{X}$ converges to $\mu$ by the law of large numbers as well. Hence, the second term converges to 0, and we have:
+$$ \hat{\sigma}_n^2 \xrightarrow{p} \sigma^2 $$
+Here, we have an example of an estimator which is biased but consistent, so if the sample is big enough, using $n$ (the biased formula) or $n-1$ (the unbiased one) makes no difference that the estimate of the standard deviation, obtained by taking the square root of $\frac{1}{n-1} \sum_{i=1}^{n} (X_i - \bar{X})^2$, is biased, due to the fact that the square root function is concave and not linear. But the bias is so small that we ignore it and use that formula in finite sample.
+
+2. Consider a sample of i.i.d. random variables $\{X_i\}_{i=1}^n$ who follow a normal distribution with mean $\mu$ and variance $\sigma^2$. We are interested in different estimator for the mean.
+
+(a) Consider the estimator $\hat{\mu}_1 = X_1$, the first observation of the sample. Is it biased? Consistent? What is its sampling distribution?
+
+Answer: Take the expectation of $\hat{\mu}_1$:
+$$ E[\hat{\mu}_1] = E[X_1] = \mu $$
+since each $X_i$ is normally distributed with mean $\mu$. Hence, it is unbiased. To check consistency, we need to make $n$ go to infinity and see where $\hat{\mu}_1$ converges. Here, $\hat{\mu}_1$ is the first observation, which does not change if $n$ increases, and certainly does not converge to $\mu$. Hence, it is inconsistent.
+The sampling distribution of $\hat{\mu}_1$ is simple, as it is the distribution of $X_1$, i.e. $N(\mu, \sigma^2)$. Note that the variance of $\hat{\mu}_1$, $\sigma^2$, does not decrease as $n$ increases, showing the inconsistency.
+
+(b) Consider the estimator $\hat{\mu}_2 = \bar{X}$, the average value of the sample. Is it biased? Consistent? What is its sampling distribution?
+
+Answer: $E[\bar{X}] = E\left[ \frac{1}{n} \sum_{i=1}^{n} X_i \right] = \frac{1}{n} \sum_{i=1}^{n} E[X_i] = \frac{1}{n} \sum_{i=1}^{n} \mu = \mu$ by linearity of the expectation. So $\bar{X}$ is an unbiased estimator of $\mu$. By the law of large numbers, $\bar{X}$ converges to $\mu$ so it is also consistent. Given that $X_i$ follows a normal distribution, $\bar{X}$ also follows a normal distribution as it is a sum of normal random variables. We found that $E[\bar{X}] = \mu$. Onto the variance:
+$$ V[\bar{X}] = V \left[ \frac{1}{n} \sum_{i=1}^{n} X_i \right] $$
+$$ = \frac{1}{n^2} V \left[ \sum_{i=1}^{n} X_i \right] $$
+$$ = \frac{1}{n^2} \sum_{i=1}^{n} V[X_i] $$
+$$ = \frac{1}{n^2} n \sigma^2 $$
+$$ = \frac{\sigma^2}{n} $$
+So $\bar{X} \sim N(\mu, \sigma^2/n)$. Note that this distribution is exact and not approximate. It is due to the fact that we know the $X$'s follow a normal distribution.
+
+(c) Can you conduct inference with both estimators? If so, which one would you choose for a confidence interval?
+
+Answer: Both estimators have the true parameter $\mu$ in their distribution, so we can do hypothesis testing and compute confidence intervals with both. However, one estimator will give more accurate results than the other. Take $\hat{\mu}_1 = X_1$ for instance. Since it follows a $N(\mu, \sigma^2)$:
+$$ 1 - \alpha = P \left( -z_{\alpha/2} \le \frac{X_1 - \mu}{\sigma} \le z_{1-\alpha/2} \right) $$
+$$ = P \left( -z_{\alpha/2} \frac{\sigma}{\sigma} \le \frac{X_1 - \mu}{\sigma} \le z_{1-\alpha/2} \frac{\sigma}{\sigma} \right) $$
+$$ = P \left( -z_{\alpha/2} \le \frac{X_1 - \mu}{\sigma} \le z_{\alpha/2} \right) $$
+$$ = P \left( -z_{\alpha/2} \sigma \le X_1 - \mu \le z_{\alpha/2} \sigma \right) $$
+$$ = P (X_1 - z_{\alpha/2}\sigma \le \mu \le X_1 + z_{\alpha/2}\sigma) $$
+where $z_{1-\alpha/2}$ is the $1-\alpha/2$ quantile of the standard normal distribution. Hence, the confidence interval is $[X_1 - z_{\alpha/2}\sigma, X_1 + z_{\alpha/2}\sigma]$. With the second estimator, the confidence interval is $[ \bar{X} - z_{\alpha/2}\sigma/\sqrt{n}, \bar{X} + z_{\alpha/2}\sigma/\sqrt{n}]$. The second confidence interval is more narrow because of $\sqrt{n}$. This is due to the fact that $\bar{X}$ has a smaller variance than $X_1$. In general, averages are preferred to single observations for estimation because they have a smaller variance, so they are more efficient in a statistical sense.
+
+3. Let $Y$ be a random variable with expectation $\mu_Y = 50$ and variance $\sigma_Y^2 = 144$. Let $\bar{Y}$ be the sample average and $\hat{\sigma}_Y^2$ be the sample variance of $Y$.
+
+(a) In a random i.i.d. sample of size $n = 100$, what is $P(55 < \mu_Y < 65)$?
+
+Answer: $\mu_Y$ is not random, and is equal to 50. So the probability of being any other value is 0. We could say $P(\mu_Y = 50) = 1$.
+
+(b) In a random i.i.d. sample of size $n = 100$, what is $P(49 < \bar{Y} < 52)$?
+
+Answer:
+From the Central Limit Theorem, we can approximate the sampling distribution of $\bar{Y}$ by
+a $N(\mu_Y, \sigma_Y^2/n)$ so
+$$ P(49 < \bar{Y} < 52) = P\left(\frac{49 - \mu_Y}{\sigma_Y/\sqrt{n}} < \frac{\bar{Y} - \mu_Y}{\sigma_Y/\sqrt{n}} < \frac{52 - \mu_Y}{\sigma_Y/\sqrt{n}}\right) $$
+$$ = P\left(\frac{49 - 50}{12/\sqrt{100}} < z < \frac{52 - 50}{12/\sqrt{100}}\right) $$
+$$ = P\left(\frac{-1}{1.2} < z < \frac{2}{1.2}\right) $$
+$$ = P(-0.833 < z < 1.667) $$
+$$ = P(z < 1.667) - P(z < -0.833) $$
+$$ = 0.9522 - 0.2023 $$
+$$ = 0.7499 $$
+
+(c) It can be shown that if $Y_i$ follows a normal distribution, $(n-1) \frac{\hat{\sigma}_Y^2}{\sigma_Y^2} \sim \chi_{n-1}^2$. Assume $Y_i$ is normally distributed. In a random i.i.d. sample of size $n = 100$, what is the value $\tilde{\sigma}^2$ such that $P(\hat{\sigma}_Y^2 < \tilde{\sigma}^2) = 0.9$? (hint: If $X \sim \chi_{39}^2$, then $P(X < 117.41) = 0.9$)
+
+Answer: Since $(n - 1) \frac{\hat{\sigma}_Y^2}{\sigma_Y^2} \sim \chi_{n-1}^2$, we know that:
+$$ P\left( (n-1) \frac{\hat{\sigma}_Y^2}{\sigma_Y^2} < 117.41 \right) = 0.9 $$
+Thus, we can plug $n = 100$ and $\sigma_Y^2 = 36$ to get:
+$$ P\left( 99 \frac{\hat{\sigma}_Y^2}{144} < 117.41 \right) = 0.9 $$
+$$ P\left( \hat{\sigma}_Y^2 < 117.41 \times \frac{144}{99} \right) = 0.9 $$
+$$ P\left( \hat{\sigma}_Y^2 < 170.7782 \right) = 0.9 $$
+Hence, we have $\tilde{\sigma}^2 = 170.7782$.
+
+4

@@ -1,0 +1,204 @@
+# CPSC 331 - More Examples of Proofs about Correctness
+
+## Problem To Be Solved
+
+Recall that, for every natural number $n \in \mathbb{N}$, the $n^{th}$ Fibonacci number, $F_n$, is defined as follows:
+
+$$
+F_n =
+\begin{cases}
+0 & \text{if } n = 0, \\
+1 & \text{if } n = 1, \\
+F_{n-2} + F_{n-1} & \text{if } n \geq 2.
+\end{cases}
+$$
+
+This was used to define the following computational problem.
+
+### Fibonacci Number Computation
+
+*   **Precondition:** A nonnegative integer $n$ is given as input.
+*   **Postcondition:** The $n^{th}$ Fibonacci number, $F_n$, is returned as output.
+
+During Lecture #3 the algorithm shown in Figure 1 on page 2 was shown to correctly solve this problem.
+The following condition was shown to be a loop invariant for the while loop in this algorithm.
+
+### Loop Invariant:
+
+1.  $n$ is an input integer such that $n > 1$.
+2.  $F$ is a (variable) integer array with length $n+1$.
+3.  $i$ is an integer variable such that $1 \leq i \leq n$.
+4.  $F[j] = F_j$ for every integer $j$ such that $0 \leq j \leq i$.
+
+```
+integer fibLoop (integer n) {
+1.  if (n == 0) {
+2.      return 0
+3.  } else {
+4.      integer[] F := new integer[n+1]
+5.      F[0] := 0
+6.      F[1] := 1
+7.      integer i := 1
+8.      while (i < n) {
+9.          F[i+1] := F[i-1] + F[i]
+10.         i := i + 1
+11.     }
+12.     return F[n]
+13. }
+}
+```
+
+Figure 1: Algorithm with a Loop
+
+## Establishing the Loop Invariant
+
+The lecture notes continued with a proof of the following.
+
+### Claim #1: Consider the "Fibonacci Number Computation" problem and the `fibLoop` algorithm shown in Figure 1. The property given above is a loop invariant for the while loop in this algorithm.
+
+Before proving this, two other claims were stated and proved.
+
+### Claim #2: Consider the algorithm `fibLoop` for the "Fibonacci Number Computation" problem, the while loop included this algorithm, and the assertion claimed to be the "loop invariant" in Claim #1. If the algorithm is executed when the precondition for the "Fibonacci Number Computation" problem is satisfied, and the loop is reached during this execution of the algorithm, then this assertion is satisfied when the loop is reached.
+
+**Proof.** Consider an execution of this algorithm when the precondition for the "Fibonacci Number Computation" problem is satisfied so that $n$ is an input integer such that $n \geq 0$.
+
+If $n=0$ then the claim is trivial (and satisfied): This execution of the algorithm ends after the execution of steps 1 and 2, so that the while loop is never reached at all.
+
+Suppose, instead, that $n \geq 1$. Since there is no step in this algorithm that changes the value of $n$, the first part of the assertion (claimed to be the "loop invariant" in Claim #1) is certainly satisfied if the while loop is ever reached.
+
+Indeed, the while loop is reached, in this case, after the execution of steps 1, 3, 4, 5 and 6. One can see by inspection of the code that the while loop is never reached again, so it suffices to consider this first (and only) execution of the loop.
+
+$F$ is declared to be a (variable) integer array with length $n+1$ at step 3. Since steps 4, 5 and 6 do not change the length or type of this array, this is still true when the while loop is reached, as needed to establish that the second part of the assertion holds at this point.
+
+The variable $i$ is declared to be an integer variable with value 1 at step 6, so that $1 = i \leq n$, and the third part of the assertion holds when the while loop is reached as well.
+
+Finally, since steps 4 and 5 have been executed (and $F$ is not changed at step 6), $F[0] = 0 = F_0$ and $F[1] = 1 = F_1$, so that (since $i=1$) $F[j] = F_j$ for every integer $j$ such that $0 \leq j \leq i$, and the fourth part of the assertion also holds when the loop is reached, as needed to complete the proof of the claim.
+
+### Claim #3: Consider the algorithm `fibLoop` for the "Fibonacci Number Computation" problem, the while loop included this algorithm, and the assertion claimed to be the "loop invariant" in Claim #1. If this assertion is satisfied at the beginning of an execution of the body of this while loop then it also satisfied at the end of this execution of the body of the loop.
+
+**Proof.** Consider an execution of the body of the while loop, that is part of an execution of the `fibLoop` algorithm, such that the assertion called a "loop invariant" in Claim #1 is satisfied when this execution of the loop body begins.
+
+*   At the beginning of this execution of the body of the loop, $n$ is an integer input such that $n \geq 1$ because this is stated as the first part of the assertion.
+    One can see by inspection of the code that it does not include any statements that change $n$. It must therefore be true that $n$ is an integer input such that $n > 1$ as needed to satisfy the first part of the assertion - at the end of this execution of the body of the loop as well.
+*   Similarly, $F$ is a (variable) integer array with length $n+1$ at the beginning of this execution of the body of the while loop, since this is the second part of the assertion.
+
+One can see by inspection of the code that neither the loop test (at line 7) of any part of the loop body (steps 8 and 9) changes either the type or length of the integer array $F$. Thus $F$ is still a (variable) integer array with length $n+1$ as needed to establish the second part of the assertion at the end of this execution of the body of the while loop.
+
+*   Since this is implied by the third part of the assertion, $i$ is an integer variable such that $1 \leq i \leq n$ at the beginning of this execution of the body of the while loop. Furthermore, the loop test at line 7 must have been checked and passed immediately before this, so that $i < n$. Since $i$ and $n$ are both integers it follows that $i$ is an integer input such that $1 \leq i \leq n-1$ at the beginning of this execution of the loop body.
+    This is also true at the end of the execution of step 8, since this step does not change either $i$ or $n$.
+    On the other hand, $n$ is unchanged, but the value of $i$ is increased by one by the execution of step 9. It follows that, at the end of step 9 (and the end of this execution of the loop body), $i$ is an integer variable such that $2 \leq i \leq n$, as needed to establish that the third point of the assertion also holds at this point.
+*   Since the fourth part of the assertion is also satisfied, $F[j] = F_j$ for every integer $j$ such that $1 \leq j \leq i$ at the beginning of this execution of the loop body — and, as noted above, $i$ is an integer variable such that $1 \leq i \leq n-1$ at this point.
+    Thus $2 \leq i+1 \leq n$ and $F[i+1]$ is set to have value
+    $$F[i-1] + F[i] = F_{i-1} + F_i = F_{i+1}$$
+    when step 8 is executed — so that $2 \leq i+1 \leq n$ and $F[j] = F_j$ for every integer $j$ such
+    that $0 \leq j \leq i+1$ after the execution of this step.
+    The value of $i$ is increased by one when step 9 is executed, so that $F[j] = F_j$ for every
+    integer such that $0 \leq j \leq i$ after this and, now, all of the assertion in Claim #1 is
+    satisfied at the end of this execution of the loop body, as needed to complete the proof
+    of this claim.
+
+**Proof of Claim #1.** It is necessary, and sufficient, to show that if the algorithm is executed, when its problem's precondition is satisfied, then the assertion in the claim is satisfied
+(a) at the beginning of every execution of the while loop,
+(b) at the beginning of every execution of the body of the while loop,
+(c) at the end of every execution of the body of the while loop, and
+(d) at the end of every execution of the while loop.
+
+One can see, by inspection of the structure of the code, that the while loop is executed at
+most once, so it suffices to consider the first execution of the while loop.
+
+(a) It now follows by Claim #2 that the assertion is satisfied (under the conditions described
+above) at the beginning of every execution of the while loop.
+
+(b) Consider the following.
+
+### Subclaim: Consider the algorithm `fibLoop` for the "Fibonacci Number Computation" problem, and the while loop included in this algorithm. Suppose that this algorithm is executed when the precondition for this problem is satisfied. If $l$ is a positive integer such that the body of the while loop is executed at least $l$ times when the while loop is being executed, then the assertion claimed to be the "loop invariant" in Claim #1 is satisfied at both the beginning and end of this $l^{th}$ execution of the loop body.
+
+**Proof of Subclaim.** This will be established by induction on $l$. The standard form of mathematical induction will be used.
+
+**Basis ($l=1$):** Suppose that there is at least $l=1$ execution of the body of the while loop during the execution of the `fibLoop` algorithm that is mentioned in the claim.
+
+Then the loop is certainly reached during this execution of the algorithm, and it follows by Claim #2 that the assertion is satisfied when the loop is reached.
+
+The only thing happening after this, before the first execution of the body of the while loop, is the execution of the loop test at line 7. This does not change the value of any input, variable, or global data, so it does not affect the assertion. Thus, the assertion is still satisfied at the beginning of the first execution of the body of the while loop.
+
+It now follows by Claim #3 that the assertion is also satisfied at the end of the first execution of the body of the while loop (that is part of the current execution of the loop), as needed to establish the claim when $l=1$, and complete the basis.
+
+**Inductive Step:** Let $k$ be an integer such that $k \geq 1$. It is necessary and sufficient to use the following
+
+**Inductive Hypothesis:** Consider the algorithm `fibLoop` for the "Fibonacci Number Computation" problem, and the while loop included in this algorithm. Suppose that the precondition for this problem is satisfied at the beginning of an execution of this algorithm. If the body of the while loop is executed at least $k$ times (during the sole execution of the loop) then the assertion called the "loop invariant" in Claim #1 is satisfied at both the beginning and the end of the $k^{th}$ execution of the loop body.
+
+to prove the following
+
+**Inductive Claim:** Consider the algorithm `fibLoop` for the "Fibonacci Number Computation" problem, and the while loop included in this algorithm. Suppose that the precondition for this problem is satisfied at the beginning of an execution of this algorithm. If the body of the while loop is executed at least $k+1$ times (during the sole execution of the loop) then the assertion called the "loop invariant" in Claim #1 is satisfied at both the beginning and the end of the $k+1^{st}$ execution of the loop body.
+
+With that noted, suppose that the loop body is executed at least $k+1$ times (during the conditions described in the subclaim): The Inductive Claim is trivially true otherwise.
+
+Then it is certainly true that the loop body has been executed at least $k$ times under the conditions described in the subclaim, and it follows by the Inductive Hypothesis that the assertion is satisfied at both the beginning and the end of the $k^{th}$ execution of the body of the while loop.
+
+Since the loop test (at line 7) does not change any inputs, variables, or global data, it follows that the assertion is also satisfied at the beginning of the $k+1^{st}$ execution of the body of the while loop.
+
+It follows by Claim #3 that the assertion is also satisfied at the end of the $k+1^{st}$ execution of the body of the while loop, as needed to establish the Inductive Claim completing the inductive step, and the proof of the subclaim.
+
+Since every execution of the loop body is the $k^{th}$ execution, for some positive integer $k$, it now follows that the assertion is satisfied at the beginning of every execution of the body of the while loop, as needed to establish part (b).
+
+(c) Since every execution of the loop body is the $k^{th}$ execution, for some positive integer $k$, it also follows from the subclaim that the assertion is satisfied at the end of every execution of the body of the while loop, as needed to establish part (c).
+
+(d) Once again, one can see by inspection of the code that the loop is never reached at all (and the claim is trivial) if $n \leq 0$. It is therefore sufficient to consider the case that $n \geq 1$, as we try to establish that assertion also holds at the end of the execution of the while loop.
+
+If $n=1$ then, since $i=1$ when the while loop is reached, the loop test fails and the loop body is never executed at all. In this case, since the assertion is satisfied when the loop is reached, it follows by the fact that the loop test does not change any inputs, variables, or global data that the assertion is also satisfied when the execution of the loop ends.
+
+On the other hand, if $n \geq 2$ then the loop body is executed at least once. If the end of the loop is eventually reached then this happens after the end of the $k^{th}$ execution of the loop body for some positive integer $k$. Once again, when the assertion is satisfied, since the loop test does not change any inputs, variables, or global data, the assertion is still satisfied after the test, when the loop ends as needed to establish the claim.
+
+## Proving Partial Correctness
+
+### Claim #4: The `fibLoop` algorithm is partially correct, when considered as an algorithm for the "Fibonacci Number Computation" problem.
+
+**Proof.** Note, by a consideration of the "Fibonacci Number Computation" problem, and the definition of "partial correctness", that it is necessary and sufficient to prove that if the `fibLoop` algorithm is executed with a nonnegative integer $n$ as input (so that the precondition for the "Fibonacci Number Computation" problem is satisfied, then either
+
+(a) the execution of the algorithm eventually ends with the $n^{th}$ Fibonacci number, $F_n$, returned as output (so that the postcondition for the "Fibonacci Number Computation" problem is satisfied) and with no undocumented inputs or global data accessed, and no undocumented data modified, or
+
+(b) the execution of the algorithm never ends at all.
+
+With that noted, consider an execution of the `fibLoop` algorithm with a nonnegative integer $n$ as input.
+
+One can see by inspection of the code that the algorithm does not access any undocumented inputs or global data, and no undocumented data is modified: The algorithm's signature can be used to confirm that there are no undocumented inputs, and the executable statements can be examined to confirm that these other properties hold too. In order to prove the above, it is now necessary and sufficient to show that either
+
+*   the execution of the algorithm ends with the $n^{th}$ Fibonacci number, $F_n$, returned as output, or
+*   the execution of the algorithm never ends at all.
+
+Either $n = 0$ or $n \geq 1$. These cases are considered separately below.
+
+*   If $n=0$ then this execution of algorithm ends after the execution of steps 1 and 2, with the value $0 = F_0 = F_n$ returned as output, so that the problem's postcondition is satisfied — as needed to establish the claim in this case: Condition (a) in the definition of "partial correctness" has been satisfied.
+*   If $n \geq 1$, then steps 1, 3, 4, 5 and 6 are executed and the while loop is reached and executed. Either the execution of the loop terminates, or it does not.
+    If the execution of the loop terminates then it follows by Claim #1 (and the definition of a "loop invariant") that the loop invariant, given in the claim, is satisfied when the execution of the loop ends — so that $F$ is a (variable) integer array with length $n+1$, $i$ is an integer variable such that $1 \leq i \leq n$ and $F[j] = F_j$ for every integer $j$ such that $0 \leq j \leq i$.
+    It must also be true the loop test (at step 7) was checked and failed, so that $i \geq n$. Thus $i=n$ and $F[j] = F_j$ for every integer $j$ such that $0 \leq j \leq n$.
+    It follows, in this case, that the execution of the algorithm ends with the execution of step 10 — at which point the value $F[n] = F_n$ is returned as output — satisfying the problem's postcondition, as needed to establish the claim in this case: Condition (a) in the definition of "partial correctness" has been satisfied once again.
+    On the other hand, if the execution of the loop does not end then the execution of the algorithm certainly does not, either — as needed to establish partial correctness in this case, as well — because condition (b) in the definition of "partial correctness" has been satisfied and as needed to complete the proof.
+
+## Establishing a Bound Function
+
+### Claim #5: The function $f(n, i) = n - i$ is a bound function for the while loop in the `fibLoop` algorithm.
+
+**Proof.** Consider the above function $f$.
+
+*   Since $n$ is an integer input and $i$ is an integer variable, defined and initialized at step 6, this is certainly an integer-valued total function of some of the inputs, variables and global data that are defined when the while loop in the `fibLoop` algorithm is reached.
+*   When the body of the while loop is executed the value of $i$ is increased by one (at step 9) and the value of $n$ is not changed — so that the value of $f$ is decreased by one.
+*   If the value of $f$ is less than or equal to zero then $n - i \leq 0$, so that $i \geq n$ and the loop test (at line 7) would fail when checked.
+
+It follows, by the definition of a "bound function for a while loop", that $f$ is a bound function for the while loop in the `fibLoop` algorithm, as claimed.
+
+## Proving Termination
+
+### Claim #6: If the algorithm `fibLoop` is executed when the precondition for the "Fibonacci Number Computation" problem is satisfied then this execution of the algorithm eventually terminates.
+
+**Proof.** Consider an execution of the `fibLoop` algorithm when the precondition for the "Fibonacci Number Computation" problem is satisfied. A nonnegative integer $n$ has been given as input.
+
+If $n=0$ then the test at step 1 is checked and passed, and the execution of the algorithm ends after the execution of step 2, as required to establish the claim.
+
+If $n \geq 1$ then the test at step 1 fails, so that steps 3, 4, 5 and 6 are reached, and the while loop is reached and executed.
+
+*   The loop test at line 7 certainly has no side-effects. Furthermore, since it is a simple comparison of an integer input and variable, every execution of this test halts.
+*   The body of this loop includes only two steps and certainly terminates whenever it is executed.
+*   Claim #5 implies that this while loop has a bound function.
+
+It now follows by Loop Theorem #2 that every execution of this while loop, during an execution of the algorithm starting with its problem's precondition satisfied, will eventually end. The execution of the algorithm will also end — as needed to establish the claim — after an execution of step #10.

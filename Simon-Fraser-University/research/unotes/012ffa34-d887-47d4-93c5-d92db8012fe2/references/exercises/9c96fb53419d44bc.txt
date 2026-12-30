@@ -1,0 +1,199 @@
+[redacted]
+
+## Table of Contents
+- Part (a)..........................................................................................................................................1
+- Part (b)..........................................................................................................................................1
+- Part (c)..........................................................................................................................................2
+- Part (d)..........................................................................................................................................2
+- Part (e)..........................................................................................................................................3
+- Functions........................................................................................................................................3
+
+## Part (a)
+
+n = 4; % Example value of n
+M = generateMatrix(n) % The matrix M
+
+M =
+```
+1   2   3   0
+1   2   3   0
+2   3   0   1
+3   0   1   2
+```
+
+detM = det(M) % Determinant of M
+detM = 96
+
+## Part (b)
+
+X = generateMatrix(3)
+
+X =
+```
+0   1   2
+1   2   0
+2   0   1
+```
+
+X_expected = [0 1 2; 1 2 0; 2 0 1];
+norm(X_expected - X)
+ans = 0
+
+Because norm evaluates to 0, our matrices are equal.
+
+## Part (c)
+
+```matlab
+for n = 1:2:15
+    M = generateMatrix(n);
+    detM = det(M);
+    factorM = factor(detM);
+    fprintf('n=%d: det(M)=%d\n factors:\n%s\n', ...
+        n, detM, strjoin(string(factorM), ' * '));
+end
+```
+
+n=1: det(M)=0
+0
+factors:
+n=3: det(M)=-9
+factors:
+-1 * 3 * 3
+n=5: det(M)=1250
+factors:
+2 * 5 * 5 * 5 * 5
+n=7: det(M)=-352947
+factors:
+-1 * 3 * 7 * 7 * 7 * 7 * 7 * 7
+n=9: det(M)=172186884
+factors:
+2 * 2 * 3 * 3 * 3 * 3 * 3 * 3 * 3 * 3 * 3 * 3 * 3 * 3 * 3 * 3 * 3 * 3
+n=11: det(M)=-129687123005
+factors:
+-1 * 5 * 11 * 11 * 11 * 11 * 11 * 11 * 11 * 11 * 11 * 11
+n=13: det(M)=139788510734886
+factors:
+2 * 3 * 13 * 13 * 13 * 13 * 13 * 13 * 13 * 13 * 13 * 13 * 13
+n=15: det(M)=-204350482177734375
+factors:
+-1 * 3 * 3 * 3 * 3 * 3 * 3 * 3 * 3 * 3 * 3 * 3 * 3 * 3 * 3 * 5 * 5 * 5 * 5 * 5 * 5 * 5 * 5 * 5 * 5 * 5 * 5
+
+In all factorizations of the determinants, the smallest factor alternates between -1 and 2. They also each have at least one factor of each odd prime less than or equal to the respective value of n.
+
+The best formula for det(M) would be:
+det(M) = product(k=1 to (n-1)/2) k^(n-k) * (-1)^(k-1)
+
+## Part (d)
+
+```matlab
+for n = 3:2:15
+    M = generateMatrix(n);
+    detM = det(M);
+    detG = G(n);
+    fprintf('n=%d: det(M)=%d\n det(G)=%d\n', n, detM, detG);
+end
+```
+
+n=3: det(M)=-9
+det(G)=1
+n=5: det(M)=1250
+det(G)=-8
+n=7: det(M)=-352947
+det(G)=-2592
+n=9: det(M)=172186884
+det(G)=95551488
+n=11: det(M)=-129687123005
+det(G)=859963392000000
+n=13: det(M)=139788510734886
+det(G)=-9223372036854775808
+n=15: det(M)=-204350482177734375
+det(G)=-9223372036854775808
+
+## Part (e)
+
+```matlab
+syms z
+T = [z 1 0 0; 3 z 2 0; 0 2 z 3; 0 0 1 z];
+detT = det(T);
+zValues = solve(detT == 0, z);
+zValues = double(zValues)
+```
+
+zValues = 4x1
+```
+-3
+-1
+ 1
+ 3
+```
+
+```matlab
+for i = 1:length(zValues)
+    z = zValues(i);
+    Ti = subs(T, z);
+    nullTi = null(Ti);
+    fprintf("z = %f:\n", z)
+    disp(nullTi)
+end
+```
+
+z = -3.000000:
+```
+     0    -1
+     1     0
+     0     1
+     0     0
+```
+
+z = -1.000000:
+```
+     1     0
+    -1     0
+     0     1
+     0     0
+```
+
+z = 1.000000:
+```
+     1     0
+     0     1
+    -1     0
+     0     0
+```
+
+z = 3.000000:
+```
+     1     0
+    -1     0
+     0     1
+     0     0
+```
+
+# Functions
+
+```matlab
+function M = generateMatrix(n)
+% Initialize the matrix
+M = sym(zeros(n,n));
+% Fill in the entries of the matrix
+for i = 1:n
+    for j = 1:n
+        if (i+j-2) < n
+            M(i,j) = sym(i+j-2);
+        else
+            M(i,j) = sym(i+j-2-n);
+        end
+    end
+end
+end
+```
+
+```matlab
+function detM = G(n)
+detM = sym(1); % base case
+for k = 1:(n-1)/2 % for every odd number
+    detM = detM * k^(n-k) * (-1)^(k-1);
+    % determinants alternate between positive and negative
+end
+end
+```

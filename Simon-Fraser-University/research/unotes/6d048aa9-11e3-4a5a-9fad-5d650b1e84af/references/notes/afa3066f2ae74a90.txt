@@ -1,0 +1,222 @@
+# **Stat 305 lec 15 print.pdf**
+
+## **2.1 Estimating the Unknown Error Variance**
+
+*   Standard deviation of sampling distribution (standard error of statistic) has formula that's not important.
+    *   Depends directly on variance of errors around regression line, $\sigma^2$
+    *   Decreases when $n$ increases
+    *   Decreases when sampled $x_i$ values are more spread out
+*   The normal distribution for the intercept estimate $\hat{\beta}_0$
+    *   Centered on the true intercept $\beta_0$
+*   Standard deviation of sampling distribution (standard error of statistic) has formula that's not important.
+    *   Depends directly on variance of errors around regression line, $\sigma^2$
+    *   Decreases when $n$ increases
+    *   Decreases when sampled $x_i$ values are more spread out
+    *   Increases if the sampled $x_i$ values are far from 0
+*   All of this assumes that the errors' in the regression model (1) are normally distributed
+    *   If they are not, then
+        *   The standard errors don't change
+        *   The normal distribution is only *approximately* correct, using a version of the central limit theorem.
+
+*   The standard errors of both $\hat{\beta}_0$ and $\hat{\beta}_1$ depend on an unknown population quantity $\sigma^2$
+*   This is the "error variance" of points around the line
+    *   Makes sense that parameters are easier to guess when points are tight to line, than when they are widely spread around line.
+    *   Need to estimate this somehow
+*   First, recall that we can estimate where the line is using
+    $$ \hat{\mu}_{Y|x} = \hat{\beta}_0 + \hat{\beta}_1 x $$
+    which we can abbreviate as $\hat{y}$
+*   So we can estimate how far each observed $y_i$ is from the true mean at $x_i$, $\mu_{Y|x_i}$, using the distance between $y_i$ and the estimated mean $\hat{y}_i$
+    $$ e_i = y_i - \hat{y}_i $$
+    This is called the RESIDUAL,
+*   The variance of errors can be estimated with the sample variance of residuals
+    *   The numerator is $\sum_{i=1}^n e_i^2$ because it turns out that the mean residual $\bar{e} = \frac{1}{n} \sum e_i = 0$
+
+*   This is called the residual sum of squares (RSS), error sum of squares (SSE).
+    *   The denominator turns out to be $n-2$ because we had to estimate 2 parameters to create each $\hat{y}_i$.
+    *   So $\hat{\sigma}^2 = \frac{\sum e_i^2}{n-2}$
+    *   This is often called the mean squared error (MSE)
+
+# **3 Inferences**
+
+*   Regression is usually done to learn about how $Y$ changes with $X$
+    *   This is the slope, so we want to do inferences (CIs and tests) on the slope
+*   Rarely do we care about the intercept, which is often not important because the measured values of $X$ lie far from it
+    *   If $Y$=weight and $X$=height, why would we care about the weight of a person whose height is 0???
+    *   But we do have the ability to do inferences if we want to.
+*   In either case, we can estimate the standard error of the parameter estimate using the formulas and plugging in the MSE $\hat{\sigma}^2$ for the unknown error variance $\sigma^2$
+    *   Results in numbers we can call $SE(\hat{\beta}_0)$ and $SE(\hat{\beta}_1)$
+*   This changes the sampling distribution we use to $t$ with $n-2$ degrees of freedom
+*   Inferences proceed the same way they did for the sample mean, the last time we used a $t$ distribution
+
+## **Confidence intervals**
+
+*   Confidence intervals for the true parameter values are found using the standard form,
+    $$ \text{EST} \pm t_{1-\alpha/2} * \text{SE} $$
+    *   For $\beta_1$: $\hat{\beta}_1 \pm t_{1-\alpha/2} * SE(\hat{\beta}_1)$
+    *   For $\beta_0$: $\hat{\beta}_0 \pm t_{1-\alpha/2} * SE(\hat{\beta}_0)$
+*   These are interpreted in the same way as before
+*   We are $100 * (1 - \alpha)\%$ confident that the interval constructed in this way covers the population (true) value of the corresponding parameter.
+*   If there are any special values of the parameter that we are interested in, we can use the interval to determine whether the data provide evidence against them
+
+## **EXAMPLE: Prostate Data: lpsa vs. lcavol (Lecture 15 scripts.R)**
+
+We return to the regression we performed last time between log-PSA ($lpsa$) and log-cancer-volume ($lcavol$). We fit the model with $lm()$ and looked at an organized summary of the results with $summary()$. We can now understand more of the summary output.
+
+We will use this output to test the null hypothesis that log-cancer-volume does not influence the mean log-PSA, against the alternative that it does. We will also use the $confint()$ function on the object produced by $lm()$ to find confidence intervals for the parameters. See the results below:
+
+```R
+> # Fit the model and store it in an object (mod1)
+> mod1 <- lm(lpsa ~ lcavol, data=pro)
+>
+> # Show the summary again
+> summary(mod1)
+Call:
+lm(formula = lpsa ~ lcavol, data = pro)
+
+Residuals:
+     Min       1Q   Median       3Q      Max
+-1.67624 -0.41648  0.09859  0.50709  1.89672
+
+Coefficients:
+            Estimate Std. Error t value Pr(>|t|)
+(Intercept)  1.50730    0.12194  12.36  <2e-16 ***
+lcavol       0.71932    0.06819  10.55  <2e-16 ***
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+Residual standard error: 0.7875 on 95 degrees of freedom
+Multiple R-squared:  0.5394,	Adjusted R-squared:  0.5346
+F-statistic: 111.3 on 1 and 95 DF,  p-value: < 2.2e-16
+
+> # Confidence intervals for parameters.
+> # Default level is 95%, so can omit it.
+> confint(mod1, level=0.95)
+                 2.5 %    97.5 %
+(Intercept) 1.2652222 1.7493727
+lcavol      0.5839404 0.8547004
+
+> confint(mod1)
+                 2.5 %    97.5 %
+(Intercept) 1.2652222 1.7493727
+lcavol      0.5839404 0.8547004
+```
+
+Starting from the top of the $summary(mod1)$ results, we can now see that the Residuals portion gives a 5-number summary—min, three quartiles, and max—of the residuals from all the data. We can glance at this to see whether the min or max are really much farther away that we might expect them to be, which might indicate a problem with the data. If we were estimating weights, and the maximum residual was 400 or something, that might be an indication of an oddity in the data worth checking out.
+
+The next part, the Coefficients table, is the part that answers most of our questions. We see the parameter estimates, the estimated standard errors for each, and then the test statistic (t value) and p-value ($Pr(>|t|)$) for the test that the parameter is 0. In particular, the test we want for the slope parameter is on the line for the corresponding variable $lcavol$. The test statistic is 10.55 and the p-value is $< 2.2 \times 10^{-16}$, which means it's incredibly improbable that we would have observed a slope this large if the population slope were truly 0. So we reject the null hypothesis and conclude that there is a significant relationship between log-PSA and log-cancer-volume.
+
+Near the bottom of the output we see a line for Residual standard error. This is just the square root of our estimated error variance, $\hat{\sigma}^2$. Here it is 0.79 (and the degrees of freedom, $n-2 = 95$ are also shown). We can use this estimate and the empirical rule to guess that about 95% of all observed $lpsa$ values were within about $\pm 2\hat{\sigma}$ ($= 1.58$) of the mean line. In some problems, that might mean something—we might have certain expectations for how variable the $Y$ values ought to be. I haven't a clue here, so it's just a number.
+
+Finally, the 95% confidence intervals are (1.27,1.75) for $\hat{\beta}_0$ and (0.58,0.85) for $\hat{\beta}_1$. For each of these intervals, we are 95% confident that the interval has covered the respective parameter. Note in particular that the CI for $\hat{\beta}_1$ lies far from 0, relative to its width. So 0 is very clearly excluded as a viable value for the slope of the line of the mean log-PSA against log-cancer-volume.
+
+# **4 Estimated Means, Predictions, and Prediction Intervals**
+
+*   A fitted regression function is often used to
+    *   Estimate mean values of $Y$ at a given $X$
+    *   Predict new values of $Y$ at a given $X$
+
+## **Estimating Means for Y**
+
+*   The linear regression function is already a model for the mean of $Y$ at any value of $X$:
+    $$ \hat{\mu}_{Y|x} = \hat{\beta}_0 + \hat{\beta}_1 x $$
+    *   The point on the line immediately above any value $\hat{x}$
+*   This is also a statistic, since it is estimated from two other statistics.
+*   It also has a normal sampling distribution when the model is correct (approximately normal if the model is only approximately correct)
+    *   The center is the true mean $\mu_{Y|x} = \beta_0 + \beta_1 x$
+        *   See bottom right panel of Figure 1
+    *   The standard error is another formula you don't need to memorize
+        *   Depends directly on variance of errors around regression line, $\sigma^2$
+        *   Decreases when $n$ increases
+        *   Decreases when sampled $x_i$ values are more spread out
+        *   Increases if the sampled $x$ value where the prediction is done is far from $\bar{x}$
+*   We should include a confidence interval with any estimated mean
+    *   Follows same theory as before, resulting in CI for mean $\mu_{Y|x}$: $\hat{\mu}_{Y|x} \pm t_{1-\alpha/2} * SE(\hat{\mu}_{Y|x})$
+    *   It's a different mean and different standard error for each different $x$ where it is computed.
+*   We could do a test if we had reason to believe that the mean should be a particular value, say $\mu_0$, but it's vary rare to do this.
+    *   Test statistic would be $t = (\hat{\mu}_{Y|x} - \mu_0) / SE(\hat{\mu}_{Y|x})$
+    *   P-value would be from $t$ with $n-2$ df.
+
+## **Predicting values for new subjects**
+
+*   Predicting individuals is much more difficult than predicting means
+*   Look at regression data: individual responses are mean plus random error
+    *   Even if you knew the true mean line, still couldn't predict random error for a new $Y$ perfectly
+    *   Therefore, much more uncertainty
+*   Since random error is not predictable, the best we can do is use the estimated mean at $x$ to predict a new observation at $x$
+    *   Set predicted value, $\hat{Y}$ to be $\hat{\mu}_{Y|x}$
+*   But create a different kind of interval around it called a prediction interval
+    *   Prediction is not parameter—we can eventually observe it exactly—so not a confidence interval
+    *   Instead we are 95% confident that the interval will cover a new observation of $Y$ at $x$
+
+*   Prediction standard error combines uncertainty in the mean estimate AND the estimated variability of errors
+    *   Centered on $\mu_{Y|x}$
+    *   MUCH wider than confidence interval
+    *   At least as wide as the $\pm 2\hat{\sigma}$ empirical rule interpretation for estimated error variance $\sigma^2$
+
+## **EXAMPLE: Prostate Data: Ipsa vs. lcavol (Lecture 15 scripts.R)**
+
+We use the $predict()$ function to obtain estimated means and predicted values (which use the same estimates). We need to tell it the model object that contains the $lm()$ results, and optionally a new data frame on which to do the computations. If none is given, then we get the "fitted values," which are the estimates of the mean at each observed $x_i$ (i.e., we get $\hat{\mu}_{Y|x} = \hat{y}_i$).
+
+We can get standard errors for the means ($se.fit=TRUE$), as well as confidence intervals and prediction intervals using the $interval=$ argument within the function.
+
+We show all of these tools on the previous regression model of log-PSA against log-cancer-volume. First we get the fitted values for the current data. Next, we suppose that we want to estimate means with confidence intervals at values of $lcavol$ at 0, 1, 2, and 3. The data frame $new.lcavol$ is constructed containing a variable called $lcavol$ with values 0, 1, 2, and 3. The variable must match the name of the explanatory variable used in the regression. The name of the data frame is arbitrary, and the values can be chosen to be whatever we want. We use this data frame as the $newdata=$ in $predict()$ to estimate means and set $intervals="confidence"$ to get corresponding confidence intervals. Finally, we use $intervals="prediction"$ to get prediction intervals for a new observation that might be observed at these levels. See results below.
+
+```R
+> # Means (predicted values) for observed data
+> # predict() uses object from lm() fit
+> #
+> means <- predict(mod1)
+> means[1:5]
+        1         2         3         4         5
+1.0902222 0.7921115 1.1398502 0.6412553 2.0478064
+
+> preds <- data.frame(pro$lcavol, pro$lpsa, means)
+> head(preds)
+  pro.lcavol pro.lpsa    means
+1 -0.5798185 -0.4307829 1.0902222
+2 -0.9942523 -0.1625189 0.7921115
+3 -0.5108256 -0.1625189 1.1398502
+4 -1.2039728 -0.1625189 0.6412553
+5  0.7514161  0.3715636 2.0478064
+6 -1.0498221  0.7654678 0.7521390
+
+> tail(preds)
+  pro.lcavol pro.lpsa    means
+92  2.532903 4.129551 3.329266
+93  2.830268 4.385147 3.543167
+94  3.821004 4.684443 4.255823
+95  2.907447 5.143124 3.598684
+96  2.882564 5.477509 3.580784
+97  3.471966 5.582932 4.004754
+```
+
+```R
+> # Estimated means and predicted values for new data
+> # Need new data in a data frame
+> # Must contain a variable with the same name as used in lm() reg model fit
+> new.lcavol <- data.frame(lcavol=c(0,1,2,3))
+> mean.new <- predict(mod1, newdata=new.lcavol, se.fit=TRUE,
++ interval = "confidence")
+> round(cbind(new.lcavol, mean.new), digits=2)
+  lcavol  fit.fit fit.lwr fit.upr se.fit df residual.scale
+1      0     1.51    1.27    1.75   0.12 95           0.79
+2      1     2.23    2.06    2.39   0.08 95           0.79
+3      2     2.95    2.76    3.13   0.09 95           0.79
+4      3     3.67    3.39    3.94   0.14 95           0.79
+
+> # Prediction intervals
+> pred.new <- predict(mod1, newdata=new.lcavol,
++ interval = "prediction")
+> round(cbind(new.lcavol, pred.new), digits=2)
+  lcavol   fit   lwr   upr
+1      0  1.51 -0.07  3.09
+2      1  2.23  0.65  3.80
+3      2  2.95  1.37  4.52
+4      3  3.67  2.08  5.25
+```
+
+Using $predict(mod1)$, the fitted values for the model are produced. We combine these with the original data so show a comparison of the observed values of $Y$ and the estimated means. Obviously the means are larger when the $lcavol$ values are larger. The fitted means do not match the observed values, which we already knew would be true from the plot we made in the last lecture.
+
+Next, means ($fit.fit$), confidence limits ($fit.lwr$ and $fit.upr$), standard errors ($se.fit$), degrees of freedom ($df$), and residual variance estimate ($residual.scale$) are shown. Notice that the standard errors are larger as we get farther from the mean $lcavol$ value, which is 1.35. Each confidence interval has 95% probability of covering the true location of the mean at that point.
+
+Finally, we produce prediction intervals for a new observation at the same four values of $lcavol$. These intervals are much wider than the confidence intervals, ranging a span of over 3 log(PSA) units each. This happens because there is so much variability in $lpsa$ points in the scatterplot. See Figure 2.

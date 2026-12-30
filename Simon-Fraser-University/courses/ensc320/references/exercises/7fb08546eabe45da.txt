@@ -1,0 +1,456 @@
+# **Understanding Power Transfer Efficiency and Transformers**
+
+[redacted]
+
+**SIMON FRASER UNIVERSITY**
+School of Engineering Science
+ENSC 320 Electric Circuits II, 2022-2
+
+**Assignment 3: power transfer efficiency, transformers, and two-ports.**
+Duration 1 week. Due: Midnight Tuesday 4th August 2022
+
+Instructions: write or paste your answers into this script and scan/convert to a single pdf file for submission. You must include this cover sheet for the Assignment even though they it contains some repeated information from other submissions.
+
+**Declaration**
+* I have completed the Plagiarism Tutorial, and sent in the confirmation email as requested.
+
+* This Assignment is my own work.
+
+* Where I have used sources for my answers:
+    * I cite all these sources, including software, etc., at the end of each question
+    * (If appropriate, cite book/internet references, immediately after your answers)
+    * I cite, by naming the people that I collaborated with, or who helped me with my answers:
+        * (if appropriate, cite colleagues, mentors, internet-based assistance, paid assignment-doers, your mum, etc.)
+    * I will not share this document with anyone except the course teaching team, and I will not publish it in any way, including on-line.
+    * I understand that violating any of these clauses, even if detected at a later date, may result in a grade of FD, as per the the Student Academic Integrity Policy (S10.01) of SFU.
+
+Signed: _________________________________________
+
+**Your submission must be a single pdf file!**
+
+Page 1, ensc320-2022, Assignment 3 Â© Rodney Vaughan, SFU. File: 320-2022_Assignment_3_with-solutions_V3.wpd
+
+---
+
+## 1. Maximum power transfer and efficiency
+
+(a) Track down a reference (eg., N&R, page 120), and concisely present the relationship between the load impedance and the source impedance, for maximum power transfer (aka the maximum power transfer theorem); and draw the simplest circuit with an ideal voltage source, a source impedance, Zs, and a load impedance, ZL, to illustrate the relationship between the impedance components from the theorem.
+
+$Z_{Source} = Z_{Load}$ or $Z_{Load} = Z_{Source}$
+{Circuit trivial}
+
+(b) Does the maximum power transfer theorem also work at DC?
+
+Yes!
+(As long as there is a dc current path in the equivalent circuit, i.e., no series capacitor)
+
+(c) Give a simple expression in terms of your circuit values for the power transfer efficiency (ratio of power dissipated in the load to the power dissipated in the whole circuit), and give the power transfer efficiency as a percentage when the theorem applies.
+
+$\eta = \frac{\text{Power in Load}}{\text{Power in Load and Source}} = \frac{R_{Load}}{R_{Load} + R_{Source}} = \frac{1}{\frac{R_{Source}}{R_{Load}}+1}$
+
+When theorem applies, $Z_{Source} = Z_{Load}$ and the efficiency is 50%
+
+(d) If a nuclear power station is producing 1GW, and the maximum power is transferred to the load (typically a city), how much power (heat) is dissipated by the power station?
+
+0.5 GW
+
+Page 2, ensc320-2022, Assignment 3 Â© Rodney Vaughan, SFU. File: 320-2022_Assignment_3_with-solutions_V3.wpd
+
+---
+
+(e) How can you increase the power transfer efficiency relative to the value corresponding to the maximum power transfer theorem? What is the associated "cost" (disadvantage) of this increase?
+
+(i) Increase the ratio of the load resistance to the source resistance.
+(ii) An efficiency greater than 50% reduces the power transferred to the load, and means that a larger power capacity is required at the source (eg power station) to supply the load (city) with a given amount of power.
+
+Page 3, ensc320-2022, Assignment 3 Â© Rodney Vaughan, SFU. File: 320-2022_Assignment_3_with-solutions_V3.wpd
+
+---
+
+(f) For a source voltage of 1 volt, and a source impedance of 100 ohm, use Matlab to plot of the power dissipated in the load (linear scale) against a load resistance varying from 1 ohm to 10k ohms with a log scale. Label the axes clearly!
+
+[Figure: Plot of power in load resistor (W) vs. load resistance (ohms) on a log scale. The x-axis is labeled "Load resistance (ohms)" and ranges from $10^0$ to $10^4$. The y-axis is labeled "power in load resistor (W)" and ranges from 0 to 2.5x$10^{-3}$. The curve shows a peak around 100 ohms.]
+
+Page 4, ensc320-2022, Assignment 3 Â© Rodney Vaughan, SFU. File: 320-2022_Assignment_3_with-solutions_V3.wpd
+
+---
+
+(g) Use the same circuit and plot the efficiency of the power transfer to the load, using the same log scale for the abscissa (x-axis).
+
+[Figure: Plot of efficiency vs. load resistance (ohms) on a log scale. The x-axis is labeled "Load resistance (ohms)" and ranges from $10^0$ to $10^4$. The y-axis is labeled "efficiency" and ranges from 0 to 1. The curve shows an S-shape, rising from near zero to near one.]
+
+(h) From these plots, summarize the "take-aways" concisely, ie., explain the trade-off between the desire to transfer maximum power and the desire to minimize losses.
+
+The main point here is that you can't have good (>0.5) efficiency and maximum power transfer.
+For maximum power transfer, the efficiency is 50%, occurring when the loads are the same
+resistance, and the load and source reactances cancel in the sense of resonance. So the circuit,
+with reactances cancelling, is only for the resonant frequency. For considering the circuit at dc,
+we must remove the reactances so that the dc can flow.
+
+For an efficiency of 95%, what is the value of the load resistor?
+For higher efficiency, the power transferred to the load is reduced according to the graphs. For
+example, a 95% efficiency (5% of power lost as heat in the source resistor), we get $R_{Load} = 2k\Omega$.
+
+Page 5, ensc320-2022, Assignment 3 Â© Rodney Vaughan, SFU. File: 320-2022_Assignment_3_with-solutions_V3.wpd
+
+---
+
+(j) Chump Mini Nuclear Installations Inc. are proposing a nuclear power station in ENSC's Lab 1 to provide 80 MW to the housing on Burnaby Mountain. They have asked you to look into the basic electrical configuration, given the following.
+* The power dissipated at the source end will be used to heat the buildings at SFU dissipated into a water heating system.
+* The SFU buildings require about 50 MW and this power will be dissipated into a piped water heating system. (This means that neither the voltage nor the current for this part are critically important, just the power.)
+* The voltage supplied to the Burnaby housing distribution system is to be 66kV (rms) at 60Hz, and the power absorbed is 80 MW.
+* The reactive part of the load, looking from the source end into the housing distribution transformer, is $jX_{Load} = j600 \Omega$.
+* The resistive part of the load varies with domestic usage, but the housing distribution system automatically evens this out by adaptively shedding household electric water heating units. The resulting constant load
+resistance required for programming housing system's adaptive controller is to be determined by you.
+
+Sketch the simplest single-current-loop equivalent circuit diagram for the energy of the electrical supply operation.
+This comprises an ideal voltage source, the source resistor (used to heat the SFU buildings) and reactance, the load resistor (corresponds to powering the SFU housing) and reactance of the supply system.
+
+[Figure: A single-loop circuit diagram showing an ideal voltage source, a series source resistance, a series source reactance, a series load resistance, and a series load reactance.]
+{Straightforward, voltage source, plus source and load impedances which are yet to be determined}
+
+Page 6, ensc320-2022, Assignment 3 Â© Rodney Vaughan, SFU. File: 320-2022_Assignment_3_with-solutions_V3.wpd
+
+---
+
+(k) You are asked to configure a system that maximizes the power transfer efficiency of the 80 MW to the (housing) load, but this maximization is constrained by the need to dissipate 50 MW in the source impedance (for heating SFU). Solve the equivalent circuit, i.e., find:
+* all the component values and the current of the equivalent circuit;
+* the electrical efficiency, as defined by the total power dissipated in the housing load over the total dissipated power;
+* the rms voltage of the ideal source.
+
+Chump's patented super-conduction power cables carry a maximum of 1500 Amps rms. Find the current of the equivalent circuit, to determine if their cables can be used.
+
+First, the reactances should be a conjugate pair, so the source reactance should be
+$jX_{Source} = -jX_{Load} = -j600 \Omega$, and with $\omega = 60/(2\pi)$, the capacitance is
+$C = \frac{1}{\omega|X_{Load}|} = \frac{1}{60 \times 600} \approx 4.4\mu F$. (cf., resonance condition, $\omega^2 = \frac{1}{LC}$)
+
+Now the reactances can be forgotten, and only the load and source resistors remain in the
+equivalent circuit.
+
+Second, the load voltage is is set to 66kV, and this needs to absorb 80MW. So the load resistor
+has to be $R_{Load} = \frac{V_{Load}^2}{P_{Load}} = \frac{(66kV)^2}{80 MW} = 54.5\Omega$.
+
+Third, we know the ratio of powers to be dissipated ($=I^2R$) so we know that the ratio of the
+resistors is
+$\frac{R_{Load}}{R_{Source}} = \frac{80MW}{50MW} = 1.6$, which gives the source resistor as $R_{Source} = \frac{54.5\Omega}{1.6} = 34\Omega$.
+
+Fourth, The source voltage is the sum of the voltage drop over the source resistance and the load
+voltage of 66kV. The voltage drop over the source resistor is from
+$P_{source} = I^2 R_{Source}$,
+so $V_{Source} = \sqrt{P_{source} R_{Source}} = \sqrt{50MW \times 34\Omega} = 41.2kV$.
+
+This means that the voltage of the ideal voltage source is 66kV + 41.2kV = 107kV.
+
+Finally, the current is also known now, from $I^2 R_{Load} = 80MW$, or $I^2 R_{Source} = 50MW$, giving
+
+Page 7, ensc320-2022, Assignment 3 Â© Rodney Vaughan, SFU. File: 320-2022_Assignment_3_with-solutions_V3.wpd
+
+---
+
+$I = 1212$ Amps.
+
+this allows the current to be found. means that the source resistance is also 55 Ohms. This forces
+the curremnt to be (here all voltage and currents are effective values)
+$P = VI - I^2R$, i.e., $R_{Load} = \frac{V^2}{P} = \frac{(66kV)^2}{80 MW} = 54.5\Omega$.
+
+we know the ratio of powers to be dissipated, so we know that the ratio of the resistors is
+$\frac{R_{Load}}{R_{Source}} = \frac{80MW}{50MW} = 1.6$
+
+for maximum power transfer the load voltage is is set to 66kV, and for maximum power transfer,
+this means that the source resistance is also 55 Ohms. This forces the curremnt to be (here all
+voltage and currents are effective values)
+$P = VI - I^2R$, i.e., $R_{Load} = \frac{V^2}{P} = \frac{(66kV)^2}{80 MW} = 54.5\Omega$.
+
+Third, the source resistor can be found from the current and its power dissipation of 50 MW. So
+first find the current:- $I = \frac{V_{Load}}{R_{Load}} = \frac{66kV}{54.5\Omega} = 1212$ A, and then this gives
+$R_{Source} = \frac{P_{Source}}{I^2} = \frac{50 MW}{(1212A)^2} = 34\Omega$.
+
+Finally the voltage of the ideal source can found from the voltage divider relation,
+$\frac{V_{Source}}{V_{Load}} = \frac{R_{Load} + R_{Source}}{R_{Load}}$ ,
+i.e.,
+$V_{Source} = V_{Load} \frac{R_{Load} + R_{Source}}{R_{Load}} = 66kV \frac{54.5+34}{54.5} = 66kV \times 1.63 = 107kV$
+
+The efficiency in the sense of the load power over the total power, is
+$\eta = \frac{R_{Load}}{R_{Load} + R_{Source}}$ or $\frac{80MW}{80MW+50MW} = 0.62$.
+
+This completes the component values for the equivalent circuit:-
+$V_{Source} = 107kV$, $Z_{Load}=54.5+j600\Omega$, $Z_{Source} = 34-j600\Omega$,
+
+Page 8, ensc320-2022, Assignment 3 Â© Rodney Vaughan, SFU. File: 320-2022_Assignment_3_with-solutions_V3.wpd
+
+---
+
+with
+$I=1212A$, $V_{Load}$ (given) $= 66kV$.
+
+Page 9, ensc320-2022, Assignment 3 Â© Rodney Vaughan, SFU. File: 320-2022_Assignment_3_with-solutions_V3.wpd
+
+---
+
+## 2. Magnetically coupled circuits
+
+In the low-power power supply circuit below, an equivalent circuit approach allows us to avoid solving simultaneous equations. (NB there are many equivalent circuits for a real- world transformer, this one is described in the Lecture Notes.)
+
+At the primary (the left-side port of the two-port circuits shown), there is a 110 volts rms sinusoid at 60 Hz, and we have $R=50\Omega$ (extremely lossy!), and the manufacturer of the transformer gives $M=160mH$, $L_p=3.5H$, $L_s=8mH$. The ideal transformer component is specified here as having a coils ratio of N:1. (Recall that this nomenclature is all over the place, and variously referred to as $N_2:N_1$, $N_2/N_1$, 1:1, $\alpha$:1, 1:$\alpha$.)
+
+[Figure: Circuit diagrams of a transformer with primary and secondary coils, and an equivalent circuit with a resistor, inductors, and an ideal transformer.]
+
+(a) What is the peak voltage, and the peak-to-peak voltage, at the primary side of the tranformer?
+
+The domestic power supply is given as 110V rms, so this voltage is an effective value.
+* The peak sinusoid voltage is therefore $110\sqrt{2} = 155V$,
+* and the peak-to-peak voltage is twice this, i.e., 310V.
+
+Page 10, ensc320-2022, Assignment 3 Â© Rodney Vaughan, SFU. File: 320-2022_Assignment_3_with-solutions_V3.wpd
+
+---
+
+(b) Find $N$, $L_A$, $L_B$.
+
+From the information given about the transformer, we have (from the Lecture Notes)
+$k = \frac{M}{\sqrt{L_p L_s}} = 0.96$,
+
+and for the equivalent circuit (also from the Lecture Notes),
+$L_A = (1-k^2)L_p = 0.27H$; $L_B = k^2 L_p = 3.2H$; $N = \frac{M}{L_s} = 20$.
+
+(c) How much power is consumed if the secondary is open circuited?
+
+With no load on the secondary of the ideal transformer in the equivalent circuit, we have no load
+looking into the primary, from the ideal transformer relationship $Z_{IN, primary} = \alpha^2 Z_{Load} = N^2 Z_{Load}$.
+
+We can use the equivalent circuit and note there are no losses in the ideal transformer. The input
+impedance at the primary is therefore
+$Z_{IN}^{(OC on Sec)} = R + j\omega L_A + j\omega L_B = 500 + j1316 \Omega$.
+
+The effective current in the primary is $I_{p, eff} = \frac{V_{p, eff}}{Z_{IN}^{(OC on Sec)}} = \frac{2.8(10)^2 - j7.3(10)^2}{500+j1316} \text{ Amps}$,
+and the average power consumed is
+$P_{avg} = |I_{p, eff}|^2 R = 3 \text{ Watts}$.
+
+Note the voltage drop across the resistor is only a couple of volts because the current is small.
+
+Page 11, ensc320-2022, Assignment 3 Â© Rodney Vaughan, SFU. File: 320-2022_Assignment_3_with-solutions_V3.wpd
+
+---
+
+(d) If the frequency is increased, do you expect more or less power to be consumed? (Assuming the equivalent circuit does not change with frequency.) Explain why.
+
+The impedances of a transformer are inductive, so an increase in frequency means an increase in
+impedance, and a decrease in current, so the losses, represented by the series resistor, should be
+lower.
+
+(e) Calculate how much power is consumed if the frequency is changed to 400Hz.
+
+At 400Hz, we have $\omega = 2\pi \times 400 = 2513$ rads/sec, and now $Z_{IN}^{(OC on Sec)} = 500 + j8796 \Omega$;
+$I_{S, eff} = \frac{7(10)^2}{ \sqrt{500^2+8796^2} } = 7(10)^{-1.2}(10)^{-2}$; (so the voltage across the resistor is also smaller) and we have
+$P_{avg} = 8(10)^{-2}$ Watts, indeed lower than with a 60 Hz system, as reasoned in the previous
+question.
+
+(f) With a short-circuit on the secondary, what are the rms values of the currents
+(magnitudes) in each of the transformer windings?
+
+The short circuit also appears at the primary of the ideal transformer and so it shorts out $L_B$. The
+input impedance of the primary is now just $Z_{IN}^{(SC on Sec)} = R + j\omega L_A = 500 + j1131$; and so the
+primary current is $I_{p, eff} = \frac{V_{p, eff}}{Z_{IN}^{(SC on Sec)}} = \frac{2.1(10)^2}{500+j1131}$.
+
+We take the current in the windings to be the magnitude of this, which is just
+$|I_{p, eff}| = 2.1(10)^{-1}$ Amps.
+
+In the secondary, the current is
+$N|I_{p, eff}| = 20 \times 2.15(10)^{-1} = 4.3$ Amps.
+
+Page 12, ensc320-2022, Assignment 3 Â© Rodney Vaughan, SFU. File: 320-2022_Assignment_3_with-solutions_V3.wpd
+
+---
+
+(g) With a 100$\Omega$ load on the secondary, what is the rms voltage and current in this
+load?
+
+First, calculate the transformed impedance in the primary, $Z'_{primary} = N^2 Z_{trans} = 100 \times N^2 = 4(10)^4$,
+and now find the impedance of the parallel combination of this with $L_B$, viz.,
+$Z_p = \frac{1}{1/Z_{trans} + 1/(j\omega L_B)} = 36.3 + j1205$.
+
+The input impedance, seen from the sources, is now $Z_{IN} = R + j\omega L_A + Z_p = 536.4 + j1318$.
+
+The rms voltage across the primary can be found from voltage division,
+$V_p = V_{Seff} \frac{Z_{IN}}{Z_{IN}} = 87.3 + j32.5$.
+
+The rms voltage across the load is $V_{Load} = V_p/N = 4.4 + j1.6$, and the magnitude of this is
+$|V_{Load}| = 4.7$.
+
+Finally, the rms current in the load is
+$I_{Load} = |V_{Load}|/100 = 4.66(10)^{-2}$ Amps.
+
+Page 13, ensc320-2022, Assignment 3 Â© Rodney Vaughan, SFU. File: 320-2022_Assignment_3_with-solutions_V3.wpd
+
+---
+
+(h) What is the load current when using 400Hz?
+
+If the frequency is 400Hz, then we get the following values:
+$Z_{parallel} = 1/(1/Z_{trans} + 1/(j\omega L_B)) = 1554+j7730$;
+$Z_{IN} = R+j\omega L_A + Z_{parallel} = 2054+j8484$;
+$V_{parallel} = V_{Seff} \times Z_{parallel}/Z_{IN} = 99.3+j3.9$;
+$V_{Load} = V_{parallel}/N = 5+j0.2$;
+$I_{Load} = |V_{Load}|/100 = 5(10)^{-2}$ Amps.
+
+The key observation here is the larger change in impedance caused by the higher frequency.
+
+(i) {Just for your interest - this question is not worth any marks} Can you guess (or research) why aircraft, where weight is of paramount importance, use 400Hz for reticulating their AC power supply instead of 60Hz? Explain why.
+
+Generally, the higher the frequency, are smaller and lighter are magnetic circuit - based power
+supplies. This is because the inductive reactances are larger and the currents are smaller. This
+applies to both transformers and generators. Another view is that, for fixed current values, the
+higher frequency operation of the transformers and also the AC-producing alternators (driven by
+the aircraft engines), require fewer copper coils.
+
+For a transformer, a simplistic explanation for size-vs-frequency can be laid out as follows:-
+* The magnetic flux is given by $\Phi = B A_c$ Webers, where B is the magnetic field in Tesla,
+and $A_c$ is the cross section of the magnetic core in $m^2$.
+* The induced emf, or voltage, is $emf = N \frac{d\Phi}{dt}$ volts, where N is the number of turns, so
+$V_{rms} = V_{emf} = N 2\pi f V_{peak}/\sqrt{2} = 4.44 N f A_c B_{peak}$ ("the transformer equation").
+* The current in the winding is $I = J A_{Cu}$ amps, where $J$ amp/$m^2$ is the current density in
+
+Page 14, ensc320-2022, Assignment 3 Â© Rodney Vaughan, SFU. File: 320-2022_Assignment_3_with-solutions_V3.wpd
+
+---
+
+the copper and $A_{Cu}$ is the cross section of all of the copper wires in the winding. So $A_{Cu}$
+is about the same as the physical cross section of the copper windings for densely packed
+conductors.
+
+The power is in VA, and is $VI = 4.44 J A_{Cu} N A_c B_{peak} f$. For a fixed current density in the
+copper windings, a fixed copper cross section, and a fixed peak flux (for example, this is
+limited to about 1.5 Tesla, for laminated iron cores) with a fixed core cross section, the
+transformer power is seen as proportional to frequency.
+
+The price of the higher frequency, is a greater loss in the transmission of power around the
+aircraft, and particular problems with the associated voltage drop. However, the transmission
+distances are relatively small in an aircraft. The loss caused by purely resistive losses in the
+transmission conductors does not change much with the frequency change. However, the
+reactance ($ \omega L $) of the transmission conductor will increase by a factor of 400/60~6, and the
+voltage drop from this increased impedance can be more significant.
+
+Addendum
+Set the aircraft AC voltage to 115V. What would happen if you ran a 400Hz aircraft device off
+the 60Hz power?
+
+The inductive impedance will be much lower than at 400 Hz, and so the input current will be
+higher by a factor of 400/60≈6. The iron core of the transformer would probably saturate, and it
+is likely that the transformer will destructively overheat. By reducing the voltage to about
+115/6~20 volts, the input current will be about the same as if running at 115V/400Hz, so the flux
+will about the same and the transformer application should work.
+
+Page 15, ensc320-2022, Assignment 3 Â© Rodney Vaughan, SFU. File: 320-2022_Assignment_3_with-solutions_V3.wpd
+
+---
+
+## 3. Two-port trickery
+
+Derive the transmission parameters (T matrix) for the following circuits:-
+
+These can easily derived from the matriz equations, or simply found from inspection, as
+follows. Only (a), (b) and (e) need working out, the rest of the circuits are just products
+of these, which is the whole idea of the transmission matrix. However, the solution for
+matrix product is given here since it adds some insight.
+
+(a)
+$T_A = \begin{bmatrix} 1 & Z \\ 0 & 1 \end{bmatrix}$
+
+(b)
+$T_B = \begin{bmatrix} 1 & 0 \\ 1/Z & 1 \end{bmatrix}$
+
+Page 16, ensc320-2022, Assignment 3 Â© Rodney Vaughan, SFU. File: 320-2022_Assignment_3_with-solutions_V3.wpd
+
+---
+
+(c)
+$T_C = T_A T_B = \begin{bmatrix} 1 & Z_{S1} \\ 0 & 1 \end{bmatrix} \begin{bmatrix} 1 & 0 \\ 1/Z_{P1} & 1 \end{bmatrix} = \begin{bmatrix} 1 + Z_{S1}/Z_{P1} & Z_{S1} \\ 1/Z_{P1} & 1 \end{bmatrix}$
+
+(d)
+$T_D = T_B T_A = \begin{bmatrix} 1 & 0 \\ 1/Z_{P2} & 1 \end{bmatrix} \begin{bmatrix} 1 & Z_{S2} \\ 0 & 1 \end{bmatrix} = \begin{bmatrix} 1 & Z_{S2} \\ 1/Z_{P2} & 1 + Z_{S2}/Z_{P2} \end{bmatrix}$
+
+Page 17, ensc320-2022, Assignment 3 Â© Rodney Vaughan, SFU. File: 320-2022_Assignment_3_with-solutions_V3.wpd
+
+---
+
+(e)
+$T_E = \begin{bmatrix} N & 0 \\ 0 & 1/N \end{bmatrix}$
+
+(f)
+$T_F = T_D T_E = T_B T_A T_E = \begin{bmatrix} 1 & Z_1 \\ 0 & 1 \end{bmatrix} \begin{bmatrix} N & 0 \\ 0 & N \end{bmatrix} \begin{bmatrix} 1 & 0 \\ Z_2/N & 1/N \end{bmatrix}$
+$= \begin{bmatrix} N & Z_1 N \\ 0 & N \end{bmatrix} \begin{bmatrix} 1 & 0 \\ Z_2/N & 1/N \end{bmatrix} = \begin{bmatrix} N+Z_1 Z_2 & Z_1/N \\ N Z_2 & 1 \end{bmatrix}$
+
+Page 18, ensc320-2022, Assignment 3 Â© Rodney Vaughan, SFU. File: 320-2022_Assignment_3_with-solutions_V3.wpd
+
+---
+
+(g)
+$T_G = T_E T_C = T_E T_A T_B = \begin{bmatrix} N & 0 \\ 0 & 1/N \end{bmatrix} \begin{bmatrix} 1 & Z_{S1} \\ 1/Z_{P1} & 1 + Z_{S1}/Z_{P1} \end{bmatrix} = \begin{bmatrix} N & N Z_{S1} \\ 1/(N Z_{P1}) & (1 + Z_{S1}/Z_{P1})/N \end{bmatrix}$
+
+Page 19, ensc320-2022, Assignment 3 Â© Rodney Vaughan, SFU. File: 320-2022_Assignment_3_with-solutions_V3.wpd
+
+---
+
+## 4. Input and output impedances
+
+(a) Derive the input impedance expression, in terms of the transmission matrix
+elements, for the following circuit. Show all your working.
+
+[Figure: A two-port network with input voltage $V_S$, source impedance $Z_S$, represented by a T matrix, and output load $Z_L$.]
+
+{Directly from the class notes:-} The input impedance is $Z_{IN} = V_1/I_1$; so we seek expressions for $V_1$ and $I_1$ in terms of the transmission parameters and load.
+
+From the definition of the T matrix,
+$\begin{bmatrix} V_1 \\ I_1 \end{bmatrix} = \begin{bmatrix} t_{11} & t_{12} \\ t_{21} & t_{22} \end{bmatrix} \begin{bmatrix} V_2 \\ I_2 \end{bmatrix}$, and the load relationship is
+$V_2 = -Z_L I_2$.
+
+We can put these together for $V_1$ and $I_1$ :-
+$V_1 = t_{11} V_2 + t_{12} I_2$
+$= t_{11} (-Z_L I_2) + t_{12} I_2$
+$= (t_{12} - t_{11} Z_L) (-I_2)$
+
+Similarly,
+$I_1 = t_{21} V_2 + t_{22} I_2$
+$= t_{21} (-Z_L I_2) + t_{22} I_2$
+$= (t_{22} - t_{21} Z_L) (-I_2)$
+
+$Z_{IN} = \frac{V_1}{I_1} = \frac{(t_{12} - t_{11} Z_L) (-I_2)}{(t_{22} - t_{21} Z_L) (-I_2)} = \frac{t_{12} - t_{11} Z_L}{t_{22} - t_{21} Z_L}$
+
+Page 20, ensc320-2022, Assignment 3 Â© Rodney Vaughan, SFU. File: 320-2022_Assignment_3_with-solutions_V3.wpd
+
+---
+
+(b) Give an expression for the output impedance of the circuit.
+
+From the symmetry:- $Z_{OUT} = \frac{V_2}{I_2} = \frac{t_{21} Z_S + t_{11}}{t_{22} + t_{12} Z_S}$
+
+(c) A star- (or Y-), network, and a $\Delta$-network, are as follows:-
+
+[Figure: A star network with three impedances from a central point to terminals A, B, C, and a delta network with three impedances between terminals A, B, C.]
+
+If the two networks are to look electrically the same from the terminals, then what
+is the relationship bewteen the impedances? Show your working to get to the
+result.
+
+{Directly from the class notes} Equate the input impedances of a pair of terminals for the star and
+delta and then show these results follow.
+$Z_A = \frac{Z_{AB}Z_{AC}}{Z_{AB}+Z_{BC}+Z_{AC}}$, $Z_B = \frac{Z_{AB}Z_{BC}}{Z_{AB}+Z_{BC}+Z_{AC}}$, $Z_C = \frac{Z_{BC}Z_{AC}}{Z_{AB}+Z_{BC}+Z_{AC}}$
+
+$Z_{AB} = \frac{Z_A Z_B + Z_B Z_C + Z_C Z_A}{Z_C}$, $Z_{BC} = \frac{Z_A Z_B + Z_B Z_C + Z_C Z_A}{Z_A}$, $Z_{AC} = \frac{Z_A Z_B + Z_B Z_C + Z_C Z_A}{Z_B}$
+
+Page 21, ensc320-2022, Assignment 3 Â© Rodney Vaughan, SFU. File: 320-2022_Assignment_3_with-solutions_V3.wpd
+
+---
+
+There are plenty of ways to check this result for electrical equivalence. Eg., following the lecture
+notes
+$\frac{V_D-V_A}{Z_A} + \frac{V_D-V_B}{Z_B} + \frac{V_D-V_C}{Z_C} = 0$, and we the reference voltage $V_C=0$. Rearranging,
+$V_D = \left(\frac{V_A}{Z_A} + \frac{V_B}{Z_B}\right) \left(\frac{1}{1/Z_A + 1/Z_B + 1/Z_C}\right)$ (1)
+
+$I_A = V_A \left( \frac{1}{Z_A} + \frac{Z_B||Z_C}{(Z_B||Z_C)Z_A} \right) - V_B \frac{Z_C}{(Z_A Z_B + Z_B Z_C + Z_C Z_A)} $ (2)
+$I_A = V_A \left( \frac{1}{Z_{AB}} + \frac{1}{Z_{AC}} \right) - \frac{V_B}{Z_{AB}}$ (3)
+$I_A = V_A \left( \frac{Z_B+Z_C}{Z_A Z_B + Z_B Z_C + Z_C Z_A} \right) - V_B \left( \frac{Z_C}{Z_A Z_B + Z_B Z_C + Z_C Z_A} \right)$ (4)
+
+and (2) and (4) are indeed the same.
+
+Page 22, ensc320-2022, Assignment 3 Â© Rodney Vaughan, SFU. File: 320-2022_Assignment_3_with-solutions_V3.wpd

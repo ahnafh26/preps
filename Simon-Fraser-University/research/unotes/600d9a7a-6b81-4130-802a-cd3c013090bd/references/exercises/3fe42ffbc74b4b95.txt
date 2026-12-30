@@ -1,0 +1,107 @@
+# CMPT 409/981: Optimization for Machine Learning
+## Assignment 2
+
+Total marks: 400
+Due: Thursday, 3 November, 11.59 pm
+
+### Submission Instructions
+
+*   Assignments typed in Latex (the Latex source is provided) are preferred, but can be handwritten.
+*   You can write the code in any language, but are not allowed to make use of automatic differentiation (using Numpy + Python is preferred). The code is to be submitted as a separate zip file.
+*   Assignment (PDF + zip file for code) is to be submitted online via Piazza as a private post (with the tag "hw2") to the instructor.
+*   Late submission is until Monday, 7 November, 11.59 pm.
+
+Data: The data.zip file consists of two .csv files - X.csv containing the feature matrix ($X \in R^{n \times d}$) and y.csv containing the vector of labels ($y \in \{-1, +1\}^n$).
+
+### (1) [50 marks]
+
+Functions that satisfy the Polyak-Lojasiewicz (PL) inequality need not be convex, but satisfy the property that all stationary points correspond to a global minimum. Formally, these functions satisfy the following inequality for all $w \in D$:
+
+$$ ||\nabla f(w) ||^2 \geq 2\mu [f(w) – f^*] $$
+
+where $\mu > 0$ is the PL constant and $f^*$ is the minimum function value. PL functions do not necessarily have a unique minimizer.
+
+*   Prove that $f(w) = w^2 + 3\sin^2(w)$ is non-convex, but satisfies the PL inequality with $\mu = \frac{1}{32}$ [20 marks]
+    Since each stationary point is a global minimizer, PL functions can be minimized using gradient descent.
+*   For $L$-smooth, $\mu$-PL functions, prove that GD with $\eta = \frac{1}{L}$ converges to a global minimizer at an $O(k \log(1/\epsilon))$ rate - after $T$ iterations of GD, the following equation is satisfied [30 marks]:
+    $$ f(w_T) - f^* \leq \left(1 - \frac{\mu}{L}\right)^T [f(w_0) - f^*] $$
+
+### (2) [50 marks]
+
+Consider solving the problem: $w^* = \arg\min_{w \in C} f(w)$, where $f$ is an $L$-smooth, $\mu$-strongly convex function and $C$ is a convex set.
+
+*   Prove that $w^*$ is a fixed point of the projected GD update i.e, for any $\eta \geq 0$, $w^* = \Pi_C[w^* -\eta\nabla f (w^*)]$. [20 marks]
+*   Use the above result to prove that projected GD converges to the minimizer at an $O(k \log(1/\epsilon))$ rate, where $\kappa = \frac{L}{\mu}$ i.e. $||w_T - w^*||^2 \leq (1-\frac{1}{\kappa})^T ||w_0 - w^*||^2$. [30 marks]
+
+### (3) [120 marks]
+
+Conjugate gradient is a commonly used method to solve linear systems of the form $Aw = b$ where $A$ is a square, symmetric, positive semi-definite matrix.
+
+**Algorithm Conjugate Gradient**
+```
+1: function Conjugate gradient (A, b, wo)
+2:   ro = b - Awo
+3:   po = ro
+4:   for k=0,..., T – 1 do
+5:     if ||rk|| < e then
+6:       return wk
+7:     end if
+8:     ok = ||rk||² / ||pk||²
+9:     wk+1 = wk + akPk
+10:    rk+1 = rk - ak Apk
+11:    Yk = ||rk+1||² / ||rk||²
+12:    Pk+1 = rk+1 + YkPk
+13:  end for
+14:  return wT
+```
+
+The "conjugate" in the name comes because the algorithm $p_{k+1}$ moves in a direction perpendicular (conjugate) to the previous direction $p_k$ (but measured according to the matrix). Formally, for all $k \geq 1$, $\langle p_k, p_{k+1} \rangle_A := p_k^T A p_{k+1} = 0$ and $\langle r_k, r_{k+1} \rangle = 0$.
+
+*   Prove that for $k = 0$, the conjugate gradient update ($w_1 = w_0 + \alpha_0 p_0$) is equivalent to the gradient descent update with the step-size set according to the exact line-search when minimizing the function $f(w) := \frac{1}{2}w^T A w - b^T w$. [10 marks]
+*   Prove that for $k > 1$, the conjugate gradient update is an instance of the heavy ball momentum update: $w_{k+1} = w_k - \eta_k\nabla f(w_k) + \beta_k(w_k - w_{k-1})$ for $\eta_k = \alpha_k$ and $\beta_k = \frac{\alpha_k}{\alpha_{k-1}} \frac{\gamma_k-1}{\gamma_k}$ when minimizing $f(w)$. [20 marks]
+*   Implement the conjugate gradient algorithm (referred to as CG) for minimizing $f(w)$. [25 marks]
+*   Implement the Heavy-Ball momentum algorithm (referred to as HB) with the theoretical hyperparameters we derived in Lecture 6. [25 marks]
+*   Implement Nesterov acceleration with the theoretical hyper-parameters we derived for the convex case (from Lecture 5) (referred to as NA). [25 marks]
+*   For the provided dataset, let us consider minimizing the $l_2$ regularized squared-loss: $h(w) := \frac{1}{2} ||Xw-y||^2 + \frac{\gamma}{2} ||w||^2$. For this problem, compare the performance of CG, HB and NA in terms of the gradient norm vs the number of iterations. Use $T = 1000$ for all methods, and terminate when the gradient norm becomes smaller than some $\epsilon$ (say $10^{-4}$) [15 marks]
+
+### (4) [50 marks]
+
+For the provided dataset, let us consider minimizing the $l_2$ regularized logistic loss:
+$$ f(w) := \frac{1}{n}\sum_{i=1}^n \log(1 + \exp(-y_i(X_i, w))) + \frac{\gamma}{2} ||w||^2 $$
+
+*   Recall the Newton update: $w_{k+1} = w_k - \eta_k [\nabla^2 f(w_k)]^{-1}\nabla f(w_k)$. In practice, the Newton direction $d_k = [\nabla^2 f(w_k)]^{-1}\nabla f(w_k)$ is computed by solving a linear system: $[\nabla^2 f(w_k)]d_k = \nabla f(w_k)$. Since the Hessian is a symmetric, positive definite, we can use conjugate gradient from the previous question to solve the linear system and obtain $d_k$. Using this direction along with the general Armijo back-tracking line-search (from Slide 15, Lecture 7) with $c = \frac{1}{2}$ and $\eta_{max} = 1$ and $\beta = 0.9$, complete the implementation of the Newton method. [30 marks]
+*   Implement Gradient Descent with the Backtracking Armijo line-search with $c = \frac{1}{2}$ and $\eta_{max} = 1$. [5 marks]
+*   For minimizing $f(w)$, compare the performance of the Newton method and Gradient Descent in terms of the (i) number of iterations and (ii) wall-clock time. [15 marks]
+
+### (5) [90 marks]
+
+In the proof for Polyak momentum in Lecture 6, we used some facts about the spectral radius of a matrix. Recall that the spectral radius of matrix $B$ is given as:
+
+$$ \rho(B) := \max \{|\lambda[B]|, |\lambda_2[B]|, \dots, |\lambda_n[B]|\} $$
+
+and the matrix norm is defined as:
+
+$$ ||B||_2 = \max_{v \neq 0} \frac{||Bv||_2}{||v||_2} $$
+
+for all vectors $v \neq 0$. Derive the following statements to complete the proof.
+
+*   If $B$ is symmetric, then $\rho(B) = ||B||_2$. [10 marks]
+*   If $B$ is not necessarily symmetric, then $||B||_2 \geq \rho(B)$ [20 marks]
+*   In Slide 11, we reasoned about the spectral radius of the following matrix,
+    $$ H = \begin{pmatrix} U^T & 0 \\ 0 & U^T \end{pmatrix} \begin{pmatrix} (1+\beta) I_d - \eta \beta I_d & \eta \beta I_d \\ \eta \beta I_d & (1+\beta) I_d - \eta \beta I_d \end{pmatrix} \begin{pmatrix} U & 0 \\ 0 & U \end{pmatrix} $$
+    Prove that $\rho(H) = \rho(\tilde{H})$. [20 marks]
+*   In Slide 12, we reasoned about the spectral radius of the following matrix,
+    $$ B = P H P^T = \begin{pmatrix} H_0 & 0 & \dots & 0 \\ 0 & H_1 & \dots & 0 \\ \vdots & \vdots & \ddots & \vdots \\ 0 & 0 & \dots & H_d \end{pmatrix} $$
+    where, $H_i = \begin{pmatrix} (1+\beta) - \eta \lambda_i & \beta \\ \eta \lambda_i & (1+\beta) \end{pmatrix}$. Prove that $\rho(H) = \rho(B)$. [20 marks]
+*   Finally, in Slide 12, we reasoned about the spectral radius of the block diagonal matrix $B$. Prove that $\rho(B) = \max_i[\rho(H_i)]$. [20 marks]
+
+### (6) [40 marks]
+
+In Phase 1 of the Newton method, we used the Backtracking Armijo line-search. For a prospective step-size $\tilde{\eta}_k$, we check the (more general) Armijo condition,
+
+$$ f(w_k - \tilde{\eta}_k d_k) \leq f(w_k) - c \tilde{\eta}_k (\nabla f(w_k), d_k) $$
+
+where $c \in (0, 1)$ is a hyper-parameter and $d_k = [\nabla^2 f(w_k)]^{-1}\nabla f(w_k)$ is the Newton direction.
+
+*   Prove that the step-size returned by the exact backtracking procedure at iteration $k$ is lower-bounded as: $\eta_k \geq \min \{\frac{2\mu}{L^2}, \eta_{max}\}$. [20 marks]
+*   Prove that the Newton method is affine invariant. To define this formally, suppose we run the Newton method (for $T$ iterations) on a smooth, strongly-convex problem (ensuring that the Hessian is invertible and bounded) $f(w)$ and produce a sequence of iterates $\{w_k\}$. We also run Newton on $g(v) = f(Av + b)$ and produce a sequence of iterates $\{v_k\}$, where $A \in R^{d \times d}$ is a symmetric, positive definite matrix and $b \in R^d$ is a constant vector. If $w_0 = Av_0 + b$, then, prove that for each $k \in \{1, 2, \dots, T-1\}$, $w_k = Av_k + b$. [20 marks]

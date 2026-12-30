@@ -1,0 +1,33 @@
+# Problem 1: CMOS Logic
+
+**a) Implement logic function shown below with static CMOS gate.**
+
+$\delta\cdot?? = ??? + ?? + ?? + ??$
+
+**Solution:**
+There is no unique implementation for this logic as long as it shows the same truth table. The simplified function is also Ok. Even the implementation which stacks multiple transistors on top of each other.
+
+**b) Someone claims they have implemented a static CMOS gate with the circuit shown below. To find the problem with this gate, using the switch model, fill in a table showing the voltage (i.e., Vdd, Gnd, Vth, etc.) at Out for all possible combinations of the inputs A, B, and C. In other words, you should fill out the "truth table" for the gate, but with voltages instead of ones and zeros.**
+
+**Solution:**
+The truth table for this circuit is:
+
+| A   | B   | C   | Out   |
+| --- | --- | --- | ----- |
+| 0   | 0   | 0   | Vdd   |
+| 0   | 0   | 1   | Gnd   |
+| 0   | 1   | 0   | Vdd   |
+| 0   | 1   | 1   | Gnd   |
+| 1   | 0   | 0   | Vdd-Vth |
+| 1   | 0   | 1   | Gnd   |
+| 1   | 1   | 0   | Gnd   |
+| 1   | 1   | 1   | Gnd   |
+
+Looking at the truth table, we see that when the input combination A-B-C is 1-0- 0, the output is not driven to the power supply rail Vdd but rather gets stuck at Vdd-Vth. Therefore this circuit is not a static CMOS gate.
+
+**c) By adding just one more transistor to the circuit shown above, fix the circuit so that it will indeed implement a static gate. What is the logic function of this gate. Note that you are free to use both the true and complement versions of the input signals (A, B, and C) to achieve this.**
+
+**Solution:**
+To fix the problem, we need to connect Out to Vdd for the input combination A-B-C = 1-0-0. The NMOS transistor controlled by A is the one that is trying to pull the output high, but cannot get the output all the way to Vdd since its source is on the side closer to the output. Fortunately, we can fix this by simply adding a PMOS in parallel with this transistor with ? las the gate voltage. This way, when A is high ( ? lis.low) and B is low, the PMOS transistor will pass Vdd cleanly to the output.
+
+[Circuit Diagram: A CMOS circuit with inputs B, A, C controlling several transistors connected to Vdd and Gnd. The output is labeled 'Out'.]

@@ -1,0 +1,232 @@
+# CMPT 295 - Spring 2022
+
+## Assignment 9
+
+**Objectives:**
+
+*   Results (data sets and graph) from our Lab 6 on Microbenchmarking
+*   Performance analysis of Pipelined Instruction Execution microprocessor (uniform and non-uniform stage lengths)
+*   Pipeline limitation: Hazards
+
+### 1. [5 marks] Results (data sets and graph) from our Lab 6 on Microbenchmarking
+
+In Lab 6, you are asked to microbenchmark code and to graph your results. Include your completed data sheet here as well as the graph you produced. Make sure you graph all data sets onto the same graph as it eases comparison.
+
+**Version 1 - Branch:**
+
+| N   | t1     | t2     | t3     | t4     | t5     | µ     |
+| :-- | :----- | :----- | :----- | :----- | :----- | :---- |
+| 100 | 1210   | 1238   | 1257   | 1265   | 1271   | 1248.2 |
+| 150 | 1406   | 1415   | 1421   | 1434   | 1613   | 1457.8 |
+| 200 | 1537   | 1538   | 1545   | 1558   | 1582   | 1552   |
+| 250 | 1699   | 1714   | 1721   | 1762   | 1770   | 1733.2 |
+
+**Version 2 - Conditional Move:**
+
+| N   | t1     | t2     | t3     | t4     | t5     | µ     |
+| :-- | :----- | :----- | :----- | :----- | :----- | :---- |
+| 100 | 1211   | 1212   | 1258   | 1272   | 1277   | 1246   |
+| 150 | 1268   | 1274   | 1291   | 1292   | 1353   | 1295.6 |
+| 200 | 1348   | 1349   | 1360   | 1364   | 1414   | 1367   |
+| 250 | 1414   | 1423   | 1432   | 1505   | 1614   | 1477.6 |
+
+**Microbenchmarking Averages**
+
+*   µ1 Clock Cycles per Element (CPE) = 155*x + 1265
+*   µ2 Clock Cycles per Element (CPE) = 766*x + 1232
+
+[Figure: Line graph showing Microbenchmarking Averages with CPE on the y-axis and N on the x-axis, with two lines representing µ1 and µ2.]
+
+---
+
+### 2. [8 marks] - Performance analysis of Pipelined Instruction Execution microprocessor (uniform and non-uniform stage lengths)
+
+**Part 1**
+
+Imagine we design and build the datapath of a microprocessor. The propagation delay of its entire combinational logic circuit is 600 ps and the propagation delay of the clocked registers we use is 30 ps.
+
+What is the minimum clock cycle time (in picoseconds), the latency (in picoseconds), the throughput (in GIPS) and the CPI of our microprocessor if we divide its datapath into 8 equal stages and having our microprocessor executing one instruction at every tick of the system clock (pipelined instruction execution)?
+
+**Solution:**
+
+[Diagram illustrating pipelined execution with 8 equal stages, showing a total combinational logic delay of 600 ps and a register delay of 30 ps.]
+
+*   minimum clock cycle time: 600/8 ps + 30 ps = 75 ps + 30 ps = 105 ps
+*   latency: (600/8 ps + 30ps) * 8 = (105ps) * 8 = 840 ps, 1 instruction takes 840 ps to execute, i.e., to go through all 8 stages of its execution
+*   throughput: a fully pipelined processor (at steady state, i.e., when all stages are busy executing micro operations of the machine level instructions) can execute 1 instruction per clock cycle
+    *   = 1 instruction per 105 ps = 1/105 ps = 9.5238 x 10⁻³ instruction per picosecond
+    *   = 9.5238 x 10⁹ instruction per second
+    *   = 9.5238 GIPS
+
+**Part 2**
+
+Suggestion: Prior to doing Part 2, we may wish to read Section 4.4.3 (subsection on "Nonuniform Partitioning") of our textbook (Bryant and O'Hallaron) and do its Practice Problem 4.28.
+
+Imagine we design and build the datapath of a microprocessor. The propagation delay of its entire combinational logic circuit is 600 ps and the propagation delay of the clocked registers we use is 30 ps.
+
+This time, the datapath of this microprocessor has been divided into 6 stages:
+
+*   stage F with a propagation delay of 100 ps,
+*   stage D with a propagation delay of 90 ps,
+*   stage E with a propagation delay of 200 ps,
+*   stage M with a propagation delay of 90 ps,
+*   stage W with a propagation delay of 70 ps, and
+*   stage P with a propagation delay of 50 ps.
+
+And so far, no pipeline (clocked) registers have been placed between any of these 6 stages. Let's call this datapath of our microprocessor, as it is described above, the original datapath.
+
+[Diagram of the original datapath showing 6 stages F, D, E, M, W, P with their respective propagation delays (100 ps, 90 ps, 200 ps, 90 ps, 70 ps, 50 ps) and a register delay of 30 ps.]
+
+Note: These six stages cannot be shuffled, i.e., their order is fixed: F-D-E-M-W-P
+
+a. If we were to place one bank (or set) of pipeline registers (remember that one clocked register only remembers one bit) between a pair of adjacent stages of this original datapath in order to form a 2-stage pipelined microprocessor, where would we place this bank (or set) of pipeline registers such that the clock cycle time is minimized? Compute the minimum clock cycle time and the maximum CPU throughput of this 2-stage pipelined microprocessor.
+
+**Solution:**
+
+[Diagram of a 2-stage pipelined processor showing stages F, D, E grouped as one stage (420 ps) and M, W, P grouped as another stage (240 ps), with pipeline registers in between.]
+
+Note: These six stages cannot be shuffled, i.e., their order is fixed: F-D-E-M-W-P
+
+*   **Minimum clock cycle time**: (100+90+200) ps + 30 ps = 390 ps + 30 ps = 420 ps
+*   **Why not (90+70+50) ps + 30 ps = 240 ps?**
+    Because 240 ps would be too fast (the clock would be ticking too fast). As you can see from the diagram below, the signals would not have time to get through the combinational logic circuit of F, D and E, in time for their output to be ready at the "door" of the clocked (or pipelined) register to their right. When this clocked register would get "clocked", i.e., activated by the rising edge of the clock cycle, it would not have received the proper input by then, hence it would not "remember" the proper result from F, D and E.
+
+    Therefore, the minimum clock cycle time must be the largest of the two possible clock cycle times.
+
+[Diagram showing a clock cycle being too fast for a 2-stage pipelined processor, illustrating signals not reaching the register in time.]
+
+*   Note that other ways of parting the F, D, E, M, W, P stages of the original datapath would create a slower clock cycle than 420 ps -> not good!
+*   Here are all the other ways of parting the F, D, E, M, W, P stages of the original datapath:
+    *   F+D (190 ps) and E+M+W+P (410 ps), clock cycle that would work for both stages: 410 ps + 30 ps = 440 ps
+    *   F (100 ps) and E+M+W+P (500 ps), clock cycle that would work for both stages: 500 ps + 30 ps = 530 ps
+    *   F+D+E+M (480 ps) and W+P (120 ps), clock cycle that would work for both stages: 480 ps + 30 ps = 510 ps
+    *   F+D+E+M+W (550 ps) and P (50 ps), clock cycle that would work for both stages: 550 ps + 30 ps = 580 ps
+*   Remember, we are computing the minimum clock cycle time, so 420 ps is the minimum of all the possible clock cycle times we can get by parting the original datapath in various ways.
+*   **maximum CPU throughput**: 1/420 ps = 2.38 GIPS
+    A fully pipelined microprocessor (at steady state, i.e., when the 2 "stages" are busy executing micro operations of the machine level instruction) can execute 1 instruction per clock cycle.
+
+b. If we were to place two banks (or sets) of pipeline registers between the stages of the original datapath in order to form a 3-stage pipelined microprocessor, where would we place these two banks (or sets) of pipeline registers such that the clock cycle time is minimized? Compute the minimum clock cycle time and the maximum CPU throughput of this 3-stage pipelined microprocessor.
+
+**Solution:**
+
+[Diagram of a 3-stage pipelined processor showing stages F (240 ps), D+E (240 ps), and M+W+P (210 ps), with pipeline registers in between.]
+
+*   **minimum clock cycle time**: (90+70+50) ps + 30 ps = 210 ps + 30 ps = 240 ps
+*   The other possible clock cycles are too fast:
+    *   (100+90) ps + 30 ps = 220 ps
+    *   200 ps + 30 ps = 230 ps
+*   **maximum CPU throughput**: 1/240 ps = 4.167 GIPS
+
+c. If we were to place more and more banks (or sets) of pipeline registers between the stages of the original datapath in order to form greater staged-pipelined microprocessors, which stage would become a limiting factor on the minimum clock cycle time?
+
+Hint: Form a 4-stage pipelined microprocessor then a 5-stage pipelined processor and observe what happens. This may help you answer this question.
+
+[Diagram of a 4-stage pipelined processor showing stages F (100 ps), D (90 ps), E (200 ps), M+W+P (210 ps).]
+Minimum clock cycle is 200 ps + 30 ps = 230 ps
+
+[Diagram of a 5-stage pipelined processor showing stages F (100 ps), D (90 ps), E (200 ps), M (90 ps), W+P (120 ps).]
+Minimum clock cycle is 200 ps + 30 ps = 230 ps
+
+Solution: The stage E, the longest stage (in ps), is the limiting factor on the minimum clock cycle time since we compute the minimum clock cycle based on the longest stage of the pipelined register.
+
+d. If we were to fully pipeline our original datapath (hence creating a 6-stage pipelined microprocessor), what would its minimum clock cycle time and its maximum CPU throughput be?
+
+**Solution:**
+
+[Diagram of a 6-stage pipelined processor showing stages F (100 ps), D (90 ps), E (200 ps), M (90 ps), W (70 ps), P (50 ps).]
+
+*   minimum clock cycle time: 200 ps + 30 ps = 230 ps
+*   maximum CPU throughput: 1/230 ps = 4.35 GIPS
+
+---
+
+### 3. [7 marks] - Pipeline limitation: Hazards
+
+Consider the following C code fragment:
+
+```c
+a = b * e;
+c = b + f;
+```
+
+Below is the corresponding MIPS assembly code. We are assuming that all C variables are in memory and that they are all accessible as offsets (displacements) from $sp:
+
+```assembly
+lw $t1, 0($sp)
+lw $t2, 4($sp)
+mul $t3, $t1,$t2
+sw $t3, 12($sp)
+lw $t4, 8($sp)
+add $t5, $t1,$t4
+sw $t5, 16($sp)
+```
+
+a. The MIPS assembly code above, as it is, does not produce the same result as the C code fragment does. In order to understand why this is and to better visualize what is happening when the above MIPS assembly instructions are executed in each of the 5 stages: fetch (F), decode (D), execute (E), memory (M) and write back (W), construct the pipelined instruction execution diagram illustrating the pipelined execution of the machine instructions (actually, their micro-operations) corresponding to each of these MIPS assembly instructions above (as they are). To do so, follow the diagrams found on Slide 12 and onward in our Lecture 31. You may find Slides 7 and 8 in Lecture 30 useful.
+
+**Solution:**
+
+The constructed pipelined instruction execution diagram illustrating the pipelined execution of the machine instructions is found in the answer to Question b. below.
+
+b. Once you have constructed your pipelined instruction execution diagram, locate the hazards in the illustrated MIPS machine instructions (actually, micro-operations) and identify which of these hazards are structural hazards, data hazards and/or control hazards?
+
+**Solution:**
+
+Structural Hazard
+
+[Diagram showing the pipelined execution of MIPS assembly instructions with stages F, D, E, M, W. Structural hazards are identified in red.]
+
+There are 3 structural hazards identified in red in the diagram above.
+However, MIPS ISA is designed in such a way that structural hazards do not become problematic. This is done by having two different memories (same as x86-64 ISA):
+*   one for the instructions and
+*   one for the data
+
+So, structural hazards, even though they occur in these MIPS instructions, they do not create a problem.
+
+Data Hazard
+
+[Diagram showing the pipelined execution of MIPS assembly instructions with stages F, D, E, M, W. Data hazards are indicated by dependencies.]
+
+1.  lw $t1, 0($sp)
+2.  lw $t2, 4($sp)
+3.  mul $t3, $t1, $t2
+4.  sw $t3, 12($sp)
+    *   Data hazard (created by data dependency) between W stage of instruction 1 (lw $t1, 0($sp)) and D stage of instruction 3 (mul $t3, $t1, $t2)
+    *   Data hazard (created by data dependency) between W stage of instruction 2 (lw $t2, 4($sp)) and D stage of instruction 3 (mul $t3, $t1, $t2)
+    *   Data hazard (created by data dependency) between W stage of instruction 3 (mul $t3, $t1, $t2) and D stage of instruction 4 (sw $t3, 12($sp))
+5.  lw $t4, 8($sp)
+6.  add $t5, $t1, $t4
+7.  sw $t5, 16($sp)
+    *   Data hazard (created by data dependency) between W stage of instruction 5 (lw $t4, 8($sp)) and D stage of instruction 6 (add $t5, $t1, $t4)
+    *   Data hazard (created by data dependency) between W stage of instruction 6 (add $t5, $t1, $t4) and D stage of instruction 7 (sw $t5, 16($sp))
+
+Control Hazard
+
+Since there are no branching instructions (conditional jumps) in our MIPS assembly code, there are no control hazards (potential problem: mis-prediction).
+
+c. Microprocessors fix such hazards by using several techniques such as
+
+*   stalling instruction execution by putting nop instructions (bubbles) between the instructions that are dependent upon each other,
+*   implementing data forwarding,
+*   reordering instructions.
+
+Fix the hazard(s) you have discovered by using the reordering instruction technique and the data forwarding technique. In answering this question, you are not to use the stalling technique.
+
+As part of your answer, include
+
+*   your reordered MIPS assembly instructions (MIPS assembly code) which now should produce the same result as the C code fragment above,
+*   the corresponding pipelined instruction execution diagram, and
+*   clearly indicate on your new pipelined instruction execution diagram, which data is being forwarded and from which instruction's stage to which other instruction's stage.
+
+**Solution:**
+
+New order:
+
+1.  lw $t1, 0($sp)
+2.  lw $t2, 4($sp)
+3.  lw $t4, 8($sp)
+4.  mul $t3, $t1, $t2
+5.  sw $t3, 12($sp)
+6.  add $t5, $t1, $t4
+7.  sw $t5, 16($sp)
+
+[Diagram showing the reordered pipelined instruction execution with data forwarding indicated.]

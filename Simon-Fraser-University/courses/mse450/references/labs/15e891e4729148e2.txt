@@ -1,0 +1,55 @@
+# **Simon Fraser University**
+## School of Mechatronic Systems Engineering
+### MSE450 Real-Time and Embedded Control Systems
+
+---
+
+**Lab 1 - Debug, GPIO and UART**
+
+---
+
+## **Task 1**
+
+Install Keil uVision on your systems and create a new project for STM32F407VGT6.
+This tutorial video might help you.
+* In this lab, you are not allowed to use STM32CubeMX or HALL library.
+
+---
+
+## **Task 2**
+
+Create your first project such that the push button B1 controls the LEDs on your board.
+
+* Find B1 and LEDs connection from the User Manual.
+* Read section 8.4 of the reference manual about GPIO registers.
+* Set the GPIO configurations so B1 is the input with internal pull-down and LEDs are the outputs.
+    1. Using RCC registers (RCC_AHB1ENR), enable the clock for the GPIO ports that you need.
+    2. Using GPIO registers, set LEDs as output and B1 as input with internal pull-down.
+* Write a code to check B1 and control the LEDs in a loop.
+
+---
+
+## **Task 3**
+
+Next, modify your code to control the LEDs by UART.
+
+* Enable the clock for the GPIO port and set pin mode on Alternate Function Mode (use USART2).
+* Read section 30 of reference manual and set the configurations for UART.
+    1. Enable USART module.
+    2. Set the Baud Rate.
+    3. Enable transmitter and receiver.
+* Read transmit and receive procedure from section 30.3 of the reference manual.
+    1. Transmission:
+        1. Write the data byte to send in the USART_DR register (this clears the TXE bit). Repeat this for each byte to be transmitted in case of single buffer.
+        2. After writing the last data into the USART_DR register, wait until TC=1. This indicates that the transmission of the last frame is complete.
+    2. Reception:
+        1. Wait for the RXNE bit to set. It indicates that the data has been received and can be read.
+        2. Read the data from USART_DR Register. This also clears the RXNE bit.
+* Write functions for transmitting and receiving data. In a loop, check the data received and turn the LEDs on or off. Also, transmit the LEDs status after each change.
+* Ask TA to check your code and connect USB to UART converter.
+
+---
+
+## **Task 4**
+
+Use Debug Session on Keil to monitor your board working.

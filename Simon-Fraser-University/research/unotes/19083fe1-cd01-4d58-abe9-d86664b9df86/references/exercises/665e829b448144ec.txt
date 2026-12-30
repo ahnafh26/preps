@@ -1,0 +1,101 @@
+# CMPT 354 Spring 2023
+## Database Systems I
+### Martin Ester
+### TA: Amirreza Kazemi
+
+## Solution Assignment 2
+
+**Maximum marks:** 100 (5% of the total marks)
+**Due date:** January 27, 2023
+
+Consider the following schema of a Company database:
+
+Employees (eid: integer, ename: string, address: string, supereid: integer, salary: integer)
+Departments(did: integer, dname: string)
+Projects(pid: integer, pname: string, did: integer)
+Works_on(eid: integer, pid: integer, hours: integer)
+
+Each Employee has a supervisor (another Employee) referenced by their supereid. Projects are uniquely assigned to a Department. The Works_on relation records which Employee works on which Project for how many hours a week. The primary key of a relation consists of all its underlined attributes. There are foreign key constraints between Employees.supereid and Employees.eid, between Works_on.eid and Employees.eid, between Works_on.pid and Projects.pid and between Projects.did and Departments.did.
+
+Formulate each of the following queries in SQL.
+
+## Assignment 1.1 (10 marks)
+
+For each Employee with name "Smith", find their eid and the dname of all the Departments for which they work.
+
+```sql
+SELECT E.eid, D.dname
+FROM Employees E, Works_on W, Projects P, Departments D
+WHERE E.eid = W.eid AND W.pid = P.pid AND P.did = D.did;
+```
+
+## Assignment 1.2 (15 marks)
+
+For each Employee, find their name and the name of their supervisor.
+
+```sql
+SELECT Emp.ename, Sup.ename
+FROM Employees Emp, Employees Sup
+WHERE Emp.supereid = Sup.eid;
+```
+
+## Assignment 1.3 (20 marks)
+
+Find the eids of Employees who work on a project of every Department, i.e. find the eids of Employees who work for at least one project of every Department.
+
+```sql
+SELECT DISTINCT E.eid
+FROM Employees E
+WHERE NOT EXISTS
+(SELECT *
+FROM Departments D
+WHERE NOT EXISTS
+(SELECT *
+FROM Works_on W, Projects P
+WHERE E.eid = W.eid AND W.pid = P.pid AND P.did = D.did;)
+);
+```
+
+## Assignment 1.4 (15 marks)
+
+Find the eid of the Employees with the maximum salary.
+
+```sql
+SELECT E.eid
+FROM Employees E
+WHERE E.salary =
+(SELECT MAX(salary)
+FROM Employees);
+```
+
+## Assignment 1.5 (20 marks)
+
+Find the did of Departments with the maximum number of Projects.
+
+```sql
+SELECT ProjectNumbers.did
+FROM
+(SELECT P.did, COUNT (*) AS PNum
+FROM Projects P
+GROUP BY P.did;) AS ProjectNumbers
+WHERE ProjectNumbers.PNum =
+(SELECT MAX(PNum)
+FROM ProjectNumbers);
+```
+
+## Assignment 1.6 (20 marks)
+
+Find the did of Departments with at least two different Projects.
+
+```sql
+SELECT ProjectNumbers.did
+FROM
+(SELECT P.did, COUNT (*) AS PNum
+FROM Projects P
+GROUP BY P.did;) AS ProjectNumbers
+WHERE ProjectNumbers.PNum >= 2;
+```
+
+## Submission
+
+Submit your solution in pdf-format as assignment2.pdf in CourSys.

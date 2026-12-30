@@ -1,0 +1,115 @@
+# COMP236 Lab 08 - Configuring Apache Websites
+
+**Instructions:**
+
+In this lab you will research and document some basic implementation and post-installation
+configuration procedures for Apache websites.
+
+**Documentation:**
+
+**KEEP DETAILED NOTES** - you will need this material for your final project! Where applicable,
+include a definition (description and explanation) of each configuration file and directive you use.
+
+## 1. Restrict access to localhost only (optional):
+
+a) See: Securing Apache under:
+https://help.ubuntu.com/community/ApacheMySQLPHP#Securing_Apache
+
+b) Consider whether you should secure your web server as private to your machine during
+testing and development. Briefly document the steps to do so.
+
+## 2. Create a new web site, Virtual Hosts (See Summary Steps in Part 5):
+
+a) See for reference:
+* https://httpd.apache.org/docs/2.4/vhosts/
+* https://help.ubuntu.com/community/ApacheMySQLPHP#Virtual_Hosts (older material)
+* Mastering Ubuntu Server - Third Edition, by Jay LaCroix, Published by Packt Publishing,
+  2020, Chapter 14 (briefer introduction)
+  https://learning.oreilly.com/library/view/mastering-ubuntu-server/9781800564640/Text/Chapter_14.xhtml
+* Ubuntu Linux Unleashed 2021 Edition, 14th Edition, by Matthew Helmke Published by
+  Addison-Wesley Professional, 2020, Chapter 25 (Under Virtual Hosting)
+  https://learning.oreilly.com/library/view/ubuntu-linux-unleashed/9780136685395/ch25.xhtml
+
+b) Create a directory for at least one virtual host (separate site) for your testing and
+  development website. Document the procedure.
+  See: Summary Steps on the last page of this document
+
+c) Add a sample web page to your website. Put links on the page to a "phpinfo" page that
+  will show the php configuration from lab 08 and to the phpmyadmin tool.
+
+## 3. (Optional) Password Protecting a Directory: apache2.conf vs .htaccess files
+
+a) See for reference:
+* https://help.ubuntu.com/community/EnablingUseOfApacheHtaccessFiles
+* https://httpd.apache.org/docs/2.4/howto/htaccess.html
+* https://httpd.apache.org/docs/2.4/howto/auth.html
+
+b) (Optional) Create a directory in your site from step (2) and make it password protected.
+  Consider whether this should be done using the apache2.conf or via an .htaccess file.
+  Secure your directory using an .htaccess file. Briefly document the steps to do so.
+
+---
+Pg 1 of 2
+
+## 4. (Optional) Enable User Directories (public_html).
+
+a) See: Per-user web directories:
+https://httpd.apache.org/docs/2.4/howto/public_html.html
+
+b) Consider whether you would like each user account on your machine to have their own
+  web site. Research `mod_userdir` and implement and document the configuration
+  procedure.
+
+## 5. Summary: Steps to Create a new Virtual Website using Ordinary HTTP:
+
+Assuming your website files are is in `/var/www/mysite.com` and your site is called
+"mysite.com" on www.mysite.com :
+
+1) Create a file named `/etc/apache2/sites-available/mysite.com.conf` using
+   this template:
+
+   ```apache
+   <VirtualHost *:80>
+       ServerName www.mysite.com
+       ServerAlias www.mysite.org
+       DocumentRoot /var/www/mysite.com/
+
+       DirectoryIndex index.php index.html index.htm
+
+       <Directory /var/www/mysite.com/>
+           Options Indexes FollowSymLinks
+           AllowOverride None
+           Require all granted
+       </Directory>
+   </VirtualHost>
+   ```
+
+3) Enable site, test configuration and restart apache:
+
+   ```bash
+   $sudo a2ensite mysite.com
+   $sudo apache2ctl configtest
+   $sudo apache2ctl graceful
+   ```
+
+4) Add necessary DNS entrie(s), or line(s) to your hosts file:
+
+   ```
+   #/etc/hosts
+   127.0.0.1       localhost
+   127.0.0.1       mysite.com
+   127.0.0.1       www.mysite.com
+   ```
+
+5) test with ping (optional)
+
+   ```bash
+   ping mysite.com
+
+   resolvectl statistics
+   resolvectl flush-caches  #Optional: check DNS Caching
+                           #Flush/reset DNS Cache if needed
+   ```
+
+---
+Pg 2 of 2

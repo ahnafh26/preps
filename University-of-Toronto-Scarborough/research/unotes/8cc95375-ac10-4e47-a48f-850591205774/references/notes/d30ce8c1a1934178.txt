@@ -1,0 +1,269 @@
+# 5.2.10
+
+For $F: \mathbb{R}^n \to \mathbb{R}^n$
+
+$X_{k+1} = X_k - \frac{F(X_k)}{F'(X_k)}$
+
+Need to know $F'$ is the Jacobian of $F$
+$F' \in \mathbb{R}^{n \times n}$
+
+For systems, write NM as
+$X_{k+1} = X_k - [F'(X_k)]^{-1} F(X_k)$
+or
+$[F'(X_k)](X_{k+1} - X_k) = -F(X_k)$
+$\uparrow$ $\uparrow$ $\uparrow$
+matrix vector vector
+
+c.p. This is $Ax = b$, a linear system
+
+## Pseudo Newton Methods
+* hold Jacobian fixed for several iterations
+* reuse the $PA=LU$ factorization
+* monitor convergence
+
+---
+
+# 5.2.9
+
+# Hybrid Methods
+
+Combine slow reliable methods with fast ones that require a more accurate initial guess
+i.e. Combine Bisection and Newton
+
+## Systems of Nonlinear Equations
+
+**Problem:** Solve $F(x) = 0$
+
+$ \begin{bmatrix} 4x_1^2 + x_2^2 - 16x_1 - 5x_2 + 6 \\ x_1 - 2x_2 - 1 \end{bmatrix} = \begin{bmatrix} 0 \\ 0 \end{bmatrix} $
+
+## Extending Newton's Method to Systems
+
+Recall NM for a single non-linear equation
+$F: \mathbb{R} \to \mathbb{R}$
+$x = g(x)$
+$F(x) = 0$
+$x = x - \frac{F(x)}{F'(x)}$
+
+---
+
+# 5.2.8
+
+Effective rate of convergence takes into account cost per iteration and speed
+
+Secant is effectively faster than Newton
+
+## Bisection Method
+
+Always finds a root, but slowly
+
+Find a st $F(a) < 0 < F(b)$
+bracket or $F(a) = 0 = F(b)$
+
+$\implies$ there is at least one root of $F$ in $[a,b]$
+
+Assume $F(a) \cdot F(b) < 0$
+
+Loop until $b-a$ small enough
+
+$m = (a+b)/2$
+If $F(m) \le 0$ then $a \gets m$
+Else $b \gets m$
+
+$\implies$ interval contracts by $1/2$ at each step
+and will always have at least one root of $F$ in $[a,b]$
+
+$\implies$ linear rate of convergence $p=1$ $C = 1/2$
+but guaranteed convergence
+
+---
+
+# 5.2.7
+
+or
+$X_{k+1} = X_k - \frac{F(X_k) (X_k - X_{k-1})}{F(X_k) - F(X_{k-1})}$
+
+**SM:**
+$P = 1.62$
+
+**NM:**
+$X_{k+1} = X_k - \frac{F(X_k)}{F'(X_k)}$
+$P = 2$
+
+Not as fast as Newton's Method ($P=2$)
+Super linear convergence
+er is it?
+
+## Rate of convergence is $P = 1.62$
+
+However, with some adjustments, can prove
+this method.
+
+This is not a Fixed point iteration of the
+Form $X_{k+1} = G(X_k)$
+
+Can't directly use FPT or RCT to analyze
+this method.
+
+However, with some adjustments, can prove
+rate of convergence is $P \approx 1.62$
+
+Note NM requires 2 Function evals per step
+SM requires 1 Function eval per step
+
+So, 2 steps Secant costs the same
+as 1 step Newton
+
+(roughly)
+
+---
+
+# 5.2.6
+
+## Secant Method
+
+Recall NM:
+$X_{k+1} = X_k - \frac{F(X_k)}{F'(X_k)}$
+
+Approximate $F'(X_k)$ by $\frac{F(X_k) - F(X_{k-1})}{X_k - X_{k-1}}$
+
+$\implies X_{k+1} = X_k - \frac{F(X_k) (X_k - X_{k-1})}{F(X_k) - F(X_{k-1})}$
+
+Another way of deriving this:
+[Graph showing a curve $f(x)$ and two secant lines approximating the curve at points $x_{k-1}$, $x_k$, and $x_{k+1}$.]
+
+$P_k(x) = F(x_k) + (x - x_k) \frac{F(x_k) - F(x_{k-1})}{x_k - x_{k-1}}$
+
+Let $x_{k+1}$ be the root of $P_k(x)$
+
+$\implies P_k(x_{k+1}) = 0 \iff$
+$F(x_k) + (x_{k+1} - x_k) \left( \frac{F(x_k) - F(x_{k-1})}{x_k - x_{k-1}} \right) = 0$
+
+---
+
+# 5.2.5
+
+Will Newton's Method always converge?
+No.
+
+[Graph showing a cubic function with multiple roots and oscillating behavior.]
+
+Exercise Try out Newton's Method on $F(x) = x^3 - 2x - 5$
+
+$X_{k+1} = X_k - \frac{F(X_k)}{F'(X_k)}$
+$F'(X_k) = 3x_k^2 - 2$
+
+$X_{k+1} = X_k - \frac{x_k^3 - 2x_k - 5}{3x_k^2 - 2}$
+
+Exercise Try out Newton's Method on $F(x) = x - e^{-x}$
+
+$X_{k+1} = X_k - \frac{F(X_k)}{F'(X_k)}$
+$F'(X_k) = 1 + e^{-x_k}$
+
+$X_{k+1} = X_k - \frac{x_k - e^{-x_k}}{1 + e^{-x_k}}$
+
+Try this out starting
+From $x_0 = 0.936$
+
+How many iterations required to get 7 digits
+correct in the computed root?
+
+Recall NM = $x_{k+1} = e^{-x_k}$ took 34 iterations for 7 digits
+
+---
+
+# 5.2.4
+
+Newton's method is at least quadratically
+convergent ($p=2$) for any function $F$.
+
+## Geometric Interpretation of Newton's Method
+
+Want to solve $F(x) = 0$
+
+At an initial guess $x_k$ approximate (or model 1) $F(x)$
+by a linear polynomial $p(x)$ that satisfies
+$p(x_k) = F(x_k)$ and $p'(x_k) = F'(x_k)$
+
+$p(x) = F(x_k) + (x - x_k) F'(x_k)$
+
+Then $x_{k+1}$ is the root of $p(x)$, i.e. $p(x_{k+1}) = 0$
+
+$\implies x_{k+1} = x_k - \frac{F(x_k)}{F'(x_k)}$
+
+[Graph showing a curve $f(x)$ and a tangent line at $x_k$. The tangent line intersects the x-axis at $x_{k+1}$.]
+
+---
+
+# 5.2.3
+
+Taking limit as $k \to \infty$,
+$\lim_{x_k \to \tilde{x}} \frac{|x_{k+1} - \tilde{x}|}{|x_k - \tilde{x}|^p} = \frac{1}{p!} g^{(p)}(\tilde{x}) \neq \emptyset$
+
+We have $p^{th}$ order convergence.
+
+Newton's method for $F(x)=0$
+
+$X_{k+1} = X_k - \frac{F(X_k)}{F'(X_k)}$
+
+$F(x) = 0 \iff x = x - \frac{F(x)}{F'(x)} = g(x)$
+with $g(x) = x - \frac{F(x)}{F'(x)}$
+
+i.e. second form with the $M$
+
+Suppose $F(\tilde{x}) = 0$ but $F'(\tilde{x}) \neq 0$
+
+$g'(x) = 1 - \frac{F'(x)F'(x) - F(x)F''(x)}{(F'(x))^2}$
+$= \frac{F(x)F''(x)}{(F'(x))^2}$
+
+i.e. $g'(\tilde{x}) = \frac{F(\tilde{x})F''(\tilde{x})}{(F'(\tilde{x}))^2} = \emptyset$
+
+---
+
+# 5.2.2
+
+## Rate of Convergence Theorem (RCT)
+
+For the FP1 $x_{k+1} = g(x_k)$, if $g'(\tilde{x}) = g''(\tilde{x}) = \dots = g^{(p-1)}(\tilde{x}) = \emptyset$
+but $g^{(p)}(\tilde{x}) \neq \emptyset$, we have $p^{th}$ order convergence
+
+**PF**
+
+$x_{k+1} = g(x_k) = g(\tilde{x} + (x_k - \tilde{x}))$
+$= g(\tilde{x}) + (x_k - \tilde{x}) g'(\tilde{x}) + \frac{(x_k - \tilde{x})^2}{2!} g''(\tilde{x})$
+$+ \dots + \frac{(x_k - \tilde{x})^p}{p!} g^{(p)}(\tilde{x}) + \dots$
+
+where $\xi \in [x_k, \tilde{x}]$
+
+Now, if $g'(\tilde{x}) = g''(\tilde{x}) - \dots = g^{(p-1)}(\tilde{x}) = 0$
+we have
+$x_{k+1} = g(\tilde{x}) + \frac{(x_k - \tilde{x})^p}{p!} g^{(p)}(\xi)$
+
+$\implies x_{k+1} - \tilde{x} = \frac{1}{p!} g^{(p)}(\xi) (x_k - \tilde{x})^p$
+(assuming $g(\tilde{x}) = \tilde{x}$)
+
+As $k \to \infty$, $x_k \to \tilde{x}$, $\xi \in [x_k, x] \to \tilde{x}$
+
+---
+
+# 5.2.1
+
+## Rate of Convergence
+
+**Def** (rate of convergence)
+If $\lim_{k \to \infty} \frac{|x_{k+1} - \tilde{x}|}{|x_k - \tilde{x}|^p} = C \neq 0$
+we have $p^{th}$ order convergence to fixed point $\tilde{x}$.
+
+Ex table of absolute error $|x_k - \tilde{x}|$
+
+| k | p=1 <br> C=1/2 | p=2 <br> C=1 |
+|---|---|---|
+| 0 | $10^{-1}$ | $10^{-1}$ |
+| 1 | $5 \times 10^{-2}$ | $10^{-2}$ |
+| 2 | $2.5 \times 10^{-2}$ | $10^{-4}$ |
+| 3 | $1.25 \times 10^{-2}$ | $10^{-8}$ |
+| 4 | $6.25 \times 10^{-3}$ | $10^{-16}$ |
+| 5 | $3.125 \times 10^{-3}$ | $10^{-32}$ |
+
+So much faster!
+
+---

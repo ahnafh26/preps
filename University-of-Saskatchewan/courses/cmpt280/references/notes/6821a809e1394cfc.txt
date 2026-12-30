@@ -1,0 +1,300 @@
+# Intermediate Data Structures and Algorithms
+
+**Mark Eramian**
+
+Course readings for
+CMPT 280
+
+Copyright c 2014 Mark Eramian
+PRODUCED BY THE AUTHOR FOR STUDENTS IN CMPT 280.
+CS.USASK.CA
+LaTeX style files used under the Creative Commons Attribution-NonCommercial 3.0 Unported Li-
+cense, Mathias Legrand ([redacted])downloaded from WWW.LATEXTEMPLATES.COM.
+Chapter heading image reproduced with permission, downloaded from wwW.FREEDIGITALPHOTOS.NET.
+Licensed under the Creative Commons Attribution-NonCommercial 3.0 Unported License (the
+"License"). You may not use this file except in compliance with the License. You may obtain a
+copy of the License at http://creativecommons.org/licenses/by-nc/3.0. Unless required
+by applicable law or agreed to in writing, software distributed under the License is distributed on
+an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+express or implied. See the License for the specific language governing permissions and limitations
+under the License.
+First edition, January 2014
+
+# Contents
+
+[Image: A circuit board with text "Contents" overlaid]
+
+**1 Lists** 5
+1.1 Abstract Data Type: List 5
+1.2 List Implementations 6
+1.2.1 Array-based Lists 6
+1.2.2 Linked Lists 7
+1.3 Linked List Variants 8
+
+**2 Testing** 11
+2.1 Regression Testing 11
+2.1.1 Characteristics of a Good Regression Test 11
+2.1.2 Test Cases 12
+2.1.3 Steps for Creating an Individual Test Case 12
+2.2 Techniques to Identify Test Cases 13
+2.2.1 Black-box Testing 13
+2.2.2 White-box Testing 13
+2.2.3 Black or White-Box Testing? 14
+2.2.4 Things to focus on when generating test cases. 14
+2.2.5 Things that don't need to be tested 14
+2.3 Regression Test Programs in Java 14
+2.3.1 Testing Methods that Return a Value 15
+2.3.2 Testing Methods that Change the State 15
+2.3.3 Testing Methods that Throw Exceptions 16
+
+**3 Cursors and Iterators** 19
+3.1 Postion and Iteration 19
+3.2 Cursors 19
+3.3 A Cursor Interface 20
+3.3.1 Implementing Cursors in a List 21
+3.3.2 Linear Iteration with Cursors 22
+3.4 Iterators 22
+
+**4 Timing Analysis** 25
+4.1 Algorithm Analysis 25
+4.2 Counting Out Time 26
+4.2.1 Statement Counting 26
+4.2.2 The Active Operation Approach 27
+4.2.3 OPTIONAL READING: Counting Primitive Operations 28
+4.3 Big-Oh Notation 28
+4.4 Big-Theta Notation 30
+4.5 Obtaining Tight Upper Bounds (Big-Oh) By Inspection 30
+4.6 Putting It All Together 31
+4.7 Interlude: Summation Notation and Common Closed Forms 32
+4.7.1 Manipulating Summation Notation 32
+4.7.2 Closed Forms of Common Summations 32
+
+**5 Abstract Data Types** 35
+5.1 Data Structures 35
+5.1.1 Data Type vs Data Structure 36
+5.2 Abstract Data Types 36
+5.2.1 Why do we use ADTS? 37
+5.2.2 Why do we encapsulate the implementation of an ADT? 37
+5.3 ADT Specification 37
+5.3.1 Set-based Specification . . . . . 38
+5.3.2 Components of the Specification 38
+5.3.3 Specifying the Sets used in the Specification 38
+5.3.4 Specifying the Name of the ADT 39
+5.3.5 Specifying the Signatures of Operations 39
+5.3.6 Specifying the Preconditions 40
+5.3.7 Specifying the Semantics 41
+5.3.8 More Examples? 41
+
+**6 Trees** 43
+6.1 Properties of Trees 43
+6.2 Object-Oriented Design for a Binary Tree ADT 45
+6.2.1 A SimpleTree280 Interface 46
+6.2.2 Implmenting the SimpleTree280<I> Interface 47
+
+**7 Cloning ADTS** 49
+7.1 Cloning 49
+7.2 Shallow Clones 49
+7.3 Deep Clones 50
+7.4 Cloning in Java 50
+
+**8 Tree Traversals** 53
+8.1 Tree Traversals 53
+8.1.1 Traversals for General Trees 53
+8.1.2 Traversals for Binary Trees 55
+8.2 Visits 56
+
+**9 Ordered Binary Trees** 57
+9.1 Ordered Binary Trees 57
+9.1.1 Review: Searching an Ordered Binary Tree 58
+9.1.2 Review: Insertion into a binary search tree. 58
+9.2 A Full-featured Ordered Binary Tree 60
+
+**10 Deletion from Ordered Binary Trees** 63
+10.1 Deletion of Elements from Ordered Binary Trees 63
+10.1.1 Deleting a Node with Zero Children 64
+10.1.2 Deleting a Node with One Child 64
+10.1.3 Deleting a Node with Two Children 64
+
+**12 2-3 Trees** 75
+12.1 Prelude: Key-item Pairs 75
+12.2 2-3 Trees 76
+12.2.1 Searching 2-3 Trees 76
+12.2.2 Insertion of Key-element Pairs into a 2-3 Tree 77
+12.3 Additional Example 85
+
+**13 k-D Trees** 89
+13.1 Range Searching 89
+13.2 1-D Trees for One Dimensional Range Search 90
+13.3 2-D Trees 91
+13.3.1 2D Ranges 93
+13.4 Higher-dimensional k-D Trees 93
+13.5 Building k-D Trees 95
+13.6 Inserting and Deleting Elements from an Existing k-D Tree 95
+
+**14 Other Trees** 97
+14.1 B+ Trees 97
+14.2 B Trees 98
+14.3 Red-Black Trees 100
+14.4 Trie Trees 101
+
+[Image: A circuit board with text "14 - Other Trees" overlaid]
+
+**Learning Objectives**
+
+After studying this chapter, a student should be able to:
+• recognize the types of trees described in this chapter;
+• have a basic understanding of the properties of the trees described in this chapter;
+• be able to (conceptually) build a trie tree for a set of keys;
+• be able to identify if a trie tree contains a given key; and
+• recall particular applications that are suited to the specific types of trees.
+
+In this chapter, we will give some descriptions of some other kinds of trees, without going into
+too much detail about the algorithms for insertion and deletion. Instead we will focus more on their
+proprieties and the applications to which they are suited.
+
+**14.1 B+ Trees**
+
+B+ Trees are a generalization of the 2-3 trees from Chapter 12. In a B+ tree of order b, each node
+has between [b/2] and b children (except the root which may have between 2 and b children). Like
+2-3 trees, leaves in a B+ tree store key-element pairs (or links from keys to elements) and internal
+nodes contain up to b – 1 keys that partition the ranges of keys that can be found in the subtrees
+rooted at each child. B+ trees also typically add additional links between siblings at the last level of
+internal nodes to facilitate accessing the elements in the tree sequentially in order of their keys; the
+leaf nodes are linked together like a linked list form left to right. Aside from this addition, the 2-3
+trees that we previously studied are nearly identical to B+ trees of order 3.
+
+Insertion and deletion from B+ trees are just a generalization of the operations for 2-3 trees.
+Upon insertion, if a node needs to have more than b children, then it is split, and the new node must
+be accommodated by the split node's parent, which may, in turn, cause other splits. If deletion results
+in a key having fewer than [b/2] children, then stealing or giving will occur.
+
+B+ trees are used a lot in the implementation of filesystems and databases. This is because in
+these applications the data elements (and the tree itself) may be stored in data blocks on a disk.
+
+[Diagram: A tree structure labeled "Figure 14.1: A B+ Tree of order 5."]
+
+Because high-order B+ trees have a very high fanout, fewer I/O operations (which are relatively very
+expensive) are needed versus an implementation that uses a binary tree structure.
+
+Several filesystems use B+ trees for metadata indexing including NTFS, ReiserFS, NSS, XFS,
+JFS, and ReFS. B+ trees are also used in many relational databases (where, again, data is stored on
+disk) such as IBM DB2, Informix, Microsoft SQL Server, Oracle 8, Sybase ASE, and SQLite to
+record table indices. Source: Wikipedia.
+
+**14.2 B Trees**
+
+B-trees are generalizations of ordered binary trees. They are very similar to B+ trees, except that in
+B-trees, not all key-element pairs are at the leaves (just like in an ordered binary tree!). Instead of
+storing just keys, internal nodes store key-element pairs, but the keys of those elements also serve as
+the partitioning keys for the ranges of keys in the subtrees of the node's children, just as the keys
+in the internal nodes of a 2-3 tree do. Nodes in a B-tree of order b have between b and 2b children.
+Insertions use a form of splitting similar to B+ trees, deletions use stealing and giving similar to B+
+trees. This ensures that the tree is balanced; all leaf nodes in a B-tree are at the same level (even
+though not all elements are stored in leaves).
+
+The main advantage of the B+ tree over a B-tree is that, since all of the elements are at the leaves
+in a B+ tree, it facilitates much better sequential access to the elements (because they can be just be
+read from left-to-right along the leaf level).
+
+Example 14.1 Here we show a sequence of insertions into a B-tree of order 2 where every
+internal node has between 2 and 4 children. For brevity, we only show keys, but every key shown,
+even the ones in internal nodes, is associated with an element as well. Insertion works just like in a
+binary search tree, (recurse to leaf level, insert at appropriate spot) except that we can store more
+than one key-element pair in a node. When necessary, we split nodes, much like for 2-3 trees, except
+that one key-element pair gets promoted to the parent of the split node to act as a new partitioning
+key.
+
+[Diagram: A sequence of diagrams showing insertions into a B-tree of order 2.]
+
+Like B+ trees, B-trees are useful for disk-based data structures because the high branching factor
+minimizes disk accesses. The maximum number of children is usually governed by the disk block
+size, which, in turn, governs how many key-element pairs can fit in a disk block. Thus, each node
+is associated with a disk block, and each node visited in a search operation causes one disk access.
+The high branching factor reduces the height of the tree, which keeps the number of disk accesses
+needed, to search for an element very small.
+
+As observed before, a B+ tree is more advantageous to use when sequential access to elements
+in key-order is preferred because only leaf nodes need to be accessed to for such an operation on a
+B+ tree. On the other hand, the B-tree would be preferred for random accesses since, on average,
+random searches would be slightly faster (by a constant factor) in a B-tree because of the possibility
+of finding a desired element before reaching the bottom level of the tree.
+
+Both B-trees and B+ trees have an O(logn) worst-case time complexity for searching, insertion,
+deletion where n is the number of key-element pairs in the tree.
+
+**14.3 Red-Black Trees**
+
+Red-black trees are yet another flavour of self-balancing trees. Every red-black tree is an ordered
+binary tree and must have the usual properties of ordered binary trees. Red-black trees also have the
+following additional properties:
+1. Each node is assigned a colour, either "red" or "black".
+2. The root node is black.
+3. All leaf nodes have no contents and are black.
+4. Every red node must have two black child nodes.
+5. Every path from a starting node p to any of its descendants must have the same number of
+black nodes.
+
+Searching red-black trees is identical to searching an ordered binary tree because red-black trees
+are just a special case of ordered binary trees. The insertion and deletion algorithms, however, are
+quite complicated. The insertion algorithm, for example, follows the normal insertion algorithm for
+ordered binary trees to find the location to insert the new element. Then the new element is added in
+that position in a red node (with two empty black nodes as children). What happens next depends on
+the colour of the newly inserted node's parent, the inserted node's uncle (sibling of parent) and the
+inserted node's grandparent. There are 5 different possibilities (which we will not go into here).
+
+In a red-black tree, the length of the longest path from root to leaf is guaranteed to be no more
+than twice the length of the shortest path from root to leaf (but the overall height is still O(logn).
+
+Since red-black trees are less rigidly balanced than AVL trees, red-black trees require re-balancing
+less often than AVL trees. AVL trees, being more rigidly balanced, will generally result in faster
+search times because the overall height of AVL trees will be smaller on average. AVL trees, therefore,
+are well-suited for data structures that may be built once, or only once in a while. Red-black trees
+are more well-suited to data structures that will change very often because less time will be spent on
+rebalancing compared to AVL trees. Red-black trees are used in the Linux kernel's Completely Fair
+Scheduler where it stores data on processes (running programs) keyed by the amount of time they
+have spent executing on the CPU. The process in the left-most node (which has had the least amount
+of execution time) is removed from the tree, allowed to run on the CPU for a while (on the order
+of milliseconds), then returned to the tree, usually in a different position because it just got more
+execution time. Such a red-black tree gets updated very very frequently, so insertions and deletions
+need to be as efficient as possible, while still maintaining reasonable search time. The red-black tree
+fulfills these requirements well.
+
+**14.4 Trie Trees**
+
+A trie tree is an m-ary tree, usually with m fairly large. The term "trie" comes from the word retrieval
+and is pronounced "try." Trie trees work under the assumption that key values can be subdivided into
+"characters" from some alphabet, for example, dividing a string into characters, or a number into
+digits. Each internal node can have up to m = size(alphabet) + 1 children. An array is usually used
+to store these children so that the i-th child can be accessed quickly.
+
+In a trie tree, each node at level k of the trie corresponds to the prefix of a key of length k. The
+presence or absence of a child indicates the presence or absence of a key in the trie with that prefix.
+Figure 14.2 shows a trie containing the integer keys 412 294, 417 and 842, and 4129. Since the keys
+are integers, the alphabet consists of of the digits 0 through 9, plus a special character '$'. We can
+tell that the trie in Figure 14.2 contains the key 4129 because the root node's '4' child is non-null.
+This child represents the key prefix 4. This node has a '1' child, which represents the key prefix
+41, and that node has a '2' child, which represents the key prefix 412. The '412' node has a '$'
+reference that is non-null, which tells us that the key 412 is not only just a prefix of a key in the tree,
+but actually is a key in the tree. Note that the '4' child of the root has a null '$' reference; this tells
+us that while 4 is the prefix of one or more keys, it is not, itself, a key in the trie. Now the '412'
+node also has a '9' child, which represents the key prefix 4129. The '4129' node has a non-null '$'
+reference, which tells us that 4129 is an actual key in the trie. Observe that the trie could also store
+key-element pairs if we change the '$' references so that they refer to the elements belonging to the
+key that corresponds to the node.
+
+We can reduce the number of nodes needed in a trie. For links to subtrees that contain only one
+actual key, we can alter the link to point directly to that key. This is called a compact trie. Figure
+14.3 shows a compact trie that is equivalent to the trie pictured in Figure 14.2.
+
+Trie trees are useful as general dictionaries, that is, containers in which items can be inserted,
+deleted, and looked up. Tries offer outstandingly fast implementations of this operations at the cost
+of being outlandish consumers of space. The time complexity for the search, insertion, and deletion
+operations on tries are O(length(key) + 1). That is, the time required to find, insert, or remove a key
+depends only on the length of the key! It doesn't matter whether there are ten or a million keys in the
+trie, a search for a key of length 5 still only requires that we examine at most 6 nodes. We'll answer
+the question of space complexity of a trie tree in lectures. For now, think about how much space it
+would take to store all alphanumeric strings of length 5.
+
+[Diagram: A trie for integer keys containing the keys 412, 294, 417, 842 and 4129.]
+
+[Diagram: A compact trie for integer keys containing the keys 412, 294, 417, 842 and 4129.]

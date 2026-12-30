@@ -1,0 +1,208 @@
+# Lecture 7
+## (Fall 2022)
+
+## THE EQUATIONS OF MOTION OF A CONTINUOUS MEDIUM
+
+### In the beginning ...
+
+Perhaps the greatest revolution in the history of natural science is the one brought about by Isaac Newton (1642-1726) who, at the age of 24 (during an epidemic), conceived the idea of calculus, and the idea of universal physical laws of gravitation, and the laws of motion of material particles. He published his book *Principia mathematica philosophiae naturalis* only 20 years later (1687).
+
+[Image: Portrait of Isaac Newton]
+
+The work of Newton, however, is not quite sufficient to derive the equations of motion of deformable continuous media (fluids and solids). An important missing element was the concept of stress, introduced in the 1820s by Cauchy, whom we have already encountered earlier.
+
+[Image: Page from Newton's Principia Mathematica, showing Axiomata Sive Leges Motus]
+
+## Derivation the equations: general remarks
+
+The equations of motion of a continuous medium that we are about to derive do not depend on the material of which it is made. They are the same equations that are used in fluid mechanics. The commonality is that all these media are assumed to be continuous and, therefore, the concept of stress applies.
+
+A proper treatment requires the use of some standard tools of vector calculus (the divergence theorem). Since we cannot rely on this having been taught, there is a way out, which is based on the careful analysis of an infinitesimal element of volume (in essence, it is a proof of the theorem, without saying it). This method you may have already encountered or you will encounter in other courses, such as heat transfer and fluid mechanics.
+
+The equations are derived with respect to an inertial observer, a concept embodied in Newton's first law of motion. Non-inertial observers will have to add extra terms (centrifugal, Coriolis).
+
+The infinitesimal volume element (or die) is assumed to be subjected to two kinds of forces only:
+
+1.  External forces per unit volume (such as the gravitational result of the mass density). These are called **body forces** and will be denoted generically by $\vec{F}$. Concentrated forces are excluded.
+2.  Forces per unit area resulting from our having mentally severed the die from the rest of the body. These forces are nothing but the components of the stress. The forces on opposite faces, as the die becomes smaller and smaller, have opposite senses and almost equal magnitude. They differ, not surprisingly, by a differential amount (assuming everything else being smooth, such as the absence of concentrated forces).
+
+## Derivation: Forces in the $x_x$ direction
+
+[Image: A small cube representing an infinitesimal volume element, with forces and dimensions labeled]
+
+From faces: $\frac{\partial T_{xx}}{\partial x_x} dx_x dx_y dx_z$
+
+From $x_x$ faces: $(T_{xx} + \frac{\partial T_{xx}}{\partial x_x} dx_x) dy_z dx_z - T_{xx} dy_z dx_z = \frac{\partial T_{xx}}{\partial x_x} dx_x dy_z dx_z$
+
+From $x_y$ faces: $(T_{yx} + \frac{\partial T_{yx}}{\partial x_y} dy_y) dx_x dx_z - T_{yx} dx_x dx_z = \frac{\partial T_{yx}}{\partial x_y} dy_y dx_x dx_z$
+
+From $x_z$ faces: $(T_{zx} + \frac{\partial T_{zx}}{\partial x_z} dz_z) dx_x dy_y - T_{zx} dx_x dy_y = \frac{\partial T_{zx}}{\partial x_z} dz_z dx_x dy_y$
+
+From body force: $F_x dx_x dy_y dz_z$
+
+Net force in the $x_x$ direction: $(\frac{\partial T_{xx}}{\partial x_x} + \frac{\partial T_{yx}}{\partial x_y} + \frac{\partial T_{zx}}{\partial x_z} + F_x) dx_x dy_y dz_z$
+
+## Equations of motion
+
+We can regard the element as an infinitesimal FBD and implement Newton's second law. The mass of the element is $\rho dx_x dy_y dz_z$ where $\rho$ is the density of the element. The acceleration at the centroid of the element is a vector $\vec{a}$ with components $a_x, a_y, a_z$. From the previous slide, we know the total force in the $x_x$ direction. We write:
+
+$(\frac{\partial T_{xx}}{\partial x_x} + \frac{\partial T_{yx}}{\partial x_y} + \frac{\partial T_{zx}}{\partial x_z} + F_x) dx_x dy_y dz_z = \rho a_x dx_x dy_y dz_z$
+
+Cancelling the volume $dx_x dy_y dz_z$ and repeating the procedure for directions $x_y$ and $x_z$, we obtain the system:
+
+$\frac{\partial T_{xx}}{\partial x_x} + \frac{\partial T_{yx}}{\partial x_y} + \frac{\partial T_{zx}}{\partial x_z} + F_x = \rho a_x$
+
+$\frac{\partial T_{xy}}{\partial x_x} + \frac{\partial T_{yy}}{\partial x_y} + \frac{\partial T_{zy}}{\partial x_z} + F_y = \rho a_y$
+
+$\frac{\partial T_{xz}}{\partial x_x} + \frac{\partial T_{yz}}{\partial x_y} + \frac{\partial T_{zz}}{\partial x_z} + F_z = \rho a_z$
+
+## Other notations
+
+If you liked the Einstein summation convention, the whole system can be boiled down to:
+
+$T_{ij,j} + F_i = \rho a_i$
+
+A comma before an index $ij$ means derivative with respect to the variable $x_j$.
+
+If, on the contrary, you prefer to go back to the 19th century (nothing wrong with that), you can write:
+
+$\frac{\partial \sigma_{xx}}{\partial x_x} + \frac{\partial \sigma_{xy}}{\partial x_y} + \frac{\partial \sigma_{xz}}{\partial x_z} + F_x = \rho a_x$
+
+$\frac{\partial \sigma_{yx}}{\partial x_x} + \frac{\partial \sigma_{yy}}{\partial x_y} + \frac{\partial \sigma_{yz}}{\partial x_z} + F_y = \rho a_y$
+
+$\frac{\partial \sigma_{zx}}{\partial x_x} + \frac{\partial \sigma_{zy}}{\partial x_y} + \frac{\partial \sigma_{zz}}{\partial x_z} + F_z = \rho a_z$
+
+For problems in statics, we set the right-hand sides to 0.
+
+## Observations
+
+These are **partial differential equations** (PDEs) (as opposed to ordinary differential equations (ODEs), in which only total derivatives with respect to a single independent variable appear). The theory and numerical analysis of PDEs is much more involved than in ODEs in many respects. Most of mechanical engineering quantities (temperature, stress, strain, fluid velocity ...) abide by PDEs. These are **fields**. They depend on space and time variables. In robotics and control of rigid systems, the number of degrees of freedom is finite, and you get ODEs.
+
+Notice that, significantly, we have fewer equations (just 3) than unknowns. This is to be expected, since at some point we will have to implement the properties of the material, which we have not done yet. We will have to introduce the concepts of displacement and strain, thus adding more unknowns, but also more equations, until the system is complete.
+
+Just as in the case of ODEs, we will have to specify initial and/or boundary conditions. For instance, we may prescribe that the stress is zero at some part of the boundary, and the displacement is zero at another part of the boundary. These issues are crucial, since the concept of "constants of integration" does not carry over to general PDEs. All these issues are incorporated in modern computer codes, but the user has to have a pretty good idea of what needs to be provided and how. Life is tough, but also beautiful.
+
+## Example
+
+A finite body of constant density $\rho$ is known to be in equilibrium under the earth's gravity as it sustains a stress field whose components relative to an $x_x, x_y, x_z$ coordinate system are given by the formulas:
+
+$\begin{pmatrix}
+\sigma_{xx} & \sigma_{xy} & \sigma_{xz} \\
+\sigma_{yx} & \sigma_{yy} & \sigma_{yz} \\
+\sigma_{zx} & \sigma_{zy} & \sigma_{zz}
+\end{pmatrix} =
+\begin{pmatrix}
+2 & 0 & 0 \\
+0 & -0.5kx_x^2 & 0 \\
+0 & 0 & -0.5kx_x^2
+\end{pmatrix}$
+
+where $k$ is a constant and the force of gravity is $\vec{F} = (0, 0, -k\rho x_x)$. Determine the direction of the vertical axis and the value of the density.
+
+Solution: If the body is indeed in equilibrium, the acceleration field must vanish identically. Therefore, we check:
+
+$\frac{\partial \sigma_{xx}}{\partial x_x} + \frac{\partial \sigma_{xy}}{\partial x_y} + \frac{\partial \sigma_{xz}}{\partial x_z} + F_x = 0$
+
+$\frac{\partial \sigma_{yx}}{\partial x_x} + \frac{\partial \sigma_{yy}}{\partial x_y} + \frac{\partial \sigma_{yz}}{\partial x_z} + F_y = 0$
+
+$\frac{\partial \sigma_{zx}}{\partial x_x} + \frac{\partial \sigma_{zy}}{\partial x_y} + \frac{\partial \sigma_{zz}}{\partial x_z} + F_z = 0$
+
+## Example (continued)
+
+We conclude that the $x_x$ axis is vertical and points upwards. Moreover, the component of the external force in this direction is given by:
+
+$F_z = -(2mmkk - \rho\rho gg)$
+
+From here,
+
+$\rho \frac{2mmkk}{gg} (\frac{2mm}{mm}) (\frac{MMMMaa}{mm}) \frac{kkgg}{mm}$
+$= (\frac{2mmkk}{mm})$
+$= 2039$
+$(0.01 \frac{9.81}{mm})$
+
+Note that in this example the data have been adjusted so that a solution was possible. If an arbitrary stress field (which may or may not be a function of time) is specified and external body forces are given, we will in general find that the body moves with an acceleration field determined by the right-hand sides of the equations of motion.
+
+## CONTINUUM KINEMATICS: DISPLACEMENTS AND STRAINS
+
+The equations of motion, in and of themselves, are generally insufficient to solve for the stress fields. A mere count of equations and unknowns is enough to verify this fact.
+
+You may ask: how was it possible in the previous course to solve for the stresses in shafts under torsion and beams in bending? These were very simple structures, with special geometries, and special loadings. Moreover, special assumptions were made in regard to the kinematics (plane sections remain plane and perpendicular to the deformed axis, and other things of that nature).
+
+But, alas, if you want to design an aircraft, or a reactor, these simplified theories will not do. You will have to invoke the fully fledged theory and its numerical implementation. This theory, as already mentioned, is a stew with 3 ingredients:
+
+[Image: A pot of stew with arrows pointing to "Statics or Dynamics", "Kinematics", and "Material"]
+
+## The displacement field
+
+The basic notion of any description of motion or of deformation is the **displacement vector**. In the case of a continuous medium, we speak of the displacement field, since to each point we attach a displacement vector.
+
+Reference configuration (before deformation) | Current configuration (after deformation)
+---|---
+[Image: Two blue shapes representing a reference configuration and a deformed configuration, with vectors indicating displacement] |
+$\vec{MM} = \vec{r}$ | $\vec{MM'} = \vec{r'}$
+$\vec{uu} = \vec{r'} - \vec{r}$ | $\vec{uu} = \vec{r'} - \vec{r}$
+$\vec{r} = x_1 \vec{e}_1 + x_2 \vec{e}_2 + x_3 \vec{e}_3 = x_i \vec{e}_i$ | $\vec{r'} = x'_1 \vec{e}_1 + x'_2 \vec{e}_2 + x'_3 \vec{e}_3 = x'_i \vec{e}_i$
+$\vec{uu} = u_1 \vec{e}_1 + u_2 \vec{e}_2 + u_3 \vec{e}_3 = u_i \vec{e}_i$ | $\vec{uu} = u_1 \vec{e}_1 + u_2 \vec{e}_2 + u_3 \vec{e}_3 = u_i \vec{e}_i$
+
+Expressed in words, the displacement vector at a point is the vector difference between the position vector of the image point and the position vector of the original point.
+
+## The fate of material elements
+
+Let us consider a material element, that is, a small vector $d\vec{r}$ made of material points in the vicinity of $\vec{MM}$.
+
+Reference configuration | Current configuration
+---|---
+[Image: Two blue shapes representing a reference configuration and a deformed configuration, with vectors indicating the displacement of a material element] |
+$\vec{MM} = \vec{r}$ | $\vec{MM'} = \vec{r'}$
+$d\vec{r}$ | $d\vec{r'}$
+$\vec{uu}$ | $\vec{uu}$
+$d\vec{uu}$ | $d\vec{uu}$
+
+If the coordinates of $\vec{MM}$ are $x_1, x_2, x_3$, the tip of the vector $d\vec{r}$ has coordinates $x_1 + dx_1, x_2 + dx_2, x_3 + dx_3$.
+
+We may think of a wire strain gauge. Where does it end up? From the figure, you can intuit that it goes to a new vector $d\vec{r'}$ at the point $\vec{MM'}$. We obtain $d\vec{r'} = d\vec{r} + d\vec{uu}$.
+
+From calculus of several variables, we have that:
+
+$d u_1 = \frac{\partial u_1}{\partial x_1} dx_1 + \frac{\partial u_1}{\partial x_2} dx_2 + \frac{\partial u_1}{\partial x_3} dx_3$
+$d u_2 = \frac{\partial u_2}{\partial x_1} dx_1 + \frac{\partial u_2}{\partial x_2} dx_2 + \frac{\partial u_2}{\partial x_3} dx_3$
+$d u_3 = \frac{\partial u_3}{\partial x_1} dx_1 + \frac{\partial u_3}{\partial x_2} dx_2 + \frac{\partial u_3}{\partial x_3} dx_3$
+
+In components:
+
+$d\vec{uu} = \begin{pmatrix} du_1 \\ du_2 \\ du_3 \end{pmatrix} = \begin{pmatrix}
+\frac{\partial u_1}{\partial x_1} & \frac{\partial u_1}{\partial x_2} & \frac{\partial u_1}{\partial x_3} \\
+\frac{\partial u_2}{\partial x_1} & \frac{\partial u_2}{\partial x_2} & \frac{\partial u_2}{\partial x_3} \\
+\frac{\partial u_3}{\partial x_1} & \frac{\partial u_3}{\partial x_2} & \frac{\partial u_3}{\partial x_3}
+\end{pmatrix} \begin{pmatrix} dx_1 \\ dx_2 \\ dx_3 \end{pmatrix}$
+
+## The displacement gradient tensor
+
+$d\vec{uu} = \begin{pmatrix}
+\frac{\partial u_1}{\partial x_1} dx_1 + \frac{\partial u_1}{\partial x_2} dx_2 + \frac{\partial u_1}{\partial x_3} dx_3 \\
+\frac{\partial u_2}{\partial x_1} dx_1 + \frac{\partial u_2}{\partial x_2} dx_2 + \frac{\partial u_2}{\partial x_3} dx_3 \\
+\frac{\partial u_3}{\partial x_1} dx_1 + \frac{\partial u_3}{\partial x_2} dx_2 + \frac{\partial u_3}{\partial x_3} dx_3
+\end{pmatrix} \rightarrow
+\begin{pmatrix}
+\frac{\partial u_1}{\partial x_1} & \frac{\partial u_1}{\partial x_2} & \frac{\partial u_1}{\partial x_3} \\
+\frac{\partial u_2}{\partial x_1} & \frac{\partial u_2}{\partial x_2} & \frac{\partial u_2}{\partial x_3} \\
+\frac{\partial u_3}{\partial x_1} & \frac{\partial u_3}{\partial x_2} & \frac{\partial u_3}{\partial x_3}
+\end{pmatrix} \begin{pmatrix} dx_1 \\ dx_2 \\ dx_3 \end{pmatrix} \rightarrow \nabla \vec{u} d\vec{x}$
+
+The matrix $\nabla \vec{u} = \begin{pmatrix}
+\frac{\partial u_1}{\partial x_1} & \frac{\partial u_1}{\partial x_2} & \frac{\partial u_1}{\partial x_3} \\
+\frac{\partial u_2}{\partial x_1} & \frac{\partial u_2}{\partial x_2} & \frac{\partial u_2}{\partial x_3} \\
+\frac{\partial u_3}{\partial x_1} & \frac{\partial u_3}{\partial x_2} & \frac{\partial u_3}{\partial x_3}
+\end{pmatrix}$ is the representative in the given coordinate system of the displacement gradient tensor. It takes the vector $d\vec{x}$ as input and produces as its output the vector $d\vec{uu}$. Notice that if we take a different vector $d\vec{r}$ at (with coordinates, say, $dx_1, dx_2, dx_3$), the corresponding differential displacements are obtained as $d\vec{uu} = \nabla \vec{u} d\vec{r}$ with the same matrix $\nabla \vec{u}$.
+
+The conclusion we have arrived at is that what happens to vectors in a small neighbourhood of a point is accounted for by the matrix of derivatives of the displacement field with respect to the positions of the particles in the reference configuration.
+
+## The notion of strain
+
+But is this what we wanted? Not quite. If a body rotates rigidly, our strain gauges will not budge. What the concept of strain cares about, though, is not what happens to small material vectors at a point, but rather what happens to the **dot product** between vectors.
+
+Let us justify this assertion. The dot product contains and expresses all the metric properties of vectors. Indeed, the length of a vector is obtained from the dot product with itself, and the angle between two vectors arises, in addition, from the dot product of the two vectors. Wouldn't it be natural to define the strain as the difference between the dot product of vectors in the current configuration minus the corresponding dot product in the reference configuration?
+
+If this difference were to vanish for all pairs of vectors in the neighbourhood of a point then, we must surely agree, the neighbourhood has undergone no change of size or of shape. Conversely, any change of size or shape will be reflected in the fact that, at least for some vector pairs, this difference does not vanish.
+
+**Remark:** It is always important not to rush to the formulas. There is always time for them. The important notions are usually conceptual. In this case, if we arbitrarily choose two little vectors issuing from a point, and if the 3 possible dot products between these two vectors remain unchanged in the process of deformation, we conclude that the vectors didn't change in length and form the same angle as before. Therefore, the concept of strain resides in the violation of this condition for some pair of vectors, that is, at least one of these dot products is not preserved. That is all that there is to the concept of strain. What else could there be? And yet, many treatments muddle the picture unnecessarily and don't even mention the dot product.

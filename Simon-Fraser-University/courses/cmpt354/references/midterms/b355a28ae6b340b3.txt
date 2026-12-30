@@ -1,0 +1,209 @@
+# CMPT 354 Spring 2023
+## Database Systems I
+### Martin Ester
+### TAs: Amirreza Kazemi
+### Midterm Exam Solution
+
+Total marks: 100 (15% of the class)
+Date: March 2, 2023
+
+For all of the following problems, consider the following schema of an E-commerce database:
+
+Users (userID, name, city, country)
+Items (itemID, name, category, price)
+Orders (orderID, userID, total)
+OrderItems (orderID, orderitemnumber, itemID, quantity, subtotal)
+
+Primary keys are underlined. Orders consist of one or more OrderItems (weak entities), which are
+numbered within the Order (owner entity). The subtotal of an OrderItem is the product of the price of
+the item and its quantity. The total of the Order is the sum of the subtotals of its OrderItems.
+
+## Problem 1: Relational Algebra (RA) queries (15 marks)
+
+Formulate the following queries in RA.
+
+CourSys does not allow you to enter the Greek letters used for the RA operators. Use the
+following Roman letters instead:
+
+*   P for projection,
+*   S for selection,
+*   X for Cartesian product,
+*   U for union,
+*   SD for set difference,
+*   J for join,
+*   D for division.
+
+To simplify the notation, you do not need to use the rename operator and can use the dot-
+notation to refer to duplicate attribute names.
+
+a) Find the (unique) itemID of items that have been ordered by at least one user. 5 marks
+
+```
+P<itemID>( OrderItems )
+```
+
+b) Find the (unique) itemID of items that have been ordered by at least two different users. 10
+marks
+
+```
+P<itemID>(
+  S<OrderItems.itemID = Item1.itemID AND Item1.userID <> Item2.userID>(
+    Item1 X Item2
+  )
+)
+where
+Item1 = P<itemID, userID>( OrderItems )
+Item2 = P<itemID, userID>( OrderItems )
+```
+
+Pair orders/order items correctly 6
+Correct selection condition and projection. 4
+
+## Problem 2: SQL queries (25 marks)
+
+Formulate the following queries in SQL. Use capital letters for SQL keywords.
+
+a) Find the (unique) itemID of items that have been ordered by at least one user. 5
+
+```sql
+SELECT DISTINCT OI.itemID
+FROM Orders O, OrderItems Ol
+WHERE O.orderID = Ol.orderID;
+```
+
+Correct join 4
+Correct projection 1
+
+b) Find the (unique) itemID of items that have been ordered by at least two different users. 10
+
+```sql
+SELECT Ol.itemID
+FROM Orders O, OrderItems Ol
+WHERE O.orderID = Ol.orderID
+GROUP BY Ol.itemID
+HAVING COUNT(DISTINCT O.userID) >=2;
+```
+
+Select 1
+From and where (correct join) 2
+Group by 3
+Having 4
+
+c) Find the userID and name of the users and their grand total for the users with the maximum
+grand total of their orders (grand total of a user = sum of the totals of all orders of that user). 10
+
+```sql
+SELECT U.userID, U.name, TotalsPerUser.sumtotal
+FROM Users U,
+(SELECT O.userID, SUM(O.total) AS sumtotal
+FROM Orders O
+GROUP BY O.userID) AS TotalsPerUser
+WHERE U.userID = TotalsPerUser.userID AND TotalsPerUser.sumtotal =
+(SELECT MAX(sumtotal)
+FROM TotalsPerUser);
+```
+
+First subquery
+group by 3, sum 2
+Second subquery 3
+First SELECT 1
+First condition of the WHERE 1
+
+## Problem 3: Assertions and Triggers (25 marks)
+
+Consider the following integrity constraint:
+The total of an Order must be equal to the sum of the subtotals of its OrderItems.
+
+a) Formulate the integrity constraint as an assertion. 10
+
+```sql
+CREATE ASSERTION TotalPrice
+CHECK
+(NOT EXISTS
+(SELECT *
+FROM Orders O
+WHERE O.total <>
+(SELECT SUM (OI.subtotal)
+FROM OrderItems Ol
+WHERE Ol.orderID = O.orderID
+GROUP BY OI.orderID) ) );
+```
+
+both subqueries return a set of numbers which cannot be compared using = 0
+No assertion 0
+Count of both sets is equal 10
+
+b) Formulate the integrity constraint as one or more triggers that are equivalent to the
+assertion. To simplify your job, you can assume that only modifications of the OrderItems table
+can violate the constraint.
+
+```sql
+CREATE TRIGGER UpdateTotalOnInsertion
+AFTER INSERT ON OrderItems
+REFERENCING NEW ROW NewOrderItem
+FOR EACH ROW
+UPDATE Order O
+SET O.total = O.total + NewOrderItem.subtotal
+WHERE O.orderID = NewOrderItem.orderID;
+
+CREATE TRIGGER UpdateTotalOnDeletion
+AFTER DELETE ON OrderItems
+REFERENCING OLD ROW OldOrderItem
+FOR EACH ROW
+UPDATE Order O
+SET O.total = O.total - OldOrderItem.subtotal
+WHERE O.orderID = OldOrderItem.orderID;
+
+CREATE TRIGGER UpdateTotalOnUpdate
+AFTER UPDATE ON OrderItems
+REFERENCING OLD ROW OldOrderItem, NEW ROW NewOrderItem
+FOR EACH ROW
+UPDATE Order O
+SET O.total = O.total - OldOrderItem.subtotal + NewOrderItem.subtotal
+WHERE O.orderID = OldOrderItem.orderID;
+```
+
+UPDATE: WHERE clause missing -5
+No triggers for update and delete -5
+ROLLBACK instead of UPDATE 10
+DELETE orderitems and ROLLBACK -5
+
+## Problem 4: B-trees (10 marks)
+
+Consider a B-tree with order n=2. Insert the keys 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 in that order into an
+initially empty tree.
+
+a) For the resulting B-tree, what are the keys in the root? 5
+
+5
+
+b) For the resulting B-tree, what is the number of inner nodes (in the Index File)? 5
+
+7
+
+But a) 4, b) 3 is the correct answer if keys = k go into the left subtree.
+Both answers get 4 marks each
+
+## Problem 5: Multiple Choice (24 marks)
+
+Questions can have more than one correct answer. You will get three marks for each question for
+which you have marked exactly all correct answers. One mark will be deducted for every incorrect
+answer.
+
+|   | a) Benefits of a queries are it can be programmed more efficient than at a high level | it provides crash recovery | it requires less storage space than a file | when executed directly on the file system | system-based implementation |
+|---|---|---|---|---|---|
+| Answer(s) to a) |   |   |   |   |   |
+| b) Every non-empty Entity Relationship diagram... | Contains at least one entity set | Contains at least one entity | Contains at least two attributes | Contains at least one attribute |   |
+| Answer(s) to b) |   |   |   |   |   |
+| c) When translating an Entity Relationship diagram into a relational schema ... | Every entity set is translated into two tables | Every entity set is translated into a table | Most entity sets are translated into a table | Every relationship set is translated into a table |   |
+| Answer(s) to c) |   |   |   |   |   |
+| d) An Entity-Relationship diagram... | Is used for a high-level database design | Is a necessary step before creating a relational schema | Needs to be translated into a conceptual (relational) database schema | Is easier to understand than a relational schema since it uses fewer constructs |   |
+| Answer(s) to d) |   |   |   |   |   |
+| e) The following statements about the translation of subclasses into a relational schema are true: | The ER style of translation creates one table for each entity set (superclass and subclasses). | The alternative translation creates only one table for the superclass. | The ER style of translation makes queries involving only one subclass easy. | The alternative style of translation makes queries involving all members of the superclass easy. |   |
+| Answer(s) to e) |   |   |   |   |   |
+| f) In a many-to-one relationship set between entity sets A and B. | An entity of set A may participate 0 times | An entity of set A may participate 2 times | An entity of set B may participate 0 times | An entity of set B may participate 2 times |   |
+| Answer(s) to f) |   |   |   |   |   |
+| g) The ACID principle requires that... | All of the actions of a transaction are performed | A transaction transforms an inconsistent database state into a consistent one | Only one transaction is executed at a time | Either all or none of the actions of a transaction are performed |   |
+| Answer(s) to g) |   |   |   |   |   |
+| h) A serializable schedule of transactions . . . | Executes the transactions in a serial manner | Executes the transactions in a parallel manner | Is more efficient than a non-serializable schedule | Satisfies the requirement of isolation of the ACID principle |   |
+| Answer(s) to h) |   |   |   |   |   |

@@ -1,0 +1,102 @@
+# A program for Q3 of Lab 6
+
+```c
+#include <err.h>
+// for errx()
+#include <stdio.h>
+// for printf()
+#include <stdlib.h>
+// for NULL
+#include <string.h>
+// for strlen(), strcpy()
+```
+
+```c
+// declare type string to be the same as type char
+typedef /* replace this comment with the rest of the declaration */
+// declare Point type that consists of two floating point coordinates
+// plus a pointer to a string giving the color
+typedef struct _point {
+    float x;
+    float y;
+    string color;
+} Point;
+```
+
+```c
+#define MAX_POINTS 100
+```
+
+```c
+// Dynamically allocate a new point structure and save the information
+// in the formal arguments x, y, and color into the corresponding members
+// of the new point structure. On success return a pointer to the structure.
+// On allocation error, cause program exit with failure.
+Point create_point( float x, float y, string color ) {
+    Point new_point;
+    int color_len;
+
+    new_point = (Point *)malloc(sizeof( Point ) );
+    if(new_point == NULL )
+        errx( 1, "allocating new point" );
+
+    if( color == NULL )
+        new_point->color = NULL;
+    else {
+        color_len = strlen( color );
+        new_point->color = (string)malloc( color_len + 1 );
+        if(new_point->color == NULL )
+            errx( 1, "allocating space for color" );
+        strcpy(new_point->color, color );
+    }
+
+    new_point->x = x;
+    new_point->y = y;
+
+    return new_point;
+}
+```
+
+```c
+int main() {
+    // define a table of MAX_POINTS pointers to Point structures
+    Point *pointTab[ MAX_POINTS ];
+
+    // variable point_p is a pointer to the elements of pointTab
+    // (recall that elements of pointTab point to Point structures)
+    /* replace this comment with the definition of point_p of correct type */
+    Point **point_p; // Correct definition for point_p
+    int i;
+
+    // initialize the first 4 items in table pointTab
+    pointTab[ 0 ] = create_point( -1, 4, "green" );
+    pointTab[ 1 ] = create_point( 34.5, 0.4, "red" );
+    pointTab[ 2] = create_point( 1.003, -4, "pink" );
+    pointTab [ 3 ] = create_point( 0, 0, NULL );
+
+    // Print the colors of the points stored in structures pointed
+    // to by pointTab. Access pointTab like an array.
+    for(i=0; (i<MAX_POINTS) && (pointTab[ i ]->color != NULL); ++i)
+        printf( "point color is %s\n", pointTab[ i ]->color );
+
+    printf( "\n" );
+
+    // Print the colors of the points stored in structures pointed
+    // to by pointTab. Access pointTab using pointers and autoincrement.
+    // First step: Set up point_p to point to the beginning of pointTab.
+    point_p = pointTab;
+
+    // While we haven't encountered a pointed-to structure with a color (pointer)
+    // value of NULL
+    while( (*point_p)->color != NULL ) {
+        // print the color of the point
+        printf("point color is %s\n", (*point_p)->color ); // Correct expression
+        // advance point_p to to next pointer in pointTab
+        point_p += 1;
+    }
+}
+```
+
+```c
+return 0;
+```

@@ -1,0 +1,209 @@
+# **HW4**
+
+## (1) (10 Points)
+
+Prove the following statement: Given a flow network G = (V, E) in which each edge (u, v) $\in$ E takes only integral value - c(u, v) is integral, then the Ford-Fulkerson algorithm would produce the maximum flow f, such that |f| is integral, and for all vertices u and v, f(u, v) is also integral.
+
+Ans: Ford-Fulkerson will return an integral flow. Steps below:
+
+*   Feasible flow at the beginning of first iteration starts out integral (all zeros)
+*   If all arc flows are integers at the beginning of an iteration, then the arc capacities in the residual network are integers
+*   Each augmentation increases integral flows by an integral value
+*   adjustment is minimum (capacity - flow) over the edges
+*   if both the capacities and flows are integers, then capacity - flow is an integer or we can say the amount of flow augmented along a path, will be an integer, resulting in integer flows across all arcs
+*   a minimum of a set of integers is an integer
+*   Hence, we can say that maximum flow f is always integral, until the end
+
+OR in mathematical terms,
+
+From the question we have a flow network G = (V, E) with (u, v) $\in$ E takes integral value and c (u, v) is integral
+
+To prove: maximum flow f is integral
+
+Proof: By Ford Fulkerson's algorithm, we have
+
+for each edge (u,v).f = 0, while there exists a path p from s to t in the residual network, Gf
+$C_f(p) = \min C_f(u,v), (u,v) \in p$
+
+for each edge (u,v) in p and if (u,v) $\in$ E,
+(u,v).f = (u,v).f + $C_f(p)$ --------- 1
+else
+(v, u).f = (v, u).f - $C_f(p)$ -------------2
+
+Now, proceeding by induction on the number of iterations of while loop in Ford -Fulkerson algorithm.
+
+We have $C_f$ with only integer values since after ist iteration c only takes integral values
+
+and (u,v). f = 0
+Therefore, (u,v).f will have only integer values according to algorithm mentioned above
+Now, let's assume (u,v).f is integral for all (u,v) after n iteration. On (n+ 1)th iteration
+$C_f(p) = \min C_f(u,v)$ which will be integer by method of induction hypothesis
+By 1 and 2 we compute, (u,v).f or (v, u).f and by assumption after (n+1)th iteration we have (u,v).f an integer for all (u,v) $\in$ E. Since value of flow f is a sum of flows of edges, we can conclude that |f| is well. Hence, we can say that that maximum flow f is always integral.
+
+Proved
+
+## (2) (30 Points)
+
+Given a bipartite graph G = (V, E), and considering the Bipartite Matching problem, we still say that V is partitioned into set X and Y and each edge connects a pair of vertices u and v where u $\in$ X and v $\in$ Y.
+
+We now define cover in the following way: If M is a matching on G, a node v $\in$ Y is covered by M if v is an end of one of the edges in M
+
+(a) Let us define Coverage Expansion Problem as follows: Given a graph G, a matching M in G and a number k. The problem asks to decide if there exists a matching M0 in G such that both conditions are met.
+(i) M0 has k more edges than M.
+(ii) every node v $\in$ Y covered by M is also covered by MO
+
+Design a polynomial-time algorithm that takes an instance of Coverage Expansion Problem and either returns a solution MO or reports correctly that there is no solutions. Prove the correctness and analysis the runtime of your algorithm.
+
+Ans:
+
+We can do this by transforming "Coverage Expansion" into a "Maximum-Flow"
+Given a bipartite graph G = ($V_1 \cup V_2$, E) with matching M and an integer k
+
+*   Add source and sink nodes, s,t....................................................................O(1)
+*   Add directed edges from source s to each node in V1 .....................................O(|V1|)
+*   Add directed edges from each node in V2 to sink t ..........................................O(|V2|)
+*   Add edges from V1 to V2 ................................................................................O(|E|)
+*   Set the capacity of each edge in M to 0 .............................................................O(|M|)
+*   Set the capacity of all the other edges to 1 ........................................................O(|E| \ M|)
+
+The total run time is O(|E|)
+
+Algorithm: Coverage-Expansion-Solver(G,M,k)
+Input: bipartite graph G, matching M, and integer k
+Output: a matching M0 else, no solution
+
+Casel: K < 0, return false ............................................................................................$\Omega$(1)
+
+CaseII: K == 0, return M
+*   G = transform G into a network flow G' as specified above.................................O(|E|)
+*   f = Ford-Fulkerson(G') for n iterations ...............................................................O(|E| Â· n)
+*   if |f| $\ge$ |M| +k then
+    M' = choose k disjoint edges, where each edge has the form e = (g,h), g $\in$
+    V1, h $\in$ V2..................................................................................................O(|E|).....
+Proof: Since all edges have c = 1 (except those in M), then there must be at least |f| edge-disjoint paths from s to t. This concludes that there are at least k disjoint edges between V1 and V2. Also, vice versa let's assume that there are k disjoint edges between V1 and V2, which are also disjoint to the edges in M. We can take the edges from M and get a flow of |M| +k which concludes |f| $\ge$ |M| +k
+*   M := M $\cup$ M'..................................................................................................O(|M|+k) = O(|E|+k) = O(|E|)
+*   return M'else return false
+Therefore, the total run time is O(|E| Â·n)
+
+(b) Construct an sample instance of Coverage Expansion Problem described earlier with G, M and k, such that the instance you constructed has a solution, but in any solution M0, the edges of M do not form a subset of edges of M0
+
+[Image: A diagram of a bipartite graph with four nodes labeled X1, X2, X3, X4. Two nodes are on the left (X1, X3) and two on the right (X2, X4). Edges are shown between X1 and X2, X3 and X2, and X3 and X4. Two edges are highlighted in yellow, and two edges are highlighted in green.]
+
+Ans:
+
+Let the graph shown in the above image be a four node bipartite graph with two nodes on
+each side and edges (X1, X2), (X3, X2) and (X3, X4).
+Let matching be the M = {(X3, X2)}....................................................................highlighted in the image in yellow
+Let us set k=1 be an instance of the coverage expansion problem
+Now, |M| = 1
+|M' |=|M|+ k =2
+Let M' = { (X1, X2), (X3, X4) }. .....................................................................highlighted in the image in green
+Here, we can see that,
+*   edges in M' > edges in M
+*   every node covered in M is also covered in M'
+Also, the edges of M do not form a subset of edges of M
+
+(c) Let G be a bipartite graph and M be any matching in G, we define K1 to be the size of the largest matching M0 so that every node v that is covered by M is also covered by MO; we also define K2 to be the size of the largest matching M00 in G. Prove that K1 = K2.
+
+Ans:
+
+We set up a flow problem and define a new graph G" (similar to G') for our flow problem by taking G and directing all edges from X to Y, and connecting all nodes v $\in$ Y to the new sink t via an edge of capacity 1. We can view this as a standard maximum flow problem.
+We will show that there is a maximum matching that covers all nodes in Y that were covered by M. This implies that K1 $\ge$ K2, and hence they are equal.
+The matching M gives rise to a flow f of value | M | in G.
+We use Ford-Fulkerson algorithm by starting from the integer flow f instead of starting from the zero(all integers). This gives an integeral maximum flow f with value equal to K2. We claim that M' covers all nodes in Y that are covered by M. A matching corresponding to f in G" covers exactly those nodes in Y where f(e) = 1 for s= (v,t). The statement above follows from the observation that for any node v $\in$ Y and edge e = (v,t) we have f'(e) = 1, if
+*   f(e) = 1
+*   we obtain f' by Ford-Fulkerson algorithm starting from the flow f,
+For a flow augmentation to decrease the value of the flow on e, we have to use the corresponding backwards edge in the augmenting path, but this backwards leaves t, and hence is not part of any simple s-t paths. Hence Proved!
+
+## (3) (30 Points)
+
+In sociology, one often studies a graph G in which nodes represent people, and edges represent those who are friends with each other. Let's assume for 1 purpose of this question that friendship is symmetric, so we can consider an undirected graph. Now, suppose we want to study this graph G, looking for a close-knit group of people. One way to formalize this notion would be as follows. For a subset S of nodes let e(S) denote the number of edges in S, i.e., the number of edges that have both ends in S. We define the cohesiveness of S as e(S)/|S|. A natural thing to search for would be the set S of people achieving the maximum cohesiveness. Give a polynomial time algorithm that takes a rational number $\alpha$ and determines whether there exists a set S with cohesiveness at least $\alpha$. Give a polynomial time algorithm to find a set S of nodes with maximum cohesiveness.
+
+Suppose G = (V, E) is an undirected graph G. Let S $\subseteq$ V, and let f(S) be the number of edges that have both ends in S, the cohesiveness of S is defined as f(S)/|S|.
+
+(a) Design a polynomial-time algorithm that takes a rational number $\beta$ and determines whether there exists a set S with cohesiveness at least $\beta$.
+
+Ans
+
+We construct a flow network G = (V,E) and for S $\subseteq$ V, f(S) be the number of edges in E with both ends in S.
+Construct a directed graph L, with
+*   one vertex $x_v$ for every vertex v $\in$ V
+*   one vertex $y_f$ for every edge y $\in$ E
+*   two vertices s and t (source and sink)
+*   edges (s, $y_f$) of capacity 1
+*   edges ($x_v$, t) of capacity $\beta$
+
+Now, if f = (u,v) is an edge in G, then we have directed edges ($y_f \to x_u$) and ($y_f \to x_v$) of infinite capacity. Now we prove that there is a set S of cohesiveness of at least $\beta$ if there is an s-t cut in L of capacity at most |E|.
+
+proof:
+Let D be an s-t cut in L, where
+*   $D_y$ = vertices of type y $\in$ D
+*   $D_x$ = the vertices of type x $\in$ D
+
+We can see here that if $y_f \in D$, where f = (u,v), then both $x_u, x_v \in D$
+Hence, f($D_y$) $\ge \beta |D_x|$
+
+Now, the capacity of this cut can be defined as:
+$|E| - |D_y| + |D_x|\beta \ge |E| - |f(D_y)|\beta$
+
+Thus, if min-cut is at most |E|, then |f($D_x$)| / |$D_x$| $\ge \beta$, and soy $\beta$ the desired set. Vice-versa, if D is a set of vertices of cohesiveness at least $\beta$, then consider the cut D consisting of $D_y$ and $x_f$ where f has both end-points in D.
+$f(D_y) + |D_x|\beta \le |E|$, and so, the min-cut is at most |E|.
+Hence proved!
+
+(b) Design a polynomial-time algorithm to find a node set in G with max cohesiveness.
+
+We can find the max cohesiveness by doing binary search on $\beta$. We also know that cohesiveness of any set is a fraction of the form f(S)/|S|, with f(S) lies between 0 and nÂ· n!. Therefore by performing a binary search on $\beta$, we get the run time as log(n!) or we can say O(nlogn).
+
+## (4) (30 Points)
+
+(a) Prove that in the GENERIC-PUSH-RELABEL algorithm, once INITIALIZE-PREFLOW(G, s) terminates, s.e $\le \alpha|f^*|$ where $f^*$ is a maximum $\rightarrow$ow for G.
+
+Ans:
+
+We apply the definition of excess flow to the initial preflow f described in INITIALIZE-PREFLOW to obtain:
+
+We define e(s) as shown below:
+
+$e(s) = \sum_{v \in V} f(v, s) - \sum_{v \in V} f(s, v)$
+$= 0 - \sum_{v \in V} c(s, v)$
+$=-\sum_{v \in V} c(s, v)$
+
+To prove, s.e $\le \alpha|f^*|$, where $\alpha|f^*|$ can be defined by putting above value
+$=-\sum_{v \in V} f^*(s,v)$
+$\ge - \sum_{v \in V} c(s,v)$ (since $f^*(t,s) \ge 0$ and $f^*(s, v) \le c(s,v)$)
+$= e(s)$.
+
+Hence proved!
+
+(b) In a flow network G = (V, E), assume that all edge capacities are in the set {1, 2, ..., k}. Show your running time analysis of generic push-relabel algorithm in terms of size of vertices |V |, size of edges |E| and k.
+
+Ans:
+
+The question can be rephrased as in how many times can each edge support a nonsaturating push before it becomes saturated. We can see here that the number of relabel operations and saturating pushes is the same as it was before. An edge can handle at most k nonsaturating pushes before it becomes saturated, so the number of nonsaturating pushes can be at most $2*k*|V|*|E|$.
+
+Thus, the total number of basic operations can be:
+$=2|V|^2 + 2|V||E| + 2k|V||E|$
+$=O(kVE)$
+
+(c) In the INITIALIZE-PREFLOW, if we change the Line 6 to be afsch = |G.V | - 2 Prove that the correctness and the asymptotic performance of generic push-relabel algorithm still hold true.
+
+Ans:
+
+Suppose we set s.h = |V| - 2,
+By height function we have s.h = |V| and we need to modify Lemma 26.17 to get s.h = |V| - 2.
+
+Proof:
+Let's assume G = (V,E) be a flow network with source s and sink t with no path from s to t in the residual network Gf. Let f be a preflow in G, and let h be a height function on V.
+The original proof derives the contradiction that s.h $\le$ k $\le$ |V|, which is at odds with s.h = |V|. When s.h = |V| - 2, there is no contradiction.
+As described in the original proof, let us assume that Gf contains a path p from s to t, where p = ($v_0,v_1...v_k$). we have a simple augmenting path, without loss of generality, p is a simple path, and hence k < |V|. Now can (s,v1) be a residual edge.
+It had been saturated in INITIALIZE-PREFLOW, which implies that we had to have pushed some flow from v₁ to s. For this to happen, we must have had $v_1.h = s.h + 1$.
+If s.h = |V| - 2, implies $v_1.h = |V| - 1$ at the time.
+Since then, $v_1.h$ did not decrease, and so we have $v_1.h \ge |V| - 1$.
+Working backwards over our augmenting path, we have
+$v_{k-i}.h \le t.h + i$ for i = 0, 1, k.
+As used before, because the augmenting path is simple,
+k< |V|
+Assume i = k - 1, we have
+$v_1.h \le t.h + k - 1 < 0 + |V| - 1$.
+We now have the contradiction that $v_1.h \ge |V| - 1$ and $v_1.h < |V| - 1$, which shows that Lemma 26.17 still holds.
+Therefore, the asymptotic performance of generic push-relabel algorithm still hold true

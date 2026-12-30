@@ -1,0 +1,155 @@
+# STAT 350 Video lecture 1 for Week 8
+
+*   **Contents**: Section 3.3 and partial tests
+*   **Reading**: Read Sections 10.1-10.3
+*   **Practice problems**: Any of the questions at the end of Ch. 10
+
+## Back to Chapter 3 for a moment
+
+*   I was asked a couple of questions about the difference between the `summary()` and `anova()` commands in R
+*   Also asked what the t-test means in our summaries
+*   That is, what is the partial or marginal test in section 3.3.2?
+
+*   Suppose have centred X (equations are easier to understand)
+
+    $$ X_c = \begin{pmatrix}
+    x_{11} - \bar{x}_1 & x_{12} - \bar{x}_2 & \dots & x_{1k} - \bar{x}_k \\
+    x_{21} - \bar{x}_1 & x_{22} - \bar{x}_2 & \dots & x_{2k} - \bar{x}_k \\
+    \vdots & \vdots & \ddots & \vdots \\
+    x_{n1} - \bar{x}_1 & x_{n2} - \bar{x}_2 & \dots & x_{nk} - \bar{x}_k
+    \end{pmatrix} $$
+
+## Test for regression
+
+*   Test for the significance of the regression:
+    $H_0: \beta_1 = \beta_2 = \dots = \beta_k = 0$
+
+*   If $H_0$ is true
+    $E(MS_{Res}) = \sigma^2$
+    $E(M S_R) = \sigma^2$
+    $$ F_0 = \frac{SS_R/k}{SS_{Res}/(n-k-1)} = \frac{MS_R}{MS_{Res}} \sim F_{k, n-k-1} $$
+
+*   If $H_0$ is NOT true and at least one of the $\beta$'s is non-zero
+    $E(MS_{Res}) = \sigma^2$
+    $E(M S_R) = \sigma^2 + \frac{\beta^{* \prime} X_c' X_c \beta^*}{\sigma^2}$
+    where $\beta^* = (\beta_1, \beta_2, \dots, \beta_k)'$
+
+What happens to the F-statistic in each situation
+
+## Testing for individual variables in the presence of others
+
+*   If the null hypothesis is rejected, we move on to investigating whether or not there is evidence that the individual $\beta_j$'s are non-zero
+    $H_0: \beta_j = 0$
+    $H_1: \beta_j \neq 0$
+
+*   Test statistic:
+    $$ t_0 = \frac{\hat{\beta}_j - 0}{se(\hat{\beta}_j)} $$
+
+*   Testing whether or not $x_j$ has a significant linear effect on the response, $y$, given the other regressors are in the model
+
+*   Idea: Have fit the multiple linear regression model. So when we test for the significance of a predictor, have to acknowledge that the other variables impact the $M S_R$ and $\beta_j$'s
+
+*   Generally...
+    *   $\beta$ is a $p=k+1$ column vector
+    *   Partition $\beta$ to $\beta_a$ is $(p-r) \times 1$, $\beta_b$ is $(r \times 1)$
+    *   Partition $X = [X_a \ X_b]$ ... where $X_a$ consists of the first $(p-r)$ columns of $X$ and $X_b$ consists of the final $r$ columns of $X$
+
+    $$ \beta = \begin{pmatrix} \beta_a \\ \beta_b \end{pmatrix} $$
+
+    $$ y = X\beta + \epsilon = X_a\beta_a + X_b\beta_b + \epsilon $$
+
+## Full and reduced models
+
+$$ \beta = \begin{pmatrix} \beta_a \\ \beta_b \end{pmatrix} $$
+
+$$ y = X\beta + \epsilon = X_a\beta_a + X_b\beta_b + \epsilon $$
+
+*   Test: $H_0: \beta_b = 0$ vs $H_1: \beta_b \neq 0$
+    *   Only $x_1, x_2, \dots, x_{p-r}$ are in the model
+
+*   So now have two models to think about
+    *   Full model: $y = X_a\beta_a + X_b\beta_b + \epsilon$
+    *   Reduced model: $y = X_a\beta_a + \epsilon$
+
+## Sums of squares under each model
+
+$$ \beta = \begin{pmatrix} \beta_a \\ \beta_b \end{pmatrix} $$
+
+*   If the full model is fit, can compute the sums of squares in the ANOVA table, $S S_T(\beta)$, $S S_{Res}(\beta)$ and $S S_R(\beta)$...
+    $$ S S_T(\beta) = S S_R(\beta) + S S_{Res}(\beta) $$
+
+*   If the reduced model is fit, can compute the sums of squares in the ANOVA table, $S S_T(\beta_a)$, $S S_{Res}(\beta_a)$ and $S S_R(\beta_a)$...
+    $$ S S_T(\beta_a) = S S_R(\beta_a) + S S_{Res}(\beta_a) $$
+
+## Extra sums of squares
+
+$$ \beta = \begin{pmatrix} \beta_a \\ \beta_b \end{pmatrix} $$
+
+*   Regression sum of squares due to $\beta_b$ given that $\beta_a$ is already in the model is defined as
+    $$ S S_R(\beta_b|\beta_a) = S S_R(\beta) - S S_R(\beta_a) $$
+    and has $p-(p-r) = r$ degrees of freedom
+
+*   Can also be written
+    $$ S S_R(\beta_b|\beta_a) = S S_{Res}(\beta_a) - S S_{Res}(\beta) $$
+    ... interpreted as the reduction in the residual sums of squares if $\beta_b$ is included in the model
+
+## Hypothesis testing
+
+*   Can show that $S S_R(\beta_b|\beta_a)$ is independent of $M S_{Res}(\beta)$
+
+    $$ \rightarrow F_0 = \frac{S S_R(\beta_b|\beta_a)/r}{M S_{Res}(\beta)} \sim F_{r, n-p} $$
+
+*   So, you can test for the significance of one or more variables, given the other variables are in the model
+
+## Hypothesis testing
+
+*   For the t-tests we have been using from the `summary` command in R, we are only testing one variable at at time (i.e., only one term and $r=1$) $\beta_b$ has
+
+*   So, for any variable, $j$ ($j=1, 2, \dots, k$):
+    $$ F_0 = \frac{S S_R(\beta_j|\beta_1, \dots, \beta_{j-1}, \beta_{j+1}, \dots, \beta_k)/1}{M S_{Res}(\beta)} \sim F_{1, n-p} $$
+
+*   Recall, that if $t$ follows a $t(n-p)$ distribution, $t^2$ follows a $F_{1, n-p}$
+
+## Hypothesis testing
+
+*   Recall the CRASH example
+
+    Call:
+    `lm(formula = location ~ thickness + energy + flux + gamma + opacity)`
+
+    Residuals:
+    Min       1Q   Median       3Q      Max
+    -39.861   4.121    0.088    4.677   20.658
+
+    Coefficients:
+                         Estimate Std. Error t value Pr(>|t|)
+    (Intercept)           7.503e+02  3.058e+01  24.533  < 2e-16 ***
+    thickness             1.739e+01  6.324e-01  27.492  < 2e-16 ***
+    energy               -2.344e-02  6.777e-03  -3.459  0.000817 ***
+    flux                 -3.360e+02  7.344e+00 -45.750  < 2e-16 ***
+    gamma                 1.055e+00  4.506e+00   0.234  0.815484
+    opacity              -1.251e+03  1.026e+02 -12.196  < 2e-16 ***
+    ---
+    Signif. codes:  0 ‘****’ 0.001 ‘***’ 0.01 ‘**’ 0.05 ‘*’ 0.1 ‘ ’ 1
+
+    Residual standard error: 8.245 on 94 degrees of freedom
+    Multiple R-squared:  0.9726,	Adjusted R-squared:  0.9711
+    F-statistic: 666.5 on 5 and 94 DF,  p-value: < 2.2e-16
+
+## What is the `anova` command doing?
+
+*   CRASH example
+
+    > `anova(crash.lm)`
+    Analysis of Variance Table
+
+    Response: location
+              Df Sum Sq Mean Sq F value Pr(>F)
+    thickness  1  56100   56100 825.3380 < 2.2e-16 ***
+    energy     1   4600    4600  67.6789 1.065e-12 ***
+    flux       1 155660  155660 2290.0595 < 2.2e-16 ***
+    gamma      1     35      35   0.5106  0.4767
+    opacity    1  10111   10111 148.7505 < 2.2e-16 ***
+    Residuals 94   6389      68
+    ---
+    Signif. codes:  0 ‘****’ 0.001 ‘***’ 0.01 ‘**’ 0.05 ‘*’ 0.1 ‘ ’ 1

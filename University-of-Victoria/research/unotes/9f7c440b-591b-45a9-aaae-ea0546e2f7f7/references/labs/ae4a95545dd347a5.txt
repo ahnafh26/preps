@@ -1,0 +1,358 @@
+```markdown
+# Discover the Most Danceable Songs
+
+## Importing Libraries and Defining Data Structures
+
+```python
+import doctest
+```
+
+### Constants
+
+```python
+DANCEABLE = 0.5
+POPULAR = 50
+```
+
+### Score Representation
+
+```python
+# represents the characteristic score of a song as:
+# (tempo, popularity score, danceability score, energy score)
+# where all values are >= 0
+Scores = tuple[float, int, float, float]
+TEMPO = 0
+POPULARITY = 1
+DANCEABILITY = 2
+ENERGY = 3
+```
+
+### Music Track Representation
+
+```python
+# represents a music track as:
+# (track id, name, artist, duration (in ms), genre tags, scores)
+# where id, name, artist != '', duration > 0, and genre tags can be empty
+MusicTrack = tuple[str, str, str, int, list[str], Scores]
+TRACK_ID = 0
+TITLE = 1
+ARTIST = 2
+DURATION = 3
+GENRES = 4
+SCORES = 5
+```
+
+### CSV Column Numbers
+
+```python
+# column numbers of data within input csv file
+INPUT_TRACK_ID = 0
+INPUT_TITLE = 2
+INPUT_ARTIST = 3
+INPUT_DURATION = 7
+INPUT_GENRE = 1
+INPUT_POPULARITY = 4
+INPUT_TEMPO = 15
+INPUT_DANCEABILITY = 6
+INPUT_ENERGY = 8
+```
+
+## File Reading Function
+
+```python
+def read_file(filename: str) -> list[MusicTrack]:
+    """
+    Reads file into a list of MusicTrack tuples and returns the list.
+    Precondition: file is CSV with data in expected columns and contains a header row with column titles.
+    """
+```
+
+### Function Implementation (Page 2-3)
+
+```python
+>>> read_file('Olines_data.csv')
+[]
+>>> read_file('10lines_data.csv') # doctest: +NORMALIZE_WHITESPACE
+[('00021Wy6AyMbLP2tqij86e', 'Zangiefs Theme', 'Capcom Sound Team', 169173, ['Anime'], (129.578, 13, 0.617, 0.862)), ('000CzNKC8PEt1yC3L8dqwV', 'Pre'nCdoreeu r- Brise Remastered', 'Henri Salvador', 130653, ['Movie'], (79.124, 5, 0.518, 0.805)), ('000DfZJww8KiixTKuk9usJ', 'Earthlings', 'Mike Love', 357573, ['Reggae'], (120.365, 30, 0.631, 0.513)), ('000EWWBkYaREzsBplYjUag', 'Fewerdolr', 'Don Philippe', 104924, ['Jazz'], (76.43, 39, 0.768, 0.137)), ('000xQL6tZNLJzIrtIgxqSl', 'Still Got Time', 'ZAYN', 188491, ['Dance', 'Pop'], (120.963, 70, 0.748, 0.627)), ('0017XiMkqbTfF2AUOzlhj6', 'Thanksgiving Chicken', 'Chad Daniels', 127040, [], (173.912, 27, 0.536, 0.78)), ('001CyR8xqmmpVZFiTZJ5BC', 'She Knows How To Rock Me', 'Taj Mahal', 160107, ['Blues'], (90.048, 31, 0.826, 0.679)), ('52TDNHSeWey4NFAfLDgfjL', 'Natural Mystic', 'Benjamin Devigne Deep Jazz Remix', None, ['Reggae'], (180.043, 31, 0.675, 0.808)), ('001VMKfkHZrlyj7JlQbQF L', 'Await The Kings Justice', 'From The ""Game Of Thrones"" Soundtrack', 'Ramin Djawadi', 120840, ['Soundtrack'], (113.655, 41, 0.168, 0.0354)), ('001YQlnDSduXd5LgBd66gT', 'El Tiempo Es Dinero Remasterizado 2007', 'Soda Stereo', 177267, ['Ska'], (183.571, 38, 0.554, 0.921))]
+```
+
+```python
+    file_handle = open(filename, 'r')
+    music_track_list = []
+    file_handle.readline()  # Skip header row
+
+    for line in file_handle:
+        line = line.split(',')
+        genre_list = line[INPUT_GENRE].split(':')
+        if genre_list == ['']:
+            genre_list = []
+
+        scores_tuple = (
+            float(line[INPUT_TEMPO]),
+            int(line[INPUT_POPULARITY]),
+            float(line[INPUT_DANCEABILITY]),
+            float(line[INPUT_ENERGY])
+        )
+        music_track_tuple = (
+            line[INPUT_TRACK_ID],
+            line[INPUT_TITLE],
+            line[INPUT_ARTIST],
+            int(line[INPUT_DURATION]),
+            genre_list,
+            scores_tuple
+        )
+        music_track_list.append(music_track_tuple)
+    file_handle.close()
+    return music_track_list
+```
+
+## Danceability Score Functions
+
+### Get Highest Danceability Score
+
+```python
+def get_highest_danceability_score(list_tracks: list[MusicTrack]) -> float:
+    """
+    returns the highest danceability score out of each given track in list_tracks
+    >>> t1 = ('379dzkKY Y Ka7', 'Human', 'The Killers', 340666, ['Pop', 'Rock'], (111.111, 11, 0.11, 0.998))
+    >>> t2 = ('00halyY', 'CALL ME', 'Blondie', 201982, ['New Wave'], (90.90, 90, 0.90, 0.909))
+    >>> t3 = ('99fhusGg4', 'Everlong', 'Foo Fighters', 348123, [], (414.414, 41, 0.414, 0.66))
+    >>> t4 = ('000abcdsoui', 'Rapture', 'Blondeeee', 178320, ['Pop', 'Metal'], (133.133, 13, 0.133, 0.133))
+    >>> get_highest_danceability_score([t1, t2, t3, t4])
+    0.909
+    """
+    if not list_tracks:
+        return 0
+
+    num_tracks = len(list_tracks)
+    danceability_list = []
+
+    for index in range(num_tracks):
+        track = list_tracks[index]
+        score_info = track[SCORES]
+        danceability = score_info[DANCEABILITY]
+        danceability_list.append(danceability)
+    
+    danceability_tuple = tuple(danceability_list)
+    result = max(danceability_tuple)
+    return result
+```
+
+### Get Most Danceable Song Titles
+
+```python
+def get_most_danceable_song_titles(lotracks: list[MusicTrack]) -> list[str]:
+    """ return list of titles of the most danceable Music Tracks in lotracks
+    >>> t1 = ('00021Wy6AyMbLP2tqij86e', 'Zangiefs Theme', 'Capcom Sound Team', 169173, ['Anime'], (129.578, 13, 0.617, 0.862))
+    >>> t2 = ('001CyR8xqmmpVZFiTZJ5BC', 'She Knows How To Rock Me', 'Taj Mahal', 160107, [], (90.048, 31, 0.826, 0.679))
+    >>> t3 = ('7zmleW3XZx0uUsL2CkFuDe', 'SUMMER', 'The Carters', 285200, ['R&B', 'Rap', 'pop'], (135.414, 55, 0.592, 0.569))
+    >>> t4 = ('7y6c07pgjZvtHI9kuMVqk1', 'Get It Together', 'Drake', 250337, ['Hip-Hop', 'Pop', 'Rap'], (123.009, 69, 0.826, 0.729))
+    >>> tracks = [t4, t2, t3, t1]
+    >>> get_most_danceable_song_titles([])
+    []
+    >>> get_most_danceable_song_titles([t2, t1, t3, t4])
+    ['She Knows How To Rock Me', 'Get It Together']
+    >>> get_most_danceable_song_titles([t1, t2, t3, t4])
+    ['She Knows How To Rock Me', 'Get It Together']
+    >>> get_most_danceable_song_titles([t1, t2, t4, t3])
+    ['She Knows How To Rock Me', 'Get It Together']
+    >>> get_most_danceable_song_titles([t1, t3, t4, t2])
+    ['She Knows How To Rock Me', 'Get It Together']
+    """
+    highest_danceability_score = get_highest_danceability_score(lotracks)
+    result_list = []
+    for track in lotracks:
+        scores_tuple = track[SCORES]
+        if scores_tuple[DANCEABILITY] == highest_danceability_score:
+            track_title = track[TITLE]
+            result_list.append(track_title)
+    return result_list
+```
+
+## Danceability and Artist Functions
+
+### Get Most Danceable Tracks by Artist
+
+```python
+def get_most_danceable_tracks_by_artist(track_data: list[MusicTrack], artist: str) -> list[str]:
+    """
+    returns a list of the title(s) of MusicTrack(s) in track_data with the
+    highest danceability score from given artist ignoring case
+    >>> some_tracks = [ \
+        ('53hNzjDClsnsdYpLIwqXvn', 'Video Phone', 'Beyonce', 215440, ['Dance', 'R&B'], (84.769, 51, 0.479, 0.763)), \
+        ('000xQL6tZNLJzIrtIgxqSl', 'Still Got Time', 'ZAYN', 188491, ['Dance', 'Pop'], (120.963, 70, 0.748, 0.627)), \
+        ('5BkHkyO9PFXs1m7vSMnXp4', 'Ring The Alarm', 'Beyonce', 203347, ['Dance', 'R&B'], (169.673, 52, 0.458, 0.751)), \
+        ('001CyR8xqmmpVZFiTZJ5BC', 'She Knows How To Rock Me', 'Taj Mahal', 160107, ['Blues'], (90.048, 31, 0.826, 0.679)), \
+        ('5IVuqXILOxVWvWEPm82Jxr', 'Crazy In Love', 'Beyonce', 236133, ['Dance', 'Pop', 'R&B'], (99.165, 78, 0.646, 0.77)) \
+    ]
+    >>> some_equally_danceable = [ \
+        ('53hNzjDClsnsdYpLIwqXvn', 'Video Phone', 'Beyonce', 215440, ['Dance', 'R&B'], (84.769, 51, 0.479, 0.763)), \
+        ('000xQL6tZNLJzIrtIgxqSl', 'Still Got Time', 'ZAYN', 188491, ['Dance', 'Pop'], (120.963, 70, 0.748, 0.627)), \
+        ('5BkHkyO9PFXs1m7vSMnXp4', 'Ring The Alarm', 'Beyonce', 203347, ['Dance', 'R&B'], (169.673, 52, 0.458, 0.751)), \
+        ('001CyR8xqmmpVZFiTZJ5BC', 'She Knows How To Rock Me', 'Taj Mahal', 160107, ['Blues'], (90.048, 31, 0.826, 0.679)), \
+        ('5IVuqXILOxVWvWEPm82Jxr', 'Crazy In Love', 'Beyonce', 236133, ['Dance', 'Pop', 'R&B'], (99.165, 78, 0.646, 0.77)) \
+    ]
+    >>> get_most_danceable_tracks_by_artist([], 'Beyonce')
+    []
+    >>> get_most_danceable_tracks_by_artist(some_tracks, '')
+    []
+    >>> get_most_danceable_tracks_by_artist(some_tracks, 'Radiohead')
+    []
+    >>> get_most_danceable_tracks_by_artist(some_tracks, 'ZAYNE')
+    ['Still Got Time']
+    >>> get_most_danceable_tracks_by_artist(some_tracks, 'ZAYN')
+    ['Still Got Time']
+    >>> get_most_danceable_tracks_by_artist(some_tracks, 'zaYN')
+    ['Still Got Time']
+    >>> get_most_danceable_tracks_by_artist(some_tracks, 'Beyonce')
+    ['Crazy In Love']
+    >>> get_most_danceable_tracks_by_artist(some_equally_danceable, 'Beyonce')
+    ['Ring The Alarm', 'Crazy In Love']
+    """
+    tracks_by_artist = get_tracks_by_artist(track_data, artist)
+    highest_danceability = get_highest_danceability_score(tracks_by_artist)
+    titles_highest_danceability = []
+    for song_info in tracks_by_artist:
+        scores_tuple = song_info[SCORES]
+        track_danceability = scores_tuple[DANCEABILITY]
+        if track_danceability == highest_danceability:
+            track_title = song_info[TITLE]
+            titles_highest_danceability.append(track_title)
+    return titles_highest_danceability
+```
+
+### Get Tracks by Artist
+
+```python
+def get_tracks_by_artist(track_data: list[MusicTrack], artist: str) -> list[MusicTrack]:
+    """
+    'returns a list or tracks from track_data associated with given artist ignoring case
+    >>> some_tracks = [ \
+        ('53hNzjDClsnsdYpLIwqXvn', 'Video Phone', 'Beyonce', 215440, ['Dance', 'R&B'], (84.769, 51, 0.479, 0.763)), \
+        ('000xQL6tZNLJzIrtIgxqSl', 'Still Got Time', 'ZAYN', 188491, ['Dance', 'Pop'], (120.963, 70, 0.748, 0.627)), \
+        ('5BkHkyO9PFXs1m7vSMnXp4', 'Ring The Alarm', 'Beyonce', 203347, ['Dance', 'R&B'], (169.673, 52, 0.458, 0.751)), \
+        ('001CyR8xqmmpVZFiTZJ5BC', 'She Knows How To Rock Me', 'Taj Mahal', 160107, ['Blues'], (90.048, 31, 0.826, 0.679)), \
+        ('5IVuqXILOxVWvWEPm82Jxr', 'Crazy In Love', 'Beyonce', 236133, ['Dance', 'Pop', 'R&B'], (99.165, 78, 0.646, 0.77)) \
+    ]
+    >>> some_equally_danceable = [ \
+        ('53hNzjDClsnsdYpLIwqXvn', 'Video Phone', 'Beyonce', 215440, ['Dance', 'R&B'], (84.769, 51, 0.479, 0.763)), \
+        ('000xQL6tZNLJzIrtIgxqSl', 'Still Got Time', 'ZAYN', 188491, ['Dance', 'Pop'], (120.963, 70, 0.748, 0.627)), \
+        ('5BkHkyO9PFXs1m7vSMnXp4', 'Ring The Alarm', 'Beyonce', 203347, ['Dance', 'R&B'], (169.673, 52, 0.458, 0.751)), \
+        ('001CyR8xqmmpVZFiTZJ5BC', 'She Knows How To Rock Me', 'Taj Mahal', 160107, ['Blues'], (90.048, 31, 0.826, 0.679)), \
+        ('5IVuqXILOxVWvWEPm82Jxr', 'Crazy In Love', 'Beyonce', 236133, ['Dance', 'Pop', 'R&B'], (99.165, 78, 0.646, 0.77)) \
+    ]
+    >>> get_tracks_by_artist([], 'Beyonce')
+    []
+    >>> get_tracks_by_artist(some_tracks, '')
+    []
+    >>> get_tracks_by_artist(some_tracks, 'Radiohead')
+    []
+    >>> get_tracks_by_artist(some_tracks, 'ZAYNE') # doctest: +NORMALIZE_WHITESPACE
+    [('000xQL6tZNLJzIrtIgxqSl', 'Still Got Time', 'ZAYN', 188491, ['Dance', 'Pop'], (120.963, 70, 0.748, 0.627))]
+    >>> get_tracks_by_artist(some_tracks, 'ZAYN') # doctest: +NORMALIZE_WHITESPACE
+    [('000xQL6tZNLJzIrtIgxqSl', 'Still Got Time', 'ZAYN', 188491, ['Dance', 'Pop'], (120.963, 70, 0.748, 0.627))]
+    >>> get_tracks_by_artist(some_tracks, 'zaYN') # doctest: +NORMALIZE_WHITESPACE
+    [('000xQL6tZNLJzIrtIgxqSl', 'Still Got Time', 'ZAYN', 188491, ['Dance', 'Pop'], (120.963, 70, 0.748, 0.627))]
+    >>> get_tracks_by_artist(some_tracks, 'Beyonce') # doctest: +NORMALIZE_WHITESPACE
+    [('53hNzjDClsnsdYpLIwqXvn', 'Video Phone', 'Beyonce', 215440, ['Dance', 'R&B'], (84.769, 51, 0.479, 0.763)), ('5BkHkyO9PFXs1m7vSMnXp4', 'Ring The Alarm', 'Beyonce', 203347, ['Dance', 'R&B'], (169.673, 52, 0.458, 0.751)), ('5IVuqXILOxVWvWEPm82Jxr', 'Crazy In Love', 'Beyonce', 236133, ['Dance', 'Pop', 'R&B'], (99.165, 78, 0.646, 0.77))]
+    >>> get_tracks_by_artist(some_equally_danceable, 'Beyonce') # doctest: +NORMALIZE_WHITESPACE
+    [('53hNzjDClsnsdYpLIwqXvn', 'Video Phone', 'Beyonce', 215440, ['Dance', 'R&B'], (84.769, 51, 0.479, 0.763)), ('5BkHkyO9PFXs1m7vSMnXp4', 'Ring The Alarm', 'Beyonce', 203347, ['Dance', 'R&B'], (169.673, 52, 0.458, 0.751)), ('5IVuqXILOxVWvWEPm82Jxr', 'Crazy In Love', 'Beyonce', 236133, ['Dance', 'Pop', 'R&B'], (99.165, 78, 0.646, 0.77))]
+    """
+    tracks_by_artist = []
+    for track in track_data:
+        track_artist = track[ARTIST]
+        if track_artist.lower() == artist.lower():
+            tracks_by_artist.append(track)
+    return tracks_by_artist
+```
+
+## Genre Functions
+
+### Get Genres by Artist
+
+```python
+def get_genres_by_artist(track_data: list[MusicTrack], artist: str) -> list[str]:
+    """
+    returns a sorted list of the all genre(s) in track_data associated with given artist (matches ignore case)
+    >>> some_tracks = [ \
+        ('53hNzjDClsnsdYpLIwqXvn', 'Video Phone', 'Beyonce', 215440, ['Dance', 'R&B'], (84.769, 51, 0.479, 0.763)), \
+        ('000xQL6tZNLJzIrtIgxqSl', 'Still Got Time', 'ZAYN', 188491, ['Dance', 'Pop'], (120.963, 70, 0.748, 0.627)), \
+        ('5BkHkyO9PFXs1m7vSMnXp4', 'Ring The Alarm', 'Beyonce', 203347, ['Dance', 'R&B'], (169.673, 52, 0.458, 0.751)), \
+        ('001CyR8xqmmpVZFiTZJ5BC', 'She Knows How To Rock Me', 'Taj Mahal', 160107, ['Blues'], (90.048, 31, 0.826, 0.679)), \
+        ('5IVuqXILOxVWvWEPm82Jxr', 'Crazy In Love', 'Beyonce', 236133, ['Dance', 'Pop', 'R&B'], (99.165, 78, 0.646, 0.77)) \
+    ]
+    >>> not_sorted = [('ago78wg', 'Video Phone', 'Beyonce', 215440, ['R&B', 'Pop'], (84.769, 51, 0.479, 0.763)), ('000xQL6tZNLJzIrtIgxqSl', 'Still Got Time', 'Beyonce', 188491, ['Dance', 'Pop'], (120.963, 70, 0.748, 0.627))]
+    >>> get_genres_by_artist([], 'Beyonce')
+    []
+    >>> get_genres_by_artist(some_tracks, '')
+    []
+    >>> get_genres_by_artist(some_tracks, 'Radiohead')
+    []
+    >>> get_genres_by_artist(some_tracks, 'ZAYNE')
+    ['Dance', 'Pop']
+    >>> get_genres_by_artist(some_tracks, 'ZAYN')
+    ['Dance', 'Pop']
+    >>> get_genres_by_artist(some_tracks, 'zaYN')
+    ['Dance', 'Pop']
+    >>> get_genres_by_artist(some_tracks, 'Beyonce')
+    ['Dance', 'Pop', 'R&B']
+    >>> get_genres_by_artist(not_sorted, 'Beyonce')
+    ['Dance', 'Pop', 'R&B']
+    """
+    tracks_by_artist = get_tracks_by_artist(track_data, artist)
+    unsorted_list = []
+    if artist != '' or track_data != []:
+        for track in tracks_by_artist:
+            list_genres = track[GENRES]
+            for genre in list_genres:
+                if genre not in unsorted_list:
+                    unsorted_list.append(genre)
+    unsorted_list.sort()
+    return unsorted_list
+```
+
+## Party Playlist Function
+
+### Make Party Playlist
+
+```python
+def make_party_playlist(track_data: list[MusicTrack]) -> list[str]:
+    """
+    returns a sorted list of the title(s) in track_data that:
+    - have a 'Dance' as a tag genre
+    - have a 'Danceability' score above 0.5
+    - have 'Popularity' score above 50
+    >>> some_tracks = [ \
+        ('53hNzjDClsnsdYpLIwqXvn', 'Video Phone', 'Beyonce', 215440, ['Dance', 'R&B'], (84.769, 51, 0.479, 0.763)), \
+        ('000xQL6tZNLJzIrtIgxqSl', 'Still Got Time', 'ZAYN', 188491, ['Dance', 'Pop'], (120.963, 70, 0.748, 0.627)), \
+        ('5BkHkyO9PFXs1m7vSMnXp4', 'Ring The Alarm', 'Beyonce', 203347, ['Dance', 'R&B'], (169.673, 52, 0.458, 0.751)), \
+        ('001CyR8xqmmpVZFiTZJ5BC', 'She Knows How To Rock Me', 'Taj Mahal', 160107, ['Blues'], (90.048, 31, 0.826, 0.679)), \
+        ('5IVuqXILOxVWvWEPm82Jxr', 'Crazy In Love', 'Beyonce', 236133, ['Dance', 'Pop', 'R&B'], (99.165, 78, 0.646, 0.77)), \
+        ('7ywzEdEuVG1lsjsRCGJfLy', 'When I Look At You', 'Miley Cyrus', 248587, ['Dance', 'Pop'], (137.87, 64, 0.569, 0.465)), \
+        ('7ytES33eLYS9WaZLKqWfYM', 'My Life', 'Mary J. Blige', 257427, ['Dance', 'R&B', 'Soul'], (150.904, 50, 0.546, 0.612)), \
+        ('7z0JDE4w67HXt51EWsU2Hj', 'Strawberry Bubblegum', 'Justin Timberlake', 479747, ['Dance', 'Rap'], (104.96, 54, 0.798, 0.465)), \
+        ('7z38bideBRvGAgjXe2SECm', 'Opposites Attract', 'Paula Abdul', 263779, ['Dance'], (117.79, 52, 0.783, 0.842)) \
+    ]
+    >>> make_party_playlist([])
+    []
+    >>> make_party_playlist(some_tracks) # doctest: +NORMALIZE_WHITESPACE
+    ['Crazy In Love', 'Opposites Attract', 'Still Got Time', 'Strawberry Bubblegum']
+    """
+    list_titles = []
+    for track in track_data:
+        list_genres = track[GENRES]
+        scores_tuple = track[SCORES]
+        danceability = scores_tuple[DANCEABILITY]
+        popularity = scores_tuple[POPULARITY]
+        title = track[TITLE]
+        if 'Dance' in list_genres:
+            if danceability > DANCEABLE:
+                if popularity > POPULAR:
+                    list_titles.append(title)
+    list_titles.sort()
+    return list_titles
+```
+
+```markdown
+return list_titles
+```

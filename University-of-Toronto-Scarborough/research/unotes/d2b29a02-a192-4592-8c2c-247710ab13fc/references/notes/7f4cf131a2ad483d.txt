@@ -1,0 +1,209 @@
+# MGOC10 Analysis for Decision Making
+## Lecture 03
+
+### Chapter 2 - Solving LP Models with LINDO Solver Suite
+
+*   Can download LINGO demo version at "http://www.lindo.com/index.php/ls-downloads/try-lingo" or from the course website (windows version)
+*   Can also solve Linear Programs with Excel - see textbook Appendix 2.3.
+
+**Some LINGO syntax**
+
+*   There is an "=" after the MAX or MIN in objective. Min = 6\*V11+2\*V12;
+*   LINGO statements end with semicolon
+*   Start program with "MODEL:" end of program with "END"
+*   Arithmetic Operators: Power "^", Multiply "*", Division "/", Addition "+", Subtraction "-".
+*   Order of operations applies
+*   Limit of 32 characters in variable name, must begin with A-Z.
+*   To enter <= type "<=", to enter >= type ">=".
+*   Comments may be placed anywhere, comments are denoted by "!" and end with ";"
+*   @FREE(x1) allows variable x1 to be unrestricted in sign.
+*   @BIN(x1) - specifies that x1 is 0 or 1 (binary)
+*   @GIN(x1) - specifies that x1 is integer
+
+#### Example - Giapetto's Woodcarving
+
+| LP model                                   | LINGO code                                                          |
+| :----------------------------------------- | :------------------------------------------------------------------ |
+| x1 = # soldiers produced each week         | MODEL:                                                              |
+| X2 = # trains produced each week           | ! MGOC10 LINGO example;                                             |
+| Max z = 3x1 + 2x2                          | \[OBJ] MAX = 3\*X1 + 2\*X2;                                        |
+| ST 2x1 + 1 x2 ≤ 100                        | \[FINISH] 2\*X1 + X2 <= 100;                                        |
+| 1x1 + 1x2 ≤ 80                             | \[CARPENTRY] X1 + X2 <= 80;                                         |
+| X1 ≤ 40                                    | \[DEMAND] X1 <= 40;                                                 |
+| x1 ≥ 0 and x2 ≥ 0                          | END                                                                 |
+
+What is the optimal number of soldiers and trains to produce? Profits?
+
+**LINGO Output:**
+
+Global optimal solution found.
+Objective value: 180.0000
+Total solver iterations: 2
+
+| Variable | Value     | Reduced Cost |
+| :------- | :-------- | :----------- |
+| X1       | 20.00000  | 0.000000     |
+| X2       | 60.00000  | 0.000000     |
+
+| Row       | Slack or Surplus | Dual Price |
+| :-------- | :--------------- | :--------- |
+| OBJ       | 180.0000         |            |
+| FINISH    | 0.000000         | 1.000000   |
+| CARPENTRY | 0.000000         | 1.000000   |
+| DEMAND    | 20.00000         | 0.000000   |
+
+# of soldiers produced = X1 = 20, # of trains produced = X2 = 60, Profits=objective value =$180
+
+***
+
+# Chapter 3 - Sensitivity Analysis using LINGO
+
+## Example - 2 product 3 machine problem
+
+A company produces two products using three machines. The profits from each product, the time each product takes to produce and the amount of time available for each machine is given in the table below. The objective is to max revenue.
+
+| Machine | Product 1 | Product 2 | Hours Available |
+| :------ | :-------- | :-------- | :-------------- |
+| 1       | 1         | 0         | 4               |
+| 2       | 0         | 2         | 12              |
+| 3       | 3         | 2         | 18              |
+| Revenue | $3        | $5        |                 |
+
+**LP model**
+
+Let Xi = # of product i to produce
+Max Z = 3X1 + 5X2
+ST X1≤4
+2X2 < 12
+3X1 + 2X2 < 18
+X1, X2 ≥ 0
+
+**LINGO code**
+
+MODEL:
+\[OBJ] MAX = 3\*X1 + 5\*X2;
+\[MACH1] X1 <= 4;
+\[MACH2] 2\*X2 <= 12;
+\[MACH3] 3\*X1 + 2\*X2 <= 18;
+END
+
+**LINGO output**
+
+Global optimal solution found at step: 2
+Objective value: 36.00000
+
+| Variable | Value     | Reduced Cost |
+| :------- | :-------- | :----------- |
+| X1       | 2.000000  | 0.0000000    |
+| X2       | 6.000000  | 0.0000000    |
+
+| Row   | Slack or Surplus | Dual Price |
+| :---- | :--------------- | :--------- |
+| OBJ   | 36.00000         |            |
+| MACH1 | 2.000000         | 0.0000000  |
+| MACH2 | 0.0000000        | 1.500000   |
+| MACH3 | 0.0000000        | 1.000000   |
+
+**(a) What is the optimal solution (revenue? number of product 1 and 2 made?)**
+
+**What does the slack or surplus mean?**
+
+*   For machine 1, slack or surplus = 2 means there are 2 unused hours
+*   For machine 2, slack or surplus = 0 means there are 0 unused hours
+
+**What does dual Price mean?**
+
+*   Dual price for machine 1 = 0, increasing mach 1 hours by 1, Z increase by $0
+*   Dual price for machine 2 = 1.5, increasing mach 2 hours by 1, Z increases by $1.5
+*   Dual price for machine 3 = 1, increasing mach 3 hours by 1, Z increases by $1.
+
+**How much would you be willing to pay for 4 more hrs on machine 2?**
+
+*   Dual price for machine 2 is only valid for a range eg 6hr≤machine 2 hrs ≤ 18hrs. How can we find this range? Use Range Analysis in LINGO.
+
+***
+
+Step 1: Enable Range Analysis: Click Lingo > Options > General Solver tab. In Dual Computations list box, select the Prices and Ranges option.
+Step 2: Go back to your program, solve it again, click on Options > Range
+
+**LINGO output**
+
+**Objective Coefficient Ranges**
+
+| Variable | Current Coefficient | Allowable Increase | Allowable Decrease |
+| :------- | :------------------ | :----------------- | :----------------- |
+| X1       | 3.000000            | 4.500000           | 3.000000           |
+| X2       | 5.000000            | INFINITY           | 3.000000           |
+
+**Righthand Side Ranges**
+
+| Row   | Current RHS | Allowable Increase | Allowable Decrease |
+| :---- | :---------- | :----------------- | :----------------- |
+| MACH1 | 4.000000    | INFINITY           | 2.000000           |
+| MACH2 | 12.00000    | 6.000000           | 6.000000           |
+| MACH3 | 18.00000    | 6.000000           | 6.000000           |
+
+1.  What is the range of machine 2 hour for which dual price remains at $1.50 for machine 2? What is the range of machine 1 hour for which dual price remains at $0 for machine 1?
+2.  What is range for price of product 1 for which the current solution will remain optimal?
+
+***
+
+## Example - Blue grass farm
+
+Experimenting with creating special diet feed for horses. 3 feed products. 1lb standard product contains 0.8 units of Ingredient A, 1.0 unit of B, 0.1 unit of C. Cost as well as requirements for each ingredient for a horse are shown. Total feed to a horse cannot exceed 6 lbs. Determine mix of product to minimize cost.
+
+| feed component | standard | enriched oat | additive | requirements |
+| :------------- | :------- | :----------- | :------- | :----------- |
+| ingredient A   | 0.8      | 0.2          | 0        | 3            |
+| ingredient B   | 1.0      | 1.5          | 3        | 6            |
+| ingredient C   | 0.1      | 0.6          | 2        | 4            |
+| cost/pound     | $0.25    | $0.5         | $3       |              |
+
+Let S = # of lbs of standard, E = # of lbs of enrich, A = # of lbs of additive
+
+**LP model**
+
+Min Z = 0.25S + 0.5E + 3A
+ST 0.8S +0.2E ≥ 3 (ingredient A)
+1S + 1.5E + 3A ≥ 6 (ingredient B)
+0.1S+ 0.6E + 2A > 4
+S+E+A≤6
+S, E, A ≥ 0
+
+**LINGO code**
+
+MODEL:
+\[OBJ] MIN = 0.25\*S +0.5\*E + 3\*A;
+\[IndA] 0.8\*S + 0.2\*E >= 3;
+\[IndB] 1\*S + 1.5\*E + 3\*A >= 6;
+\[IndC] 0.1\*S + 0.6\*E + 2\*A >= 4;
+\[Weight] S + E + A <= 6;
+END
+
+**Lingo Output**
+
+Global optimal solution found at step: 3
+Objective value: 5.972973
+
+| Variable | Value     | Reduced Cost |
+| :------- | :-------- | :----------- |
+| S        | 3.513514  | 0.0000000    |
+| E        | 0.9459459 | 0.0000000    |
+| A        | 1.540541  | 0.0000000    |
+
+| Row    | Slack or Surplus | Dual Price  |
+| :----- | :--------------- | :---------- |
+| OBJ    | 5.972973         |             |
+| INDA   | 0.0000000        | 1.000000    |
+| INDB   | 3.554054         | -1.216216   |
+| INDC   | 0.0000000        | 0.0000000   |
+| WEIGHT | 0.0000000        | -1.959459   |
+|        |                  | 0.9189189   |
+
+**(a) How many lbs of Additive should Blue Grass use and what will be optimal cost?**
+
+**(b) If it is require to increase horse feed by 1 unit of ingredient A, how much will cost go up by?**
+
+**(c) If allowed weight increase by 1lb, how much will cost drop by?**
+
+**(d) If is require to increase horse feed by 1 unit of ingredient B, how much will cost go up by?**

@@ -1,0 +1,37 @@
+1. I will use two threads, the first for the customers and the second for the clerks.
+2) Every thread works independently, there is no centralized controller.
+
+In total, I will use 8 mutex, two for each queue, four for each clerk, and two for getting time.
+
+4) Yes, it will wait until all customer threads end.
+
+5) Customers will be represented by their user id, arrival time, class type (business or economy
+class), and service time.
+
+6) To prevent concurrent modifications to my data structure, I'll use a pthread mutex lock.
+
+7) There will be one condition variable for each queue (2 in total) and then one condition
+variable for each clerk (4 in total).
+
+a) The condition variable for the customer is used to alert the clerks when a customer has
+entered a queue and needs service. The clerk condition variable is used when the clerk is
+finished servicing a customer.
+
+b) The queue condition variable is associated with the queue mutex, while the clerk condition
+variable is associated with the clerk mutex. When a customer alerts the clerk, the queue mutex
+is unlocked in the clerk thread, and vice versa.
+
+C) When a pthread_cond_var gets a signal or is unblocked, it reenters or re-iterates in the loop,
+checks the condition, and either skips the pthread_cond_var or enters again.
+
+8) Initialize global variables, pthread_mutex, pthread_condvar, attr and value.
+Read file
+Create clerk thread
+Create customer thread In customer thread, customer I arrives and mutex lock and customer
+enters queue,
+Then in a while loop waits for clerk to signal
+In clerk thread, clerk loops in and out of queue mutex lock and unlock waiting for customer
+signal,
+When signal is received clerk enters mutex of clerk services customer.
+Then customer thread leaves mutex and gets dequeued and moves to be serviced by clerk,
+clerk waits until customer finished then leaves mutex and loop.

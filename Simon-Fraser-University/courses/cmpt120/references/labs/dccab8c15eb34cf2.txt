@@ -1,0 +1,140 @@
+# **C Programming - Array**
+
+## **1. Code**
+
+```c
+// https://stackoverflow.com/a/40515669
+#define _POSIX_C_SOURCE 199309L
+#include <stdio.h>
+#include <stdint.h>
+#include <stdlib.h>
+#include <time.h>
+/*
+#define DATA_T int64_t
+#define DATA_PRINTF "%ld"
+#define RAND_EXPR (rand() % 256 128)
+*/
+#define DATA_T double
+#define DATA_PRINTF "%g"
+#define RAND_EXPR ((double)rand() / RAND_MAX 0.5)
+
+DATA_T* create_array(uint64_t length) {
+    DATA_T* array = (DATA_T*)malloc(length * sizeof(DATA_T));
+    if (array == NULL) {
+        return NULL;
+    }
+    for (uint64_t i = 0; i < length; i++) {
+        array[i] = RAND_EXPR;
+    }
+    return array;
+}
+
+DATA_T sum_array_row(DATA_T* array, uint64_t width, uint64_t height) {
+    DATA_T sum = 0;
+    for(int i = 0; i < height; i++){
+        for(int j = 0; j < width; j++){
+            sum += array[i * width + j];
+        }
+    }
+    return sum;
+}
+
+DATA_T sum_array_col(DATA_T* array, uint64_t width, uint64_t height) {
+    DATA_T sum = 0;
+    for(int i = 0; i < width; i++){
+        for(int j = 0; j < height; j++){
+            sum += array[j * width + i];
+        }
+    }
+    return sum;
+}
+
+typedef struct {
+    DATA_T result;
+    double elapsed_ms;
+} time_result;
+
+time_result* time_it(DATA_T(*sum_array)(DATA_T*, uint64_t, uint64_t), DATA_T*
+array, uint64_t width, uint64_t height) {
+    struct timespec start, end;
+    time_result* res = (time_result*)malloc(sizeof(time_result));
+    clock_gettime(CLOCK_PROCESS_CPUTIME_ID, &start);
+    DATA_T total = sum_array(array, width, height);
+    clock_gettime(CLOCK_PROCESS_CPUTIME_ID, &end);
+    double elapsed = (end.tv_sec - start.tv_sec) + (end.tv_nsec - start.tv_nsec) / 1e9;
+    res->result = total;
+    res->elapsed_ms = elapsed * 1000;
+    return res;
+}
+
+int main(int argc, char* argv[]) {
+    if (argc < 3) {
+        printf("Must give array size and height on command line.\n");
+        return 1;
+    }
+    uint64_t n = atol(argv[1]);
+    uint64_t h = atol(argv[2]);
+    printf("Array size: %lu kB\n", n * sizeof(DATA_T) / 1024);
+    if (n % h != 0 ) {
+        printf("n not divisible by h\n");
+        return 1;
+    }
+    DATA_T* array = create_array(n);
+    if (array == NULL) {
+        printf("Couldn't allocate.\n");
+        return 2;
+    }
+    time_result* res;
+    uint64_t w = n /h;
+    // treat array like it's h*w...
+    res = time_it(sum_array_col, array, w, h);
+    printf("Calculated %s in %8.2f ms on %lu*%lu array.\n", DATA_PRINTF, res-
+    >result, res->elapsed_ms, w, h);
+    free(res);
+    free(array);
+    return 0;
+}
+```
+
+## **2. Explanation**
+
+The provided C code defines functions for creating and summing elements of a 2D array represented as a 1D array in memory.
+
+*   **`create_array(uint64_t length)`**:
+    *   Allocates memory for a 1D array of `DATA_T` type with the specified `length`.
+    *   Initializes each element with a random `double` value between 0 and 0.5 (inclusive) using `RAND_EXPR`.
+    *   Returns a pointer to the created array or `NULL` if allocation fails.
+
+*   **`sum_array_row(DATA_T* array, uint64_t width, uint64_t height)`**:
+    *   Calculates the sum of elements by iterating through the array row by row.
+    *   Assumes the 1D array represents a 2D array with dimensions `height` (rows) and `width` (columns).
+    *   The index calculation `i * width + j` accesses elements in row-major order.
+
+*   **`sum_array_col(DATA_T* array, uint64_t width, uint64_t height)`**:
+    *   Calculates the sum of elements by iterating through the array column by column.
+    *   Assumes the 1D array represents a 2D array with dimensions `height` (rows) and `width` (columns).
+    *   The index calculation `j * width + i` accesses elements in column-major order.
+
+*   **`time_result` struct**:
+    *   A structure to hold the result of a summation and the time taken to compute it in milliseconds.
+
+*   **`time_it(DATA_T(*sum_array)(DATA_T*, uint64_t, uint64_t), DATA_T* array, uint64_t width, uint64_t height)`**:
+    *   A generic function that takes a pointer to a summation function (`sum_array`), the array, and its dimensions.
+    *   It measures the CPU time taken to execute the provided `sum_array` function using `clock_gettime`.
+    *   It stores the `result` and `elapsed_ms` in a `time_result` struct and returns a pointer to it.
+
+*   **`main(int argc, char* argv[])`**:
+    *   The entry point of the program.
+    *   Expects command-line arguments for the total array size (`n`) and the height (`h`).
+    *   Validates that at least two arguments are provided.
+    *   Parses the arguments as `uint64_t`.
+    *   Prints the array size in kilobytes.
+    *   Checks if the total size `n` is divisible by the height `h`. If not, it prints an error and exits.
+    *   Calls `create_array` to allocate and initialize the array. Handles allocation failure.
+    *   Calculates the `width` as `n / h`.
+    *   Calls `time_it` with `sum_array_col` to calculate the sum column-wise and measure the time.
+    *   Prints the calculated sum and the time taken.
+    *   Frees the allocated memory for `res` and `array`.
+    *   Returns 0 on successful execution.
+
+The commented-out section at the beginning shows an alternative definition for `DATA_T` as `int64_t`, which would change the data type and printing format. The code currently uses `double` for `DATA_T`. The program specifically tests the `sum_array_col` function.

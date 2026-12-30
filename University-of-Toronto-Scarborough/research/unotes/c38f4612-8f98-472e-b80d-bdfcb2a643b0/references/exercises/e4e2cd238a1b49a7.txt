@@ -1,0 +1,288 @@
+# CSCC43 UTSC
+
+## Tutorial Week 3 - Solutions
+
+Relational Algebra Exercises for Tutorial
+
+### Schema 1
+
+Suppliers(sID, sName, address)
+Parts(pID, pName, colour)
+Catalog(sID, pID, price)
+
+Catalog[sID] $ \Join$ Suppliers[sID]
+Catalog [pID] $ \Join$ Parts[pID]
+
+Solve all queries below using only select, project, Cartesian product, and natural join.
+
+1.  If sID is a key for the Suppliers relation, could it be a key for the Catalog relation?
+    Answer:
+    No.
+    Key is relative to a particular relation. Just because it is a key in one relation doesn't
+    mean it is in another.
+    It is not a key for Catalog mainly because we want to be able to list multiple parts
+    by one supplier in our catalog.
+
+2.  Find the names of all red parts.
+    Answer:
+    $ \pi_{pName}(\sigma_{colour="red"}(Parts))$
+
+3.  Find the sIDs of all suppliers who supply a part that is red or green.
+    Answer:
+    $ \pi_{sID}((\sigma_{colour="red" \vee colour="green"}(Parts)) \Join Catalog)$
+
+4.  Find all prices for parts that are red or green.
+    Answer:
+    $ \pi_{price}((\sigma_{colour="red" \vee colour="green"}(Parts)) \Join Catalog)$
+
+5.  Find the names of all suppliers who supply a part that is red or green.
+    Answer:
+    $ \pi_{sName}((\pi_{sID}((\sigma_{colour="red" \vee colour="green"}(Parts)) \Join Catalog)) \Join Suppliers)$
+
+6.  Find the sIDs of all suppliers who supply a part that is red and green.
+    Answer:
+    It is not possible for a part to be red and green.
+    Each tuple has only one colour, and each part has only one tuple (since pID is a
+    key), so no part can be recorded as both red and green.
+
+### Schema 2
+
+Note: "breadth" is a Boolean indicating whether or not a course satisfies the breadth
+requirement for degrees in the Faculty of Arts and Science.
+
+Student(sID, surName, firstName, campus, email, cgpa)
+Course(dept, cNum, name, breadth)
+Offering(oID, dept, cNum, term, instructor)
+Took(sID, oID, grade)
+
+Offering [dept, cNum] $ \Join$ Course [dept, cNum]
+Took [sID] $ \Join$ Student [sID]
+Took [oID] $ \Join$ Offering [oID]
+
+#### Queries
+
+Write a query for each of the following:
+
+[redacted]
+    $ \pi_{sID}(\sigma_{dept="CSC" \wedge cNum=343}(Student \Join Took \Join Offering))$
+
+[redacted]
+    (Assume grade A for >=90)
+    $ \pi_{sID}(\sigma_{dept="CSC" \wedge cNum=343 \wedge grade \ge 90}(Student \Join Took \Join Offering))$
+
+3.  The names of all such students.
+    Let's use the relation R1
+    $ \pi_{firstName, surName}(Took \Join Offering \Join (\sigma_{dept="CSC" \wedge cNum=343 \wedge grade \ge 90}(Student)))$
+
+4.  The names of all students who have passed a breadth course with Professor Percy.
+    $ \pi_{firstName, surName}(Student \Join (\pi_{sID, oID}(\sigma_{instructor="Percy"}(Offering))) \Join Took \Join Course \Join (\sigma_{breadth=True}(Course)))$
+
+5.  sID of all students who have earned some grade over 80 and some grade below 50.
+    $ (\pi_{sID}(\sigma_{grade>80}(Took))) \cap (\pi_{sID}(\sigma_{grade<50}(Took)))$
+
+6.  Terms when Horton and Heap were both teaching something.
+    $ (\pi_{term}(\sigma_{instructor="Horton"}(Offering))) \cap (\pi_{term}(\sigma_{instructor="Heap"}(Offering)))$
+
+7.  Terms when either of them was teaching CSC343.
+    $ (\pi_{term}(\sigma_{instructor="Horton" \wedge dept="CSC" \wedge cNum=343}(Offering))) \cup (\pi_{term}(\sigma_{instructor="Heap" \wedge dept="CSC" \wedge cNum=343}(Offering)))$
+
+8.  sID of students who have earned a grade of 85 or more, or who have passed a course
+    taught by Atwood (Assume passing at 50).
+    $ (\pi_{sID}(\sigma_{grade \ge 85}(Took))) \cup (\pi_{sID}(\sigma_{instructor="Atwood"}(Offering) \Join Took))$
+
+9.  Terms when CSC369 was not offered.
+    $ \pi_{term}(Offering) - \pi_{term}(\sigma_{cNum=369}(Offering))$
+
+10. Department and course number of courses that have never been offered.
+    $ \pi_{dept, cNum}(Course) - \pi_{dept, cNum}(Offering)$
+
+11. SIDs and surnames of all pairs of students who've taken a course together.
+    Let $R_1 = \pi_{sID, oID, grade}(Took)$
+    Let $R_2 = \pi_{sID, oID, grade}(Took)$
+    Let $Students = \pi_{sID, surName}(Student)$
+    $ \pi_{s1.sID, s2.sID, s1.surName, s2.surName}( (\pi_{sID, oID}(R_1)) \Join (\pi_{sID, oID}(R_2)) \text{ as } R2 \text{ where } R1.oID = R2.oID \wedge R1.sID < R2.sID \Join Students \text{ as } s1 \Join Students \text{ as } s2 )$
+
+### Approach 1:
+
+The strategy used here is to first identify the entities that should be in the answer by their
+keys, and then later add in the other required attributes. If many additional attributes are
+required
+in
+the
+answer,
+this
+is
+a
+cleaner approach.
+Because you end up working with fewer attributes through the hard parts of the query, it also
+avoids accidentally doing an inappropriate natural join - one that would force attributes to
+match that we don't actually need to match.
+Here, we brought in one surname at a time. Rather than getting the surnames in two steps
+we could have done it all at once. To do so, we would have to bring in two copies of Student,
+and therefore would need to do some renaming.
+
+### Approach 2:
+
+When there are not many other attributes needed in the final answer, it may be simpler to
+keep them all along. Here's that solution:
+
+-Who took what, and their surname.
+TookName(sID, oID, name) := $ \pi_{sID, oID, surName} (Took \Join Student)$
+Answer (sID1,sID2, name 1, name2):
+$ = \pi_{T1.sID, T2.sID, T1.name, T2.name}( (\pi_{sID, oID, name} \text{ as } T1 \text{ TookName}) \Join (\pi_{sID, oID, name} \text{ as } T2 \text{ TookName}) \text{ where } T1.oID = T2.oID \wedge T1.sID < T2.sID )$
+
+12. sID of student(s) with the highest grade in CSC343, in term 20089.
+This works except for one wrinkle discussed below:
+
+**Approach 1:**
+
+This works except for one wrinkle discussed below:
+Takers(sID, grade): = $ \pi_{sID, grade} (\sigma_{dept="CSC" \wedge cNum=343 \wedge term=20089}(Offering) \Join Took)$
+NotTop(SID) := $ \pi_{T1.sID} (\sigma_{T1.grade < T2.grade} (T1.Takers \rho_{T1 \leftarrow Takers} \times T2.Takers \rho_{T2 \leftarrow Takers}))$
+Answer (SID):= $ Takers - NotTop$
+
+Notice that the schema doesn't disallow having two different offerings of CSC343 in 20089,
+and this makes sense in our domain. For instance, we could meet a day and an evening
+section of CSC343 this term.
+The schema also does not prevent a student from being in the Took relation for both of them
+(both sections), even though this probably doesn't make sense in our domain.
+If such a student were to get the top mark for one and a non-top mark for the other, they
+would appear in NotTop and therefore not in Answer. To prevent that, we can keep the oID
+until the very end:
+
+**Correct Approach**
+
+Takers (sID, oID, grade):
+= $ \pi_{sID, oID, grade} (\sigma_{dept="CSC" \wedge cNum=343 \wedge term=20089}(Offering) \Join Took)$
+NotTop(sID) = $ \pi_{T1.sID} (\sigma_{T1.grade < T2.grade} (T1.Takers \rho_{T1 \leftarrow Takers} \times T2.Takers \rho_{T2 \leftarrow Takers}))$
+Answer(SID) := $ \pi_{sID} (Takers - NotTop)$
+
+Notice that the final projection onto sID has moved from previous approach.
+Make sure you know why. These small matters often make the difference between a
+correct and an incorrect or even syntactically ill-formed query.
+
+13. sID of students who have a grade of 100 at least twice.
+AtleastTwice (SID) :=
+$ \pi_{T1.sID} (\sigma_{T1.oID \neq T2.oID \wedge T1.sID=T2.sID \wedge T1.grade=100 \wedge T2.grade=100} (T1.Took \rho_{T1 \leftarrow Took} \times T2.Took \rho_{T2 \leftarrow Took}))$
+
+14. sID of students who have a grade of 100 exactly twice.
+ExactlyTwice (sID):= AtleastTwice - AtLeastThrice
+
+15. sID of students who have a grade of 100 at most twice.
+$ (Student) - AtleastTwice$
+
+16. Department and cNum of all courses that have been taught in every term when CSC320
+was taught.
+320Terms (term):= $ \pi_{term}(\sigma_{dept="CSC" \wedge cNum=320}(Offering))$
+CourseTerms (dept, cNum, term):= $ \pi_{dept, cNum, term}(Offering)$
+ShouldHaveBeen(dept, cNum, term)= $ \pi_{dept, cNum}(CourseTerms) \times 320Terms$
+WereNotAlways (dept, cNum, term) = ShouldHaveBeen - CourseTerms
+Answer (dept, cNum) = $ (\pi_{dept, cNum}(CourseTerms)) - (\pi_{dept, cNum}(WereNotAlways))$
+
+### Integrity Constraints
+
+Use the notation
+$ < \text{condition} > \rightarrow < \text{consequence} > $
+to write an integrity constraint for each of the following.
+
+*   Courses at the 400-level cannot count for breadth.
+    $ \forall c \in Course, (c.level \ge 400 \wedge c.level < 500) \rightarrow c.breadth = \text{False} $
+
+*   CSC490 can only be offered at the same time as CSC454.
+    $ \forall o \in Offering, (o.dept="CSC" \wedge o.cNum=490) \rightarrow \exists o' \in Offering, (o'.term=o.term \wedge o'.dept="CSC" \wedge o'.cNum=454) $
+    $ \forall o \in Offering, (o.dept="CSC" \wedge o.cNum=454) \rightarrow \exists o' \in Offering, (o'.term=o.term \wedge o'.dept="CSC" \wedge o'.cNum=490) $
+
+---
+
+# Extended Algebra Examples
+
+## cred_acct
+
+| cred\_id | limit | balance |
+| :------- | :---- | :------ |
+| C-273    | 2500  | 150     |
+| C-291    | 750   | 600     |
+| C-304    | 15000 | 3500    |
+| C-313    | 300   | 25      |
+
+Consider the relation cred\_acct and answer following:
+
+*   Compute available credit for every credit account
+    Answer:
+    $ \pi_{cred\_id, limit - balance}(cred\_acct)$
+
+*   Find the total amount owed to the credit company.
+    Answer:
+    $ \sum_{balance}(cred\_acct)$
+
+*   Find the maximum available credit of any account.
+    Answer:
+    $ \max_{limit - balance}(cred\_acct)$
+
+## Puzzle Database
+
+Consider following puzzle database:
+
+`puzzle_list(puzzle_name)`
+`completed(person_name, puzzle_name)`
+
+Answer following queries:
+
+**completed**
+
+| person\_name | puzzle\_name |
+| :----------- | :----------- |
+| Alex         | altekruse    |
+| Alex         | soma cube    |
+| Bob          | puzzle box   |
+| Carl         | altekruse    |
+| Bob          | soma cube    |
+| Carl         | puzzle box   |
+| Alex         | puzzle box   |
+| Carl         | soma cube    |
+
+**puzzle_list**
+
+| puzzle\_name |
+| :----------- |
+| altekruse    |
+| soma cube    |
+| puzzle box   |
+
+*   How many puzzles has each person completed?
+    Answer:
+    $ \gamma_{person\_name, count(puzzle\_name) \rightarrow num\_completed}(completed)$
+
+Consider slightly changed version of above database. New puzzle added to `puzzle_list` relation
+
+**completed**
+
+| person\_name | puzzle\_name |
+| :----------- | :----------- |
+| Alex         | altekruse    |
+| Alex         | soma cube    |
+| Bob          | puzzle box   |
+| Carl         | altekruse    |
+| Bob          | soma cube    |
+| Carl         | puzzle box   |
+| Alex         | puzzle box   |
+| Carl         | soma cube    |
+
+**puzzle_list**
+
+| puzzle\_name |
+| :----------- |
+| altekruse    |
+| soma cube    |
+| puzzle box   |
+| Clutch box   |
+
+*   How many people have completed each puzzle? Include the unsolved puzzle in the
+    result.
+    Answer: Use an outer join to include all puzzles, not just solved ones
+    $ \text{completed} \stackrel{outer}{\Join}_{puzzle\_name} \text{puzzle\_list}$
+
+Now, use grouping and aggregation
+Group on puzzle name
+Count up the people!
+$ \gamma_{puzzle\_name, count(person\_name) \rightarrow num\_people}((\text{puzzle\_list} \stackrel{outer}{\text{?}} \text{completed}) \text{ where } \text{person\_name} \neq \text{null}) $

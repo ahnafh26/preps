@@ -1,0 +1,225 @@
+# **Lecture 6: Hypothesis testing and parameter estimation**
+
+100 students were asked what their favorite number 1-10 was
+27 of them said it was 4.
+
+Design a test that comments on whether students in Bio 300 have any preference for the number 4
+
+What is a good estimate for the preference (probability that they choose) 4? What is the 95% confidence interval of that parameter?
+
+## **Hypothesis testing:**
+
+Null: All preferences are the same, prob of choosing 4 is p=1/10
+Alt: Preferences are not the same, prob of choosing 4 is not p=1/10
+
+Calculating p-value (the probability of our observation or something equally or more unlikely)
+Our observation is 27/100 which is much larger than the expected proportion which is 10/100.
+
+P-value = Pr[X=27]+Pr[X=28]+..... + Pr[X=99]+Pr[X=100]
+Is the probability of no one Pr[X=0] choosing 4 equally or more unlikely than what we observed Pr[X=27]?
+
+Pr[X=27] = 100 choose 27 * (1/10)^27 * (9/10)^73
+Pr[X=27] = 8.26 * 10^-7
+
+Pr[X=0] = 100 choose 0 * (1/10)^0 * (9/10)^100
+Pr[X=0] = 1* 1* (9/10)^100
+Pr[X=0] = 2.66 * 10^-5
+
+So Pr[27] > Pr[0], no probability on the left side of the probability distribution (smaller than the expected value of 10) is equally or more unlikely as what we observed.
+
+Therefore to calculate p-value, we only need to look at the right tail
+
+[Figure: A bar chart showing probabilities on the y-axis and the number of individuals picking 4 on the x-axis. The distribution is centered around 10, with a right tail indicated by a green arrow labeled "P-value".]
+
+## **Hypothesis testing:**
+
+Null: All preferences are the same, prob of choosing 4 is p=1/10
+Alt: Preferences are not the same, prob of choosing 4 is not p=1/10
+
+Calculating p-value (the probability of our observation or something equally or more unlikely). Our observation is 27/100 which is much larger than the expected proportion which is 10/100.
+
+P-value = Pr[X=27]+Pr[X=28]+..... + Pr[X=99]+Pr[X=100] = P[X>=27]
+
+Instead of adding up all these probabilities we can make a very good normal approximation using the mean and variance of the null distribution, which is a binomial distribution.
+
+Instead of adding up all these probabilities we can make a very good normal approximation using the mean and variance of the null distribution, which is a binomial distribution.
+
+Mean = np = 100*(1/10)=10 Variance = np(1-p) = 100(1/10)(9/10)=9
+
+So the normal approximation is N(10, 9) and what we are testing is probability that X>27 in this distribution.
+
+Instead of using the integral for the
+probability distribution of normal distribution
+
+f(x) = \frac{1}{\sqrt{2 \pi \sigma^2}} e^{-\frac{(x-\mu)^2}{2 \sigma^2}}
+
+We relate this normal to the standard normal
+Where we have a table for all summations of
+Probabilities:
+
+[Figure: A normal distribution curve shaded on the left tail, with an arrow pointing to the right tail labeled "P-value". The x-axis is labeled "# of individual picking 4".]
+
+## **Normal approximation to the binomial distribution**
+
+The binomial distribution, when number of trials n is
+large and probability of success p is not close to 0 or 1,
+is approximated by a normal distribution having mean np
+and standard deviation $\sqrt{np(1-p)}$.
+
+[Table of standard normal cumulative probabilities]
+
+Pr[X>=27] =
+
+Z = (27-10)/10 = 17/10 = 1.7
+Pr[Z>=1.7] < Pr[Z>=4] = 0.99998
+1 - Pr[Z<4] = 1 - 0.99998
+
+1 - Pr[Z<4] = 1 - 0.99998 < Pr[X>27] = p-value is super very small
+
+Using R (to get the exact value)
+P-value = Pr[X>27] = 1 - Pr[Z<17/3] = 7.28 * 10^-9
+
+P-value < alpha, even if alpha is 0.01%, we reject the null
+
+We reject the null that preference for all numbers is the same
+
+So what is a good estimate for the preference for the number 4?
+
+## **So what is a good estimate for the preference for the number 4?**
+
+Best guess is what we have seen: 27/100
+
+And estimating what the variance for this proportion would be
+SE = [p*(1-p)/100]^(0.5) = (0.27*0.83/100)^(0.5) = 0.047
+
+We can do regular mean and SE because np>5 and n(1-p)>5 (in other words
+the binomial can truly be approximated by the normal)
+
+So the 95% confidence interval is [0.27-1.96*0.047, 27+1.96*0.047]
+Our best estimate is 0.27, plausible anything between (0.186,0.368)
+
+If np>5 or n(1-p)>5 then you can get values outside meaningful range
+N=20, x = 1
+
+binom.confint(x = 1, n = 20, method = "ac")
+binom.test(x = 1, n = 20, p = 1/10)
+
+> binom.confint(x = 1, n = 20, method = "ac") method x n mean lower upper 1 agresti-coull
+1 20 0.05 -0.009101872 0.2541145
+
+> binom.test(x = 1, n = 20, p = 1/10) Exact binomial test data: 1 and 20 number of successes = 1,
+number of trials = 20, p-value = 0.7148 alternative hypothesis: true probability of success is not
+equal to 0.1 95 percent confidence interval: 0.001265089 0.248732763 sample estimates: probability of
+success 0.05
+
+And normal approximation:
+Np=1/20, sd = ((1/20)*(19/20)/20)^(0.5)
+So the confidence interval is 0.05 - 1.96(0.049) + 0.05 + 1.96(0.049)
+Note that the lower end doesn't mean anything.
+
+## **Confidence interval for a proportion**
+
+$p' = \frac{X+2}{n+4}$
+
+$\left(p' - Z_{\alpha/2} \sqrt{\frac{p'(1-p')}{n+4}}\right) \leq p \leq \left(p' + Z_{\alpha/2} \sqrt{\frac{p'(1-p')}{n+4}}\right)$
+
+where Z = 1.96 for a 95% confidence interval
+
+This is the Agresti-Coull confidence interval
+
+## **Shortcut for normal approximation to the binomial distribution** (I'd avoid shortcuts)
+
+$Pr[\text{number of successes} \geq X] = Pr \left[Z > \frac{X - np}{\sqrt{np(1-p)}}\right]$
+
+OK to do if np > 5 and n(p-1) > 5
+
+Break 5-10minutes
+
+## **Contingency analysis**
+
+Notice that what we are doing with the binomial
+distribution is we are comparing our
+observations to our expectations
+
+Out of 100 people
+We expected 10 people to say 4
+we observed 27 people say 4
+
+We found that our observation was significantly
+different than our expectation.
+
+What about all the other information?
+
+Why not use all the information:
+100 students were asked what their favorite number 1-10 was
+Design a test that comments on whether students in Bio 300 have
+preference for any numbers?
+What would parameter estimation mean in this case?
+
+| X   | 1  | 2  | 3  | 4  | 5  | 6  | 7  | 8  | 9  | 10 |
+| :-- | :- | :- | :- | :- | :- | :- | :- | :- | :- | :- |
+| Obs | 12 | 4  | 8  | 27 | 11 | 3  | 30 | 1  | 2  | 2  | 100 |
+| Exp | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 100 |
+
+## **H0: There are no preferences for numbers 1 to 10, every number is equally likely**
+**HA: Every number is not equally likely**
+
+Would be nice if we had a table that would tell us the probability of our observation
+given our expectation, maybe by looking at the difference between the two?
+
+## **Chi-square test**
+
+| X   | 1  | 2  | 3  | 4  | 5  | 6  | 7  | 8  | 9  | 10 |
+| :-- | :- | :- | :- | :- | :- | :- | :- | :- | :- | :- |
+| Obs | 12 | 4  | 8  | 27 | 11 | 3  | 30 | 1  | 2  | 2  | 100 |
+| Exp | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 100 |
+| |Dif| 2  | 6  | 2  | 17 | 1  | 7  | 20 | 9  | 8  | 8  |    |
+
+| X   | 1  | 2  | 3  | 4  | 5  | 6  | 7  | 8  | 9  | 10 |
+| :-- | :- | :- | :- | :- | :- | :- | :- | :- | :- | :- |
+| Obs | 12 | 4  | 8  | 27 | 11 | 3  | 30 | 1  | 2  | 2  | 100 |
+| Exp | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 100 |
+| Dif | 2  | 6  | 2  | 17 | 1  | 7  | 20 | 9  | 8  | 8  |     |
+
+$\chi^2 = \sum_{\text{all classes}} \frac{(\text{Observed}_i - \text{Expected}_i)^2}{\text{Expected}_i}$
+
+[Figure: Two plots. The left plot shows several chi-square distributions with different degrees of freedom. The right plot shows the cumulative chi-square distribution with various degrees of freedom, with the x-axis representing the Chi-square test statistic and the y-axis representing the P-value.]
+
+| X   | 1  | 2  | 3  | 4  | 5  | 6  | 7  | 8  | 9  | 10 |
+| :-- | :- | :- | :- | :- | :- | :- | :- | :- | :- | :- |
+| Obs | 12 | 4  | 8  | 27 | 11 | 8  | 15 | 5  | 3  | 7  | 100 |
+| Exp | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 100 |
+| Dif^2 /Exp | 4/10 | 36/10 | 4/10 | 17^2/ 10 | 1/10 | 4/10 | 25/10 | 25/10 | 49/10 | 9/10 | 44.6 |
+
+$\chi^2 = \sum_{\text{all classes}} \frac{(\text{Observed}_i - \text{Expected}_i)^2}{\text{Expected}_i} = 44.6$
+
+How many degrees of freedom do we
+have? Or how many pieces of information would I have to
+give you for you to know everything?
+
+9*1 = 9 degrees of freedom
+P-value < 1%
+For alpha =5%, critical value is 16.9 and
+our chi-square is 44.5
+
+[Table: Critical values of chi-square (right tail). Shows degrees of freedom and significance level (a) for .99, .975, .95, .1, .05, .025, .01.]
+
+## **Spider reaction time**
+
+What would it mean to do a hypothesis test of this?
+
+Make a parameter estimation of reaction time and provide 99%
+confidence interval.
+
+## **Test statistic**
+
+A number calculated to represent the match between a set of data
+and the null hypothesis
+
+Can be compared to a general distribution to infer probability.
+
+*For example, we can approximate the binomial distribution through*
+*the normal distribution when the sample size is large enough. The*
+*normal distribution is a symmetric probability distribution with one*
+*mode (we will go through its proof and characteristics in future*
+*lectures)*

@@ -1,0 +1,107 @@
+# STAT 302/604 Spring 2023: Midterm 1 Solutions
+
+Instructor: Owen G. Ward
+Exam Date: February 8, 2023
+
+---
+
+## Question 1 (5pts)
+
+The following histogram shows the lengths of Possum tails, for 104 Possums captured across Australia.
+
+[Histogram titled "Lengths of Possum Tails" showing the distribution of tail lengths in cm for possums. The x-axis is "Tail Length (cm)" ranging from approximately 32 to 42. The y-axis is "count".]
+
+*   What is one assumption you should always check in the data before performing a hypothesis test? How do you check it? (1pt)
+
+    We can check that the data is approximately normally distributed, which can be checked by looking at a histogram of the data, seeing if there are outliers or unexpected patterns.
+
+*   Given that $\bar{x}$ = 37.01 and s = 1.96, and the assumptions required to do a hypothesis test are met, for the average tail length $\mu$ test $H_0 : \mu = 40$ vs $H_1 : \mu \neq 40$, at $\alpha = 0.1$. (2pts)
+
+    Our test statistic is
+    $$ \frac{37.01 - 40}{1.96/\sqrt{104}} = -15.55, $$
+    which is further from zero than the critical value of 1.66, so reject the null at $\alpha = 0.1$.
+
+*   Given the result of your hypothesis test, if you computed a p-value would it be smaller or larger than 0.1? Why? (1pts)
+
+    Because we reject our null hypothesis, this is equivalent to getting a p-value smaller than 0.1.
+
+*   Suppose, in some alternate universe, an Australian Possum scientist tells you that Possums are actually caught by grabbing them by the tail. Do you think this could influence the data collected? Why/Why not? (1pts)
+
+    Anything justified is fine here. For example, maybe it is easier to catch possums with longer tails, and so there are more possums with longer tails in the data. However, based on the histogram, that doesn't appear to be supported by the data, so it might not be a valid reason.
+
+---
+
+## Question 2 (5 pts)
+
+The following plots show the distribution of finish times for the same half marathon on two consecutive years. You are interested in testing whether the average finish time is the same in both years.
+
+[Two histograms side-by-side. The left histogram is titled "2017-05-13" and shows "Run Time (Minutes)" on the x-axis and "Count" on the y-axis. The right histogram is titled "2018-05-12" and shows "Run Time (Minutes)" on the x-axis and "Count" on the y-axis. Both histograms show similar distributions of finish times.]
+
+*   Is a paired t-test appropriate here? Why/Why not? (1pt)
+
+    Need the same data in each group for a paired test. Would only be valid if the exact same people ran the race both years. Don't know this to be true so paired test not appropriate.
+
+*   What assumption would you require to do a two sample t-test? Does it seem reasonable for this data? (1pt)
+
+    Assumption of equal variance, which seems reasonable from the histogram.
+
+*   Lets assume that the assumptions of a two sample t-test are reasonable here. Construct a 95% confidence interval for the difference in means, given the following summary data and $s_p = 24.42$. (2pts)
+
+    | Statistic | 2017   | 2018   |
+    | :-------- | :----- | :----- |
+    | $\bar{x}_{1}/\bar{x}_{2}$ | 111    | 91     |
+    | $s_{1} / s_{2}$   | 121.45 | 125.79 |
+    | $n_{1} / n_{2}$   | 53.68  | 25.31  |
+
+    Our confidence interval will be given by
+    $$ \bar{x}_1 - \bar{x}_2 \pm t_{\alpha/2} s_p \sqrt{\frac{1}{n_1} + \frac{1}{n_2}} $$
+    $$ 111 - 91 \pm 4.34 \times 1.98 \times 24.42 \sqrt{\frac{1}{111} + \frac{1}{91}} $$
+    $$ 20 \pm 1.66 $$
+    $$ (-4.34 - 1.98 \times 24.42 \sqrt{\frac{1}{111} + \frac{1}{91}}, -4.34 + 1.98 \times 24.42 \sqrt{\frac{1}{111} + \frac{1}{91}}) = (-11.18, 50.50) $$
+
+*   Describe how a 99% confidence interval would be wider, the t score used would be larger (2.63 vs 1.98)? (1pt)
+
+---
+
+## Question 3 (5pts)
+
+Suppose someone decides to fit a linear model to describe the height of wives (the $y$ variable) in terms of the height of their husbands (the $x$ variable), with both measurements being recorded in millimeters (mm).
+
+If $\bar{x} = 1732.49, \bar{y} = 1601.95, s_x = 68.75, s_y = 62.435$ and $corr_{x,y} = 0.36$, compute the estimates of $\hat{\beta}_0$ and $\hat{\beta}_1$. (2pts)
+
+Then we get $\hat{\beta}_1 = 0.32$ and similarly $\hat{\beta}_0 = 1035.59$.
+
+*   Describe 2 of the plots you would need to construct before you can interpret the results of your regression. How are these plots used? (2pts)
+
+    A histogram of the residuals allows you to check that the residuals are approximately normally distributed, no outliers. Plotting the fitted values against the residuals allows you to check that the variance of the residuals appears constant as the fitted value changes.
+
+*   Use the above information to compute $R^2$ for this linear regression and comment on the number you get. (1pt)
+
+    We get $R^2 = \hat{\beta}_1^2 \times corrx,y^2 = 0.36^2 = 0.129$ which is quite a low correlation, meaning that only a small proportion of the variance in $y$ is captured by the regression line, not that strong a model for the data.
+
+---
+
+## Question 4 (5 pts)
+
+Researchers are interested in understanding how the height (in feet) of a cherry tree predicts its volume (in cubic feet), so they used a linear regression and obtained the following output, after ensuring a linear regression was a reasonable model for this data.
+
+|           | Estimate | Std. Error | t value | Pr(> t) |
+| :-------- | :------- | :--------- | :------ | :------ |
+| Intercept | -87.12   | 29.27      | -2.976  | 0.005   |
+| Height    | 1.5433   | 0.383      | 4.021   | 0.0003  |
+
+*   Write out the linear model that was used, showing which is the predictor variable and which is the response variable. (1pt)
+
+    The model is $Y = \beta_0 + \beta_1X + \epsilon$ where $X$ is the predictor (height) and $Y$ is the response (volume).
+
+*   Interpret the estimated intercept and slope term. (1pt)
+
+    The estimated intercept says that when a tree has height 0, we expect negative volume, which doesn't make sense. The estimated slope tells us that as the height of the tree increases by 1 foot, we expect its volume to increase on average, by 1.54 cubic feet.
+
+*   Use the regression output above to estimate the expected volume of a cherry tree with a height of 75 feet. (1pts)
+
+    The expected volume is $-87 + 1.54 \times 75 = 28.38$ cubic feet.
+
+*   Given the output, if you performed a hypothesis test at $\alpha = 0.01$ for the null hypothesis of the slope being 0 vs it being non zero, what result would you obtain? Why? (2pts)
+
+    The p-value for this test is 0.0003 so would reject the null hypothesis of the slope being 0 as p-value smaller than $\alpha$.

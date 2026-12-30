@@ -1,0 +1,420 @@
+# MSE 210: Eng. Meas. and Data Analysis (Week 10)
+
+**MSE 210: Eng. Meas. and Data Analysis (Week 10)**
+
+**Learning objectives:**
+* Solving problems in confidence interval using T-distribution
+* Introduction to hypothesis testing
+
+**Topics of the day**
+1. Confidence interval with unknown population standard deviation
+2. Population proportion
+3. Statistical inference and hypothesis testing
+4. Testing hypothesis
+
+**Notes on t-distribution:**
+* Used small sample ($n \leq 30$) when the population standard deviation is unknown.
+* From combination of variation in sample mean and sample standard distribution
+* "Tail" is thicker (higher probability density).
+
+1 of 11 (top)
+
+## 1. Confidence interval with unknown population standard deviation
+
+[Diagram showing a normal distribution for population mean, a t-distribution curve, and a cumulative distribution function of t with confidence intervals marked]
+
+Stick figures adapted from https://openclipart.org/download/133303/human.svg
+
+1 of 11 (bot)
+
+SFU
+SIMON FRASER UNIVERSITY
+THINKING OF THE WORLD
+
+**MSE 210: Eng. Meas. and Data Analysis (Week 10)**
+
+### Sample
+Calculate the population mean
+$\bar{x} = \frac{1}{n} \Sigma x_i$
+
+### Sample
+Calculate the population standard deviation
+$s = \sqrt{\frac{1}{n-1} \Sigma(x_i - \bar{x})^2} = \sqrt{\frac{1}{n-1} (\Sigma x_i^2 - n\bar{x}^2)}$
+
+Calculate degrees of freedom
+$df$ (or $v$) $= n-1$
+
+Given confidence level (eg 90%) calculate $\alpha = 1 - CL$
+Calculate t value corresponding to $v$ and $\alpha/2$ (from table)
+$EBM = t_{\alpha/2} \times \frac{s}{\sqrt{n}}$
+
+2 of 11 (top)
+
+**Eg 8.9:** The Human Toxome Project (HTP) is working to understand the scope of industrial pollution in the human body. A test of 20 samples infants for group was tested for 430 industrial compounds in the United States was found to contain 79 145 147 160 116 100 159 151 156 126 137 83 156 94 121 144 123 114 139 99 chemicals respectively. Use this information to determine the to construct a 90% confidence interval for the mean number of targeted industrial chemicals to be found in an infant's body.
+
+$n = 20$
+$\Sigma x_i = 2549$
+$\Sigma x_i^2 = 337679$
+$\bar{x} = \frac{1}{n} \Sigma x_i = \frac{1}{20} * 2549 = 127.45$
+$s^2 = \frac{1}{n-1}[\Sigma x_i^2 - n\bar{x}^2] = \frac{1}{19} (337679 - 20 * 127.45^2)$
+$= 674.1553$
+$s = 25.9645$
+
+2 of 11 (bot)
+
+SFU
+SIMON FRASER UNIVERSITY
+THINKING OF THE WORLD
+
+**MSE 210: Eng. Meas. and Data Analysis (Week 10)**
+
+$v = n-1 = 19$
+$CL = 0.9 \Rightarrow \alpha = 1-CL = 1 - 0.9 = 0.1, \alpha/2 = 0.05$
+$t_{\alpha/2} = 1.725 + \frac{1.812-1.725}{20-10} * (20-19) = 1.7337$
+$EBM = t_{\alpha/2} * \frac{s}{\sqrt{n}} = 1.7337 * \frac{25.9645}{\sqrt{20}} = 10.0638$
+$\bar{x} \pm EBM = 127.45 \pm 10.0638$
+$(117.3862, 137.5138) \rightarrow (117.4, 137.5)$
+
+3 of 11 (top)
+
+| Probability | 1-α | 0.9 | 0.95 | 0.975 | 0.99 | 0.995 | 0.999 |
+|---|---|---|---|---|---|---|---|
+|  | α | 0.1 | 0.05 | 0.025 | 0.01 | 0.005 | 0.001 |
+| $v$ (=n-1) |  |  |  |  |  |  |  |
+| 1 |  | 3.078 | 6.314 | 12.706 | 31.821 | 63.657 | 318.313 |
+| 2 |  | 1.886 | 2.92 | 4.303 | 6.965 | 9.925 | 22.327 |
+| 3 |  | 1.638 | 2.353 | 3.182 | 4.541 | 5.841 | 10.215 |
+| 4 |  | 1.533 | 2.132 | 2.776 | 3.747 | 4.604 | 7.173 |
+| 5 |  | 1.476 | 2.015 | 2.571 | 3.365 | 4.032 | 5.893 |
+| 6 |  | 1.44 | 1.943 | 2.447 | 3.143 | 3.707 | 5.208 |
+| 7 |  | 1.415 | 1.895 | 2.365 | 2.998 | 3.499 | 4.782 |
+| 8 |  | 1.397 | 1.86 | 2.306 | 2.896 | 3.355 | 4.499 |
+| 9 |  | 1.383 | 1.833 | 2.262 | 2.821 | 3.25 | 4.296 |
+| 10 |  | 1.372 | 1.812 | 2.228 | 2.764 | 3.169 | 4.143 |
+| 20 |  | 1.325 | 1.725 | 2.086 | 2.528 | 2.845 | 3.552 |
+| 30 |  | 1.31 | 1.697 | 2.042 | 2.457 | 2.75 | 3.385 |
+| 40 |  | 1.303 | 1.684 | 2.021 | 2.423 | 2.704 | 3.307 |
+| 50 |  | 1.299 | 1.676 | 2.009 | 2.403 | 2.678 | 3.261 |
+| 75 |  | 1.293 | 1.665 | 1.992 | 2.377 | 2.643 | 3.202 |
+| 100 |  | 1.29 | 1.66 | 1.984 | 2.364 | 2.626 | 3.174 |
+| $\infty$ |  | 1.282 | 1.645 | 1.96 | 2.326 | 2.576 | 3.09 |
+
+[Graph showing a bell-shaped curve with tails extending to infinity]
+
+3 of 11 (bot)
+
+**Section summary:**
+When do we use a t-distribution?
+* Both population standard deviation and mean unknown.
+* Population needs to be "normal".
+* Small sample $< 30$
+
+How do you read the t-distribution table?
+* Use $v$ to select row.
+* Look up table "$\alpha$" corresponding to your $\alpha/2$. [A bit confusing]
+
+[Diagram illustrating a normal distribution with $x_{min}$ and $x_{max}$ marked, and a sample mean labeled as "true"]
+
+4 of 11 (top)
+
+SFU
+SIMON FRASER UNIVERSITY
+THINKING OF THE WORLD
+
+**MSE 210: Eng. Meas. and Data Analysis (Week 10)**
+
+## 2. Population proportion $\rightarrow$ NOT normal $\Rightarrow$ Need large Sample (atleast 30 for this to work)
+
+Another point measure we are often interested is the proportion of population who may vote for a party, like a particular product on Amazon or Ebay. During an election year, we see articles in the newspaper that state confidence intervals in terms of proportions or percentages. For example, a poll for a particular candidate running for president might show that the candidate has 40% of the vote within three percentage points. As with calculating the population mean using sample, we would conduct a sample survey. The central limit theorem also applied in this case. However we first need to estimate the standard deviation.
+
+Let us denote $X$ to be number of success. Hence $X$ takes the value 1 for success and 0 for failure. Let $p$ be the probability of success, and $q$ the probability of failure (we now that $q = 1-p$). What is the expected value and standard deviation?
+
+| $x_i$ | $p_i$ | $x_i p_i$ | $x_i^2 p_i$ |
+|---|---|---|---|
+| 0 | $q$ | 0 | 0 |
+| 1 | $p$ | $p$ | $p$ |
+
+$\mu = \Sigma x_i p_i = p$
+$\sigma^2 = \Sigma x_i^2 p_i - \mu^2 = p - p^2 = p(1-p) = pq$
+
+[Diagram showing population standard deviation calculation]
+
+**Population**
+
+$p= p$ in book/next part $\rightarrow$ Sample
+
+Hence the point estimate of the proportion $P'$ will follow a normal distribution:
+If we have a sample of size $n$, and calculate the number of success in the population as $n_p'$, then the probability of success in the sample (denoted by $p'$)
+$p' = \frac{n_p'}{n}$
+
+We can approximate the population standard deviation to $\sqrt{p'q'}$ (where $q' = 1 - p'$). Hence the
+$p' \sim N(p', \sqrt{p'q'/n})$
+
+sample mean or sample probability
+
+Thus if we know the confidence level CL:
+- Probability that the interval does not contain the population mean $\alpha = 1-CL$
+- The probability that the true mean is below $\bar{x}_{min}$ = probability the true mean is above $\bar{x}_{min} = \alpha/2$
+- Z-score of $\bar{x} - EBM = z-score of area = \Phi^{-1}(\alpha/2)$.
+$EBP = -z_{\alpha/2} \times (\sqrt{p'q'/n})$
+
+4 of 11 (top)
+
+\* Check book
+
+Since $n > 30$
+SD of sample $\approx$ SD of population
+SP of sample $\approx$ SD of population
+
+4 of 11 (bot)
+
+SFU
+SIMON FRASER UNIVERSITY
+THINKING OF THE WORLD
+
+**MSE 210: Eng. Meas. and Data Analysis (Week 10)**
+
+**Eg 8.10:** Suppose that a market research firm is hired to estimate the percent of adults living in a large city who have cell phones. Five hundred randomly selected adult residents in this city are surveyed to determine whether they have cell phones. Of the 500 people surveyed, 421 responded yes - they own cell phones. Using a 95% confidence level, compute a confidence interval estimate for the true proportion of adult residents of this city who have cell phones.
+
+$n = 500, n_p' = 421$
+$[n_p' \rightarrow sample \ here]$
+$p' = \frac{n_p'}{n} = \frac{421}{500} = 0.842$
+$CL = 0.95, \alpha = 1-CL = 0.05; \alpha/2 = 0.025$
+
+$(From \ Table \ / interpolation) \ -2.25 - (-2) * \frac{0.025-0.0122}{0.0228} = -1.948 \rightarrow 1.963$
+$[1.9 \ to \ 2] * Check \ (assuming \ correct)$
+
+5 of 11 (top)
+
+| z | $\Phi(z)$ | z | $\Phi(z)$ |
+|---|---|---|---|
+| 0 | 0.5 | -1.6 | 5.48E-02 |
+| -0.1 | 0.4602 | -1.7 | 4.46E-02 |
+| -0.2 | 0.4207 | -1.8 | 3.59E-02 |
+| -0.3 | 0.3821 | -1.9 | 2.87E-02 |
+| -0.4 | 0.3446 | -2 | 2.28E-02 |
+| -0.5 | 0.3085 | -2.25 | 1.22E-02 |
+| -0.6 | 0.2743 | -2.5 | 6.21E-03 |
+| -0.7 | 0.242 | -2.75 | 2.98E-03 |
+| -0.8 | 0.2119 | -3 | 1.35E-03 |
+| -0.9 | 0.1841 | -3.5 | 2.33E-04 |
+| -1 | 0.1587 | -4 | 3.17E-05 |
+| -1.1 | 0.1357 | -4.5 | 3.40E-06 |
+| -1.2 | 0.1151 | -5 | 2.87E-07 |
+| -1.3 | 0.0968 | -5.5 | 1.90E-08 |
+| -1.4 | 0.0808 | -6 | 1.00E-09 |
+| -1.5 | 0.0668 |  |  |
+
+$\chi - \mu$
+$z = \frac{\sigma}{\sigma} ; \Phi(-x') = 1 - \Phi(x')$
+
+[Arrow pointing to 0.26X]
+
+5 of 11 (bot)
+
+$EBP = -z_{\alpha/2} * \sqrt{p'q'/n}$
+$= 1.95 * \sqrt{\frac{0.842*(1-0.842)}{500}}$
+$= 0.032$
+$p' \pm EBP = 0.842 \pm 0.032 \rightarrow 0.81 \ to \ 0.874$
+with 95% confidence
+
+**Section summary:**
+Given a probability of success to be $p$, what is the expected standard deviation?
+$\sigma = \sqrt{pq} ; q' = 1-p'$
+
+How do you determine confidence interval in population percentages? -
+Need a "large" sample size $\Rightarrow$ SD of population
+$\approx$ SD of sample & the sample distribution
+is a normal distribution $\Rightarrow$ (use central limit theorem)
+
+5 of 11 (bot)
+
+SFU
+SIMON FRASER UNIVERSITY
+THINKING OF THE WORLD
+
+**MSE 210: Eng. Meas. and Data Analysis (Week 10)**
+
+## 3. Statistical inference and hypothesis testing
+
+### 3.A. Introduction
+
+Statistical inference: Process or technique used to make decisions (or draw conclusions) about a population using information contained in a random sample from the population.
+
+Statistical inference may be divided into two major areas:
+* Parameter estimation Previous section (s)
+* Hypothesis testing This section.
+
+Some "Theory" regarding population mean
+
+We want to know about these
+[Diagram showing population with random selection leading to sample, and inference from sample statistic to population parameter]
+We have these to work with
+
+6 of 11 (top)
+
+### 3.B. Hypotheses testing
+
+A statistical hypothesis is a statement (or claim) about the one or more parameters of population (p). We need to test the validity of the hypothesis. The actual test begins by considering two hypotheses. They are called the null hypothesis ($H_0$) and the alternative hypothesis ($H_a$). These hypotheses contain opposing viewpoints.
+
+| $H_0$ | $H_a$ |
+|---|---|
+| equal ($p =$ "some value") | not equal ($\neq$) or greater than ($>$) or less than ($<$) |
+| greater than or equal to ($p \geq$ "some value") | less than ($<$) |
+| less than or equal to ($\leq$ "some value") | more than ($>$) |
+
+[Handwritten note: "picky only one"]
+
+**Eg 9.1 Try It:** A medical trial is conducted. You believe that the new medicine might reduces cholesterol by 25% or less. State the null and alternative hypotheses.
+
+p to be reduction in cholestrol
+$H_0: p \leq 0.25$ $[0.25, 0.24, 0,-0.2...]$
+$H_a: p > 0.25$ $[0.25001, 0.26, ...]$
+
+6 of 11 (bot)
+
+SFU
+SIMON FRASER UNIVERSITY
+THINKING OF THE WORLD
+
+**MSE 210: Eng. Meas. and Data Analysis (Week 10)**
+
+### 3.C. Error in statistical inferences
+
+When you toss a fair coin, you expect 50% heads, and 50% tails — this would be actual truth. Let us define fraction of heads as $p$. Our null hypothesis $H_0: p = 0.5$
+
+Results: 3 tails and 1 head
+so our $H_0$ appears incorrect. X
+
+This error called Type I $\rightarrow$ hypothesis is true, but test incorrectly reject it.
+
+Suppose before the exp. our null hypothesis $H_0: p = 0.25$
+Our test would have validated hypothesis (or $H_0$ was not rejected). X
+If the true probability had actually been 0.5,
+
+This error is called "Type II" error $\rightarrow$ hypothesis is false but test does not reject it.
+
+7 of 11 (top)
+
+[Image of three coins]
+
+The four possible outcomes in the table are:
+1. The decision is not to reject $H_0$ when $H_0$ is true (correct decision).
+2. The decision is to reject $H_0$ when $H_0$ is true (incorrect decision known as a Type I error).
+3. The decision is not to reject $H_0$ when, in fact, $H_0$ is false (incorrect decision known as a Type II error).
+4. The decision is to reject $H_0$ when $H_0$ is false (correct decision whose probability is called the Power of the Test).
+
+| ACTION | $H_0$ IS ACTUALLY | ... |
+|---|---|---|
+|  | True | False |
+| Do not reject $H_0$ | Correct Outcome | Type II error |
+| Reject $H_0$ | Type I Error | Correct Outcome |
+
+$P(\text{Type I error}) =$ probability of rejecting the null hypothesis when the null hypothesis is true $\rightarrow \alpha$
+$P(\text{Type II error}) =$ probability of not rejecting the null hypothesis when the null hypothesis is false $\rightarrow \beta$
+
+These probabilities should be as small as possible. They are rarely zero.
+
+7 of 11 (bot)
+
+SFU
+SIMON FRASER UNIVERSITY
+THINKING OF THE WORLD
+
+**MSE 210: Eng. Meas. and Data Analysis (Week 10)**
+
+**Modified eg 9.8:**
+A surface treatment company claims that their new and improved surface treatment will improve the endurance strength of steel rod by 75%. Describe the null hypothesis and Type I and Type II errors.
+
+Let $p$ be the percentage improvement
+$H_0: p = 0.75$
+
+Type I error: $p = 0.75$ (in actuality) but exp give a different $p$ $[\rightarrow \text{exactly}]$
+
+Type II error: $p \neq 0.75$ but exp give $p = 0.75$ (Falsly confirm $H_0$)
+
+[Handwritten calculations: $p=0.75$, $p \neq 0.75$, $p=0.75$ (in actuality), $p \neq 0.75$ (in actuality), $[0.74]$]
+
+8 of 11 (top)
+
+**Section summary:**
+What is statistical inference?
+* Making decision on population parameter from sample
+
+What is hypothesis testing?
+Hypothesis = statement/claim about the population parameter ($p$). $p \geq xxx$
+
+What are the two hypotheses used for testing?
+$H_0$: NULL $p=$ (or $\geq$ or $\leq$) "Some value"
+$H_a$: Alternate $p \neq$ (or $<$ or $>$ ) "Some value"
+[Handwritten note: "only one of these"]
+
+We can only reject NULL hypothesis or fail to reject it (we do not claim that we accept the NULL hypothesis)
+
+What are the possible errors?
+Desired outcomes 1: $H_0$ is correct and testing implies not to reject $H_0$. OR
+Desired outcomes 2: $H_0$ is false and testing implies reject $H_0$.
+
+Type I: $H_0$ is correct and tests indicate we reject $H_0$ (probability $\alpha$).
+Type II: $H_0$ is false and testing indicate we do not reject $H_0$ (probability $\beta$).
+
+8 of 11 (bot)
+
+SFU
+SIMON FRASER UNIVERSITY
+THINKING OF THE WORLD
+
+**MSE 210: Eng. Meas. and Data Analysis (Week 10)**
+
+## 4. Testing hypothesis
+
+### 4.A. Introduction to p-values
+
+Consider this example:
+[Handwritten note: "between"]
+
+We assume (have a hypothesis) that the average height of an Canadian adult is 7'. and,
+This is our default or null hypothesis (different true average between $7'$ is $0$)
+
+As it is infeasible to survey ~20million people, we would like "sample" 10 adults.
+We find the average is indeed 5' 8" (with a standard deviation of 6").
+
+We need to ask our selveshow confident can we be of our finding. What if sample the 10 shortest
+Canadians? Can we find more samples that might move our average ?
+
+If our samples had been random, its unlikely
+
+If the sample has properties that would be very unlikely to occur if the assumption is true, then you would
+conclude that your assumption about the population is probably incorrect.
+
+We would reject the Null hypothesis.
+
+It might be worth while to quantify this probability...
+
+9 of 11 (top)
+
+The p-value is the probability that, if the null hypothesis is true, the results from another randomly
+selected sample will be as **extreme or more extreme** as the results obtained from the
+given sample.
+
+We can visualize this as "given the current results" what is the probability that null hypothesis is true
+
+A large p-value calculated from the data indicates that we should not reject the null hypothesis. The
+smaller the p-value, the more unlikely the outcome, and the stronger the evidence is against the null
+hypothesis. We would reject the null hypothesis if the evidence is strongly against it.
+
+**Modified eg 9.9:**
+Your friend and you, both mechatronics engineer spot a "pick and place" robot. Your friend claims that the
+time taken by a robot to "pick and place" a load would be at-least 15s (i.e. $\geq$ 15s). Unconvinced by the
+claim, you propose/contend that the time would be under 15s. Both you conduct experiments that reveals
+a pick and place times (in seconds) of 16, 12, 14, 13.5, 14.5. Your experience tells you that pick and place
+times are a normal distribution with a standard deviation of 0.5s.
+
+A. Calculate the probability that your friends claim is true
+B. Suppose you are unsure of the standard deviation of this robot, what would be your revised estimate ?
+What how probability of getting these measurements if your friend were correct
+=Probability your friend is correct (ie true mean $\geq$ 15s) given these measurement
+
+SOLVED IN NEXT HANDOUT
+
+9 of 11 (bot)

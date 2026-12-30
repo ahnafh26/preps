@@ -1,0 +1,282 @@
+# ENCM 369 Winter 2023 Midterm Test #2 for Sections 02 and 03
+
+page 1 of 5
+
+University of Calgary
+Department of Electrical and Software Engineering
+**ENCM 369: Computer Organization**
+Lecture Instructors: Norm Bartley and Steve Norman
+
+**Winter 2023 Midterm Test #2 for Sections 02 and 03**
+Wednesday, March 15 — 7:00 PM to 8:30 PM
+
+Please do not write your U of C ID number on this cover page.
+
+Name (printed):
+Signature:
+
+Lecture section (02 is MWF 1:00 PM with N. Bartley,
+03 is MWF 11:00am with S. Norman):
+
+## General Instructions
+
+*   Marks will be recorded on the last page of this question paper. When you
+    are told to start the test, the first thing you should do is to put your name,
+    signature, U of C ID number, and lecture section in the appropriate spaces at
+    the bottom of the last page.
+*   If you use a calculator, it must be one of the following models sanctioned
+    by the Schulich School of Engineering: Casio FX-260, Casio FX-300MS, TI-
+    30XIIS.
+*   The test is closed-book. You may not refer to books or notes during the
+    test, with one exception: you may refer to the Reference Material page that
+    accompanies this test paper.
+*   You are not required to add comments to assembly language code you write,
+    but you are strongly encouraged to do so, because writing good comments will
+    improve the probability that your code is correct and will help you to check
+    your code after it is finished.
+*   Some problems are relatively easy and some are relatively difficult. Go after
+    the easy marks first.
+*   To reduce distraction to other students, you are not allowed to leave during
+    the last ten minutes of the test.
+*   Write all answers on the question paper and hand in the question paper when
+    you are done.
+*   Please print or write your answers legibly. What cannot be read cannot be
+    marked.
+*   If you write anything you do not want marked, put a large X through it and
+    write "rough work" beside it.
+*   You may use the backs of pages for rough work.
+
+---
+
+ENCM 369 Winter 2023: Midterm Test #2 for Sections 02 and 03
+page 2 of 5
+
+## PROBLEM 1 (11 marks)
+
+Consider the C code listed to the
+right. Translate the function `cat` into
+RARS assembly language. Follow
+the usual calling conventions from lec-
+tures and labs, and use only instruc-
+tions from the Midterm 2 Instruction
+Subset described in the Reference Ma-
+terial booklet.
+
+```c
+int cat (char *d, const char *s, int n)
+{
+    char *p, *g;
+    int r;
+
+    p = d;
+    g = d + n - 1;
+    r = -1;
+
+    while (*p != '\0')
+        p++;
+
+    while (p != g && *s != '\0') {
+        *p = *s;
+        p++;
+        s++;
+    }
+
+    *p = 0;
+
+    if (*s == '\0')
+        r = p - d;
+
+    return r;
+}
+```
+
+---
+
+ENCM 369 Winter 2023: Midterm Test #2 for Sections 02 and 03
+page 3 of 5
+
+## PROBLEM 2 (total of 15 marks).
+
+Questions on integer arithmetic and logical instructions.
+
+### Part a. (4 marks.)
+
+Suppose `t0` contains `0x9000_0008`, and the RISC-V instruction
+`addi t1, t0, -3` is attempted. Determine the 32-bit result that will be produced
+by the adder that handles this instruction. Show your work, and use hexadecimal
+notation for your answer.
+
+### Part b. (1 mark.)
+
+Does the `addi` instruction of part a result in signed overflow?
+Give a precise reason for your answer.
+
+### Part c. (4 marks.)
+
+Suppose `s0` contains `0xb000_0000`, `s1` contains `0x9fff_fff6`,
+and the RISC-V instruction `sub s2, s0, s1` is attempted. Showing your work,
+determine the value that `s2` will receive. Use hexadecimal notation for your answer.
+
+### Part d. (1 mark.)
+
+Did unsigned overflow occur in the subtraction of part c? Give
+a precise reason for your answer.
+
+### Part e. (1 mark.)
+
+Did signed overflow occur in the subtraction of part c? Give
+a precise reason for your answer.
+
+### Part f. (4 marks.)
+
+Write a complete RARS function definition corresponding to
+the following C function prototype and comment.
+
+```c
+int match(int a, int b);
+// Returns 1 if bits 7-4 of a exactly match bits 29-26 of b.
+// Otherwise returns 0.
+```
+
+---
+
+ENCM 369 Winter 2023: Midterm Test #2 for Sections 02 and 03
+page 4 of 5
+
+## PROBLEM 3 (total of 17 marks).
+
+Questions on the single-cycle computer of
+textbook Figure 7.12. Note that a schematic of this computer and some related
+information can be found in the Reference Material booklet.
+
+### Part a. (7 marks.)
+
+Complete the following table to describe the behaviour of the
+Main Decoder part of the Control Unit.
+You must use `X` to indicate all cases in
+which a signal value is a "don't-care".
+
+| Instruction | Branch | ResultSrc | MemWrite | ALUSrc | ImmSrc | RegWrite | ALUOp |
+| :---------- | :----- | :-------- | :------- | :----- | :----- | :------- | :---- |
+| R-type      |        |           |          |        |        |          |       |
+| beq         |        |           |          |        |        |          |       |
+| lw          |        |           |          |        |        |          |       |
+| SW          |        |           |          |        |        |          |       |
+
+### Part b. (6 marks.)
+
+Suppose that the instruction `lw x8, 8(x5)` has address
+`0x0040_004c` in Instruction Memory. Suppose that `x5` contains `0x7fff_ef90`
+and that some of the Data Memory contents are as follows:
+
+| Address        | Data         |
+| :------------- | :----------- |
+| `0x7fff_ef90`  | `0x2222_2222`|
+| `0x7fff_ef94`  | `0x3333_3333`|
+| `0x7fff_ef98`  | `0x4444_4444`|
+| `0x7fff_ef9c`  | `0x5555_5555`|
+
+Complete the following table to give values of signals within the computer just
+before the end of the clock cycle in which the instruction is processed. Use 8-digit
+hexadecimal notation for 32-bit signals and binary notation for ALUControl.
+
+| Name       | Value        |
+| :--------- | :----------- |
+| PCNext     |              |
+| ImmExt     |              |
+| SrcA       |              |
+| SrcB       |              |
+| ALUControl |              |
+| ALUResult  |              |
+| Result     |              |
+
+### Part c. (4 marks.)
+
+The instruction `sub x30, x28, x29` is part of a program
+running on the Figure 7.12 computer.
+Assume that when the instruction starts,
+`x28 == 0x6000_000c` and `x29 == 0x6000_0005`. Complete the following table to
+give values of signals within the computer just before the end of the clock cycle
+in which the instruction is processed. Use 8-digit hexadecimal notation for 32-bit
+signals and binary notation for ALUControl.
+
+| Name       | Value        |
+| :--------- | :----------- |
+| SrcA       |              |
+| SrcB       |              |
+| ALUControl |              |
+| ALUResult  |              |
+| Result     |              |
+
+---
+
+ENCM 369 Winter 2023: Midterm Test #2 for Sections 02 and 03
+page 5 of 5
+
+## PROBLEM 4 (total of 6 marks ).
+
+Questions on miscellaneous course topics.
+
+### Part a. (2 marks.)
+
+A text file can be defined as a sequence of character codes
+organized in lines. A binary file contains, at least in part, information not made
+up of character codes—information such as machine code for instructions, binary
+encoding of integers, and so on. Complete the table below for various kinds of files
+involved in building executable files from C source code.
+
+| kind of file               | text or binary? |
+| :------------------------- | :-------------- |
+| C source file              | text            |
+| assembly language file     |                 |
+| executable file            |                 |
+| library header file        |                 |
+| object file                |                 |
+| translation unit           |                 |
+
+### Part b. (2 marks.)
+
+A schematic of the 5-stage pipelined computer of textbook
+Figure 7.51 is given in the Reference Material. The following instruction sequence
+is processed on that computer.
+
+```
+lw   x5, (x6)
+sub  x6, x6, x7
+or   x28, x29, x30
+add  x31, x0, x5
+```
+
+Explain carefully why the `add` instruction will use a correct value of `x5`. You may
+find it helpful to draw a diagram.
+
+### Part c. (2 marks.)
+
+This part is also about a sequence of instructions processed by
+the Figure 7.51 computer. This is the sequence:
+
+```
+add  x7, x5, x6
+sub  x28, x7, x28
+```
+
+Explain carefully why the `sub` instruction will not use a correct value of `x7`.
+
+---
+
+**MARKS:** The space below will be used to record your marks for each question and
+your overall test mark. Please put your name, signature, and U of C ID number in
+the appropriate places.
+
+| Problem | Mark |
+| :------ | :--- |
+| 1       | / 11 |
+| 2       | / 15 |
+| 3       | / 17 |
+| 4       | / 6  |
+| **TOTAL** | **/ 49** |
+
+Name (printed):
+Signature:
+UCID number:
+Lecture section:

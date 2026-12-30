@@ -1,0 +1,277 @@
+# **UNIVERSITY OF VICTORIA**
+**CSC 370: Database Systems - Final Exam**
+
+This document is copyrighted material (© Alex Thomo).
+Distribution or copying of it or its contents is prohibited.
+
+TIME: 3 hours
+TOTAL MARKS: 50
+
+| Question | Value |
+|---|---|
+| Q1 | 11 |
+| Q2 | 14 |
+| Q3 | 5 |
+| Q4 | 5 |
+| Q5 | 5 |
+| Q6 | 5 |
+| Q7 | 5 |
+| Total | 50 |
+
+---
+
+## **Q1. (11 pts)**
+
+### A. (2.5 pts) Draw an E/R schema for a social network described as follows. There are users for whom we want to record their username and name. The username is a key for users. Users can become friends with other users. Users can write posts. A post can be written by only one user, who can write many posts. A post can be liked by many users, who can like many posts. For each post we want to record a post id (pid), which is a key for posts, and day of creation (pday). Posts are categorized into text posts and video posts. For the former we want to record the text, for the latter we want to record the video (attribute of type `bytea` in PostgreSQL, also called binary string). A post can only be a text post or a video post, but not both, i.e. text posts and video posts are mutually exclusive.
+
+### B. (3 pts) Write SQL table creation statements to translate your E/R design into tables. Specify all the necessary primary key, foreign key and other types of constraints.
+
+### C. (1.5 pts) Write SQL statements to insert three users with usernames u1, u2, and u3. Supply their names as you like. Now insert the facts that u1 is friend with u2. Friendships are symmetric, so if u1 is friend with u2, u2 is also friend with u1. In other words, a friendship is recorded by inserting two tuples.
+
+Insert a text post with pid=1 that u1 creates on 2020-04-20. The text of the post can be as you like.
+
+### D. (3 pts) Now we want to insert likes by users for posts. We only want to allow likes by users who are friends with the post writer. Create a view with check option `likesv(pid,username)` to enforce this constraint. Specifically, executing `insert into likesv(username, pid) values ('u2', 1)` should succeed, whereas executing `insert into likesv(username, pid) values ('u3', 1)` should fail.
+
+### E. (1 pts) Drop all your tables and views. Clearly specify the order of drops.
+
+---
+
+## **Q2. (14 pts)**
+
+Consider the S&P 500 tables from Assignment 3. They contain information about the companies in the S&P 500 stock market index during some interval of time in 2014-2015.
+
+`history` (
+symbol text,
+day date,
+open numeric,
+high numeric,
+low numeric,
+close numeric,
+volume integer,
+adjclose numeric
+)
+
+`sp500` (
+symbol text,
+security text,
+sector text,
+subindustry text,
+address text,
+state text
+)
+
+Write SQL queries to answer the following questions.
+
+You do not need to run and verify your queries on the database.
+
+### I. (2 pts) Create a view, named A, joining `sp500` with `history` using symbol. Keep only columns symbol, state, day, close, volume. Order ascending by day.
+
+Example result (only some tuples shown)
+
+| symbol | state | day | close | volume |
+|---|---|---|---|---|
+| A | California | 2014-01-02 | 56.21 | 2678800 |
+| AAL | Texas | 2014-01-02 | 25.36 | 8997900 |
+| AAPL | California | 2014-01-02 | 553.13 | 58671200 |
+
+### II. (2 pts) Using view A find the total dollar volume for each state in 2015. Round to the nearest billion. Show only those states with at least 1 trillion-dollar volume (10^12). Order descending by total dollar volume.
+
+Example result (only some tuples shown)
+
+| state | totaldollarvol |
+|---|---|
+| California | 7886008000000 |
+| New York | 3443000000000 |
+| Texas | 2472088008008 |
+
+### III. (2 pts) Find the first and last business day of the first quarter in 2015. Name the first column of the result `first`, and the second `second`. Create a view B defined by this query.
+
+Result (lone tuple shown)
+
+| first | last |
+|---|---|
+| 2015-01-02 | 2015-03-31 |
+
+### IV. (4 pts) Find the price at close of every stock on the first and last day of the first quarter of 2015. Name these columns in the result as `closefirst` and `closelast`. Also find the pct change: 100*(`closelast`-`closefirst`)/`closefirst`. Name this column `pctchange`.
+
+Finally create a view C with your query.
+
+Example result (only some tuples shown)
+
+| symbol | closefirst | closest | pctchange |
+|---|---|---|---|
+| A | 40.56 | 41.55 | 2.4488284823668639 |
+| AA | 15.88 | 12.92 | -18.6397984886649874 |
+| AAL | 53.91 | 52.78 | -2.0968868693748841 |
+
+### V. (2 pts) Find top 5 best performers in the first quarter of 2015 in terms of `pctchange`. Use view C and SQL window function `rank()`.
+
+Result (all tuples shown)
+
+| symbol | pctchange | rank |
+|---|---|---|
+| BSX | 34.2662632375189107 | 1 |
+| FSLR | 34.2087542087542888 | 2 |
+| SWKS | 34.0561928349154392 | 3 |
+| NFX | 31.9172932338827868 | 4 |
+| KSS | 31.3139788555126699 | 5 |
+
+### VI. (2 pts) Find top 2 best performers for each sector in the first quarter of 2015 in terms of `pctchange`. Use view C, table `sp500`, and SQL window function `rank()`.
+
+Example result (only some tuples shown)
+
+| symbol | pctchange | sector | rank |
+|---|---|---|---|
+| KSS | 31.3139788555126699 | Consumer Discretionary | 1 |
+| URBN | 30.856980856980857 | Consumer Discretionary | 2 |
+| MNST | 27.9585798816568847 | Consumer Staples | 1 |
+| KR | 28.6674812277664896 | Consumer Staples | 2 |
+
+---
+
+## **Q3. (5 pts)**
+
+Consider this table.
+
+[redacted]
+|---|---|---|---|---|---|---|
+| s1 | James | MATH 211 | Fall-2020 | i1 | Peter | 85 |
+| s1 | James | STAT 261 | Fall-2020 | i2 | Mary | 80 |
+| s1 | James | CSC 370 | Spring-2021 | i3 | Alex | 90 |
+| s2 | Emma | MATH 211 | Fall-2020 | i1 | Peter | 99 |
+| s2 | Emma | STAT 261 | Fall-2020 | i2 | Mary | 95 |
+| s2 | Emma | CSC 370 | Spring-2021 | i3 | Alex | 92 |
+
+[redacted]
+
+Write functional dependencies capturing the above assumptions.
+
+Determine which of the FDs you write is a BCNF violation. If there are BCNF violations, decompose the table into a collection of tables, all in BCNF.
+
+---
+
+## **Q4. (5 pts)**
+
+The following two questions refer to a disk with the following characteristics. There are 10 surfaces, each with 100 tracks. Each track is divided into 18 sectors, and a sector holds 512 bytes. Blocks consist of 2 sectors. 20% of the circumference of each track is occupied by gaps between the sectors. The disk rotates at 6000rpm; i.e., one rotation every 10 milliseconds.
+
+### A. (2.5 pts): The capacity of the disk most closely approximates:
+(a) 0.9 megabytes. (b) 1.2 megabytes. (c) 2.4 megabytes. (d) 4.8 megabytes. (e) 9.2 megabytes
+
+### B. (2.5 pts): The transfer time for one block most closely approximates:
+(a) 0.4 milliseconds. (b) 0.5 milliseconds. (c) 0.8 milliseconds. (d) 1.0 milliseconds. (e) 1.2 milliseconds
+
+---
+
+## **Q5. (5 pts)**
+
+### A. (3 pts) Suppose we have B-tree nodes with room for three keys and four pointers, as in the examples in the slides. Suppose also that when we split a leaf, we divide the pointers 2 and 2, while when we split an interior node, the first 3 pointers go with the first (left) node, and the last 2 pointers go with the second (right) node. We start with a leaf containing pointers to records with keys 1, 2, and 3. We then add in order, records with keys 4, 5, 6, and so on. At the insertion of what key will the B-tree first reach four levels? Draw the final tree.
+
+### B. (2 pts) What is the largest number of records that can be indexed with an unclustered Btree with three levels if the block size is 16K (~16000 bytes), the key size is 10 bytes and the pointer size is 10 bytes? Assume fully filled nodes.
+
+---
+
+## **Q6. (5 pts)**
+
+Consider the following order of operation requests from transactions T1, T2, T3.
+
+`r1(A), r3(B), r2(A), r2(B), w2(A), w3(B), w1(B)`
+
+Show the resulting schedule table when we have a scheduler that supports `shared`, `exclusive`, and `update` locks.
+
+---
+
+## **Q7. (5 pts)**
+
+### A. Undo Log.
+
+Consider the given undo log file. Suppose that we begin a non-quiescent checkpoint immediately after `<T,A,10>`.
+
+**I. (1 pts)** Insert the start and end checkpoint entries as appropriate in the right place (just draw on the log given).
+Briefly explain your answer.
+
+`<START S>`
+`<S,A,60>`
+`<COMMIT S>`
+`<START T>`
+`<T,A,10>`
+**`<START CKPT>`**
+`<START U>`
+`<U,B,20>`
+`<T,C,30>`
+`<START V>`
+`<U,D,40>`
+`<V,F,70>`
+`<COMMIT U>`
+`<T,E,50>`
+`<COMMIT T>`
+`<V,B,80>`
+`<COMMIT V>`
+**`<END CKPT>`**
+
+**II. (0.5 pts)** If the crash occurs right after the `<T,E,50>` entry, how far back in the log we must look to find all the operations that we need to undo? Briefly explain your answer.
+
+We must look back to the `<START T>` entry, because `<COMMIT T>` has not yet occurred. All transactions that have not committed must be undone.
+
+**III. (1 pts)** If the crash occurs right after the `<V,B,80>` entry, list all the undo operations. Briefly explain your answer.
+
+Transactions T and V have not committed. The operations to undo are:
+`<T,E,50>`
+`<V,B,80>`
+`<T,C,30>`
+`<U,D,40>`
+`<U,B,20>`
+
+### B. Redo Log.
+
+Consider the given redo log file. Suppose that we begin a non-quiescent checkpoint immediately after `<T,A,10>`.
+
+**I. (1.5 pts)** How many places are there for the `<END CKPT>` entry to possibly show up in the log? Briefly explain your reasoning.
+
+The `<END CKPT>` entry can appear after any log record, as long as it's after the `<START CKPT>` entry. The `<START CKPT>` entry is placed after `<T,A,10>`. The log records are:
+1. `<S,A,60>`
+2. `<COMMIT S>`
+3. `<START T>`
+4. `<T,A,10>`
+5. `<START CKPT>`
+6. `<START U>`
+7. `<U,B,20>`
+8. `<T,C,30>`
+9. `<START V>`
+10. `<U,D,40>`
+11. `<V,F,70>`
+12. `<COMMIT U>`
+13. `<T,E,50>`
+14. `<COMMIT T>`
+15. `<V,B,80>`
+16. `<COMMIT V>`
+
+The `<END CKPT>` entry can appear after any of these 16 records. Therefore, there are 16 possible places.
+
+**II. (1 pts)** Insert the start checkpoint entry and suppose the `<END CKPT>` entry shows up in the log between `<COMMIT T>` and `<V,B,80>` entries.
+
+Now suppose that a crash occurs right after the `<END CKPT>` entry. List the operations that need to be redone.
+
+`<START S>`
+`<S,A,60>`
+`<COMMIT S>`
+`<START T>`
+`<T,A,10>`
+`<START CKPT>`
+`<START U>`
+`<U,B,20>`
+`<T,C,30>`
+`<START V>`
+`<U,D,40>`
+`<V,F,70>`
+`<COMMIT U>`
+`<T,E,50>`
+`<COMMIT T>`
+**`<END CKPT>`**
+`<V,B,80>`
+`<COMMIT V>`
+
+If a crash occurs right after the `<END CKPT>` entry, we need to redo all operations from the latest `START CKPT` that have not yet been committed.
+The transactions that have not committed at the time of the crash are T and V.
+Therefore, the operations that need to be redone are:
+`<T,E,50>`
+`<V,B,80>`

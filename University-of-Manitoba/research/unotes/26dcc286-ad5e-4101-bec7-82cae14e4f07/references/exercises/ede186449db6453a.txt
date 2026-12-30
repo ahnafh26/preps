@@ -1,0 +1,340 @@
+# **Chapter 7 - Tahoe Salt - Adaptive Forecasting**
+
+## **Original Data**
+
+**Table 7.1 Quarterly Demand for Tahoe Salt**
+
+| Year, Qtr | Period t | Demand D<sub>t</sub> |
+| :-------- | :------- | :---------------- |
+| 01,2      | 1        | 8,000             |
+| 01,3      | 2        | 13,000            |
+| 01,4      | 3        | 23,000            |
+| 02,1      | 4        | 34,000            |
+| 02,2      | 5        | 10,000            |
+| 02,3      | 6        | 18,000            |
+| 02,4      | 7        | 23,000            |
+| 03,1      | 8        | 38,000            |
+| 03,2      | 9        | 12,000            |
+| 03,3      | 10       | 13,000            |
+| 03,4      | 11       | 32,000            |
+| 04,1      | 12       | 41,000            |
+
+**Figure 7.1 Quarterly Demand at Tahoe Salt**
+
+[Figure: Line graph showing quarterly demand for Tahoe Salt from period 01,2 to 04,1]
+
+## **Deseasonalizing**
+
+**Table**
+
+| Period t | Demand D | Deseasonalized Demand |
+| :------- | :------- | :-------------------- |
+| 1        | 8,000    |                       |
+| 2        | 13,000   |                       |
+| 3        | 23,000   | 19,750                |
+| 4        | 34,000   | 20,625                |
+| 5        | 10,000   | 21,250                |
+| 6        | 18,000   | 21,750                |
+| 7        | 23,000   | 22,500                |
+| 8        | 38,000   | 22,125                |
+| 9        | 12,000   | 22,625                |
+| 10       | 13,000   | 24,125                |
+| 11       | 32,000   |                       |
+| 12       | 41,000   |                       |
+
+**Equation 7.2 Deseasonalizing Demand**
+
+$$D_t = \begin{cases} \frac{D_{t - p/2} + D_{t + p/2} + \sum_{i = t - p/2}^{t + p/2} D_i}{2p} & \text{for } p \text{ even} \\ \frac{\sum_{i = t - (p-1)/2}^{t + (p-1)/2} D_i}{p} & \text{for } p \text{ odd} \end{cases}$$
+where:
+* D = Demand
+* p = periodicity
+* t = period
+
+**Figure 7.3 Deseasonalized Demand for Tahoe Salt**
+
+[Figure: Line graph showing deseasonalized demand for Tahoe Salt over time]
+
+## **TrendRegression**
+
+**REGRESSION SUMMARY OUTPUT**
+
+**Regression Statistics**
+* Multiple R: 0.958065237
+* R Square: 0.917888998
+* Adjusted R Squ: 0.90420383
+* Standard Error: 414.5033124
+* Observations: 8
+
+**ANOVA**
+
+|        | df | SS              | MS             | F           | Significance F |
+| :----- | :- | :-------------- | :------------- | :---------- | :------------- |
+| Regression | 1  | 11523809.5238   | 11523810       | 67.07182    | 0.0001786086   |
+| Residual | 6  | 1030877.97619   | 171813         |             |                |
+| Total    | 7  | 12554687.5      |                |             |                |
+
+**Coefficients**
+
+|        | Standard Error | t Stat   | P-value    | Lower 95% | Upper 95% | Lower 95.0% | Upper 95.0% |
+| :----- | :------------- | :------- | :--------- | :-------- | :-------- | :---------- | :---------- |
+| Intercept | 440.808707878  | 41.82991 | 1.249E-08  | 17360.367255 | 19517.609 | 17360.36726 | 19517.60894 |
+| X Variable 1 | 63.9592496814  | 8.189738 | 0.000179   | 367.30676332 | 680.31228 | 367.3067633 | 680.3122843 |
+
+[Diagram showing "Trend, T" leading to "Initial Level, L"]
+
+## **Static Forecast**
+
+| Period t | Demand D<sub>t</sub> | Deseasonalized Demand (Eqn 7.4) | Seasonal Factor (Eqn 7.5) | Estimate S<sub>t</sub> (Eqn 7.6) | Forecast |
+| :------- | :----------------- | :------------------------------ | :------------------------ | :------------------------------- | :------- |
+| 1        | 8,000              | 18,963                          | 0.42                      | 0.47                             | 8,913    |
+| 2        | 13,000             | 19,487                          | 0.67                      | 0.68                             | 13,251   |
+| 3        | 23,000             | 20,011                          | 1.15                      | 1.17                             | 23,413   |
+| 4        | 34,000             | 20,535                          | 1.66                      | 1.67                             | 34,293   |
+| 5        | 10,000             | 21,059                          | 0.47                      |                                  | 9,898    |
+| 6        | 18,000             | 21,583                          | 0.83                      |                                  | 14,676   |
+| 7        | 23,000             | 22,107                          | 1.04                      |                                  | 25,865   |
+| 8        | 38,000             | 22,631                          | 1.68                      |                                  | 37,794   |
+| 9        | 12,000             | 23,155                          | 0.52                      |                                  | 10,883   |
+| 10       | 13,000             | 23,679                          | 0.55                      |                                  | 16,102   |
+| 11       | 32,000             | 24,203                          | 1.32                      |                                  | 28,318   |
+| 12       | 41,000             | 24,727                          | 1.66                      |                                  | 41,294   |
+
+**Forecasted Data**
+
+| Period t | Year, Qtr | Forecasted Demand F<sub>t+1</sub> |
+| :------- | :-------- | :------------------------------- |
+| 13       | 03,2      | 11,868                           |
+| 14       | 03,3      | 17,527                           |
+| 15       | 03,4      | 30,770                           |
+| 16       | 04,1      | 44,794                           |
+
+[Figure: Line graph showing forecasted demand versus period t]
+
+## **Data for Error Analysis**
+
+| Period t | Demand D<sub>t</sub> | Level L<sub>t</sub> | Forecast F<sub>t</sub> | Error E<sub>t</sub> | Squared Error | Absolute Errror A<sub>t</sub> | % Error |
+| :------- | :----------------- | :---------------- | :---------------- | :--------------- | :------------ | :------------------------- | :------ |
+| 0        |                    |                   |                   |                  |               |                            |         |
+| 1        | 2,024.0            |                   |                   |                  |               |                            |         |
+| 2        | 2,076.0            |                   |                   |                  |               |                            |         |
+| 3        | 1,992.0            |                   |                   |                  |               |                            |         |
+| 4        | 2,075.0            |                   |                   |                  |               |                            |         |
+| 5        | 2,070.0            |                   |                   |                  |               |                            |         |
+| 6        | 2,046.0            |                   |                   |                  |               |                            |         |
+| 7        | 2,027.0            |                   |                   |                  |               |                            |         |
+| 8        | 1,972.0            |                   |                   |                  |               |                            |         |
+| 9        | 1,912.0            |                   |                   |                  |               |                            |         |
+| 10       | 1,985.0            |                   |                   |                  |               |                            |         |
+
+α = 0.06
+
+## **AF-Moving Aver**
+
+| Period t | Demand D<sub>t</sub> | Level L<sub>t</sub> | Forecast F<sub>t</sub> | Error E<sub>t</sub> | Absolute Error A<sub>t</sub> | Mean Squared Error MSE<sub>t</sub> | MAD | % Error | MAPE | TS<sub>t</sub> |
+| :------- | :----------------- | :---------------- | :---------------- | :--------------- | :------------------------- | :-------------------------------- | :-- | :------ | :--- | :------- |
+| 1        | 8,000              |                   |                   |                  |                            |                                   |     |         |      |          |
+| 2        | 13,000             |                   |                   |                  |                            |                                   |     |         |      |          |
+| 3        | 23,000             |                   |                   |                  |                            |                                   |     |         |      |          |
+| 4        | 34,000             |                   |                   |                  |                            |                                   |     |         |      |          |
+| 5        | 10,000             |                   |                   |                  |                            |                                   |     |         |      |          |
+| 6        | 18,000             |                   |                   |                  |                            |                                   |     |         |      |          |
+| 7        | 23,000             |                   |                   |                  |                            |                                   |     |         |      |          |
+| 8        | 38,000             |                   |                   |                  |                            |                                   |     |         |      |          |
+| 9        | 12,000             |                   |                   |                  |                            |                                   |     |         |      |          |
+| 10       | 13,000             |                   |                   |                  |                            |                                   |     |         |      |          |
+| 11       | 32,000             |                   |                   |                  |                            |                                   |     |         |      |          |
+| 12       | 41,000             |                   |                   |                  |                            |                                   |     |         |      |          |
+| 13       |                    |                   |                   |                  |                            |                                   |     |         |      |          |
+| 14       |                    |                   |                   |                  |                            |                                   |     |         |      |          |
+| 15       |                    |                   |                   |                  |                            |                                   |     |         |      |          |
+| 16       |                    |                   |                   |                  |                            |                                   |     |         |      |          |
+
+**Tahoe Salt Forecasts Using Four-Period Moving Average**
+
+[Figure: Line graph showing demand and forecast for Tahoe Salt using a four-period moving average]
+
+## **AF-SimExpSmo**
+
+| Period t | Demand D<sub>t</sub> | Level L<sub>t</sub> | Forecast F<sub>t</sub> | Error E<sub>t</sub> | Absolute Error A<sub>t</sub> | Mean Squared Error MSE<sub>t</sub> | MAD | % Error | MAPE | TS<sub>t</sub> |
+| :------- | :----------------- | :---------------- | :---------------- | :--------------- | :------------------------- | :-------------------------------- | :-- | :------ | :--- | :------- |
+| 0        |                    |                   |                   |                  |                            |                                   |     |         |      |          |
+| 1        | 8,000              |                   |                   |                  |                            |                                   |     |         |      |          |
+| 2        | 13,000             |                   |                   |                  |                            |                                   |     |         |      |          |
+| 3        | 23,000             |                   |                   |                  |                            |                                   |     |         |      |          |
+| 4        | 34,000             |                   |                   |                  |                            |                                   |     |         |      |          |
+| 5        | 10,000             |                   |                   |                  |                            |                                   |     |         |      |          |
+| 6        | 18,000             |                   |                   |                  |                            |                                   |     |         |      |          |
+| 7        | 23,000             |                   |                   |                  |                            |                                   |     |         |      |          |
+| 8        | 38,000             |                   |                   |                  |                            |                                   |     |         |      |          |
+| 9        | 12,000             |                   |                   |                  |                            |                                   |     |         |      |          |
+| 10       | 13,000             |                   |                   |                  |                            |                                   |     |         |      |          |
+| 11       | 32,000             |                   |                   |                  |                            |                                   |     |         |      |          |
+| 12       | 41,000             |                   |                   |                  |                            |                                   |     |         |      |          |
+
+α = 0.1
+
+**Tahoe Salt Forecasts Using Simple Exponential Smoothing**
+
+[Figure: Line graph showing demand and forecast for Tahoe Salt using simple exponential smoothing]
+
+## **AF-TrCorExSmo**
+
+| Period t | Demand D<sub>t</sub> | Level L<sub>t</sub> | Trend T<sub>t</sub> | Forecast F<sub>t</sub> | Error E<sub>t</sub> | Absolute Error A<sub>t</sub> | Mean Squared Error MSE<sub>t</sub> | MAD | % Error | MAPE | TS<sub>t</sub> |
+| :------- | :----------------- | :---------------- | :---------------- | :---------------- | :--------------- | :------------------------- | :-------------------------------- | :-- | :------ | :--- | :------- |
+| 0        |                    |                   |                   |                  |                  |                            |                                   |     |         |      |          |
+| 1        | 8,000              |                   |                   |                  |                  |                            |                                   |     |         |      |          |
+| 2        | 13,000             |                   |                   |                  |                  |                            |                                   |     |         |      |          |
+| 3        | 23,000             |                   |                   |                  |                  |                            |                                   |     |         |      |          |
+| 4        | 34,000             |                   |                   |                  |                  |                            |                                   |     |         |      |          |
+| 5        | 10,000             |                   |                   |                  |                  |                            |                                   |     |         |      |          |
+| 6        | 18,000             |                   |                   |                  |                  |                            |                                   |     |         |      |          |
+| 7        | 23,000             |                   |                   |                  |                  |                            |                                   |     |         |      |          |
+| 8        | 38,000             |                   |                   |                  |                  |                            |                                   |     |         |      |          |
+| 9        | 12,000             |                   |                   |                  |                  |                            |                                   |     |         |      |          |
+| 10       | 13,000             |                   |                   |                  |                  |                            |                                   |     |         |      |          |
+| 11       | 32,000             |                   |                   |                  |                  |                            |                                   |     |         |      |          |
+| 12       | 41,000             |                   |                   |                  |                  |                            |                                   |     |         |      |          |
+| 13       |                    |                   |                   |                  |                  |                            |                                   |     |         |      |          |
+| 14       |                    |                   |                   |                  |                  |                            |                                   |     |         |      |          |
+| 15       |                    |                   |                   |                  |                  |                            |                                   |     |         |      |          |
+| 16       |                    |                   |                   |                  |                  |                            |                                   |     |         |      |          |
+
+α = 0.1
+β = 0.2
+
+## **HOLT'S MODEL REGRESSION SUMMARY OUTPUT**
+
+**Regression Statistics**
+* Multiple R: 0.4813272
+* R Square: 0.23167587
+* Adjusted R: 0.15484346
+* Standard E: 10666.8834
+* Observatio: 12
+
+**ANOVA**
+
+|        | df | SS               | MS             | F           | Significance F |
+| :----- | :- | :--------------- | :------------- | :---------- | :------------- |
+| Regression | 1  | 343092657.343    | 343092657.34   | 3.0153403   | 0.113127       |
+| Residual | 10 | 1137824009.32    | 113782400.93   |             |                |
+| Total    | 11 | 1480916666.67    |                |             |                |
+
+**Coefficients**
+
+|          | Standard Error | t Stat     | P-value    | Lower 95%   | Upper 95%  | Lower 95.0% | Upper 95.0% |
+| :------- | :------------- | :--------- | :--------- | :---------- | :--------- | :---------- | :---------- |
+| Intercept | 6565.01289356  | 1.8301794239 | 0.0971473  | -2612.611   | 26642.914  | -2612.611   | 26642.914   |
+| X Variable | 892.009599389  | 1.73647352   | 0.113127   | -438.5705   | 3536.4726  | -438.5705   | 3536.4726   |
+
+[Diagram showing "L₀, estimate of demand and level at t=0" and "T₀, estimate of trend at t=0"]
+
+## **deseasonalized**
+
+**Forecasts Using Trend and Seasonality Corrected Exponential Smoothing**
+
+**Deseasonalizing Demand**
+
+| Period t | Demand D<sub>t</sub> | Deseasonalized Demand (Eqn 7.2) | Deseasonalized Demand (Eqn 7.3) | Seasonal Factor (Eqn 7.5) | Estimate S<sub>t</sub> (Eqn 7.6) |
+| :------- | :----------------- | :------------------------------ | :------------------------------ | :------------------------ | :------------------------------- |
+| 1        | 8,000              |                                 | 18,963                          | 0.42                      | 0.47                             |
+| 2        | 13,000             |                                 | 19,487                          | 0.67                      | 0.68                             |
+| 3        | 23,000             | 19,750                          | 20,010                          | 1.15                      | 1.17                             |
+| 4        | 34,000             | 20,625                          | 20,534                          | 1.66                      | 1.66                             |
+| 5        | 10,000             | 21,250                          | 21,058                          | 0.47                      |                                  |
+| 6        | 18,000             | 21,750                          | 21,582                          | 0.83                      |                                  |
+| 7        | 23,000             | 22,500                          | 22,106                          | 1.04                      |                                  |
+| 8        | 38,000             | 22,125                          | 22,629                          | 1.68                      |                                  |
+| 9        | 12,000             | 22,625                          | 23,153                          | 0.52                      |                                  |
+| 10       | 13,000             | 24,125                          | 23,677                          | 0.55                      |                                  |
+| 11       | 32,000             |                                 | 24,201                          |                           | 1.32                             |
+| 12       | 41,000             |                                 | 24,725                          |                           | 1.66                             |
+
+[Figure: Line graph showing demand and deseasonalized demand over time]
+
+## **winters-regression**
+
+**WINTER'S MODEL REGRESSION SUMMARY OUTPUT**
+
+**Regression Statistics**
+* Multiple R: 0.95806524
+* R Square: 0.917889
+* Adjusted R Squar: 0.90420383
+* Standard Error: 414.503312
+* Observations: 8
+
+**ANOVA**
+
+|        | df | SS              | MS             | F          | Significance F |
+| :----- | :- | :-------------- | :------------- | :--------- | :------------- |
+| Regression | 1  | 11523809.52     | 11523809.52    | 67.071815  | 0.0001786      |
+| Residual | 6  | 1030877.976     | 171812.996     |            |                |
+| Total    | 7  | 12554687.5      |                |            |                |
+
+**Coefficients**
+
+|          | Standard Error | t Stat   | P-value    | Lower 95% | Upper 95% | Lower 95.0% | Upper 95.0% |
+| :------- | :------------- | :------- | :--------- | :-------- | :-------- | :---------- | :---------- |
+| Intercept | 440.8087079    | 41.82990891 | 1.249E-08  | 17360.367 | 19517.609 | 17360.367   | 19517.609   |
+| X Variable 1 | 63.95924968    | 8.18973841 | 0.0001786  | 367.30676 | 680.31228 | 367.30676   | 680.31228   |
+
+[Diagram showing "T₀, initial estimate of trend" and "L₀, initial estimate of level"]
+
+## **SUMMARY OUTPUT**
+
+**Regression Statistics**
+* Multiple R: 0.958065
+* R Square: 0.917889
+* Adjusted R: 0.904204
+* Standard E: 414.5033
+* Observatio: 8
+
+**ANOVA**
+
+|        | df | SS         | MS     | F        | Significance F |
+| :----- | :- | :--------- | :----- | :------- | :------------- |
+| Regression | 1  | 11523810   | 11523810 | 67.07182 | 0.000179       |
+| Residual | 6  | 1030878    | 171813 |          |                |
+| Total    | 7  | 12554688   |        |          |                |
+
+**Coefficients**
+
+|        | Standard Error | t Stat   | P-value    | Lower 95% | Upper 95% | Lower 95.0% | Upper 95.0% |
+| :----- | :------------- | :------- | :--------- | :-------- | :-------- | :---------- | :---------- |
+| Intercept | 440.8087       | 41.82991 | 1.249E-08  | 17360.37  | 19517.61  | 17360.37    | 19517.61    |
+| X Variable | 63.95925       | 8.189738 | 0.000179   | 367.3069  | 680.3122  | 367.3069    | 680.3122    |
+
+## **AF-TrSeasoCorExpSmo**
+
+| Period t | Demand D<sub>t</sub> | Level L<sub>t</sub> | Trend T<sub>t</sub> | Seasonal Factor S<sub>t</sub> | Forecast F<sub>t</sub> | Error E<sub>t</sub> | Absolute Error A<sub>t</sub> | Mean Squared Error MSE<sub>t</sub> | MAD | % Error | MAPE | TS<sub>t</sub> |
+| :------- | :----------------- | :---------------- | :---------------- | :------------------------ | :---------------- | :--------------- | :------------------------- | :-------------------------------- | :-- | :------ | :--- | :------- |
+| 1        | 8,000              |                   |                   |                           |                   |                  |                            |                                   |     |         |      |          |
+| 2        | 13,000             |                   |                   |                           |                   |                  |                            |                                   |     |         |      |          |
+| 3        | 23,000             |                   |                   |                           |                   |                  |                            |                                   |     |         |      |          |
+| 4        | 34,000             |                   |                   |                           |                   |                  |                            |                                   |     |         |      |          |
+| 5        | 10,000             |                   |                   |                           |                   |                  |                            |                                   |     |         |      |          |
+| 6        | 18,000             |                   |                   |                           |                   |                  |                            |                                   |     |         |      |          |
+| 7        | 23,000             |                   |                   |                           |                   |                  |                            |                                   |     |         |      |          |
+| 8        | 38,000             |                   |                   |                           |                   |                  |                            |                                   |     |         |      |          |
+| 9        | 12,000             |                   |                   |                           |                   |                  |                            |                                   |     |         |      |          |
+| 10       | 13,000             |                   |                   |                           |                   |                  |                            |                                   |     |         |      |          |
+| 11       | 32,000             |                   |                   |                           |                   |                  |                            |                                   |     |         |      |          |
+| 12       | 41,000             |                   |                   |                           |                   |                  |                            |                                   |     |         |      |          |
+| 13       |                    |                   |                   |                           |                   |                  |                            |                                   |     |         |      |          |
+| 14       |                    |                   |                   |                           |                   |                  |                            |                                   |     |         |      |          |
+| 15       |                    |                   |                   |                           |                   |                  |                            |                                   |     |         |      |          |
+| 16       |                    |                   |                   |                           |                   |                  |                            |                                   |     |         |      |          |
+
+α = 0.8
+β = 0.9
+Y = 0.9
+
+[Figure: Line graph showing demand and forecast for Tahoe Salt]
+
+## **Forecast Errors for Tahoe Salt Forecasting**
+
+| Forecasting Method                | MAD | MAPE(%) | TS Range Min | TS Range Max |
+| :-------------------------------- | :-- | :------ | :----------- | :----------- |
+| Four-period moving average        | 0   | 0       | 0.00         | 0.00         |
+| Simple exponential smoothing      | 0   | 0       | 0.00         | 0.00         |
+| Holt's model                      | 0   | 0       | 0.00         | 0.00         |
+| Winter's model                    | 0   | 0       | 0.00         | 0.00         |

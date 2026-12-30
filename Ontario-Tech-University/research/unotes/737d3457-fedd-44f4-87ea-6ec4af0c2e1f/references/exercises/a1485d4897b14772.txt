@@ -1,0 +1,312 @@
+# **Digital Communications**
+
+## **Tutorial 2**
+
+---
+
+## **Problem 1. Textbook 2.19**
+
+The noise voltage in an electric circuit can be modeled as a Gaussian random variable with mean equal to zero and variance equal to 10<sup>-8</sup>.
+
+1.  What is the probability that the value of the noise exceeds 10<sup>-4</sup>? What is the probability that it exceeds 4 x 10<sup>-4</sup>? What is the probability that the noise value is between -2 x 10<sup>-4</sup> and 10<sup>-4</sup>?
+2.  Given that the value of the noise is positive, what is the probability that it exceeds 10<sup>-4</sup>?
+
+---
+
+### **Solution 1**
+
+1.  The random variable X is Gaussian m=0, σ<sup>2</sup>=10<sup>-8</sup> => σ=10<sup>-4</sup>
+    P(X>x) = Q(<sup>x-m</sup>/<sub>σ</sub>) = Q(<sup>x</sup>/<sub>σ</sub>)
+    P(X>10<sup>-4</sup>) = Q(<sup>10<sup>-4</sup></sup>/<sub>10<sup>-4</sup></sub>) = Q(1) = 0.159
+    P(X > 4 x 10<sup>-4</sup>) = Q(<sup>4x10<sup>-4</sup></sup>/<sub>10<sup>-4</sup></sub>) = Q(4) = 3.17 x 10<sup>-5</sup>
+    P(-2x10<sup>-4</sup> < X ≤ 10<sup>-4</sup>) = Q(<sup>-2x10<sup>-4</sup></sup>/<sub>10<sup>-4</sup></sub>) - Q(<sup>10<sup>-4</sup></sup>/<sub>10<sup>-4</sup></sub>) = Q(-2) - Q(1)
+    = 1 - Q(2) - Q(1)
+    Note: Q(-α) = 1 - Q(α)
+
+2.  p(X > 10<sup>-4</sup> | X>0) = P(X>10<sup>-4</sup>, X>0) / P(X>0) = P(X>10<sup>-4</sup>) / P(X>0) = Q(1) / Q(0)
+    = 0.159 / 0.5 = 0.318
+
+---
+
+## **Problem 2. Textbook 2.26(1)**
+
+Let X<sub>1</sub>, X<sub>2</sub>, X<sub>3</sub>,.... denote iid random variables each uniformly distributed on [0, A], where A > 0. Let Y<sub>n</sub> = min(X<sub>1</sub>, X<sub>2</sub>,..., X<sub>n</sub>).
+
+What is the PDF of Y<sub>n</sub>?
+
+---
+
+### **Solution 2**
+
+F<sub>Yn</sub>(y) = P[Y<sub>n</sub> ≤ y] = 1 - P[Y<sub>n</sub> > y] = 1 - P [X<sub>1</sub>>y, X<sub>2</sub>>y, ..., X<sub>n</sub>>y]
+= 1 - (P[X > y])<sup>n</sup>, Since X<sub>1</sub>,..., X<sub>n</sub> are independent
+
+P[X > y] = ∫<sub>y</sub><sup>A</sup> (1/A) dy = (A-y)/A
+
+=> F<sub>Yn</sub>(y) = 1 - (<sup>A-y</sup>/<sub>A</sub>)<sup>n</sup>
+
+f<sub>Yn</sub>(y) = d/dy F<sub>Yn</sub>(y) = n(<sup>A-y</sup>/<sub>A</sub>)<sup>n-1</sup> * (-1/A) = -n(<sup>A-y</sup>/<sub>A</sub>)<sup>n-1</sup> / A. For 0 < y < A.
+This is incorrect. The derivative should be:
+f<sub>Yn</sub>(y) = d/dy [1 - (<sup>A-y</sup>/<sub>A</sub>)<sup>n</sup>] = -n * (<sup>A-y</sup>/<sub>A</sub>)<sup>n-1</sup> * (-1/A) = n(<sup>A-y</sup>/<sub>A</sub>)<sup>n-1</sup> * (1/A) = n(<sup>A-y</sup>)<sup>n-1</sup> / A<sup>n</sup>
+
+The PDF is:
+f<sub>Yn</sub>(y) = n(<sup>A-y</sup>)<sup>n-1</sup> / A<sup>n</sup>, 0 < y < A.
+
+---
+
+## **Problem 3: Assignment 1 problem 10**
+
+### **Binary Signal in Gaussian Noise**
+
+Let N be Gaussian, N ~ N(0,1). Let X ∈ {-1, 1} be a binary random variable, independent of N, with P(X=1) = P(X=-1), and Y = X + N.
+
+(a) Derive and sketch f<sub>Y</sub>(y).
+
+(b) Derive and sketch, as functions of (x,y), f<sub>Y|X</sub>(y|x), and f<sub>X|Y</sub>(x|y). (Use MATLAB to help if necessary.)
+
+(c) If my estimate of X is 1 when I observe Y > 0 and -1 otherwise, i.e.
+    
+    X̂ = { 1, for Y > 0
+          {-1, otherwise
+    
+    what is the probability that I am wrong P(error) = P(X̂ ≠ X)? Express the probability of error using the Q-function.
+
+---
+
+### **Solution 3**
+
+a) f<sub>Y</sub>(y) = f<sub>Y|X</sub>(y|x=-1) p(x=-1) + f<sub>Y|X</sub>(y|x=1) P(X=1)
+= 0.5 f<sub>Y|X</sub>(y|x=-1) + 0.5 f<sub>Y|X</sub>(y|x=1)
+
+f<sub>Y|X</sub>(y|x), given X=x, Y = x+N is the same as the noise r.v N with a shifted mean to x, Y ~ N(x, 1)
+f<sub>Y|X</sub>(y|x) = 1/√(2π) * e<sup>-(y-x)²/2</sup>
+
+So,
+f<sub>Y|X</sub>(y|x=1) = 1/√(2π) * e<sup>-(y-1)²/2</sup>
+f<sub>Y|X</sub>(y|x=-1) = 1/√(2π) * e<sup>-(y-(-1))²/2</sup> = 1/√(2π) * e<sup>-(y+1)²/2</sup>
+
+f<sub>Y</sub>(y) = 0.5 * [1/√(2π) * e<sup>-(y+1)²/2</sup>] + 0.5 * [1/√(2π) * e<sup>-(y-1)²/2</sup>]
+f<sub>Y</sub>(y) = 1/√(2π) * [0.5 e<sup>-(y+1)²/2</sup> + 0.5 e<sup>-(y-1)²/2</sup>]
+
+b) f<sub>Y|X</sub>(y|x) = { 1/√(2π) * e<sup>-(y-1)²/2</sup>, x = +1
+                  { 1/√(2π) * e<sup>-(y+1)²/2</sup>, x = -1
+                  { 0, otherwise
+
+f<sub>X|Y</sub>(x|y) = f<sub>X,Y</sub>(x,y) / f<sub>Y</sub>(y) = f<sub>Y|X</sub>(y|x) f<sub>X</sub>(x) / f<sub>Y</sub>(y)
+Since f<sub>X</sub>(x) = 0.5 for x=1 and x=-1:
+f<sub>X|Y</sub>(x|y) = f<sub>Y|X</sub>(y|x) * 0.5 / f<sub>Y</sub>(y)
+
+For x=1:
+f<sub>X|Y</sub>(1|y) = [1/√(2π) * e<sup>-(y-1)²/2</sup>] * 0.5 / [1/√(2π) * (0.5 e<sup>-(y+1)²/2</sup> + 0.5 e<sup>-(y-1)²/2</sup>)]
+= e<sup>-(y-1)²/2</sup> / [e<sup>-(y+1)²/2</sup> + e<sup>-(y-1)²/2</sup>]
+
+For x=-1:
+f<sub>X|Y</sub>(-1|y) = [1/√(2π) * e<sup>-(y+1)²/2</sup>] * 0.5 / [1/√(2π) * (0.5 e<sup>-(y+1)²/2</sup> + 0.5 e<sup>-(y-1)²/2</sup>)]
+= e<sup>-(y+1)²/2</sup> / [e<sup>-(y+1)²/2</sup> + e<sup>-(y-1)²/2</sup>]
+
+So, f<sub>X|Y</sub>(x|y) = { e<sup>-(y-1)²/2</sup> / [e<sup>-(y+1)²/2</sup> + e<sup>-(y-1)²/2</sup>], x = 1
+                  { e<sup>-(y+1)²/2</sup> / [e<sup>-(y+1)²/2</sup> + e<sup>-(y-1)²/2</sup>], x = -1
+                  { 0, otherwise
+
+c) p(error) = p(X̂ ≠ X)
+The only possible values for X are -1, 1. By total probability theorem:
+p[error] = p(error|X=-1) P(X=-1) + p(error|X=1) p(X=1)
+
+Given X = -1, the error event is {X̂ = 1}, which means {Y > 0}.
+Given X = +1, the error event is {X̂ = -1}, which means {Y < 0}.
+
+p[error] = p(Y > 0 | X=-1) p(X=-1) + p(Y < 0 | X=+1) p(X=+1)
+
+p(Y > 0 | X=-1) = P(X+N > 0 | X=-1) = P(-1+N > 0) = P(N > 1) = Q(1)
+p(Y < 0 | X=+1) = P(X+N < 0 | X=+1) = P(1+N < 0) = P(N < -1) = P(N > 1) = Q(1)
+
+p[error] = Q(1) * 0.5 + Q(1) * 0.5 = Q(1)
+
+---
+
+## **Problem 4**
+
+### **For the random process**
+
+z(t) = aθ<sup>2</sup>
+
+where a and θ are independent RVs uniformly distributed in the range (-1,1) and (0, 2π), respectively.
+
+(a) Determine E[z(t)] = E[X(t)].
+(b) Determine R<sub>X</sub>(t<sub>1</sub>,t<sub>2</sub>).
+(c) Is the process WSS?
+
+---
+
+### **Solution 4**
+
+(a) E[X(t)] = E[aθ<sup>2</sup>] = E[a]E[θ<sup>2</sup>]
+Since a is uniform on (-1, 1), E[a] = 0.
+Therefore, E[X(t)] = 0.
+
+(b) R<sub>X</sub>(t<sub>1</sub>, t<sub>2</sub>) = E[X(t<sub>1</sub>) X(t<sub>2</sub>)] = E[aθ<sup>2</sup> * aθ<sup>2</sup>] = E[a<sup>2</sup>θ<sup>4</sup>]
+Since a and θ are independent, E[a<sup>2</sup>θ<sup>4</sup>] = E[a<sup>2</sup>]E[θ<sup>4</sup>].
+
+For a uniform distribution on (-1, 1), the PDF is f<sub>a</sub>(u) = 1/2 for -1 < u < 1.
+E[a<sup>2</sup>] = ∫<sub>-1</sub><sup>1</sup> u<sup>2</sup> * (1/2) du = (1/2) * [u<sup>3</sup>/3]<sub>-1</sub><sup>1</sup> = (1/2) * (1/3 - (-1/3)) = (1/2) * (2/3) = 1/3.
+
+For a uniform distribution on (0, 2π), the PDF is f<sub>θ</sub>(v) = 1/(2π) for 0 < v < 2π.
+E[θ<sup>4</sup>] = ∫<sub>0</sub><sup>2π</sup> v<sup>4</sup> * (1/(2π)) dv = (1/(2π)) * [v<sup>5</sup>/5]<sub>0</sub><sup>2π</sup> = (1/(2π)) * ( (2π)<sup>5</sup>/5 ) = (2π)<sup>4</sup> / 5.
+
+R<sub>X</sub>(t<sub>1</sub>, t<sub>2</sub>) = (1/3) * ( (2π)<sup>4</sup> / 5 ) = (2π)<sup>4</sup> / 15.
+
+*(Note: The OCR output for this part seems to have interpreted z(t) = aθ² as z(t) = aθ and then calculated E[a²θ²]. If z(t) = aθ, then E[aθ] = E[a]E[θ] = 0 * π = 0. If z(t) = a²θ², then R(t1, t2) = E[a²θ⁴] = E[a²]E[θ⁴]. Assuming the formula z(t) = aθ² from the problem statement is correct, the calculation above follows.)*
+
+If z(t) = aθ² and the problem meant E[X(t)] = E[aθ²], where a is uniform on (-1, 1) and θ is uniform on (0, 2π).
+E[a] = 0.
+E[θ²] = ∫<sub>0</sub><sup>2π</sup> θ² * (1/2π) dθ = (1/2π) * [θ³/3]<sub>0</sub><sup>2π</sup> = (1/2π) * ( (2π)³/3 ) = (2π)²/3.
+E[X(t)] = E[a]E[θ²] = 0 * (2π)²/3 = 0.
+
+If R<sub>X</sub>(t<sub>1</sub>, t<sub>2</sub>) = E[X(t<sub>1</sub>)X(t<sub>2</sub>)] = E[(aθ²) (aθ²)] = E[a²θ⁴].
+E[a²] = 1/3 (calculated above).
+E[θ⁴] = (2π)<sup>4</sup>/5 (calculated above).
+R<sub>X</sub>(t<sub>1</sub>, t<sub>2</sub>) = (1/3) * (2π)<sup>4</sup>/5 = (2π)<sup>4</sup>/15.
+
+The OCR text shows:
+R<sub>X</sub>(t<sub>1</sub>, t<sub>2</sub>) = E[a<sup>2</sup>θ<sup>4</sup>] = E[a<sup>2</sup>]E[θ<sup>4</sup>] = 1/3 * [(2π)<sup>4</sup>/5] = (2π)<sup>4</sup>/15.
+This matches the calculation for z(t) = aθ².
+
+(c) Is the process WSS?
+A process is Wide Sense Stationary (WSS) if:
+i) E[X(t)] = m (constant)
+ii) R<sub>X</sub>(t<sub>1</sub>, t<sub>2</sub>) = R<sub>X</sub>(τ) where τ = t<sub>1</sub> - t<sub>2</sub> (depends only on the time difference).
+
+From (a), E[X(t)] = 0, which is a constant.
+From (b), R<sub>X</sub>(t<sub>1</sub>, t<sub>2</sub>) = (2π)<sup>4</sup>/15, which is a constant and therefore depends only on the time difference (t<sub>1</sub> - t<sub>2</sub>).
+
+Yes, the process is WSS.
+
+---
+
+## **Problem 5. Textbook 2.38**
+
+The autocorrelation function of a stochastic process X(t) is
+R<sub>X</sub>(τ) = (N<sub>0</sub>/2) δ(τ)
+
+Such a process is called white noise. Suppose x(t) is the input to an ideal bandpass filter having the frequency response characteristic shown in Figure P2.38. Determine the total noise power at the output of the filter.
+
+[Figure: A frequency response plot H(f) showing two rectangular pulses. One pulse is centered at -f<sub>c</sub> with width B, and the other is centered at f<sub>c</sub> with width B. The magnitude of H(f) is 1 within these ranges and 0 elsewhere.]
+
+---
+
+### **Solution 5**
+
+The power spectral density (PSD) of random process X(t) is:
+S<sub>XX</sub>(f) = ∫<sub>-∞</sub><sup>∞</sup> R<sub>XX</sub>(τ) e<sup>-j2πfτ</sup> dτ = N<sub>0</sub>/2
+
+The output PSD of the filter is:
+S<sub>YY</sub>(f) = S<sub>XX</sub>(f) |H(f)|<sup>2</sup> = (N<sub>0</sub>/2) |H(f)|<sup>2</sup>
+
+The total noise power at the output of the filter is the integral of the output PSD over all frequencies:
+R<sub>YY</sub>(τ=0) = ∫<sub>-∞</sub><sup>∞</sup> S<sub>YY</sub>(f) df = ∫<sub>-∞</sub><sup>∞</sup> (N<sub>0</sub>/2) |H(f)|<sup>2</sup> df
+
+From the figure, |H(f)| = 1 for f ∈ [-f<sub>c</sub>-B, -f<sub>c</sub>+B] ∪ [f<sub>c</sub>-B, f<sub>c</sub>+B], and 0 otherwise.
+The total bandwidth of the filter is (f<sub>c</sub>+B) - (f<sub>c</sub>-B) + (-f<sub>c</sub>+B) - (-f<sub>c</sub>-B) = 2B + 2B = 4B.
+However, the problem states it's a bandpass filter, implying two distinct bands. The total width of the region where |H(f)|=1 is the sum of the widths of the two bands: B + B = 2B.
+
+R<sub>YY</sub>(τ=0) = (N<sub>0</sub>/2) ∫<sub>-f<sub>c</sub>-B</sub><sup>-f<sub>c</sub>+B</sup> 1 df + ∫<sub>f<sub>c</sub>-B</sub><sup>f<sub>c</sub>+B</sup> 1 df
+= (N<sub>0</sub>/2) * [ ((-f<sub>c</sub>+B) - (-f<sub>c</sub>-B)) + ((f<sub>c</sub>+B) - (f<sub>c</sub>-B)) ]
+= (N<sub>0</sub>/2) * [ 2B + 2B ]
+= (N<sub>0</sub>/2) * 4B
+= 2N<sub>0</sub>B
+
+The OCR output has (2B) and the calculation is N<sub>0</sub>/2 * (2B) = N<sub>0</sub>B. This suggests the integral calculation might be simplified or that the sum of the widths of the passbands is 2B. Looking at the diagram, the interval lengths are indeed B for each band. The total length where |H(f)| is non-zero is B + B = 2B.
+
+R<sub>YY</sub>(τ=0) = (N<sub>0</sub>/2) * (2B) = N<sub>0</sub>B.
+
+---
+
+## **Problem 6 Textbook 2.50**
+
+2.50 Consider a band-limited zero-mean stationary stochastic process X(t) with power density spectrum
+
+S<sub>X</sub>(f) = { 1/W  |f| ≤ W
+          { 0     otherwise
+
+X(t) is sampled at a rate f<sub>s</sub> = 1/T to yield a discrete-time process X(n) = X(nT).
+
+a. Determine the expression for the autocorrelation sequence of X(n).
+b. Determine the minimum value of T that results in a white (spectrally flat) sequence.
+
+[Diagram showing a signal flow: X(t) (Continuous-time analog) -> Ra (Autocorrelation) -> X(n) (Discrete-time) -> Rd (Autocorrelation sequence)]
+
+---
+
+### **Solution 6**
+
+a. The autocorrelation function R<sub>X</sub>(τ) is the inverse Fourier Transform of S<sub>X</sub>(f).
+R<sub>X</sub>(τ) = ∫<sub>-∞</sub><sup>∞</sup> S<sub>X</sub>(f) e<sup>j2πfτ</sup> df
+= ∫<sub>-W</sub><sup>W</sup> (1/W) e<sup>j2πfτ</sup> df
+= (1/W) [ e<sup>j2πfτ</sup> / (j2πτ) ]<sub>-W</sub><sup>W</sup>
+= (1/W) * (1 / (j2πτ)) * [ e<sup>j2πfτ</sup> - e<sup>-j2πfτ</sup> ]
+= (1/(j2πτW)) * 2j sin(2πτW)
+= (2/W) * sin(2πτW) / (2πτ)
+= (2W/W) * sin(2πWτ) / (2πWτ)
+= (sin(2πWτ)) / (πτ)
+
+*Correction:* The OCR output has `sin 2nWe / nτe`. Assuming 'e' is a typo for 'W' and 'n' is a typo for 'π'.
+R<sub>X</sub>(τ) = sin(2πWτ) / (πτ)
+
+For the discrete-time process X(n) = X(nT), the autocorrelation sequence is R<sub>d</sub>(k) = R<sub>X</sub>(kT).
+R<sub>d</sub>(k) = R<sub>X</sub>(kT) = sin(2πWkT) / (πkT)
+
+By applying the result in problem (2.21)(2.48), we have:
+R<sub>d</sub>(k) = R<sub>a</sub>(kT) => R<sub>d</sub>(k) = sin(2πWkT) / (πkT)
+
+b. For the sequence X(n) to be white (spectrally flat), its power spectral density S<sub>Xd</sub>(f) must be constant.
+The PSD of the discrete-time sequence is related to its autocorrelation sequence by:
+S<sub>Xd</sub>(f) = Σ<sub>k=-∞</sub><sup>∞</sup> R<sub>d</sub>(k) e<sup>-j2πfkT</sup>
+
+For S<sub>Xd</sub>(f) to be spectrally flat, R<sub>d</sub>(k) must be a delta function scaled by a constant. This means R<sub>d</sub>(k) should be non-zero only at k=0.
+
+From part (a), we have R<sub>d</sub>(k) = sin(2πWkT) / (πkT).
+For this to be non-zero only at k=0, we need the argument of the sine function to be such that it becomes zero for k≠0.
+
+The sampling frequency is f<sub>s</sub> = 1/T.
+The Nyquist frequency is f<sub>s</sub>/2 = 1/(2T).
+
+If the sampling rate is at least twice the highest frequency component of the signal (i.e., f<sub>s</sub> ≥ 2W), then according to the sampling theorem, the original continuous-time signal can be perfectly reconstructed. In the context of discrete-time signals, a spectrally flat sequence often implies that the sampling interval T is chosen such that the aliasing does not distort the original spectrum.
+
+Consider the condition for a sequence to be white noise. This usually implies that the autocorrelation is a Dirac delta function (or Kronecker delta for discrete time).
+R<sub>d</sub>(k) = C δ<sub>k,0</sub>, where δ<sub>k,0</sub> is the Kronecker delta (1 if k=0, 0 otherwise).
+
+If T = 1/(2W), then the sampling frequency f<sub>s</sub> = 2W.
+Let's evaluate R<sub>d</sub>(k) with T = 1/(2W):
+R<sub>d</sub>(k) = sin(2πWk * 1/(2W)) / (πk * 1/(2W))
+= sin(πk) / (πk/(2W))
+
+For k=0, the limit of sin(x)/x as x->0 is 1. So, sin(πk)/(πk) = 1.
+lim<sub>k→0</sub> sin(πk)/(πk) = 1.
+R<sub>d</sub>(0) = 1 * (2W) = 2W.
+
+For k ≠ 0, sin(πk) = 0. So, R<sub>d</sub>(k) = 0.
+
+Thus, if T = 1/(2W), R<sub>d</sub>(k) = { 2W, k=0
+                                     { 0,   k≠0
+
+This is a Kronecker delta function scaled by 2W, which corresponds to white noise.
+Therefore, the minimum value of T for the sequence to be white is T = 1/(2W).
+
+The figure shown in the OCR output illustrates this:
+The original spectrum S<sub>X</sub>(f) is flat from -W to W.
+The sampling creates replicas of this spectrum centered at multiples of the sampling frequency f<sub>s</sub>.
+To avoid aliasing and to have a "spectrally flat" sequence in the discrete-time domain (meaning the PSD of the discrete-time signal is constant within its fundamental frequency range [-f<sub>s</sub>/2, f<sub>s</sub>/2]), the replicas should not overlap.
+The highest frequency in the original spectrum is W. So, the sampling frequency f<sub>s</sub> must be at least 2W.
+f<sub>s</sub> ≥ 2W
+Since f<sub>s</sub> = 1/T, we have 1/T ≥ 2W, which means T ≤ 1/(2W).
+The question asks for the minimum value of T. This corresponds to the maximum sampling frequency, f<sub>s</sub> = 2W.
+So, the minimum value of T is 1/(2W).
+
+The diagram shows:
+W = f<sub>s</sub> - W => f<sub>s</sub> = 2W => f<sub>s</sub> = 1/T => T = 1/(2W)
+
+The OCR has:
+b. If T= 1/(2W), then R<sub>d</sub>(k) = { 2W, k=0
+                                   { 0,   o.w (otherwise)
+
+Thus, the sequence X(n) is a white-noise sequence. The minimum value of T can be shown from the following figure of PSD.

@@ -1,0 +1,146 @@
+# **CSCB36**
+## **University of Toronto Scarborough**
+## **Term Test 2**
+## **18 November 2022**
+
+[redacted]
+
+Last (Family) Name: _________________________
+
+First (Given) Name: _________________________
+
+**Do not turn this page until you are told to do so.**
+In the meantime, complete the above and read the rest of this cover page.
+
+Aids allowed: None.
+
+Duration: 90 minutes.
+
+There are 6 pages in this test. Each is numbered at the bottom. When you receive the signal to start, please check that you have all the pages.
+
+You will be graded on your mastery of course material as taught in class. So you need to demonstrate this. Unless otherwise stated, you must explain or justify every answer.
+
+Answer each question in the space provided. The last page is intentionally left blank in case you need more space for one of your answers. You must clearly indicate where your answer is and what part should be marked. What you write on backs of pages will not be graded.
+
+| Question | Your mark | Out of |
+|---|---|---|
+| 1. |  | 3 |
+| 2. |  | 6 |
+| 3. |  | 6 |
+| 4. |  | 3 |
+| 5. |  | 6 |
+| 6. |  | 6 |
+| **Total** |  | **30** |
+
+Fall 2022 CSCB36 Term Test 2 Page 1 of 6
+
+---
+
+1. There is nothing to do! Your mark for this question will be [max(M2, M3)]/2, where M2 and M3 are your marks for questions 2 and 3 respectively.
+
+2. Let ∑ = {0,1}. For arbitrary x,y ∈ Σ*, we define #y(x) to be |{(u, v) : u, v ∈ Σ* and x = uyv}|.
+Let L2 = {x ∈ Σ* : 0100 appears exactly once as a substring in x and x has no other substring y such that |y| = 4 and |#1(y) - #0(y)| > 1}.
+Give a regex R such that L(R) = L2. Briefly explain why your regex is correct. For full credit, your regex must be as short as possible (not counting implied parentheses).
+
+**Answer:**
+R = (1 + ε) (01)* 0100 (1100)* (110 + 11 + 1 + ε)
+
+**Explanation:**
+The 0100 in the middle matches (the one occurrence of) 0100.
+The parts to the left of 0100 matches the only possible strings that can precede 0100 without violating the second property in the definition of L2.
+The parts to the right of 0100 matches the only possible strings that can follow 0100 without violating the second property in the definition of L2.
+This regex is 33 characters long (not counting implied parentheses).
+Anyone who gives a shorter correct answer deserves a bonus!
+
+Fall 2022 CSCB36 Term Test 2 Page 2 of 6
+
+---
+
+3. Let ∑ = {0,1}. For arbitrary x, y ∈ Σ*, we define #y(x) to be |{(u, v) : u, v ∈ Σ* and x = uyv}|.
+Let L3 = {x ∈ ∑* : 111 appears exactly once as a substring in x and x has no other substring y such that |y| = 3 and |#1(y) - #0(y)| > 1}.
+Using as few states as possible, give a DFSA M such that L(M) = L3. Justify the correctness of your DFSA with a state invariant.
+
+**Answer:** Here's our state invariant.
+
+δ* (qo, x) =
+  q0 iff x = ε;
+  q1 iff P(x), Q(x) and x ends with 1 but not 11;
+  q2 iff P(x), Q(x) and x ends with 11;
+  q3 iff P(x), Q(x) and x ends with 0 but not 00;
+  q4 iff P(x), Q(x) and x ends with 00;
+  q5 iff x ∈ L3 and x ends with 11;
+  q6 iff x ∈ L3 and x ends with 1 but not 11;
+  q7 iff x ∈ L3 and x ends with 00;
+  q8 iff x ∈ L3 and x ends with 0 but not 00,
+
+where the predicates P and Q (on Σ*) are defined by:
+P(x): 111 is not a substring of x.
+Q(x): x has no substring y such that |y| = 3 and |#1(y) - #0(y)| > 1.
+
+You should be able to draw the DFSA from the above state invariant.
+
+Fall 2022 CSCB36 Term Test 2 Page 3 of 6
+
+---
+
+4. There is nothing to do! Your mark for this question will be [max(M5, M6)]/2, where M5 and M6 are your marks for questions 5 and 6 respectively.
+
+5. For this question, all variables take on values in N. Let L5 = {02p1q02r1s : p+q=r + s and p > s}.
+
+(a) [2 marks] Explain why L5 = {02i02j1k02k02j1i}.
+
+**Answer:**
+For p + q = r + s and p > s, let i = s, j = p - s (= r - q) and k = q.
+Then i, j, k ∈ N.
+Solving for p, q, r, s in terms of i, j, k, we get: p = i + j, q = k, r = k + j, s = i.
+So,
+0^2p 1^q 0^2r 1^s
+= 0^(2(i+j)) 1^k 0^(2(k+j)) 1^i
+= 0^2i 0^2j 1^k 0^2k 0^2j 1^i
+
+as wanted.
+
+(b) [4 marks] Give a CFG G such that L(G) = L5. No justification is required. For full credit, your CFG must have as few productions as possible.
+Hint: Use the result of part (a), even if you did not complete that part.
+
+**Answer:**
+Here's our CFG.
+S→ 00S1, A
+A→ 00A00, В
+В → 1800, ε
+
+This CFG has 6 productions.
+**Explanation/Design:**
+*   S generates L5 = {0^2i 0^2j 1^k 0^2k 0^2j 1^i}.
+*   A generates {0^2j 1^k 0^2k 0^2j}.
+*   B generates {1^k 0^2k}.
+
+Fall 2022 CSCB36 Term Test 2 Page 4 of 6
+
+---
+
+6. Let Σ = {0,1}. Consider the following PDA with input alphabet Σ.
+[Diagram of a Pushdown Automaton with states, transitions labeled with input symbols, stack operations, and start/accept states.]
+
+Describe the language accepted by this PDA. Do this without explicit reference to the PDA. I.e., do not answer "the language is L(M), where M is the above PDA".
+Hint: Your answer should include the phrase "nonempty proper prefix".
+
+**Answer:** The language accepted by the PDA is (L0 ∪ L1)*, where
+L0 = {x ∈ Σ* : 2 · #0(x) = #1(x) + 1, and
+for every nonempty proper prefix y of x, 2 · #0(y) > #1(y) + 1},
+L1 = {x ∈ Σ* : 2 · #1(x) = #0(x), and
+for every nonempty proper prefix y of x, 2 · #1(y) > #0(y)}.
+
+Note that every nonempty string in L0 must start with 0 and end with 1, and every nonempty string in L1 must start with 1 and end with 0.
+
+**Brief explanation:**
+*   L0 is the set of nonempty strings that are accepted by the left side of the PDA.
+*   L1 is the set of strings that are accepted by the right side of the PDA.
+
+Fall 2022 CSCB36 Term Test 2 Page 5 of 6
+
+---
+
+This page is intentionally left blank in case you need more space for one of your answers.
+
+Fall 2022 CSCB36 Term Test 2 Page 6 of 6

@@ -1,0 +1,95 @@
+# WordleRran
+
+April 16, 2023
+
+[1]: # Comparison of my friend's and my Wordle results
+# Number of times guessing correct word in 1,2,3,4,5,6 guesses
+# or failure in 6 turns
+# Create the data
+tom = c(0, 7, 38, 39, 20, 4, 2)
+friend = c(1, 23, 137, 170, 78, 10, 5)
+
+[2]: c(sum(tom), sum(friend))
+1. 110 2. 424
+
+[3]: results = array(data=c(tom, friend), dim=c(7,2),
+dimnames=list(Guesses=c("1","2","3","4","5","6", "Fail"), Player=c("Tom",
+"friend")))
+results
+
+|        | Tom | friend |
+|--------|-----|--------|
+| 1      | 0   | 1      |
+| 2      | 7   | 23     |
+| 3      | 38  | 137    |
+| 4      | 39  | 170    |
+| 5      | 20  | 78     |
+| 6      | 4   | 10     |
+| Fail   | 2   | 5      |
+
+A matrix: 7 × 2 of type dbl
+
+[4]: # Do some calculations and analyses on the data
+PT1 = prop.table(x=results, margin="Guesses")
+PT2 = prop.table(x=results, margin="Player")
+round(PT1, 2)
+round(PT2, 2)
+
+***
+
+A matrix: 7 × 2 of type dbl
+
+|        | Tom   | friend |
+|--------|-------|--------|
+| 1      | 0.00  | 1.00   |
+| 2      | 0.23  | 0.77   |
+| 3      | 0.22  | 0.78   |
+| 4      | 0.19  | 0.81   |
+| 5      | 0.20  | 0.80   |
+| 6      | 0.29  | 0.71   |
+| Fail   | 0.29  | 0.71   |
+
+A matrix: 7 × 2 of type dbl
+
+|        | Tom   | friend |
+|--------|-------|--------|
+| 1      | 0.00  | 0.00   |
+| 2      | 0.06  | 0.05   |
+| 3      | 0.35  | 0.32   |
+| 4      | 0.35  | 0.40   |
+| 5      | 0.18  | 0.18   |
+| 6      | 0.04  | 0.02   |
+| Fail   | 0.02  | 0.01   |
+
+[5]: cht = chisq.test(x=results, correct = FALSE)
+cht
+cht$expected
+fisher.test(x=results)
+
+Warning message in chisq.test(x = results, correct = FALSE):
+"Chi-squared approximation may be incorrect"
+
+**Pearson's Chi-squared test**
+
+data: results
+X-squared = 1.8282, df = 6, p-value = 0.9348
+
+A matrix: 7 × 2 of type dbl
+
+|        | Tom         | friend      |
+|--------|-------------|-------------|
+| 1      | 0.2059925   | 0.7940075   |
+| 2      | 6.1797753   | 23.8202247  |
+| 3      | 36.0486891  | 138.9513109 |
+| 4      | 43.0524345  | 165.9475655 |
+| 5      | 20.1872659  | 77.8127341  |
+| 6      | 2.8838951   | 11.1161049  |
+| Fail   | 1.4419476   | 5.5580524   |
+
+**Fisher's Exact Test for Count Data**
+
+data: results
+p-value = 0.8687
+alternative hypothesis: two.sided
+
+[]:

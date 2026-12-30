@@ -1,0 +1,123 @@
+# **Multiple Linear Regression Analysis on Body Fat Data**
+
+## **Lec 17**
+
+March 17, 2023
+
+[20]: `data = read.csv("Body Fat.csv")`
+[21]: `mod.all = lm(BodyFat ~ Triceps + Thigh + Midarm, data = data)`
+`summary(mod.all)`
+`round(confint(mod.all), digits=3)`
+
+```
+Call:
+lm(formula = BodyFat ~ Triceps + Thigh + Midarm, data = data)
+
+Residuals:
+    Min       1Q   Median       3Q      Max
+-3.7263  -1.6111   0.3923   1.4656   4.1277
+
+Coefficients:
+            Estimate Std. Error t value Pr(>|t|)
+(Intercept) 117.085    99.782   1.173  0.258
+Triceps       4.334     3.016   1.437  0.170
+Thigh        -2.857     2.582  -1.106  0.285
+Midarm       -2.186     1.595  -1.370  0.190
+
+Residual standard error: 2.48 on 16 degrees of freedom
+Multiple R-squared:  0.8014,	Adjusted R-squared:  0.7641
+F-statistic: 21.52 on 3 and 16 DF,  p-value: 7.343e-06
+```
+
+|             | 2.5%    | 97.5%   |
+| :---------- | :------ | :------ |
+| (Intercept) | -94.445 | 328.614 |
+| Triceps     | -2.059  | 10.727  |
+| Thigh       | -8.330  | 2.617   |
+| Midarm      | -5.568  | 1.196   |
+
+A matrix: 4 × 2 of type dbl
+
+[22]: `#BodyFat = 117.085 + 4.334 * Triceps - 2.857 * Thigh - 2.186 * Midarm`
+[23]: `#At 0.05 significance level, none of the variables display significant slopes.`
+`#The t statistics for Triceps, Thigh, and Midarm are the following: 1.437, -1.`
+`106, -1.370.`
+
+# **Page 2**
+
+`#The p-values for Triceps, Thigh, and Midarm are 0.170, 0.285, and 0.190`
+`respectively, which are all higher than our alpha level.`
+[24]: `#The R-squared value for the multiple linear regression model is 0.8014.`
+`#This is larger than simple linear regression on Thigh; which stood at 0.771.`
+`#Lastly this model explains approximately 80.14% of the variance in the`
+`response variable.`
+[25]: `#Confidence intervals:`
+`#Intercept: (-94.445,328.614)`
+`#Triceps: (2.059 10.727)`
+`#Thigh: (8.330 2.617)`
+`#Midarm: (-5.568 1.196)`
+`#The narrowest interval is the midarm parameter. Standing at a lower level of`
+`4-5.568 and upper level of 1.196.`
+`#The interval value between upper and lower confidence intervals for midarm`
+`stands at 6.764.`
+
+[31]: `means=predict(mod.all,interval="confidence")`
+`preds = data.frame(data, means )`
+`round(head(preds),digits =3)`
+
+|               | Triceps <dbl> | Thigh <dbl> | Midarm <dbl> | BodyFat <dbl> | fit <dbl> | lwr <dbl> | upr <dbl> |
+| :------------ | :------------ | :---------- | :----------- | :------------ | :-------- | :-------- | :-------- |
+| 1             | 19.5          | 43.1        | 29.1         | 11.9          | 14.855    | 11.784    | 17.926    |
+| 2             | 24.7          | 49.8        | 28.2         | 22.8          | 20.219    | 18.139    | 22.299    |
+| 3             | 30.7          | 51.9        | 37.0         | 18.7          | 20.987    | 17.498    | 24.476    |
+| 4             | 29.8          | 54.3        | 31.1         | 20.1          | 23.127    | 21.365    | 24.890    |
+| 5             | 19.1          | 42.2        | 30.9         | 12.9          | 11.758    | 8.598     | 14.917    |
+| 6             | 25.6          | 53.9        | 23.7         | 21.7          | 22.244    | 20.337    | 24.150    |
+A data.frame: 6 × 7
+
+[27]: `round(tail(preds), digits =3)`
+
+|               | Triceps <dbl> | Thigh <dbl> | Midarm <dbl> | BodyFat <dbl> | fit <dbl> | lwr <dbl> | upr <dbl> |
+| :------------ | :------------ | :---------- | :----------- | :------------ | :-------- | :-------- | :-------- |
+| 15            | 14.6          | 42.7        | 21.3         | 12.8          | 11.812    | 8.709     | 14.915    |
+| 16            | 29.5          | 54.4        | 30.1         | 23.9          | 23.727    | 21.949    | 25.506    |
+| 17            | 27.7          | 55.3        | 25.7         | 22.6          | 22.974    | 21.112    | 24.835    |
+| 18            | 30.2          | 58.6        | 24.6         | 25.4          | 26.786    | 24.274    | 29.298    |
+| 19            | 22.7          | 48.2        | 27.1         | 14.8          | 18.526    | 16.614    | 20.439    |
+| 20            | 25.2          | 51.0        | 27.5         | 21.1          | 20.488    | 19.138    | 21.838    |
+A data.frame: 6 × 7
+
+[28]: `mean.data=apply(X=data[, 1:4], MARGIN=2, FUN=mean)`
+`print(mean.data)`
+
+```
+Triceps   Thigh  Midarm BodyFat
+  25.305  51.170  27.620  20.195
+```
+
+# **Page 3**
+
+[33]: `predict(mod.all, newdata=data.frame(rbind(mean.data)), interval="confidence")`
+`predict(mod.all, newdata=data.frame(rbind(mean.data)), interval="prediction")`
+
+A matrix: 1 × 3 of type dbl
+
+|           | mean.data | fit    | lwr      | upr      |
+| :-------- | :-------- | :----- | :------- | :------- |
+| mean.data | 20.195    | 19.01943 | 21.37057 |          |
+
+A matrix: 1 × 3 of type dbl
+
+|           | mean.data | fit    | lwr      | upr      |
+| :-------- | :-------- | :----- | :------- | :------- |
+| mean.data | 20.195    | 14.80785 | 25.58215 |          |
+
+[34]: `#The predicted mean values of y from the sample data is 20.195.`
+`#The confidence interval is (19.091,21.37) this is with 95% confidence.`
+`#thus, this indicates that if we were to repeat the experiment numourous times,`
+`→this interval would have a 95% chance of covering the regression parameterū`
+`value.`
+`#In other words we have a 5% chance of missing the true value of the predicted`
+`mean values of the response value.`
+`#However, 95% of observed means(percent body fat based on measurements) will be」`
+`→contained within the interval of (19.091 21.37).`

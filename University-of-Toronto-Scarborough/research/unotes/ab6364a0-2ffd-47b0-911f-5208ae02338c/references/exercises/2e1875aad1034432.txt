@@ -1,0 +1,94 @@
+# CSCB63 Assignment 4
+
+Due: 11.59pm, Friday April 8, 2022
+
+## 1. Let positive integer n be given. Of the following randomized algorithm, what is the expected value of the
+final value of t? Show your steps and/or justification.
+
+p := 0
+t := 0
+while p < n do:
+    t := t + 1
+    c := 0
+    for i from 1 to 4
+        if random(1, 2) = 1 then:
+            c := c + 1
+        if c = 3 then:
+            p := p + 1
+
+## 2. This question is about searching over an array A, of size n, for a value x. Suppose x occurs k times in A,
+with 1 ≤ k ≤ n (so x occurs at least once).
+Two algorithms will be considered below, and their running times are proportional to the number of array
+accesses, so we will focus on counting the number of those accesses and we will aim at expected values.
+
+### Simple randomized approach:
+Randomly (uniformly) pick i between 1 and n, ask whether A[i] = x, terminate if yes, repeat if no.
+In pseudocode it goes like this:
+```
+while true:
+    i := random(1,n)
+    if A[i] = x then break
+```
+
+### Linear search:
+This is the usual linear search. The pseudocode goes like this:
+```
+for i = 1 to n:
+    if A[i] = x then break
+```
+
+We will calculate its expected number of array accesses, assuming uniformly random input, i.e., all permuta-
+tions of array content are equally likely.
+
+(a) What is the expected number of times the randomized algorithm accesses the array?
+
+(b) For linear search, add the extra local assumptions k < n and n > 1 (in other words, x must occur more
+than once but cannot occur in every location of the array).
+Let Xn be the random variable for the number of array accesses by the above linear search, with array
+size n. Let Xn-1 be the random variable for the number of array accesses by a similar linear search, but
+with array size n - 1. Prove:
+
+$E(X_n) = 1 + \frac{n-k}{n} E(X_{n-1})$
+
+(c) Again let Xn be the random variable for the number of array accesses by linear search, with array size
+n. Use induction on n to prove:
+
+$E(X_n) = \frac{n+1}{k+1}$
+
+Beware that k ≥ n and n = 1 are possible in this part, unlike the previous part.
+
+---
+
+## 3. (a) Give a hash table that contains the following seven names:
+Anna, Danielle, Igor, Felix, Manfred, Olive, Walter
+
+The hash table is an array of length 7 (valid indexes are from 0 to 6 inclusive), using chaining for
+collisions. Each hash value is obtained by:
+• Convert the string to a sequence of ASCII values; the first letter is `byte_0`. Reminder: ASCII is
+case-sensitive.
+• Run it through 32-bit FNV-1a.
+• mod 7.
+
+As a check, Anna gets hashed to 1.
+
+(b) Find and report one more English word or proper name that has the same second letter as your last
+name's, and collides with Anna if inserted into the above hash table.
+
+Suggestion for both parts: Use a computer to help. And on unix-like computers (including Linux and MacOS),
+`/usr/share/dict/words` contains a lot of words.
+
+## 4. Let m be a prime and let U be the set of sequences of length r+1 with elements from {0,1,2,..., m – 1},
+i.e. U = {0,1,2,...,m – 1}$^{r+1}$. For every sequence a = (a0, a1,...,ar) ∈ U, we can define a hash function
+$h_a$ as follows. For every x = (X0, X1,..., Xr) ∈ U, let
+
+$h_a(x) = \sum_{i=0}^{r} a_i x_i \pmod m$.
+
+Show that the set
+$\{h_a | a \in \{1, 2, ...,m – 1\}^{r+1} \}$ is not universal. HINT: Consider some values of r and m.
+
+## 5. Delete 10 from the following (2,4)-tree (B-tree with t = 2) according to the algorithm in this course. Draw
+intermediate trees (after each borrow or merging) and the final tree.
+
+[Figure: A (2,4)-tree with root node containing 20, 28. The left child has 10, the right child has 24. Node 10 has children 5 and 15. Node 24 has children 22 and 26. Node 28 has children 40, 50, 60. Node 40 has children 30 and 45. Node 50 has children 55. Node 60 has children 80.]
+
+2

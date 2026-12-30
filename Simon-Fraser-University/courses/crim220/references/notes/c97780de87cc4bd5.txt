@@ -1,0 +1,450 @@
+# CRIM 320 CHEAT SHEET
+
+## WHAT IS ANOVA?
+
+- Assesses group differences (nominal variable) in means (continuous variable)
+- An extension of a t test
+- What if I want to compare MORE than two groups of a continuous scale variable?
+- Example continued:
+    - One way to explore differences would be to run a series of t-tests, comparing two groups at a time
+    - 4 groups: 6 tests
+    - 5 groups: 10 tests
+    - 6 groups: 15 tests
+    - 7 groups: 21 tests
+    - 12 groups: 66 tests
+- **What's wrong with this?**
+    - It is computationally intense
+    - It increases type error because the more statistical tests we conduct, the more likely we are to get significant results by sampling error
+
+### FAMILYWISE ERROR RATE
+
+- AKA experimentwise error rate
+- With an alpha of .05
+    - Null hypothesis is rejected if there's less than a 5% chance you would obtain a result at least that extreme if null hypothesis were true
+    - If randomly sampled from populations (under the null) 20 times, you'd expect a statistically significant result once (on average)
+    - If you conduct 20 different t tests, you will expect one type 1 error (from sampling error)
+    - If you conduct 10 different t tests, you have a 50% probability of obtaining a type 1 error
+
+### HOW DO I KEEP MY FAMILYWISE ERROR RATE UNDER CONTROL?
+
+- 3 main strategies:
+    - Adjustments to error rate (ex: post-hoc tests)
+        - Increases type 2 errors because if you decrease your chances of making a type 1 error you increase the chances of getting a type 2 error
+    - Interpret your findings with a grain of salt
+    - Don't do more comparisons
+    - Be mindful of error rates! Factor them into your interpretations
+    - Focus on effect size and meta-analysis instead!
+    - Ex: Geoff Cumming, the new statistics
+
+### WHAT IS ANOVA? (CON'T)
+
+- A single statistic test to assess differences in means between more than 2 groups
+- ANOVA (analysis of variance), and can be thought of as an elaborated t-test
+- ANOVA compares 3 things:
+    1. Differences between means
+    2. Differences in values within samples
+    3. Differences in values across samples
+
+### RECAP T-TESTS
+
+[Figure: Chart illustrating t-test concepts with visual representations of sample distributions and means]
+
+## CORRELATIONS
+
+### LEARNING OBJECTIVES
+
+- Measures of association between two interval/ratio variables. Specifically, this chapter will focus on:
+    - The correlation
+    - What r tells us about explained variance
+    - The correlation matrix
+    - What to do when your independent and dependent variables are measured at different levels of measurement
+
+### INTRODUCTION
+
+- **Associations:**
+    - Whether a relationship exists between two variables.
+    - The direction and strength of that relationship.
+    - We can also determine the approximate rate of change in the dependent variable across values of the independent variable.
+    - Later lectures: knowing the association, we can develop a prediction of the value of one variable based on the value of the other variable
+
+### PEARSON'S R: THE CORRELATION COEFFICIENT
+
+- "Association" is often called "correlation"
+- The primary measure of association for interval-ratio variables is the correlation coefficient, or Pearson's r
+- Pearson's measures the amount of change in Y (DV) produced by a unit change in X (IV), where units are expressed in standard deviations
+- Varies between -1.00 and +1.00, with 0 representing no relationship
+
+### PEARSON'S R: THE CORRELATION COEFFICIENT (TEXTBOOK INTERPRETATION OF R)
+
+| Strength     | Value        |
+| :----------- | :----------- |
+| Small        | ±.10 to ±.29 |
+| Medium       | ±.30 to ±.49 |
+| Large        | ±.50 to ±1.00 |
+
+### COHEN'S INTERPRETATION OF R
+
+| Strength  | Value      |
+| :-------- | :--------- |
+| Small     | .10        |
+| Medium    | .30        |
+| Large     | .50        |
+
+### A VISUAL REPRESENTATION OF R
+
+- Scatterplots are graphs that display relationships between two interval-ratio variables
+- Each dot is an observation showing that observation's score on X and Y
+- The more the dots follow a clearly defined (often linear) pattern, the stronger the relationship (line of best fit to show this pattern)
+- Useful to observe rough trends in data
+
+[Figure: Scatterplots illustrating different correlation strengths (strong positive, weak positive, no correlation, strong negative)]
+
+## ANOVA: INTUITIVE APPROACH
+
+- In a 2-sample t-test, there are 2 groups and the goal is to decide whether the differences in the mean are more than can be accounted for by chance. In ANOVA, there can be many groups, but the object is the same... do the means differ by more than chance?
+
+### THE STRATEGY OF T-TESTS
+
+- ANOVA compares the between and within variation for many samples
+- Each sample is a different level of single independent variable (nominal IV)
+    - *k* = # of levels of IV (ex: # of samples)
+
+### THE STRATEGY OF ANOVA
+
+- ANOVA calculates a ratio of variation between groups relative to variation within groups
+- Conceptually, this should look similar to a t-test
+
+### WHAT IS ANOVA? CONT'D
+
+- The logic of ANOVA
+    - Each observation is different from the grand mean by some amount
+    - There are 2 sources of this difference:
+        1. The IV
+        2. Random or unexplained error, always variability in scores
+- ANOVA compares the variation around the mean within groups to the variation across or between groups
+- Before conducting ANOVA, it is important to compare the variances across groups, as ANOVA will not work if the variances are too different
+- 3 quantities are calculated:
+    1. TOTAL VARIANCE
+    2. BETWEEN GROUP VARIANCE
+    3. WITHIN-GROUP VARIANCE
+
+### THE HEART OF ANOVA: THE SUM OF SQUARES
+
+- A measure of deviance/variation
+- 3 types: total sum of squares (SS<sub>total</sub>), between group sum of squares (SS<sub>between</sub>, explained), within group sum of squares (SS<sub>within</sub>, unexplained)
+
+### SOME NEW SYMBOLS
+
+- Total sum of squares: SS<sub>total</sub>
+- Within-group sum of squares: SS<sub>within</sub>
+- Between-group sum of squares: SS<sub>between</sub>
+- Groups: *k*
+- Any raw score: *X*
+- Mean for one group: $\bar{X}_{group}$
+- Number of scores in any group: *n*
+- Total mean for all groups: $\bar{X}_{grand}$
+
+### THE F-DISTRIBUTION
+
+- The F-ratio is calculated using the following equation: $F_{OBSERVED} = \frac{MS_{BETWEEN}}{MS_{WITHIN}}$
+- F-values follow a known distribution, which means we can assess whether differences are significant once we know the F-value
+
+### WHAT R TELLS US ABOUT EXPLAINED VARIANCE
+
+- Using r, it is possible to determine how much of the variation/variance in a variable can be explained with the use of the other variables
+- It is possible to square r to get the proportion of variance explained (the coefficient of determination is called $r^2$), which is easily converted to a percentage (multiply by 100). $r^2$ is the percentage by which errors are reduced when the information found in the IV is included in the prediction of the DV
+
+#### AGE AND SEXUAL RECIDIVISM RISK
+
+- $r = .41, r^2 = .168$
+- Roughly 16.8% of variation in risk to sexually reoffend can be explained by age; 83.2% of variation in risk to sexually reoffend is still unexplained
+
+### WHAT R TELLS US ABOUT EXPLAINED VARIANCE, CONT'D
+
+- Explained variation is how much more accurate a prediction becomes when the independent variable, X, is taken into account
+- Unexplained variation is the prediction error, which could be due to variations that were not included as predictors, measurement error, or random error
+- The sum of the explained variation and unexplained variation in a DV is equal to its total variation
+- Remember, just because an IV "explains variation" in the DV, it does not mean the IV has "caused" the DV
+
+### A MORE PRECISE INTERPRETATION OF R
+
+- Refers to the degree of correspondence between a person's z-score on X and his or her z-score on Y
+- Relationship between the average person's score in standard deviation units on one variable and the standard deviation score on a second variable
+- $r$ is a measure of what happens to one variable as the value of another variable changes
+- Where $r = 0.5$, a person with a variable that has a change in the z-score from 0 to 1 on one variable, will see a corresponding increase of a z-score of 0.5 on the other variable
+
+### GOLDEN RULE OF STATISTICS!
+
+- **Correlation does not equal causation!**
+
+### THE CORRELATION MATRIX
+
+- A correlation matrix is used to show correlations between variables and all of the possible relationships between variables on a grid
+- Each cell represents the correlation between the variables in that row and column
+- Shows the bivariate relationships among each set of two variables (can contain any number of variables)
+
+[Figure: A correlation matrix with hypothetical correlations between variables]
+
+### ASSUMPTIONS OF LINEARITY
+
+- Linearity: Values of X and Y increase or decrease monotonously
+
+### LIMITATIONS OF ANOVA
+
+- Two limitations are of particular concern:
+    - The assumption of equal variances across groups within the population
+    - ANOVA becomes increasingly unusable when there are larger differences between groups
+- The determination of what a significant F-value means
+    - Complicated post-hoc tests are required to determine which group is different
+- ANOVA can only test the hypothesis that "at least one of the group means is different from the overall/grand mean."
+
+### EFFECT SIZE
+
+- For pairwise comparisons, can report Cohen's d and 95% confidence interval
+- For the effect of that variable as a whole, eta-squared ($\eta^2$) is most commonly reported (Yockey)
+    - Proportion of variability in the DV that can be explained by the IV ($SS_{between}/SS_{total}$)
+    - CORA study 2: Offence type explains 6% of the variability in people's risk ratings
+    - Cohen's conventions: .01, .06, and .14 are small/mod/large
+
+### INTERPRETATION OF SPSS
+
+- SMALL EFFECT SIZE - BETWEEN 0.2 AND 0.5
+- MODERATE EFFECT SIZE - BETWEEN 0.5 AND 0.8
+- LARGE EFFECT SIZE - ABOVE 0.8
+
+### TYPES OF CORRELATION
+
+- **Phi correlation:** two nominal variables
+- **Point-biserial correlation:** one dichotomous variable and an ordinal/interval/ratio variable
+- **Kendall's tau or Spearman's rho:** two ordinal variables
+
+### CORRELATION COEFFICIENT: R
+
+- -1 indicates a perfectly negative linear correlation b/w 2 variables
+- 0 indicates no linear correlation b/w 2 variables
+- 1 indicates a perfectly positive linear correlation b/w 2 variables
+
+In general, the effect size is considered to be low if the value of the Pearson Correlation Coefficient ($r$) is around 0.1, medium if $r$ is around 0.3, and large if $r$ is 0.5 or greater.
+
+## REGRESSION
+
+### SAMPLING DISTRIBUTION OF THE MEANS
+
+[Figure: Illustrations of sampling distributions of the mean with varying sample sizes and population distributions]
+
+### NOMINAL DATA
+
+#### SOME SAMPLE RESEARCH QUESTIONS
+
+- Are members of particular visible minority groups overrepresented in prisons?
+- Are men more likely than women to gamble?
+
+#### ANALYSIS WITH 2 NOMINAL VARIABLES
+
+- Whether or not the effect of a commercial for a pizza restaurant varies for men and women (n=1,000), how would he or she assess this relationship?
+- The first step is organizing the data so that patterns can be easily discerned.
+- Create a frequency table, with the information organized into two columns.
+
+[Figure: A 2x2 contingency table for nominal data]
+
+### THE VALUE OF F UNDER H0
+
+- If H0 is true, then the sample means should vary randomly and their distribution will estimate the true sampling distribution of the mean
+
+### MULTIVARIATE ANALYSIS
+
+- Extension of a bivariate correlation between two interval/ratio variables.
+- In a multivariate analysis, it is possible to examine the strength of an association between the DV (variable Y) and more than one IV (variable X) at once
+- Multivariate regression assesses the effect of each IV while holding the value of all other IVs in the model constant
+
+### REGRESSION
+
+- Regression and correlation allow us to:
+    - Disentangle and examine the separate effects of the independent variables, controlling for each other;
+    - Incremental predictive validity: How does this variable predict the outcome ABOVE AND BEYOND the other variables?
+    - Assess the combined effects of the independent variables on Y
+
+### STRUCTURAL MODEL FOR REGRESSION
+
+$Y_i = \beta_0 + X_i\beta_1 + \epsilon_i$
+*(Note: textbook uses 'a' instead of $\beta$)*
+
+- Draw a straight line through the data that would best represent the relationship between X and Y
+- In this case: the relationship (and line) is positive: as X increases, Y increases
+
+The regression line has its own equation:
+$Y = a + bX$
+
+- *b* = slope of the line (how much Y changes for every one-unit increase in X)
+    - Ex: as X increases from 10 to 11, Y increases by 0.5
+- *a* = intercept. The value of Y when X = 0. In other words, where the straight line hits the vertical axis
+    - Ex: when X = 0, y is 5
+
+### LETS MAKE IT CONCRETE
+
+- **Example:** The chair of the criminology department randomly selected 100 crim students, and wanted to know if the number of months they have been in school full-time predicts how much coffee they drink (ounces per day).
+
+### COHEN EXAMPLE
+
+- $a = 15.9$ when students start out in university (i.e., when X = 0), on average they drink 15.9 ounces of coffee a day
+- $b = 0.70$ with each additional month in university, coffee consumption increases by 0.7 ounces
+
+### PREDICTION
+
+- Using the equation for the regression line, we can predict DV values (i.e., how much coffee someone will drink at a certain time period)
+- The predicted Y value for any given value of X is $\hat{Y}$
+- $\hat{Y} = a + bX_i$
+- Average, students drink 15.9 ounces of coffee a day when they start university (X=0), then it increases by 0.7 each month
+- So after 10 months as a full-time student, predicted coffee consumption = 22.9 ounces
+    $\hat{Y} = a + bX_i$
+    $= 15.9 + (.70 * 10)$
+    $= 15.9 + 7$
+    $= 22.9$
+
+### NEGATIVE REGRESSION LINE
+
+- Slope: How much Y decreases for each one-unit increase in X
+
+### REGRESSION
+
+- The regression line shows part of the variation in Y is accounted for by differences in X
+- But not all variation in Y is accounted for by differences in X... if it was, all data points would fall on the line
+- Any Y value can be partitioned into an "explained" and an "unexplained" (error) portion
+
+[Figure: A scatterplot with a regression line and an example observation highlighted]
+
+- Look at the circled observation, well above the mean Y value
+- High value is partly because it has a high score on X (X=40) and Y seems to increase when X increases
+- Where:
+    $Y_i = (\text{model}) + \epsilon_i$
+    $Y_i = a + bX_i + \epsilon_i$
+    - Every observation $Y_i$ has 2 components: a part $(\hat{Y})$ explained by the $X_i$ value (a point on the regression line), and an unexplained part ($\epsilon_i$)
+
+## THE CHI-SQUARE TEST OF STATISTICAL SIGNIFICANCE
+
+- Introduced by Karl Pearson in 1900
+- Useful for determining whether a relationship exists
+- Suitable for all levels of measurement
+- Measures the discrepancy between observed and expected values (would the patterns found in a sample also be seen in the population?)
+- Non-parametric test
+- Aka chi-square test of independence
+
+### TEST OF INDEPENDENCE
+
+- **Null hypothesis:** The two variables are independent/unrelated
+- **Alternate hypothesis:** The two variables are dependent/related
+
+### HOW TO CALCULATE CHI-SQUARE
+
+$\chi^2 = \sum \frac{(f_o - f_e)^2}{f_e}$
+
+- Where:
+    - $f_o$ = observed frequencies
+    - $f_e$ = expected frequencies
+
+### CHI-SQUARE EXAMPLE
+
+- Is there a relationship between type of sex offender, and victim injury?
+- What is the expected distribution of victim injury based on type of offender?
+
+### CHI-SQUARE EXAMPLE
+
+- The expected frequency is the number of observations we would expect to see in each cell, if the IV had no relationship with the DV.
+- Is therefore equal to the column marginal, multiplied by the row marginal, divided by n.
+- You must calculate for each of the cells.
+- Chi-square has a known distribution
+- Need to determine the degrees of freedom
+- For chi-square, $df = (\text{rows}-1) \times (\text{columns}-1)$
+- In our example, $df = (4-1)(3-1) = 6$
+- Using Appendix C, choose level of significance (often called $\alpha$ or the p-value) of either 0.05 or 0.01, and find the correct number for $df=6$.
+- With a level of significance of 0.05, the critical chi-square value is 12.592
+- $48.31 > 12.592$, so the observed values are significantly different than the expected values if there was no relationship between victim injury and type of sex offender.
+- There is a statistically significant relationship between victim injury and type of sex offender.
+
+### CHI-SQUARE: THE STEPS
+
+1. Compute row and column totals, or marginals.
+2. For each cell, multiply the row and column marginal, then divide that product by n. These are the expected values.
+3. Subtract expected from observed cell frequencies.
+4. Square that number and divide by expected frequency.
+5. Sum the product of these calculations. This is your observed chi-square value.
+6. Assess the statistical significance of this number using chi-square chart in Appendix C (old school).
+
+### EFFECT SIZES
+
+### MEASURES OF ASSOCIATION FOR NOMINAL DATA
+
+- While chi-square tells us whether a relationship is statistically significant, it doesn't tell us about the strength of the association.
+- Measures of association (effect sizes) provide this information.
+- The level of measurement of a variable determines the measures of association to use.
+- For nominal level variables, Cramer's V, and lambda.
+- For 2 dichotomous variables, phi, odds ratios and rate ratios are common.
+
+### PHI: TEXTBOOK
+
+- Phi is a symmetrical chi-squared based measure of association used only for 2 × 2 tables.
+- Values range from 0 to 1 (perfect association).
+- The formula for phi:
+
+$\phi = \sqrt{\frac{\chi^2}{N}}$
+
+- Indicates the strength of a relationship, but not the direction (hence it is used for nominal data).
+
+### PHI: AN EXAMPLE
+
+- Are people who have been victims of crime more likely to own guns?
+- Both variables are measured at the nominal level with two response categories (yes/no), thus phi is an appropriate way to assess the association.
+- Using data from the 2004 Victimization survey (GSS cycle 18), let's assess this relationship.
+
+#### STEP 1: CALCULATE CHI-SQUARE
+
+- $\chi^2 = 700.34$ which exceeds the critical value of 3.841 found in Appendix C, suggesting a statistically significant relationship, but what about the strength?
+- Calculate phi:
+
+$\phi = \sqrt{\frac{700.34}{25,919,700}}$
+$\phi = 0.005$
+
+### PHI INTERPRETATION: TEXTBOOK
+
+- How do we interpret $\phi = 0.005$?
+- These results suggest a weak association between gun ownership and victimization.
+- To analyze the pattern of the relationship, see the % column in the contingency table (Table 12.4).
+
+### PHI INTERPRETATION: COHEN'S CONVENTIONS
+
+- How do we interpret $\phi = 0.005$?
+    - These results suggest a trivial association between gun ownership and victimization.
+- Phi interpreted as variation of correlation
+
+### LIMITATIONS
+
+- Phi is used for 2 by 2 tables only (phi can exceed 1 in larger tables).
+- Phi gets artificially smaller if your variables don't have an even 50/50 distribution.
+
+### PROBABILITY VS ODDS
+
+- **Example:** In a sample of 10 offenders, 4 of them reoffend.
+- **Probability (p):** $N_{recid}/N_{total}$
+    - $p = 4/10 = .40$
+- **Odds:** $N_{recid}/N_{non-recid}$
+    - Odds = $4/6 = .667$
+- Or: $p/(1-p)$
+
+### ODDS RATIO AND RATE RATIOS: EXAMPLE
+
+- Low risk guys: 1/10 reoffends
+- High risk guys: 3/10 reoffend
+
+| Group     | Reoffends | Non-Reoffends | Rate      | Odds     |
+| :-------- | :-------- | :------------ | :-------- | :------- |
+| Low Risk  | 1         | 9             | 0.1       | 0.111    |
+| High Risk | 3         | 7             | 0.3       | 0.428    |
+
+- $\phi_{high\_risk} = 0.30$, $\phi_{low\_risk} = 0.10$. Odds$_{high\_risk} = 0.428$, Odds$_{low\_risk} = 0.111$.
+- **Rate Ratio = 3** (High risk offenders 3 times more likely to reoffend)
+- **Odds Ratio = 3.9** (odds of recidivism for high risk offenders are 3.9 times higher than low risk offenders)
+
+### INTERPRETING RATE RATIOS VS ODDS RATIOS
+
+- They are NOT the same.
+- Never interpret odds ratios as "x.x times higher" – "ODDS of [variable] are x.x times higher." When base rates are very low or very high, they become more similar.

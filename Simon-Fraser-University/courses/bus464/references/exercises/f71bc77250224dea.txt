@@ -1,0 +1,94 @@
+# **OBJECTIVES**
+
+1.  SQL: Use DISTINCT, MAX, MIN & LIMIT operators
+2.  SQL: Frequency distribution & GROUP BY
+3.  SQL: Set operations
+4.  Use LOAD data command available in MySQL (look online) to fill your pvfc database on the
+    MySQL server.
+5.  Explore MS Access to develop user-friendly forms to viewing and inputting more data.
+    Specifically think of three forms and reports that would be useful for Pine Valley for operating
+    this database.
+6.  Export your pvfc database to Zoho Creator and explore the online website's features for creating
+    forms and reports. Steps 5 & 6 will help you during your class project.
+
+## **STEPS**
+
+1.  Use Sakila to create queries to answer the following and run them yourself to check their
+    correctness.
+    *   a. List the various languages in which the films are made?
+    *   b. Which are different types of ratings given to films? Use DISTINCT
+    *   c. Find the first and last dates in the table 'rental'.
+    *   d. How many distinct 'districts' are the rental stores located in?
+    *   e. What is the average amount of rental transaction? Use the Payment database
+    *   f. Find five actors whose first name starts with 'A'. Use LIKE and LIMIT operators.
+        Query: `select * from actor where first_name like 'A%' limit 0, 5;`
+    *   g. Find ten customers whose last name ends with 'S'.
+    *   h. Use employees database. Find the distinct number of employees who were managers
+        (hint: use the DISTINCT clause on dept_manager table.
+    *   i. Use employees database. Count the number of female employees in the organizations.
+
+2.  A frequency distribution is very informative when examining databases.
+
+    **Example:** List the "number of transactions" for each customer?
+    Query: `Select count(*) as FREQ, customer_id from sakila.rental group by customer_id`
+
+    This query shows that Customer with
+    `customer_id=1` has rented 32 times from Sakila
+    `customer_id=2` has rented 27 times from Sakila, and so forth.
+
+    This query can be organized better for clarity as follows by sorting on FREQUENCY.
+
+    ```sql
+    Select count(*) as FREQ, customer_id from sakila.rental GROUP BY customer_id ORDER BY
+    FREQUENCY DESC;
+    ```
+
+    Now list only the top 5 using LIMIT.
+
+    This query shows that customer with the highest number of rentals with Sakila has rented 46 times. This
+    is a way to identify loyal customers and those who may need follow-up.
+
+    *   a. Modify the last query in the box above list only the top 5 customers (LIMIT).
+    *   b. Find the frequency distribution of the number of films for actors. That is find the number
+        of times each actor has worked in films. Use film_actor table and COUNT(*), GROUP BY
+        statements as above.
+    *   c. Find the frequency distribution of the inventory for each film. That is, find the number of
+        titles for each film maintained in Sakila's inventory.
+    *   d. Use the employees database. Find the frequency distribution of employees over the
+        various departments between Jan 01, 1990 and Jan 01, 1995. (hint: use WHERE clause
+        and use the frequency distribution query as above).
+
+3.  **SET operations**: These are used to merge, dissect two different sets of results having IDENTICAL
+    structures.
+
+    Example. You want to merge two lists of customers for follow-up. However, the columns have to
+    be IDENTICALLY named for SQL to do this job.
+
+    **Example query:** List the top 5 most frequent and top 5 least frequent customers.
+
+    First,
+
+    ```sql
+    Select count(*) as FREQUENCY, customer_id from sakila.rental GROUP BY customer_id ORDER BY
+    FREQUENCY DESC LIMIT 0, 5;
+    ```
+
+    Then write another one as below and check if this works as well:
+
+    ```sql
+    Select count(*) as FREQUENCY, customer_id from sakila.rental GROUP BY customer_id ORDER BY
+    FREQUENCY ASC LIMIT 0, 5;
+    ```
+
+    Finally run the following,
+
+    ```sql
+    Select count(*) as FREQUENCY, customer_id from sakila.rental GROUP BY customer_id ORDER BY
+    FREQUENCY DESC LIMIT 0, 5
+    UNION
+    Select count(*) as FREQUENCY, customer_id from sakila.rental GROUP BY customer_id ORDER BY
+    FREQUENCY ASC LIMIT 0, 5;
+    ```
+
+    ***note that the column names are the same.
+    Now try to change one of the column names (say FREQUENCY to LOWFREQ) and notice the error.

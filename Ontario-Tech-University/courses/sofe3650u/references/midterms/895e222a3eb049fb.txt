@@ -1,0 +1,178 @@
+# **UML Component Diagram for Software System Store, Order, .pdf**
+
+---
+
+## **Page 1**
+
+[Image: Logo of UOIT with text "CHALLENGE INNOVATE CONNECT"]
+
+**FACULTY OF ENGINEERING and APPLIED SCIENCE**
+**DEPT. OF ELECTRICAL, COMPUTER, & SOFTWARE ENGINEERING**
+**SOFE 3650 Midterm - Fall**
+
+Examiner: Prof.
+[redacted]
+[redacted]
+
+Total marks: 35
+Duration: 110 minutes
+Total Number of pages: 4 including cover page
+
+**Important Instructions:**
+
+1.  This is an open book exam to be done on your computer and submitted via Blackboard.
+    Access to the Internet is allowed only for downloading and uploading of the exam.
+    During the exam wireless and wired access must be turned off.
+
+**Mark Breakdown:**
+
+| Q1    | / 10 | Q2    | / 15 |
+| :---- | :--- | :---- | :--- |
+| Q3    | / 10 | Total | / 35 |
+
+---
+
+## **Page 2**
+
+Page 2
+
+1.  Draw a UML component diagram for the following software system:
+    Components: Store (Order, Customer, Product)
+    Interfaces: OrderEntry, Account, Person, OrderableItem
+
+    A Store component provides the interface of OrderEntry and
+    requires the interface of Account. The Store component is made
+    up of three components: Order, Customer, and Product
+    components. The Store component delegates its OrderEntry to
+    the Order component while the Customer delegates its Account
+    interface to the Store. The Order component requires a Person
+    interface that is provided by the Customer component, as well
+    as an OrderableItem that is provided by the Product component.
+
+    [Image: UML Component Diagram showing the "Store" component which depends on "Order", "Customer", and "Product" components. "Store" provides "OrderEntry" and depends on "Account". "Order" depends on "Person" and "OrderableItem". "Customer" provides "Person". "Product" provides "OrderableItem".]
+
+    *   **OrderEntry**
+    *   **Store**
+        *   <<component>> **Order**
+        *   <<component>> **Customer**
+        *   <<component>> **Product**
+    *   **Person**
+    *   **OrderableItem**
+    *   **Account**
+
+---
+
+## **Page 3**
+
+Page 3
+
+2.  For the Vehicle Cruise Control (VCC) application scenario described below design a
+    suitable layered architecture that also adopts the MVC and pipe and filter patterns.
+    *   Draw a UML component diagram for this architecture.
+    *   In the diagram identify and label the layers of the architecture by encompassing
+        these components in a UML package symbol.
+    *   List which layers adopt the MVC pattern (you can just write these down).
+    *   List which components adopt the pipe and filter pattern.
+
+    A Vehicle Cruise Control (VCC) system must maintain a particular
+    vehicle speed.
+    The speed of the vehicle is monitored through a speed sensor
+    connected to the transmission of the vehicle. Vehicle speeds are
+    generated every 1s and sent to a Cruise Control Unit (CCU).
+    The CCU unit contains a smoothing filter that filters out any
+    noise from the speed sensor data.
+    When the CCU is On and a desired cruise speed has been set it
+    will periodically calculate throttle set points based on the
+    difference between the desired cruise control and actual vehicle
+    speed and send these to the Engine Control Unit (ECU) every 5s.
+    The CCU also interacts with the user by accepting cruise control
+    commands like Set, Cancel, Resume, Off and On. The user will be
+    notified that the VCC is On via the illumination of the "VCC On"
+    status icon. When the user sets the speed for the VCC the speed
+    value is displayed next to the "VCC On" status icon.
+    The CCU also sends the vehicle's filtered speed to a persistent
+    storage unit that maintains a history of up to 15 minutes of the
+    vehicle's speed.
+
+    Components: Vehicle Cruise Control(SpeedSensor, Transmission) Cruise Control
+    Unit(Filter) Engine Control Unit, Driver, Display, Storage Unit
+    Interfaces: GetSpeed, SmoothFilter, CalcThrottle, GetCommand, SetStatus,
+    StoreFilteredSpeed
+
+    Model: Back Tier - VehicleCruiseControl, StorageUnit, Transmission
+    View: Front Tier- CarDisplay
+    Controller: Middle Tier- EngineControlUnit, Driver, CruiseControlUnit
+
+    Pipe: Vehicle Control Unit, Cruise Control Unit, Engine Control Unit, Storage Unit,
+    Transmission, Driver, Display
+    Filter: GetSpeed (stream), SmoothSpeed (stream), CalcThrottle (stream), GetCommand
+    (event stream), StoreSpeed, (data access), DisplayValues (stream)
+
+---
+
+## **Page 4**
+
+Page 4
+
+[Image: UML Component Diagram for the Vehicle Cruise Control System, organized into layers: Front Tier, Middle Tier, and Back Tier. Components within each tier are shown with their interfaces and dependencies.]
+
+*   **Back Tier**
+    *   <<component>> **Transmission**
+        *   GetSpeed
+    *   <<component>> **Vehicle Cruise Control**
+        *   <<component>> **SpeedSensor**
+    *   <<component>> **StorageUnit**
+*   **Middle Tier**
+    *   <<component>> **CruiseControlUnit**
+        *   <<component>> **Filter**
+        *   Smooth Speed
+        *   CalcThrottle
+    *   <<component>> **Driver**
+        *   GetCommand
+    *   <<component>> **EngineControlUnit**
+*   **Front Tier**
+    *   <<component>> **CarDisplay**
+        *   DisplayValues
+*   **StoreFiltered Speed**
+
+---
+
+## **Page 5**
+
+Page 5
+
+3.  For the VCC system described in Q2. Create a sequence diagram that captures the
+    interaction between the relevant MVC components for the specific scenario where the
+    driver sets the cruise speed value resulting in the display of the vehicle's set speed on
+    the display. Note: Use the actual component names that you defined in Q2 and not the
+    generic MVC component titles. Also define reasonable operator names and parameters
+    related to the VCC system.
+    *   Include in the sequence diagram both cases when the VCC is On and Off.
+    *   Your design might or might not include the controller altering the view.
+    Comment on why you chose to alter or not alter the view and why you might
+    choose the alternative behavior over the one you captured.
+
+    I chose to include it because I think that it is the main controller of the system, the VCC really
+    acts as an encapsulation of data by just getting the speed and delivering it to the CCU which does
+    all the work of filtering and controlling the engine and responding to the display.
+
+    I might choose the alternative to simplify the main part of getting the speed from the
+    transmission.
+
+    [Image: UML Sequence Diagram showing the interaction between Driver, Cruise Control Unit, Display, Vehicle Cruise Control, Transmission, and Engine Control Unit. The diagram illustrates the sequence of calls for turning on the VCC, setting speed, getting speed, calculating throttle, storing filtered speed, and displaying set speed.]
+
+    *   **Driver**
+        1.  Turn On Cruise Control ("ON")
+        2.  Set Speed (speed\_value)
+    *   **Cruise Control Unit**
+        3.  Get Speed()
+        4.1. Calc Throttle(speed\_difference)
+        4.2. Store Filtered Speed(filtered\_speed)
+        4.3. Display Set Speed(set\_speed)
+    *   **Display**
+    *   **Vehicle Cruise Control**
+        2.  Set Speed (speed\_value)
+    *   **Transmission**
+        2.  Get Speed()
+    *   **Engine Control Unit**
+        4.1. Calc Throttle(speed\_difference)

@@ -1,0 +1,144 @@
+[redacted]
+
+**Table of Contents**
+* Part (a) ..................................................................................................................................................................................................... 1
+* Part (d) ..................................................................................................................................................................................................... 1
+* Part (e) ..................................................................................................................................................................................................... 1
+* Functions (Parts b and c) ......................................................................................................................................................................... 4
+
+## **Part (a)**
+
+```matlab
+format compact
+T=randi([0,1000],2,2,3)
+```
+
+```
+T =
+
+  T(:,:,1) =
+
+   139   169
+   287   437
+
+  T(:,:,2) =
+
+   442   986
+   838   296
+
+  T(:,:,3) =
+
+   749   497
+   580   512
+```
+
+```matlab
+for i=1:12
+    T(i)
+end
+```
+
+```
+ans =  139
+ans =  287
+ans =  169
+ans =  437
+ans =  442
+ans =  838
+ans =  986
+ans =  296
+ans =  749
+ans =  580
+ans =  497
+ans =  512
+```
+
+## **Part (d)**
+
+```matlab
+image=imread('landscape.jpeg');
+whos image
+```
+
+| Name  | Size         | Bytes     | Class  | Attributes |
+| :---- | :----------- | :-------- | :----- | :--------- |
+| image | 2000x1000x3  | 6000000   | uint8  |            |
+
+```matlab
+% confirms image class is unit8,
+% or array entries are 8-bit unsigned integers
+```
+
+## **Part (e)**
+
+```matlab
+% embed image with message
+ibits=3*size(image,1)*size(image,2);
+secret_message = uint8(randi([0,1],1,ibits));
+distorted_image = embed(image,secret_message);
+disp('Image Before Distortion:');
+```
+
+**Image Before Distortion:**
+
+[Figure: An image of a river flowing through a lush green landscape with trees and a cloudy sky.]
+
+```matlab
+imshow(image)
+disp('Image After Distortion:');
+```
+
+**Image After Distortion:**
+
+[Figure: The same image as before, with subtle visual differences indicating embedded data.]
+
+```matlab
+imshow(distorted_image)
+```
+
+```matlab
+% extract the message
+message = extract(distorted_image);
+message == secret_message
+```
+
+```
+ans =
+
+  1  1  1  1  1  1  1  1  1  1  1  1  1  1  1  1  1  1  1  1 ...
+
+  1x6000000 logical array
+```
+
+**Since all values listed return 1s, we can confirm that the secret message is the exact same as the message extracted from the distorted image.**
+
+## **Functions (Parts b and c)**
+
+```matlab
+function x = extract(I)
+    x=uint8(zeros(1,size(I,1)*size(I,2)*3));
+    for i=1:length(x)
+        x(i)=mod(I(i),2);
+    end
+end
+```
+
+```matlab
+function m=embed(I,s)
+    m = uint8(zeros(size(I,1),size(I,2),3));
+    for i=1:length(s)
+        if mod(I(i),2) == s(i)
+            m(i) = I(i);
+        elseif I(i) == 0
+            m(i) = 1;
+        else
+            zero_or_one = randi(2);
+            if zero_or_one == 1
+                m(i) = I(i) + 1;
+            else
+                m(i) = I(i) - 1;
+            end
+        end
+    end
+end
+```

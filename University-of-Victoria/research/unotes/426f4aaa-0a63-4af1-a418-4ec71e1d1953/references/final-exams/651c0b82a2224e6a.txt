@@ -1,0 +1,473 @@
+# UVic Academic Integrity Pledge
+
+**Follow the Rules and Succeed in.**
+
+## UNDERGRADUATE RECORDS
+
+[University of Victoria logo]
+
+## Academic Integrity Pledge
+
+Students must abide by UVic academic regulations and observe standards of 'scholarly integrity,' (no plagiarism or cheating). Therefore, this online exam must be taken individually and not with a friend, classmate, or group, nor can you access notes, course materials, the internet, or other resources while completing the exam. You are also prohibited from sharing any information about the exam with others.
+
+You can access a 2-page (letter-size) handwritten original (not copied) set of notes you have prepared. You are allowed the use of a non-programmable scientific calculator.
+
+No other material is allowed.
+
+[redacted]
+
+I _______________________________ student's name. _______________________________ student's number affirm that I will not give or receive any aid
+on this exam or access any unauthorized resources and that all work will be my own.
+
+_______________________________
+student's signature
+
+Page 1 of 10
+
+---
+
+ECE 457/ECE 553
+Final Examination. April, 2021
+
+## UNDERGRADUATE RECORDS
+
+[University of Victoria logo]
+
+## UNIVERSITY OF VICTORIA
+## FINAL EXAMINATION
+
+April 2021
+
+| Course Name & No.: | ECE 457 Parallel and Cluster Computing/ ECE 553 Introduction to Parallel and Cluster Computing |
+| :----------------- | :---------------------------------------------------------------------------------------- |
+| Section(s):        | A01 / A01                                                                                 |
+| CRN:               | 23986 / 23987                                                                             |
+| Instructor:        | N. J. Dimopoulos                                                                          |
+| Duration:          | 3.5 Hours                                                                                 |
+[redacted]
+
+[redacted]
+
+This exam has a total of 10 pages including this cover sheet.
+Students must count the number of pages and report any discrepancy immediately to the Invigilator.
+
+This exam is to be answered:
+*   On separate paper, scanned and uploaded through Brightspace
+*   In Booklets provided
+*   NCS Answer sheets
+
+Show all steps in your calculations and derivations.
+Specify clearly all assumptions made.
+Answer ALL questions. Please write legibly
+
+This exam is worth a total of 60 points of which 5 are bonus. The grade will be reported out of 55
+Materials Allowed: Non-programmable Scientific Calculator,
+This exam is CLOSED BOOK.
+A two sheet (four pages) of handwritten notes is allowed.
+
+Page 2 of 10
+
+---
+
+ECE 457/ECE 553
+Final Examination. April, 2021
+
+1.  For each of the following three loops, use OpenMP pragmas and/or transform the loops if necessary, to make them parallel or state that they cannot be parallelized and give reasons.
+
+    LOOP1
+    ```c
+    for(j=s;j<n;j++)
+        a[j]=b[j]*a[j-s];
+    ```
+
+    LOOP2
+    ```c
+    flag=0
+    for(i=0;(i<n)&(!flag); i++){
+        a[i]=2.3*i;
+        if(a[i] < b[i]) flag =1;
+    }
+    ```
+
+    LOOP3
+    ```c
+    d=1;
+    for (j=1; j<400; j=j+2)
+        d *= a[j]*b[j];
+    ```
+
+    (6 points)
+
+2.  In parallelizing code, one uses several transformations to enable parallelization. These include reduction and induction. Describe these transformations and argue why they are efficient through their complexity.
+
+    The following two problems can benefit from the said techniques. Please show how you will apply these techniques to these two problems, and calculate the number of steps needed. Assume that all scalar operations (i.e. addition, subtraction, multiplication, division, exponentiation) require a single step
+
+    $\mathcal{E} + \sum_{i=1}^{n} \xi_{i}^{2} - \mathcal{E} = 0$ ??
+
+    $\mathcal{E} = \sum_{i=1}^{n} \xi_{i}^{2} - \mathcal{E} = 0$ ??
+
+    (4 points)
+
+3.  For the following code fragment, use OMP pragmas to direct the compiler to parallelize it.
+
+    ```c
+    x=foo1();
+    y=foo2();
+    z=foo3(x,y);
+    w=foo4(z,y);
+    h=foo5(z,x);
+    ```
+
+    HINT: Make use of one or more of the following pragmas
+    `#pragma omp parallel`
+    `#pragma omp sections`
+    `#pragma omp section`
+
+    (3 points)
+
+Page 3 of 10
+
+---
+
+ECE 457/ECE 553
+Final Examination. April, 2021
+
+4.  You are given the following two code fragments that show two approaches of parallelizing a code that calculates $\pi$ using the Monte Carlo method. In both fragments, the preamble and the conclusion of the code have been omitted. You are to assume that all necessary initializations and declarations have been implemented correctly. Further, both fragments invoke the same pseudo-random number generator function `erand48`. This function, returns a double precision floating point random number uniformly distributed in the interval $[0-0,0-0)$.
+
+    `erand48` expects as argument a three element array which carries the seed for the random number to be produced. This seed is a vector of three short (16 bits each) unsigned integers which are updated by `erand48` upon its exit. The seed and its updated value is used by the subsequent invocation of `erand48`.
+
+    Which of the two fragments will you use to implement the parallel computation of $\pi$?
+    Your decision may take into account correctness as well as performance arguments. Remember that random number sequences must not be correlated.
+
+    PRAGMAS in the fragments below are formatted over several lines because of space limitations. In fact, there is no line break and each of these pragmas is indeed continuous over a single line.
+
+    HINT Please pay attention whether variables are private or shared, and whether they correctly inherit their values.
+
+    (4 points)
+
+    /* FRAGMENT A */
+    ```c
+    start = omp_get_wtime();
+    tick=omp_get_wtick();
+    #pragma omp parallel private(seed,x,y,local_count)
+    {
+        local_count = 0;
+        seed[0] = 1;
+        seed[1] = 1;
+        seed[2] = omp_get_thread_num();
+        #pragma omp for
+        for (i = 0; i < samples; i++) {
+            x = erand48(seed);
+            y = erand48(seed);
+            if (x*x + y*y <= 1.0)
+                local_count++;
+        }
+        #pragma omp critical
+        count += local_count;
+    }
+    end = omp_get_wtime();
+    ```
+
+    /* FRAGMENT B */
+    ```c
+    start = omp_get_wtime();
+    tick=omp_get_wtick();
+    local_count = 0;
+    seed[0] = 1;
+    seed[1] = 1;
+    seed[2] = omp_get_thread_num();
+    #pragma omp parallel for private(x,y,local_count) reduction(+: count)
+    for (i = 0; i < samples; i++) {
+        x = erand48(seed);
+        y = erand48(seed);
+        if (x*x + y*y <= 1.0)
+            local_count++;
+    }
+    count += local_count;
+    end = omp_get_wtime();
+    ```
+
+Page 4 of 10
+
+---
+
+ECE 457/ECE 553
+Final Examination. April, 2021
+
+5.  You are given a parallel job that runs for 2 hrs on 48 cores. The part of the job that is inherently sequential is __________ and it is independent of the number of cores used and the scale of the job. Assuming that the job scales with the number of cores, and that the communications overhead is negligible:
+
+    (a) What is the speedup and efficiency achieved when the number of cores is ______?
+    (b) How long would take the 48-core job to run on a single core?
+    (b) What is the speedup and efficiency achieved when the job scales and runs on 1024 cores?
+
+    HINT Use the Gustafson-Barsis law
+
+    (5 points)
+
+6.  The block-decomposition method for the matrix-vector multiplication has a sequential time complexity of $\mathcal{O}(\frac{n^3}{p})$ while the parallel version of it has a time complexity of $\mathcal{O}(\frac{n^2}{p} + \frac{n^2}{\sqrt{p}})$, where $p$ is the number of processes. Additionally, the memory space required is $\mathcal{O}(\frac{n^2}{p} + (\frac{n}{\sqrt{p}})^2 \log p)$.
+    Derive the isoefficiency function and the (memory) scalability function.
+
+    Assume now that a matrix-vector multiplication of a size $n=10000$ has been implemented on a 16 core machine with $128$MB $(=2^{27}$ Bytes $= 134,217,728$ Bytes) per core. Please estimate the size of the machine beyond which this code will not be able to run.
+
+    HINT The logarithms are taken as base 2, while all data are single precision (i.e. 32 bits).
+
+    (4 points)
+
+7.  Consider a $2^k$-node hypercube connected message-passing system. On this system, you have implemented a broadcasting primitive (as part of MPI implementation). This primitive embodies a strategy where recursively a node sends the broadcast message to one of its neighbors and then following a binomial tree embedding, the broadcast terminates in ______.
+    Please identify a lower bound of the number of steps needed to broadcast on a hypercube, and argue that the algorithm described above is optimal.
+
+    (4 points)
+
+Page 5 of 10
+
+---
+
+ECE 457/ECE 553
+Final Examination. April, 2021
+
+8.  Consider the following two fragments of MPI code. Please determine which (if any) may produce erroneous results and provide the reason why. Assume that variables have been defined at an earlier section of the code and have been correctly assigned values.
+
+    HINT: Please think when the message is actually sent and the steps involved in sending a message for both the blocking and the non-blocking cases.
+
+    (4 points)
+
+    /* Fragment 1 */
+    ```c
+    buffer=(char *)malloc(count * sizeof(char));
+    MPI_Isend(&buffer, count, MPI_CHAR, destination, tag, MPI_COMM_WORLD, &request);
+    free (buffer);
+    ```
+
+    /* Fragment 2 */
+    ```c
+    buffer=(char *)malloc(count * sizeof(char));
+    MPI_Send(&buffer, count, MPI_CHAR, destination, tag, MPI_COMM_WORLD);
+    free (buffer);
+    ```
+
+9.  Consider the following two code fragments of MPI code. Please determine which one may produce erroneous results and provide the reason why. Assume that variables have been defined at an earlier section of the code and have been correctly assigned values.
+
+    HINT The symbol % denotes the remainder of an integer division. For example, 3%2=1
+
+    (4 points)
+
+    /* Fragment 1 */
+    ```c
+    Buffer1=(char *)malloc(count * sizeof(char));
+    Buffer2=(char *)malloc(count * sizeof(char));
+    for (i=0; i<3; i++) {
+        if(!(id-i)){
+            MPI_Send(&buffer1, count, MPI_CHAR, (i+1)%3, 1, MPI_COMM_WORLD);
+            MPI_Recv (&buffer2, count, MPI_CHAR, (i+2)%3, MPI_ANY_TAG, MPI_COMM_WORLD);
+        }
+    }
+    ```
+
+    /* Fragment 2 */
+    ```c
+    Buffer1=(char *)malloc(count * sizeof(char));
+    Buffer2=(char *)malloc(count * sizeof(char));
+    for (i=0; i<2; i++) {
+        if(!(id-i)){
+            MPI_Send(&buffer1, count, MPI_CHAR, (i+1)%2, 1, MPI_COMM_WORLD);
+            MPI_Send(&buffer1, count, MPI_CHAR, (i+1)%2, 2, MPI_COMM_WORLD);
+            MPI_Recv (&buffer2, count, MPI_CHAR, (i+1)%2, 1, MPI_COMM_WORLD);
+        }
+    }
+    ```
+
+Page 6 of 10
+
+---
+
+ECE 457/ECE 553
+Final Examination. April, 2021
+
+10. This is a problem requiring communicator splitting. Assume that you have two classes of workers and a manager. The manager needs to broadcast a different set of instructions to each class of workers. It therefore creates two distinct communicators named `comm_class1` and `comm_class2`. Workers with an odd id belong to `comm_class1` while workers with an even id belong to `comm_class2`. The manager (process with id=0) belongs to both communicators.
+
+    The following a skeleton of code that will accomplish the creation of these two communicators. Please complete the code providing the correct mpi calls.
+    Assume that variables and constants used have been declared correctly and that mpi has been initialized correctly at the preamble. The variables `id` and `p` denote the rank and the number of processes and their values have been established through the proper mpi calls.
+
+    (2 points)
+
+    /*odd processes plus the manager i.e. process 0 belong to comm class 1*/
+    ```c
+    int odd_partition=1, even_partition=2;
+    if(!id & id%2){
+        MPI_Com_split(MPI_COMM_WORLD, odd_partition, id, &comm_class1);
+    }
+    /*if even, then do not participate in this communicator*/
+    If(!id%2 & id) {
+        MPI_Com_split(...)
+    }
+    /*even processes plus the manager i.e. process 0 belong to comm_class 2*/
+    if(!id & !id%2){
+        MPI_Com_split(...)
+    }
+    /*if odd, then do not participate in this communicator*/
+    If(id%2 & id) {
+        MPI_Com_split(...)
+    }
+    ```
+
+11. The following code fragment is part of a ping-pong code. Assume that the necessary declarations and initializations have been completed in the prologue that is not shown here. The variable `id` is the process id, and it has been set in the prologue. The variable `p` is the number of processes and it also set in the prologue.
+
+    (a) Discuss what this code is intended to do.
+    (b) If the number of processes is 2 (i.e. p=2) then the code works as intended. If the number of processes is 3 or more, then the code fails. Please explain the reason.
+
+    HINT: Consider the groups of processes participating in each collective communications event. Collective communications include Barrier and Finalize
+
+    (5 points)
+
+Page 7 of 10
+
+---
+
+ECE 457/ECE 553
+Final Examination. April, 2021
+
+```c
+if (id == 0) {
+    /* ALLOCATE MEMORY FOR SEND AND RECEIVE BUFFERS */
+    sendbuffer = (char *)malloc(size * sizeof(char));
+    receivebuffer = (char *)malloc(size * sizeof(char));
+
+    /* INITIALIZE SEND BUFFER TO RANDOM */
+    for (i = 0; i < size; i++) {
+        sendbuffer[i] = (11 * i + 7) % 256;
+    }
+
+    /* BARRIER SYNCHRONIZE PROCESSES 0 AND P-1 AND START TIMING */
+    MPI_Barrier(MPI_COMM_WORLD); /* Synchronize Steps */
+    /* start the timer */
+    elapsed_time = -MPI_Wtime();
+
+    /* SEND RECEIVE MESSAGE */
+    MPI_Send(sendbuffer, size, MPI_CHAR, p - 1, 1, MPI_COMM_WORLD);
+    MPI_Recv(receivebuffer, size, MPI_CHAR, p - 1, MPI_ANY_TAG, MPI_COMM_WORLD, &status);
+
+    /* stop the timer and print result */
+    elapsed_time += MPI_Wtime();
+    if (!id) {
+        printf("%10d %10.6f \n", size, elapsed_time);
+        fflush(stdout);
+    }
+
+    /* FREE ALLOCATED MEMORY */
+    free (sendbuffer);
+    free (receivebuffer);
+}
+
+if (id == p - 1) {
+    /* BARRIER SYNCHRONIZE PROCESSES 0 AND P-1 */
+    MPI_Barrier(MPI_COMM_WORLD); /* Synchronize Steps */
+    /* ALLOCATE MEMORY FOR RECEIVE BUFFER */
+    receivebuffer = (char *)malloc(size * sizeof(char));
+
+    /* RECEIVE SEND MESSAGE */
+    MPI_Recv(receivebuffer, size, MPI_CHAR, 0, MPI_ANY_TAG, MPI_COMM_WORLD, &status);
+    MPI_Send(receivebuffer, size, MPI_CHAR, 0, 1, MPI_COMM_WORLD);
+
+    /* FREE ALLOCATED MEMORY */
+    free (receivebuffer);
+}
+
+/* ALL OTHER PROCESSES DO NOTHING */
+MPI_Finalize();
+exit(0);
+```
+
+Page 8 of 10
+
+---
+
+ECE 457/ECE 553
+Final Examination. April, 2021
+
+12. Define the term weak consistency.
+
+    (4 points)
+
+13. The code fragment below is written in CUDA
+
+    Using your own words:
+    (a) Comment on the semantics of the CUDA code
+    (3 points)
+    (b) How many blocks and how many threads will the CUDA code use?
+    (c) Where each block of threads would execute on an (NVIDIA) GPU?
+
+    ```c
+    // Kernel definition
+    _global_ void MatAdd(float A[N] [N], float B [N] [N], float C[N] [N])
+    {
+        int i = blockIdx.x * blockDim.x + threadIdx.x;
+        if (i < N)
+            C[i][i] = A[i][i] + B[i][i];
+    }
+
+    int main()
+    {
+        // Kernel invocation
+        MatAdd<<<ceil(N/1024), 1024>>>(A, B, C);
+        ...
+    }
+    ```
+
+14. Given the following performance numbers for a parallel application
+
+    | p | 1    | 5    | 10   | 16   |
+    |---|------|------|------|------|
+    | $\Psi$ | 1    | 4.4  | 7.23 | 8.7  |
+
+    Determine if the application is running efficiently on the architecture, and what are the reasons of the behavior of its speedup?
+
+    (4 points)
+
+15. Define the terms strong scaling and weak scaling. Which laws correspond to each of these notions?
+
+    (4 points)
+
+Page 9 of 10
+
+---
+
+ECE 457/ECE 553
+Final Examination. April, 2021
+
+## USEFUL FORMULAE
+
+$\mathcal{E} + (0, ?\varepsilon) \mathcal{E} = (?\varepsilon, ?\varepsilon\mathcal{X}\varepsilon ?\varepsilon?)$
+$\mathcal{E}(\mathcal{Z}\varepsilon - 0) + ?\varepsilon \le ?\varepsilon ?$
+$\sum_{d=1}^{v} e^{(\nu)}$
+
+$\frac{(? \varepsilon)^2 + (? \varepsilon)^2}{(? \varepsilon)^2} \le \mathcal{E}$
+$\mathcal{E} = ?\varepsilon? \ln(0 - ?\varepsilon)$
+$\mathcal{E} = ?? (? \varepsilon?)$
+$\mathcal{E} \mathcal{Z}\varepsilon = (0, ?\varepsilon)? \varepsilon? \varepsilon ?)$
+$\frac{0}{0} - \frac{\partial^2}{(?\varepsilon)^2}(?\varepsilon) ??$
+$\mathcal{E} - 0 - (?\varepsilon)^2 (?\varepsilon)^2$
+
+`int MPI_Barrier (MPI_Comm comm)`
+`int MPI_Send( void *buf, int count, MPI_Datatype datatype, int dest,`
+`int tag, MPI_Comm comm)`
+`int MPI_Recv( void *buf, int count, MPI_Datatype datatype, int source,`
+`int tag, MPI_Comm comm, MPI_Status *status)`
+`int MPI_Isend( void *buf, int count, MPI_Datatype datatype, int dest, int tag,`
+`MPI_Comm comm, MPI_Request *request)`
+`int MPI_Irecv( void *buf, int count, MPI_Datatype datatype, int source,`
+`int tag, MPI_Comm comm, MPI_Request *request)`
+`int MPI_Wait (`
+`MPI_Request *request,`
+`MPI_Status *status)`
+`int MPI_Test (`
+`MPI_Request *request,`
+`int *flag,`
+`MPI_Status *status)`
+`Int MPI_Comm_split(MPI_Comm old_communicator, int partition, int new_rank, MPI_Comm`
+`new_communicator)`
+`MPI_ UNDEFINED`
+`MPI_COMM_WORLD`
+
+**END**
+
+Page 10 of 10

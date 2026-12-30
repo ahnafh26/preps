@@ -1,0 +1,122 @@
+# Chapter 11: HYPOTHESIS TESTING
+
+April 4, 2022
+Arsena Gjipali, PhD
+
+## Inference for the Mean of a Population
+
+* Use of the sample mean ($\bar{x}$) $\rightarrow$ estimate of the unknown $\mu$:
+    - Confidence intervals
+    - Tests of significance (test statistics & $p$-value)
+* If $\sigma$ (population standard deviation) is unknown:
+    - Use sample standard deviation $s$ as estimate for $\sigma$
+
+## t-distributions
+
+* Suppose that we have a simple random sample (SRS) of size $n$ from a Normally distributed population with mean $\mu$ and standard deviation $\sigma$.
+* The sample mean $\bar{x}$ then has the Normal distribution with mean $\mu$ and standard deviation $\sigma/\sqrt{n}$.
+* When $\sigma$ is not known, we estimate it with the sample standard deviation $s$, and then we estimate the standard deviation of $\bar{x}$ by $s/\sqrt{n}$.
+
+## t-distributions (continued)
+
+* **Standard Error of the sample mean**
+* When the standard deviation of a statistic is estimated from the data, the result is called the standard error of the statistic. The standard error of the sample mean is
+    $SE = s / \sqrt{n}$
+* It is also called the "estimated standard error."
+
+## t-distributions (continued)
+
+* The standardized sample mean, or one-sample $z$ statistic, is the basis of the $z$ procedures for inference about $\mu$ when $\sigma$ is known.
+    - standard Normal distribution $N(0,1)$.
+* Substituting the standard error $s/\sqrt{n}$ for the standard deviation $\sigma/\sqrt{n}$ of $\bar{x}$, the statistic does not have a Normal distribution.
+    - It has a distribution, called a $t$ distribution.
+
+## The t-distributions (continued)
+
+* Suppose that an SRS of size $n$ is drawn from an $N(\mu, \sigma)$ population. Then the one-sample $t$ statistic
+    $t = (\bar{x} - \mu) / (s/\sqrt{n})$
+    has the $t$ distribution with $(n-1)$ degrees of freedom.
+* A particular $t$ distribution is specified by its degrees of freedom.
+* The degrees of freedom for this $t$ statistic come from the sample standard deviation $s$ in the denominator of $t$.
+    - It has $n-1$ degrees of freedom.
+* There is a different $t$ distribution for each sample size. (See Section 6.5)
+
+## Example 1
+
+Apartment rents. Your local newspaper contains a large number of advertisements for unfurnished one-bedroom apartments. You choose 16 at random and calculate that their mean monthly rent is $508 and that the standard deviation of their rents is $78.
+
+(a) What is the standard error of the mean?
+(b) What are the degrees of freedom for a onesample $t$ statistic?
+
+Answer: (a) $SE = 19.5$. (b) There are 15 degrees of freedom.
+
+## Example 1 (continued)
+
+* Question: Construct a 95% confidence interval for the mean monthly rent of all advertised one-bedroom apartments.
+* Answer: The 95% confidence interval for the mean monthly rent is ($466.45, $549.55).
+* If you chose 90%, rather than 95%, confidence in the previous exercise, would your margin of error be larger or smaller?
+
+## One-Sample t Confidence Interval
+
+* Suppose that an SRS of size $n$ is drawn from a population having unknown mean $\mu$. A level C confidence interval for $\mu$ is: $\bar{x} \pm m$
+* In this formula, the margin of error is:
+    $m = t^*SE = t^* (s / \sqrt{n})$
+* where $t^*$ is the value for the $t$ ($n-1$) density curve with area C between $-t^*$ and $t^*$.
+* This interval is exact when the population distribution is Normal and is approximately correct for large $n$ in other cases.
+* Confidence intervals using the $t$-distribution are always wider than those using the Standard Normal.
+
+## t-Confidence Interval - Example 2
+
+* The monthly dollar amounts for landline telephone service for a random sample of 8 households in your community is 43.5 and $s=5.42$. Find a 95% confidence interval for $\mu$, the average monthly expenditure for landline telephone service.
+Step 1: The standard error of $\bar{x}$ is
+    $SE = s/\sqrt{n}= 5.42/\sqrt{8}= 1.92$
+
+## Example 2 (continued)
+
+Step 2: From table/R, find the critical value
+    - $t^*=2.365$
+    - R code to find critical value: `qt(.025,7)`
+Step 3: Calculate margin of error
+    $m=2.365*1.92 = 4.5$
+Step 4: Determine the 95% confidence interval:
+    $(43.5-4.5$ and $43.5+4.5)=(39.0; 48.0)$
+✓ Interpretation: We are 95% confident that the average monthly expenditure for landline telephone service is between $39 and $48.
+
+## Sample t test
+
+In terms of a random variable T having the t(n-1) distribution, the P-value for a test of $H_0$ against
+
+$H_{\alpha}: \mu > \mu_0$ is $P(T \geq t)$
+$H_{\alpha}: \mu < \mu_0$ is $P(T \leq t)$
+$H_{\alpha}: \mu \neq \mu_0$ is $2P(T \geq |t|)$
+
+[Diagram showing three bell curves representing t-distributions with shaded areas indicating p-values for different alternative hypotheses.]
+
+These P-values are exact if the population distribution is Normal and are approximately correct for large $n$ in other cases.
+
+## Calculate the $p$ value (Example 3)
+
+* Suppose that the overall country's average monthly expenditure for landline service is $49. We can test a null hypothesis that the average monthly landline expenditure in your community is equal to this amount.
+* First, state our hypotheses: $H_0: \mu = 49$
+    $H_{\alpha}: \mu \neq 49$
+* Next, calculate our test statistic.
+    - Recall: $n=8$, $\bar{x}=43.5$, $s=5.42$.
+    - The $t$ test statistic is $t = (\bar{x} - \mu_0) / (s/\sqrt{n})=$
+    $= 43.5 - 49 / (5.42/\sqrt{8}) = -2.87$
+* Get the $p$-value from $t$-distribution using R:
+    R Code: `2 * pt(-2.87, 7) ⇒P = 0.024`
+* These data are incompatible with an average of $\mu = \$49$. Hence, we cannot accept the null hypothesis.
+
+[Diagram showing a bell curve representing a t-distribution with shaded areas in the tails indicating p-values for a two-sided test.]
+
+## One-sided test - Example 4
+
+* Test whether the average monthly landline expenditure is less than the country's average (perhaps expected because your community's cost of living is below the average), the hypotheses are:
+    $H_0: \mu = 49$
+    $H_{\alpha}: \mu < 49$
+* The $t$ test statistic does not change: $t = -2.87$.
+* Get the $p$-value from $t$-distribution using R:
+    • R Code: `pt(-2.87, 7) →P = 0.011996`
+* Conclude that the average monthly expenditure for landline service in your community is less than the country's average. $\rightarrow$ Reject $H_0$.
+
+[Diagram showing a bell curve representing a t-distribution with a shaded area in the left tail indicating a one-sided p-value.]

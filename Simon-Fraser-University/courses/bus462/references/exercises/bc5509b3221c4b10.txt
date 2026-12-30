@@ -1,0 +1,99 @@
+# Assignment 4
+
+## Top Customers
+
+The first question you want to address is straightforward: Who are your best all-time customers?
+
+1.  Create a query in MICROSOFT ACCESS that calculates the total sales in dollars for each customer. Sort in descending order.
+2.  **Question:** Who are your top ten all-time customers? How much have they purchased? Cut and paste the results of your query into your submission document.
+
+| CUSTOMERNAME               | TotalSales |
+| :------------------------- | ---------: |
+| Euro+ Shopping Channel     |     911953 |
+| Mini Gifts Distributors Ltd. |     654957 |
+| Johnson Inc                |     300000 |
+| Madison Inc                |     300000 |
+| Australian Collectors, Co. |     200845 |
+| Muscle Machine Inc         |     197689 |
+| La Rochelle Gifts          |     180112 |
+| Down Under Souveniers, Inc |     174089 |
+| Dragon Souveniers, Ltd.    |     172987 |
+| Land of Toys Inc.          |     164127 |
+
+3.  Write the same query in SQL and run it against the database server. Recall that the point here is to learn SQL, so do not simply cut and paste the ACCESS SQL.
+4.  **Question:** What is your SQL code for the query? Cut and paste the query (but not the results) into your submission document. Naturally, the ACCESS and SQL queries should return the exact same results.
+
+    ```sql
+    SELECT CUSTOMERNAME, SUM(QUANTITYORDERED*PRICEEACH) AS TOTALSALES
+    FROM (customers INNER JOIN orders ON customers.CUSTOMERNUMBER=orders.CUSTOMERNUMBER)
+    INNER JOIN orderdetails ON orders. ORDERNUMBER=orderdetails.ORDERNUMBER
+    GROUP BY customers.CUSTOMERNUMBER
+    ORDER BY SUM(QUANTITYORDERED*PRICEEACH) DESC
+    LIMIT 10;
+    ```
+
+## Most Profitable Product Lines
+
+The second question is similar: Which of Steel Wheels' product lines are the most profitable in the current year (2005)?
+
+5.  **Question:** Which product lines are most profitable? Assume we are interested in gross profit in dollars. Create a query in MICROSOFT ACCESS to answer the question and sort the results in decreasing order of profitability.
+
+| Year | PRODUCTLINE           | GrossProfit |
+| :--- | :-------------------- | ----------: |
+| 2005 | Classic Cars          |      305520 |
+| 2005 | Vintage Cars          |      197473 |
+| 2005 | Motorcycles           |      142807 |
+| 2005 | Planes                |       91851 |
+| 2005 | Trucks and Buses      |       90823 |
+| 2005 | Ships                 |       65418 |
+| 2005 | Trains                |       19254 |
+
+6.  Write the same query in SQL and run it against the database server. Do not just cut and paste the ACCESS SQL.
+7.  **Question:** What is your SQL code for the query?
+
+    ```sql
+    SELECT productlines.PRODUCTLINE, SUM((QUANTITYORDERED * orderdetails.PRICEEACH - BUYPRICE *
+    QUANTITYORDERED)) AS GrossProfit FROM productlines
+    INNER JOIN products ON productlines.PRODUCTLINEID = products.PRODUCTLINEID
+    INNER JOIN orderdetails ON products.PRODUCTCODE = orderdetails.PRODUCTCODE
+    INNER JOIN orders ON orderdetails.ORDERNUMBER = orders.ORDERNUMBER
+    WHERE YEAR(ORDERDATE) = 2005 GROUP BY productlines.PRODUCTLINE
+    ORDER BY GrossProfit DESC
+    ```
+
+8.  **Question:** There is a limitation of your data that prevents you from calculating historical profitability. What is this limitation? How would you get around it in the next version of the Steel Wheels transaction processing application?
+
+    *Limitation:* Buy price for each product can change throughout the timeline (eg. inflation). However, within our dataset, we possess only a single dataset representing the latest buy prices.
+    We need the historical buy price of each product whenever an order was placed, in order to calculate the gross profit.
+    We would therefore need to include the buy price at the time of each purchase so that our data provides an accurate "snapshot" that does not depend on the year.
+
+## Growth in Units Sold 2003-2004
+
+The final question examines changes in quantity sold for each SKU (stock-keeping unit, or product).
+
+9.  Create a query in MICROSOFT ACCESS or SQL that retrieves the total number of items sold each year for each SKU.
+
+    ```sql
+    SELECT YEAR(OrderDate) AS Year, SUM(orderdetails.QUANTITYORDERED) AS
+    SumOfQUANTITYORDERED, products.PRODUCTNAME
+    FROM products
+    INNER JOIN orderdetails ON products.PRODUCTCODE = orderdetails.PRODUCTCODE
+    INNER JOIN orders ON orderdetails.ORDERNUMBER = orders.ORDERNUMBER
+    GROUP BY YEAR(OrderDate), products.PRODUCTNAME, products.PRODUCTCODE
+    ```
+
+10. Export the results to EXCEL and pivot the results so you can see 2003 sales beside 2004 sales for each product. Sort the pivot table in descending order by 2003 quantities.
+11. **Question:** What are the first 10 rows of your pivot table? Include the pivot table headers when you cut and paste.
+
+    | Row Labels                               | 2003 | 2004 | Grand Total |
+    | :--------------------------------------- | ---: | ---: | ----------: |
+    | 1917 Grand Touring Sedan                 | 2444 |  375 |        2819 |
+    | 1992 Ferrari 360 Spider red              |  672 |  789 |        1461 |
+    | 1936 Mercedes-Benz 500K Special Roadster |  429 |  363 |         792 |
+    | 1964 Mercedec Tour Bus                   |  427 |  445 |         872 |
+    | 1940s Ford truck                         |  408 |  471 |         879 |
+    | 1926 Ford Fire Engine                    |  393 |  438 |         831 |
+    | 1956 Porsche 356A Coupe                  |  389 |  408 |         797 |
+    | 1965 Aston Martin DB5                    |  382 |  353 |         735 |
+    | 1948 Porsche Type 356 Roadster           |  382 |  380 |         762 |
+    | 1996 Peterbilt 379 Stake Bed with Outrigger |  373 |  440 |         813 |

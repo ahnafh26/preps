@@ -1,0 +1,311 @@
+# ENEL 301 Lab 2 - AUTOMATIC DOOR OPENER
+
+Andrew C. Gonsalves¹, Hemit Dedhia², Hasnain Shaikh³, Samuel S. John⁴, M. Arshad Hossain⁵
+¹andrewcyprian[redacted], ²hemit[redacted], ³hasnain[redacted],
+⁴samuel[redacted], ⁵mdarshad[redacted]
+
+**Abstract** - The aim of this lab is to design and simulate a door opening system in the online
+simulator called 'Wokwi'. We then build this using the Arduino based ELEGOO kit provided, so
+that the system performs simple open and close commands to rotate the door 180 degrees in either
+direction using a servo motor and a HC-SR04 Ultrasonic Distance Sensor. The door closes when an
+object is less than the set distance away from the sensor and opens when the distance is equal to or
+greater than the set value. This distance is displayed on the LCD screen in the device along with the
+state of the door, whether it is open or closed.
+
+**Keywords** — Servo Motor, Arduino, ELEGOO, Wokwi, LCD, HC-SR04 Ultrasonic Sensor.
+
+## I. INTRODUCTION
+
+In this report, we discuss in detail about how the automatic door opener was designed, built and
+simulated using an online program called 'Wokwi'. Moreover, we talk about and show the code that was
+made in order for the device (servo motor) to function properly. The project uses an ultrasonic sensor
+(HC-SR04) to detect the distance of the object of the person from the sensor in order to open the door
+accordingly. We have also answered discussion questions that were posted on the lab manual that relate to
+our project/lab. Through this lab, we learn the concepts which would assist us in successfully accomplishing
+the tasks in lab 3 by developing our ideas for the final project of this course as well as learning the
+significance of advanced engineering design and embedded systems.The lab requires the use of skills in
+basic programming (C++ in specific), engineering design and the interpretation of signals from peripherals.
+The lab was split into two sessions. The first was designing and simulating, in which the code was written
+along with the simulation to operate the servo motor and configure the ultrasonic sensor. In the second
+session, we assemble the circuit using parts from the ELEGOO kit and use our code made into the Arduino
+IDE to make our device work as intended.
+
+## II. SIMULATIONS AND ANALYSIS
+
+The entire lab focused on building a sensor that would open and close a door after collecting data from
+an ultrasonic sensor using a servo motor. This entire building process required repeated simulations. Our
+code was developed in the Wokwi environment and tested using the simulation features.
+
+The process of building the skeleton of the code consisted of researching on the programming principle
+of a servo meter, LCD panel and an HC-SR04 Ultrasonic Sensor. We used the LCD principles from the
+previous lab and used the same pin connections. If we observe closely, we can see that the GND and
+cathode had to be grounded to the microcontroller, the VCC had to be connected to the 5V and so on. The
+potentiometer had to be connected to the ground and 5V as well. The detailed circuit diagram is given
+below. (Figure 1)
+
+[Figure: Circuit diagram showing an Arduino board, an LCD screen, and an HC-SR04 ultrasonic sensor connected with wires.]
+
+Figure 1: Circuit diagram of the components
+
+We started with adding all the necessary libraries for the servo meter, LCD screen and the ultrasonic
+sensor. After confirming that the LCD connections in the simulation are working correctly, we declared the
+pin connections for the servo motor and the ultrasonic sensor by specifying the pin numbers for the Echo
+and Trig pins.
+
+An important step in setting up the code for the ultrasonic sensor is to define the states for the trigger
+pins, and the time that they have to be active for. This lets the sensor know how long it needs to send a burst
+of sound waves for and how long to listen for the signal to return. The short code for this section is given in
+Figure 2.
+
+```cpp
+42
+43
+44
+45
+digitalWrite(trigPin, LOW);
+delayMicroseconds(2);
+digitalWrite(trigPin, HIGH);
+delayMicroseconds(10);
+```
+
+Figure 2: Code to set the trigger pins to different states
+
+After sending the signals, we define a variable to accept the time at which the echo pin receives a signal.
+This is taken as the time for the sound to travel a certain distance to an object, and to travel the same
+distance back to the sensor. After performing a few basic calculations by applying the velocity, distance and
+time relation, v = d/t_and using 340 m/s as the speed of sound, we were able to obtain a value for the
+distance measured by the sensor.
+
+A requirement of this lab was to ensure that the last default value that was given by the user is saved in
+the microprocessor even after the loss of power. This was achieved using EEPROM serial functions. These
+functions write values directly into the microprocessor.
+
+[1] An initial distance value was hardcoded and set to be thirty centimeters (30 cm). This value was saved at
+a certain memory location. Next, we would check if there is already a value written at another memory
+location. This would indicate that the code has already run before and a default value had been set by the
+user. If this is the case, the code would retrieve the default value that had been set last by the user. If not, the
+code would use the hard-coded default value.
+
+[2] All this while, the serial command is used to get a new distance value that will override the current
+distance value. A number of problems were encountered while attempting this part of the project. We were
+able to fix certain problems such as the data at the same memory location being overwritten by using flag
+variables as well as multiple if blocks. The code for this section is given in the appendix. (Appendix 1.1)
+
+Setting up the servo motor to react according to the distance values was relatively easy, it merely
+consisted of an if-else statement instructing the servo to rotate to 180 degrees when it was supposed to open
+and rotate back when it was supposed to close. A delay had to be hardcoded in order to wait for the servo to
+move to the new position before it is instructed to move back. The code for opening the servo and
+displaying the data regarding the state of the door is given in the appendix (Appendix 1.2)
+
+[3] The code and connections were tested by setting different values for the distance, either by changing the
+distance on the sensor or by changing the distance via the serial prompt. An example of both the methods is
+given in Figure 3.1 and Figure 3.2. The microcontroller was also switched off and on, and the last default
+value was accessible, as per our requirements.
+
+[Figure: Screenshot of a Wokwi simulation showing an Arduino board, LCD screen, and ultrasonic sensor. The LCD displays "Distance: 60cm" and "Closed". Below this, it shows "Current Default value: 38" and "--> Enter new default value in the terminal".]
+
+Figure 3.1: Changing the distance via the Ultrasonic Sensor slider
+
+[Figure: Screenshot of a Wokwi simulation similar to Figure 3.1, but showing "Distance: 59" and "Opened". Below this, it shows "Current Default Value: 30" and "--> Enter new default value in the terminal", followed by "Current Default Value: 80" and "> Enter new default value in the terminal".]
+
+Figure 3.2: Changing the distance via the Serial Monitor
+
+After adjusting and tweaking the delays in the LCD display, the simulation was complete.
+
+## III. CIRCUIT BUILDING
+
+The entire circuit was first built with Wokwi Simulations, then materializing the simulated circuit into a
+real one using a breadboard, sensors and servo motor. Figure 4 shows the built circuit on the breadboard.
+
+We started connecting the LCD screen with the micro-controller at first. We connected the LCD in the
+breadboard and then wired it up with the microcontroller. At first we connected the ground and 5V from the
+microcontroller to the breadboard because there would be a lot of wires going into those. Just like we
+connected in the Wokwi simulated code, we connected the "VS" and "K" pin from the LCD to the ground
+and the "SV " pin to the 5 V pin through the breadboard. The ground wires from the servo motor and the
+sensor were also connected to the ground of the microcontroller. Then the pins "RS", and "E" were
+connected to the 12 and 11 number pins of the microcontroller. And connected D4-D7 to pins 5 to 2.
+
+Next, we connected the sensor, where we wired up the "VCC","TRIG " and "ECHO" pin to the 5V, 14
+and 15 number pins of the micro-controller. Then we moved onto the servo motor, connecting one wire to
+5V and the remaining pin is connected to pin number 16 of the microcontroller. Finally we connected the
+potentiometer to the microcontroller and the LCD to control the contrast of the LCD. The potentiometer acts
+as a variable resistance so that the LCD contrast can be changed accordingly.
+
+The connection issue we faced was the potentiometer wire and K wire of the LCD was reversed and
+hence didn't power the LCD screen, although this issue was resolved quickly. Then the other issue we faced
+was one of the potentiometre wires we mistakenly connected to the A0 pin of the microcontroller, hence
+although the LCD was turned on but was not displaying anything on it. So Figure 2 shows that the LCD
+screen is on but no text is being displayed on the screen. But then this connection was changed to Vo and the
+issue was fixed immediately.
+
+[Figure: A photograph of a breadboard setup with an Arduino board, LCD screen, ultrasonic sensor, and servo motor connected with wires.]
+
+Figure 4: A complete circuit buildup and having troubles connecting the potentiometer
+
+Next, the USB cable was connected to the laptop and the code was downloaded from Wokwi with
+necessary libraries and fed to the microcontroller thru Arduino. The main criteria to test if the circuit was
+successful or not was to see if the LCD powered up, the microcontrollers working, breadboard connections
+all correct, and if the code was compiled properly and if the servo motor works in the given threshold .
+
+We at first put a given threshold of 30 cm for the gate to open. We placed our hands right above the
+sensor like 10 cm and checked if the servo meter rotated 180 degrees or not and if the LCD displayed
+"Opened" or not. Because whenever the sensor senses something within 30 cm, it is supposed to rotate 180
+degrees, opening the virtual door associated with it. Then we checked if this threshold was working properly
+or not by putting our hands above the sensor again and increasing the distance from the sensor all the way
+up to 30 cm. We concluded that it works within the given range because the door was closing when the LCD
+showed distances like 31 cm or 33 cm.
+
+## IV. DISCUSSION
+
+1.  The HC-SR04 ultrasonic distance sensor used for the lab accurately measured the distance up to 395
+    cm, which is nearly the same as the range it was supposed to be operational from my pre-lab
+    research which stated that the range is from 0.02 metres to 4 metres. The results were almost the
+    same even when measured using a ruler. The slight error in measuring this distance could be due to
+    the use of an approximate value for the speed of sound (340 m/s, as mentioned in the Simulation and
+    Analysis section). Atmospheric conditions could also change the density of air, which would in turn
+    change the speed of sound, which might change the distance.
+
+2.  The pulse/sound wave speed of ultrasonic sensors is influenced by temperature variations. The speed
+    of sound waves to and from an object increases with increase in temperature. So a lower temperature
+    of -20C compared to regular room temperature (approximately 24C) at the sensor's location would
+    cause the door to open when someone is less than 30 cm away.
+
+3.  To correct for the temperature dependency issue and improve accuracy of the ultrasonic sensor
+    calibration could be done at different temperatures to calculate the temperature coefficient of the
+    sensor which would be used to correct the distance measurement based on the current temperature.
+    A thermistor could also be used to measure the surrounding temperature and apply the correction
+    factor to the distance measurement. An available temperature sensor in the Arduino kit, the DHT11
+    Temperature and Humidity module, can be integrated into the circuit and the data obtained can be
+    used to get highly accurate calibrating and results.
+
+4.  The accuracy of distance sensing with ultrasonic sensors can be impacted by humidity since it can
+    change the speed of sound. Increase in humidity levels would increase the speed of sound, hence
+    causing the door to open when someone is much further out than the set distance. You can utilize
+    the same DHT11 Temperature and Humidity sensor to account for changes in the speed of sound
+    caused by humidity and then add a correction factor to the distance measurement to increase
+    accuracy under fluctuating humidity circumstances. A broader beam angle and higher frequency
+    sensor can also assist lessen the effect of humidity on distance detection.
+
+5.  When the ultrasonic sensor is used to trigger the action of opening of the door, a delay may be
+    necessary to ensure that the person passing through has already gone past the door, Also, if the
+    default distance is set to be significantly further away, it maybe necessary to get the door to open
+    after a short delay of sensing the object, and not immediately afterward. Additionally, the delay can
+    help prevent false triggers due to brief interruptions in the ultrasonic sensor or accidental activation
+    of the sensor. For example, if the sensor is placed near the door and for a brief moment the door is
+    partially open and the sensor receives waves that bounces from the door, it could result in a false
+    reading and in these kinds of situations, a delay would help prevent it.
+
+6.  The accuracy will vary depending on the distance. It can be accurate at some distances and less
+    accurate at others. The distance is calculated based on the time it takes for the sound waves to travel
+    to and from the object. At short distances, the sensors can be very accurate to within a few
+    millimeters. As the distance increases, other factors can come into play that will affect the accuracy
+    such as size, shape and material of the object as well as the environment it is being used. An
+    important fact to note is that an increase in distance increases the uncertainty of the variables used to
+    calculate the distance, hence changing the accuracy.
+
+## V. CONCLUSION
+
+The objectives of this lab, which included building an effective system that senses the proximity of an
+object and opens a door accordingly, were achieved. We learnt how the ultrasonic sensor works with
+Arduino. We also learned how to code and integrate servo motors into our system using Arduino.
+
+The first part of our lab was done by simulating using Wokwi where we had to code and build a
+simulation to test it before building the actual circuit. We were able to debug the code and make sure
+every requirement of the deliverables was met. Then we moved to the circuit building where we had to
+make sure all the connections were correct for the LCD and the servo motor and other components to
+work. We uploaded the code to Arduino IDE and installed the necessary libraries and compiled the code.
+We tested the servo motor in two states, open and closed where it would rotate 180 degrees to open and
+back 180 to close. Another important requirement was that the user should be able to change the
+threshold distance and that was done successfully using EEPROM.
+
+The whole purpose of this lab was to get a basic understanding of how the ultrasonic sensor and the servo
+motor worked because this is the building block for the final project since we use most of these
+components in it.
+
+### CONTRIBUTIONS
+
+Andrew Cyprian Gonsalves¹ and Hemit Dedhia² contributed to coding for the sensor and the servo motor,
+researched on a few servo motor and ultrasonic sensor working mechanisms, Wokwi simulations, fixing
+some errors and re-developing the code.
+
+Md Arshad Hossain, Samuel Sabu John⁴ and Hasnain Shaikh³ contributed to building the circuit, fixing
+all the wires, connecting the LCD screen and potentiometer to the microcontroller, troubleshooting for the
+hardwares and also connecting the LCD screen and potentiometer to the microcontroller in the Wokwi
+simulator.
+
+Hasnain Shaikh³ contributed to the lab report's abstracts, keywords and section I.
+Andrew Cyprian Gonsalves¹ contributed to the lab report's section II .
+Md Arshad Hossain contributed to the lab report's section III.
+Samuel Sabu John⁴ contributed to the lab report's section IV and V.
+Hemit Dedhia² contributed to adding all the references and acknowledgements that they used while building
+the code in the report.
+
+### ACKNOWLEDGMENT
+
+Sarah Vestrum (Co-Instructor), for giving us the opportunity to create and explore such an interesting
+project.
+
+Ali Seif (TA), for his help in guiding us throughout the process of creating and testing our code and circuits.
+Amir Ahadi (TA), for his help in guiding us throughout the process of creating and testing our code and
+circuits.
+
+# REFERENCES
+
+[1] "EEPROM library," Arduino Documentation. [Online].
+    Available: https://docs.arduino.cc/learn/built-in-libraries/eeprom.
+    [Accessed: 02-Mar-2023].
+
+[2] "Using the Serial Monitor Tool," Arduino Documentation. [Online].
+    Available: https://docs.arduino.cc/software/ide-v2/tutorials/ide-v2-serial-monitor.
+    [Accessed: 02-Mar-2023].
+
+[3] "Servo Motor Basics with Arduino," Arduino Documentation . [Online].
+    Available: https://docs.arduino.cc/learn/electronics/servo-motors.
+    [Accessed: 02-Mar-2023].
+
+# APPENDIX
+
+## Appendix 1.1
+
+## Appendix 1.2
+
+```cpp
+92
+93
+94
+95
+if (dist < initial){
+servo.write(180);
+state = "Open";
+delay(500);
+96
+}
+97
+else {
+98
+servo.write(0);
+99
+state = "Closed";
+100
+delay(500);
+101
+}
+102
+103
+lcd.setCursor(10,0);
+104
+lcd.print("
+");
+105
+lcd.setCursor(10,0);
+106
+lcd.print(dist);
+107
+lcd.setCursor(0,1);
+108
+lcd.print(state);
+109
+delay(50);
+110
+}
+```

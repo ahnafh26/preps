@@ -1,0 +1,152 @@
+# 2.2 Supplement: Negative Binomial Random Variables
+
+**Note:** You are not required to know the negative binomial model for this course, but you may be expected to know how to use/modify the binomial model to solve problems like the one in this supplement. Similar problems appear on assignment 4 in question 12 part d) and question 22 part e).
+
+## Motivation
+
+Consider the following example.
+
+**Example**
+In Canada, approximately 14% of the population has blue eyes. What is the probability that the 13th randomly selected Canadian is the 6th to have blue eyes?
+
+This sounds like a binomial-type question, right? Your first thought might be as follows:
+
+"I need to have a total of 6 'successes' out of a total of 13 people asked. So , and I'm looking for . I can apply the binomial formula like this:"
+
+$$ P(X=k) = \binom{n}{k} p^k (1-p)^{n-k} $$
+
+Where:
+*  $p$ = 0.14 (probability of success)
+* $k$ = 6 (number of successes)
+* $n$ = 13 (number of trials)
+
+$$ \binom{13}{6} (0.14)^6 (0.86)^7 $$
+
+This is how you've been applying the binomial formula in similar problems, but if you take a closer look at this example, this isn't quite what it's asking for. The above binomial calculation works if you need a total of 6 successes from 13 trials and it doesn't matter in which order they came.
+
+This example, though, is stating that that 13th trial needs to be one of the successes - more specifically, it needs to be the 6th one. So how can we approach that?
+
+There are actually two different ways to think about this problem. The first way is to consider a binomial-type scenario with a little bit of a twist. The second way is to recognize this scenario as one that gives rise to a negative binomial random variable...something we haven't seen before!
+
+Let's look at both ways and see how we can go about calculating this probability.
+
+$$ P(x=5) = \binom{12}{5} (0.14)^5 \times (0.86)^7 $$
+
+© 2021 Claudia Mahler
+
+# 2.2 Supplement - 2
+
+## Solving it the Binomial Way
+
+Here is the example again.
+
+**Example**
+In Canada, approximately 14% of the population has blue eyes. What is the probability that the 13th randomly selected Canadian is the 6th to have blue eyes?
+
+Let's start by dividing the problem into two easier-to-solve parts. Based on the question, we know that the 13th trial needs to be a success. So let's ignore it for a second. And if we ignore the 13th trial, we're also ignoring the 6th success.
+
+So what we're left with is 12 trials and 5 successes.
+
+The question doesn't say anything about these 12 trials other than that 5 of them have to be successes. This allows us to use our binomial formula to figure out the probability that 5 of these 12 trials are successes:
+
+$$ P(X=5) = \binom{12}{5} (0.14)^5 (0.86)^7 $$
+
+where $X$ is the number of selected people who have blue eyes.
+
+* $p$ = 0.14 (probability of success)
+* $k$ = 5 (number of successes)
+* $n$ = 12 (number of trials)
+
+This takes care of our first 12 trials. Let's go back to the 13th trial. We know, from the question, that the 13th one needs to be a success. We can find this easily: since it's just one trial, and we know the trials are all independent and all have the same probability of success, the probability of this 13th trial being a success is just equal to 0.14, our probability of success.
+
+Now we've got our two parts: the first 12 trials and the 13th trial. So how do we put this together to find the answer? As I just mentioned, all the trials are all independent, so we can just multiply their probabilities:
+
+$$ P(\text{5 successes in first 12 trials}) \times P(\text{success on 13th trial}) $$
+$$ \binom{12}{5} (0.14)^5 (0.86)^7 \times 0.14 $$
+$$ \binom{12}{5} (0.14)^6 (0.86)^7 \approx 0.0021 $$
+
+There's your answer!
+
+© 2021 Claudia Mahler
+
+# 2.2 Supplement - 3
+
+## Solving it the Negative Binomial Way
+
+The negative binomial probability model is one we didn't discuss in the lecture notes, but is used in questions like the one above. Generally, it's used to answer the question, "what is the probability that it will take me $n$ trials to get $s$ successes?"
+
+Again, here's our example.
+
+**Example**
+In Canada, approximately 14% of the population has blue eyes. What is the probability that the 13th randomly selected Canadian is the 6th to have blue eyes?
+
+Let $n$ equal the number of trials and $s$ equal the number of successes we are interested in. To find $P(N=n)$ or the probability that you'll need $n$ trials to get to a specified number of successes, you find the following:
+
+$$ P(N=n) = \binom{n-1}{s-1} p^s (1-p)^{n-s} $$
+
+Where:
+* $n$ = number of trials
+* $s$ = number of successes
+* $p$ = probability of success
+
+Let's plug in our values from above. Our example is asking for $P(N=13)$, so
+
+* $n$ = 13
+* $s$ = 6
+* $p$ = 0.14
+
+$$ P(N=13) = \binom{13-1}{6-1} (0.14)^6 (1-0.14)^{13-6} $$
+$$ P(N=13) = \binom{12}{5} (0.14)^6 (0.86)^7 $$
+
+If we break up the equation into:
+
+$$ \binom{12}{5} (0.14)^5 (0.86)^{12-5} \times 0.14 $$
+
+you'll notice that this equation is exactly the same as the one we used when solving this the binomial way.
+
+This part ($\binom{12}{5} (0.14)^5 (0.86)^{7}$) was from our first 12 trials, this part ($0.14$) was from our 13th trial and knowing it was a success. So if you solve this the binomial way, you solve it using the negative binomial equation - you just didn't know it!
+
+Please see the following page for related R code.
+
+© 2021 Claudia Mahler
+
+# 2.2 Supplement - 4
+
+## Solving it using R
+
+**Example**
+In Canada, approximately 14% of the population has blue eyes. What is the probability that the 13th randomly selected Canadian is the 6th to have blue eyes?
+
+For this example, $n=13, s=6, p=0.14$.
+
+### Using R to solve this the binomial way:
+
+We use the `dbinom()` function to calculate the probability of observing $s-1$ successes in $n-1$ trials, then multiply it by our probability of success (to get that success on the final $n$th trial.
+
+In the context of using the `dbinom()` function to solve this type of question, these are our arguments:
+
+*   `x` - this is $s-1$
+*   `size` - this is $n-1$
+*   `prob` - this is $p$
+
+So for our example above:
+
+**R function:** `dbinom(x, size, prob)`
+`dbinom(x = 6-1, size = 13-1, prob = 0.14) * 0.14`
+
+### Using R to solve this the negative binomial way:
+
+The `dnbinom()` function (note the extra `n` in front of the "binom") works just like our `dbinom()`, `dhyper()`, and `dpois()` functions in that it gives us $P(N=n)$ where $n$ is the number of trials needed to get $s$ successes.
+
+The function takes the following arguments:
+
+*   `x` - this is $n$
+*   `size` - this is $s$
+*   `prob` - this is $p$
+
+So for our example above:
+
+**R function:** `dnbinom(x, size, prob)`
+`dnbinom(x = 13, size = 6, prob = 0.14)`
+
+© 2021 Claudia Mahler

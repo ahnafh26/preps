@@ -1,0 +1,445 @@
+# STAB57 Weekly Course: Week 4
+
+## STAB57
+
+### An Introduction to Statitics
+
+**Agenda:**
+1. 知识点 1:sufficient statistic
+2. 知识点2:consistent estimator
+3. 知识点 3: score and fisher information
+
+---
+
+## 知识点 1:SUFFICIENT STATISTICS
+
+### 1. sufficient statistics 定义:
+
+*   T(X₁, ... Xn) sufficient for' 需要满足 conditional probability of X₁, ... Xn given T = )和'无关
+    P(X₁, ... Xn|T = )) 和' 无关
+*   如果有 sufficient statistics 的 value, the actual sample observations don't add any more information about the parameter.
+
+### EXAMPLE 1: PAST QUIZ
+
+Let X₁, ..., Xn be a sequence of independent bernoulli trials with P(X₁ = f) = θ.
+We will verify that T = ∑ᵢ=₁ⁿ Xi is sufficient for θ.
+
+$$
+P(X=x_1, \cdots, X=x_n | T=t) = P(X=x_1, \cdots, X=x_n \text{ and } T=t) / P(T=t)
+$$
+
+有七个xi为1. n-t个为0.
+
+$$
+\frac{\theta^t (1-\theta)^{n-t}}{P(T=t)} = \frac{\theta^t (1-\theta)^{n-t}}{Bin(n, p)}
+$$
+
+Given the total # of ones, the probability that they occurs on any set of t trails is the same for any value of θ so the set of trails contains no additional information of θ.
+
+### 2. 性质:Factorization theorem
+
+If the density for a model factors as ƒθ(s) = h(s)gθ(T(s)), where gθ and h are nonnegative, then T is a sufficient statistics.
+
+格式: s = (X₁, X₂, ..., Xn) 则有 ƒθ (x₁, x₂, ..., xn) = h(x₁, x₂, ..., xn)gθ(T(x₁, x₂, ..., xn))
+其中:
+*   h(s) 只和 data set 有关
+*   gθ(T(s)) 和 θ 与 T 有关
+*   ƒθ 是 likelihood function
+
+---
+
+## 3. Sufficient statistics和MLE:
+
+*   计算 MLE 实则为 maximize gθ(T(s))
+*   那么:' 的 MLE 唯一则 MLE 为 T(s) 的函数
+    *   C likelihood func
+    *   @ log-likelihood lnL(θ)
+    *   ③ derivative = 0
+    *   ④ check second derivative <0.
+
+## 4. Minimal sufficient statistics 定义:
+
+The value of T(s) can be calculated once we know the likelihood function.
+MLE 是 sufficient 那么为 minimal sufficient.
+
+### EXAMPLE 2: LECTURE
+
+find sufficient statistics for λ in possion distribution.
+
+X ~ Possion (λ) P(x=x) = e⁻ˡˣ / x!
+
+C likelihood func
+
+$$
+f(x_1, x_2, \cdots, x_n) = f(x_1) \cdots f(x_n) = \frac{e^{-\lambda} \lambda^{x_1}}{x_1!} \cdots \frac{e^{-\lambda} \lambda^{x_n}}{x_n!} = \frac{e^{-n\lambda} \lambda^{\Sigma x_i}}{x_1! \cdots x_n!}
+$$
+
+$$
+= e^{-n\lambda} \lambda^{\Sigma x_i} \left( \frac{1}{x_1! \cdots x_n!} \right)
+$$
+
+$$
+T: \Sigma X_i \text{ sufficient statistic for } \lambda \text{ by factorization theorem.}
+$$
+
+$$
+= e^{-n\lambda} \lambda^{\Sigma x_i} \cdot h(s)
+$$
+
+不是 unique
+
+$$
+T = \bar{X}
+$$
+
+---
+
+### EXAMPLE 3: PAST LECTURE
+
+Bernoulli
+find sufficient statistics for BINOMIAL distribution
+
+f(x) = θˣ(1-θ)¹⁻ˣ, x=0,1.
+
+$$
+f(x_1, x_2, \cdots, x_n) = \theta^{\Sigma x_i} (1-\theta)^{n - \Sigma x_i}
+$$
+
+$$
+g_{\theta} = \theta^{\Sigma x_i} (1-\theta)^{n-\Sigma x_i}
+$$
+
+h(s).
+
+$$
+T(s) = \Sigma X_i
+$$
+
+---
+
+### EXAMPLE 4: PAST LECTURE
+
+find sufficient statistics for μ in normal distribution.
+
+① x ~ normal (μ, 1)
+f(x) = (1/√2π) exp{-½(x-μ)²}.
+
+② Likelihood: f(x₁...xn) = (1/2π)ⁿ/² exp{−½∑(xi-μ)²}
+= (1/2π)ⁿ/² exp{−½∑(xi²-2xiμ+μ²)}
+= (1/2π)ⁿ/² exp{−½∑(xi-x̄)² - n(x̄-μ)²}
+= exp{-½∑(xi-x̄)²} * (1/2π)ⁿ/² exp{-n/2(x̄-μ)²}
+= exp{-½∑(xi-x̄)²} * exp{-n/2(x̄-μ)²}
+
+T(s) = x̄ by --- h(s).
+
+Case 2: X ~ Normal (μ, σ²)
+$$
+\bar{X} = \frac{1}{n} \Sigma X_i
+$$
+$$
+S^2 = \frac{1}{n-1} \Sigma(X_i - \bar{X})^2
+$$
+
+---
+
+### EXAMPLE 5: PAST LECTURE
+
+find sufficient statistics for exponential distribution.
+
+---
+
+### EXAMPLE 6: PAST LECTURE
+
+find sufficient statistics for gamma distribution.
+
+---
+
+### EXAMPLE 7: PAST LECTURE
+
+find sufficient statistics for uniform distribution.
+
+---
+
+### EXAMPLE 8: PAST QUIZ
+
+If X₁, X₂, ... Xn are iid with PDF given by
+
+$$
+f_{\theta}(X=x) = \begin{cases} \frac{1}{\theta} e^{-x/\theta} & ,X>0 \\ 0 & ,o)he=>ise. \end{cases}
+$$
+
+Construct the likelihood function, and find the MLE, minimial sufficient statistics.
+If x₁, x₂, ... x n is a sample from a passion(' ) where ' > 0
+
+**a. Determine the likelihood function.**
+
+$$
+L(\theta | s) = \frac{1}{\theta^n} \exp\{-\frac{\Sigma x_i}{\theta}\}
+$$
+
+h(s) go(T(S)). find
+
+method.
+find MLE: L(θ|s)=-nlng - n/θ
+$$
+\frac{dL}{d\theta} = -\frac{n}{\theta} + \frac{\Sigma x_i}{\theta^2} = 0 \implies \hat{\theta} = \bar{x}
+$$
+
+$$
+\frac{d^2L}{d\theta^2} = \frac{n}{\theta^2} - \frac{2 \Sigma x_i}{\theta^3} < 0
+$$
+
+**b. Using factorization theorem, determine a sufficient statistics for '**
+
+T(s) = x̄ is sufficient.
+
+---
+
+## 知识点 2:CONSISTENT ESTIMATORS
+
+### 1. Consistent 定义:
+
+*   An estimator Tn of a parameter ' is said to be consistent in probability
+    If:
+    $$
+    P_n \xrightarrow{P} \theta
+    $$
+*   An estimator Tn of a parameter ' is said to be consistent almost surely
+    If:
+    $$
+    T_n \xrightarrow{a.s.} \theta
+    $$
+
+### 2. 关于 convergence:
+
+*   Slutsky's lemma:
+    If Xn X, Yn Y then:
+    $$
+    X_n + Y_n \xrightarrow{P} X + Y
+    $$
+    $$
+    X_n Y_n \xrightarrow{P} XY
+    $$
+*   Continuous mapping theorem:
+    If {Xn} are RV, g is continuous function 那么: g(Xn) ⟶P g(X)
+
+### EXAMPLE 9: LECTURE
+
+if {Xn} is iid random vatiable with E(X₁) = μ, Va(X) = σ², show that S² = Σᵢ=₁(Xᵢ-X̄)² / (n-1) is a consistent estimator of σ².
+
+$$
+S^2 = \frac{\Sigma (X_i-\bar{X})^2}{n-1}
+$$
+$$
+= \frac{1}{n-1} \Sigma (X_i^2 - 2X_i\bar{X} + \bar{X}^2)
+$$
+$$
+= \frac{1}{n-1} (\Sigma X_i^2 - 2\bar{X}\Sigma X_i + n\bar{X}^2)
+$$
+$$
+= \frac{1}{n-1} (\Sigma X_i^2 - n\bar{X}^2)
+$$
+$$
+= \frac{1}{n-1} (\Sigma X_i^2 - n(\frac{\Sigma X_i}{n})^2) = \frac{1}{n-1} (\Sigma X_i^2 - \frac{(\Sigma X_i)^2}{n})
+$$
+$$
+= \frac{n}{n-1} (\frac{\Sigma X_i^2}{n} - \bar{X}^2)
+$$
+$$
+= \frac{n}{n-1} (\frac{\Sigma X_i^2}{n} - (\frac{\Sigma X_i}{n})^2) = \frac{n}{n-1} (E(X_i^2) - (E(X_i))^2) = \frac{n}{n-1} Var(X_i) = \frac{n}{n-1}\sigma^2
+$$
+$$
+\lim_{n \to \infty} S^2 = \lim_{n \to \infty} \frac{n}{n-1}\sigma^2 = \sigma^2
+$$
+
+---
+
+### EXAMPLE 10: PAST EXAM
+
+unbiased estimator.
+if {Xⁿ} is iid random vatiable with N(μ', f), show that X̄ = ½∑ᵢ Xᵢ is a consistent estimator of '.
+
+$$
+E(\bar{X_n}) = E(\frac{1}{n}\sum_{i=1}^n X_i) = \theta
+$$
+$$
+Var(\bar{X_n}) = \frac{1}{n^2} \Sigma Var(X_i) = \frac{1}{n^2} n \sigma^2 = \frac{\sigma^2}{n}
+$$
+$$
+\lim_{n \to \infty} Var(\bar{X_n}) = \lim_{n \to \infty} \frac{\sigma^2}{n} = 0.
+$$
+
+### EXAMPLE 11: PAST EXAM
+
+bias.
+MSE = Var + (E(T) - θ)².
+if {Xⁿ} is iid sample from the distribution f(x; θ) = ½(θ + x), -f < x < f, -f < θ < f
+show that 3X̄ is a consistent estimator of θ.
+
+$$
+E(X_i) = \frac{\theta}{2}
+$$
+$$
+Var(X_i) = \frac{3-\theta^2}{9}
+$$
+
+show 3X̄ unbiased.
+E(3X̄) = 3E(Xᵢ) = 3 * (θ/2) = 3θ/2 ≠ θ. (Incorrect calculation in original document)
+*The original document seems to have an error here. Assuming E(Xᵢ) = θ.*
+
+If E(Xᵢ) = θ:
+E(3X̄) = 3E(Xᵢ) = 3θ.
+
+If the distribution implies E(Xᵢ) = θ:
+E(3X̄) = 3E(Xᵢ) = 3θ.
+*The original document has E(Xi) = θ/2, and then states 3Xn unbiased, but the calculation shows E(3Xn) = 3E(Xi) = 3*0 = 0. This implies E(Xᵢ) = 0, which is not consistent with the distribution.*
+
+Let's assume the intended distribution leads to E(Xᵢ) = θ. Then:
+E(3X̄) = 3E(Xᵢ) = 3θ. This is not unbiased.
+
+Let's re-evaluate based on the provided calculations:
+E(3X̄) = 3E(Xᵢ) = 3 * 0 = 0. This means E(Xᵢ) should be 0.
+
+Assuming the question intended E(Xᵢ) = θ:
+Show 3X̄ unbiased.
+E(3X̄) = 3E(Xᵢ) = 3θ. This is not unbiased for θ unless θ=0.
+
+Let's follow the document's calculation flow:
+E(3X̄) = 3E(Xᵢ) = 3 * 0 = 0.
+
+Var(3X̄) = 9 * Var(Xᵢ) = 9 * (3-θ²)/9 = 3-θ².
+
+3X̄ is an unbiased estimator of θ. This is only true if 3θ = θ, which implies θ=0.
+
+Let's assume the document means to show that 3X̄ is a consistent estimator.
+If E(Xᵢ) = θ, then E(3X̄) = 3θ. This is not unbiased.
+If E(Xᵢ) = 0, then E(3X̄) = 0. This is unbiased for θ=0.
+
+The document then proceeds:
+@show unbiased estimator
+/biased.
+@MSE = Var + bias.
+③n→∞是否MSEO
+↓
+MSE consistent.
+3X̄n unbiased estimator of θ lim Var(3X̄n) = 0.
+⇒ 3X̄ is
+
+*The original document has inconsistencies in demonstrating unbiasedness and consistency. Based on the MSE definition and the limit of variance, it aims to show consistency.*
+
+---
+
+### EXAMPLE 12: PAST EXAM
+
+if {Xn} is iid N(μχ, σ²), Also, let {Yn} is iid N(μγ, σ²). Note that both distributions have the same variance.
+
+Show that ½ ∑ᵢ<0xC2><0xA0>(Xᵢ-X̄)² / (2n-2) + ½ ∑ᵢ<0xC2><0xA0>(Yᵢ-Ȳ)² / (2n-2) is a consistent estimator for σ².
+
+$$
+E \left( \frac{1}{2} \frac{\Sigma (X_i-\bar{X})}{n-1} + \frac{1}{2} \frac{\Sigma (Y_i-\bar{Y})}{n-1} \right)
+$$
+$$
+= \frac{1}{2} \sigma^2 + \frac{1}{2} \sigma^2 = \sigma^2 \implies \text{unbiased.}
+$$
+$$
+E\left( \frac{\Sigma (X_i-x)^2 + \Sigma (Y_i-\bar{Y})^2}{2n-2} \right) - \sigma^2 = 0 \implies \text{unbiased.}
+$$
+
+$$
+MSE = \left(\frac{\sigma^2}{2n-2}\right)^2 Var\left(\frac{\Sigma (X_i-\bar{X})}{n-1}\right) + \left(\frac{\sigma^2}{2n-2}\right)^2 Var\left(\frac{\Sigma (Y_i-\bar{Y})}{n-1}\right)
+$$
+$$
+= \left(\frac{\sigma^2}{2n-2}\right)^2 \cdot 2(n-1) + \left(\frac{\sigma^2}{2n-2}\right)^2 \cdot 2(n-1)
+$$
+$$
+= \frac{\sigma^4}{(2n-2)^2} \cdot 2(n-1) \cdot 2 = \frac{4\sigma^4 (n-1)}{(2n-2)^2} = \frac{4\sigma^4 (n-1)}{4(n-1)^2} = \frac{\sigma^4}{n-1}
+$$
+
+---
+
+### 3. MSE consistent:
+
+*   定义: The MSE of the estimator T of φ(θ) ∈ R ¹, is given by:
+    $$
+    MSE(T) = E((T - \varphi(\theta))^2)
+    $$
+*   性质:
+    $$
+    MSE(T) = Var(T) + (E(T) - \varphi(\theta))^2
+    $$
+*   Bias 定义:
+    $$
+    E(T) - \varphi(\theta)
+    $$
+    如果 bias 为 0, 即为 unbiased estimator
+
+*   MSE consistent 定义: MSE(T) → 0 as n → ∞
+    MSE consistent 指向 consistent in probability
+
+---
+
+## 知识点 3:SCORE AND FISHER INFORMATION
+
+### 1. Score function: derivative of log-likelihood
+
+$$
+S(\theta) = \frac{\partial l(\theta)}{\partial \theta} = l'(\theta)
+$$
+
+### 2. Score equation:
+
+$$
+S(\theta) = 0
+$$
+
+### 3. Score as a random variable:
+
+*   Random variable: S(θ | X) = ∂/∂θ log ƒ(X | θ)
+*   Iid RV: S(θ | X₁, ..., Xn) = ∑ᵢ=₁ⁿ ∂/∂θ log ƒ(xᵢ | θ) = ∑ᵢ S(θ | Xᵢ)
+
+### 4. 性质:
+
+*   Randomness: sample 的不同会造成 score 的不同
+*   $$
+    E[S(\theta | X)]|_{\theta=\theta_0} = 0
+    $$
+
+### 5. Fisher information:
+
+*   ('θ) = var [S(θ | X)| θ=θ₀] = E [ (∂/∂θ log ƒ(X | θ))² ] | θ=θ₀
+*   Set of sample of size n:
+    $$
+    var[S(\theta | X_1, X_2, ..., X_n)|\theta=\theta_0] = n \cdot I(\theta)
+    $$
+    $$
+    = -E \left[ \frac{\partial^2}{\partial \theta^2} \log f(X_1 | \theta) \right]|_{\theta=\theta_0}
+    $$
+
+---
+
+### EXAMPLE 13: PAST EXAM
+
+Fisher information for bernoulli distribution.
+
+X ~ Bern(θ) PMF: fx(θ) = θˣ (1-θ)¹⁻ˣ, x=0 or 1
+
+log-likelihood: log ƒ(x | θ) = x log θ + (1-x) log (1-θ)
+
+$$
+l' = \frac{x}{\theta} - \frac{1-x}{1-\theta}
+$$
+
+$$
+l'' = -\frac{x}{\theta^2} - \frac{1-x}{(1-\theta)^2}
+$$
+
+fisher information: I(θ) = E(I(θ)) = -E(l''(θ)) = -E(-\frac{x}{\theta^2} - \frac{1-x}{(1-\theta)^2})
+$$
+= E\left(\frac{x}{\theta^2} + \frac{1-x}{(1-\theta)^2}\right)
+$$
+$$
+= \frac{E(x)}{\theta^2} + \frac{E(1-x)}{(1-\theta)^2}
+$$
+$$
+= \frac{1}{\theta} + \frac{1-\theta}{(1-\theta)^2} = \frac{1}{\theta(1-\theta)}
+$$

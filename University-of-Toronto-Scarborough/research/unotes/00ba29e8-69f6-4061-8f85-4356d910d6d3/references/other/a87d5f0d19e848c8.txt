@@ -1,0 +1,562 @@
+# **Assign2 Solution**
+Sohee Kang
+Feb. 2023
+
+# **Question 1**
+
+(a)
+i. It is printed out at (iii)
+ii. 0.4444444 (0)
+iii. Table is printed. Note "results"
+iv. All intervals contain the true θ.
+
+N <- 100 # the grad total for each table
+n <- 10 # number of tables
+pi11<-0.2
+pi12 <- 0.3
+pi21 <- 0.3
+pi22 <- 0.2
+alpha <- 0.05
+
+set.seed(123)
+table <- rmultinom(n, size = N, prob = c(pi11, pi12, pi21, pi22))
+theta <- (pi11*pi22)/(pi12*pi21)
+theta
+## [1] 0.4444444
+table <- t(table)
+a <- table[,1]
+b<- table[,2]
+c <- table[,3]
+d <- table[,4]
+# add 0.5 if any cell count is O to avoid division by zero
+a <- (a==0)*(a+0.5)+(a > 0)*a
+b <- (b==0)*(b+0.5)+(b > 0)*b
+c <- (c==0)*(c+0.5)+(c > 0)*c
+d <- (d==0)*(d+0.5)+(d > 0)*d
+
+theta.hat <- (a*d)/(b+c)
+logthetahat <- log(theta.hat)
+SE <- sqrt(1/a+1/b+1/c+1/d)
+LLlog <- logthetahat - qnorm(1-alpha/2)*SE
+ULlog <- logthetahat + qnorm(1-alpha/2)*SE
+LL <- exp(LLlog)
+UL <- exp(ULlog)
+
+1
+
+## results
+## results <- cbind(a, b, c, d, theta.hat, LL, UL, theta)
+##      a b c d theta.hat        LL        UL    theta
+## [1,] 18 37 23 22 0.4653349 0.2066548 1.0478178 0.4444444
+## [2,] 26 21 32 21 0.8125000 0.3665358 1.8010688 0.4444444
+## [3,] 25 29 28 18 0.5541872 0.2495222 1.2308463 0.4444444
+## [4,] 27 27 26 20 0.7692308 0.3490509 1.6952141 0.4444444
+## [5,] 21 24 28 27 0.8437500 0.3833298 1.8571841 0.4444444
+## [6,] 17 30 26 27 0.5884615 0.2637468 1.3129523 0.4444444
+## [7,] 25 30 26 19 0.6089744 0.2750684 1.3482091 0.4444444
+## [8,] 31 27 23 19 0.9484702 0.4274054 2.1047834 0.4444444
+## [9,] 20 26 28 26 0.7142857 0.3240385 1.5745167 0.4444444
+## [10,] 22 33 33 12 0.2424242 0.1033090 0.5688712 0.4444444
+
+(b)
+i. 0.949181 (in this simulation)
+ii. The observed confidence level is close to 0.95.
+
+#Now repeat the above simulation for a larger number of tables
+# and calculate the coverage probability
+N<- 100 # the grad total for each table
+n <- 1000000 # number of tables
+#--
+set.seed(123)
+table <- rmultinom(n, size = N, prob = c(pi11, pi12, pi21, pi22))
+theta <- (pi11*pi22)/(pi12*pi21)
+table <- t(table)
+a <- table[, 1]
+b <- table[, 2]
+c <- table[, 3]
+d <- table[, 4]
+# add 0.5 if any cell count is 0 to avoid division by zero
+a <- (a==0)*(a +0.5)+(a > 0)*a
+b <- (b==0)*(b +0.5)+(b > 0)*b
+c <- (c==0)*(c +0.5)+(c > 0)*c
+d <- (d==0)*(d +0.5)+(d > 0)*d
+
+theta.hat <- (a*d)/(b*c)
+logthetahat <- log(theta.hat)
+SE <- sqrt( 1/a+1/b+ 1/c+ 1/d)
+LLlog <- logthetahat - qnorm(1-alpha/ 2)*SE
+ULlog <- logthetahat + qnorm( 1-alpha/ 2)*SE
+LL <- exp(LLlog)
+UL <- exp(ULlog)
+thetainci = (LL < theta)*(UL > theta)
+observed_cof_Level <- mean(thetainci)
+observed_cof_Level
+## [1] 0.949181
+
+(c)
+For the small sample size, observed confidence level is not that close to the theoretical confidence level
+(i.e. 0.95). The formula doesn't produce intervals with desired confidence level.
+
+2
+
+#Now repeat the above simulation for a larger number of tables
+# and calculate the coverage probability
+N<- 15 # the grad total for each table
+n <- 1000000 # number of tables
+#-------
+set.seed(123)
+table <- rmultinom(n, size = N, prob = c(pi11, pi12, pi21, pi22))
+theta <- (pi11*pi22)/(pi12*pi21)
+table <- t(table)
+a <- table[, 1]
+b<- table[, 2]
+c <- table[, 3]
+d <- table[, 4]
+# add 0.5 if any cell count is 0 to avoid division by zero
+a <- (a==0)*(a +0.5)+(a > 0)*a
+b <- (b==0)*(b +0.5)+(b > 0)*b
+c <- (c==0)*(c +0.5)+(c > 0)*c
+d <- (d==0)*(d +0.5)+(d > 0)*d
+theta.hat <- (a*d)/(b*c)
+logthetahat <- log(theta.hat)
+SE <- sqrt( 1/a+1/b+ 1/c+ 1/d)
+LLlog <- logthetahat - qnorm(1-alpha/ 2)*SE
+ULlog <- logthetahat + qnorm( 1-alpha/ 2)*SE
+LL <- exp(LLlog)
+UL <- exp(ULlog)
+thetainci = (LL < theta)*(UL > theta)
+observed_cof_Level <- mean(thetainci)
+observed_cof_Level
+## [1] 0.971795
+
+# **Question 3**
+
+(a) There is no significant association between radiation therapy and Treating Cancer with 5% level of
+significance. The computed p-value is 0.3808337 which is greater than 0.05.
+x = matrix(c( 21, 2, 15, 3), byrow=T, nrow=2)
+fisher.test(x, alternative= "greater" )
+##
+## Fisher s Exact Test for Count Data
+## data: X
+## p-value = 0.3808
+## alternative hypothesis: true odds ratio is greater than 1
+## 95 percent confidence interval:
+##  0.2864828       Inf
+## sample estimates:
+## odds ratio
+##  2.061731
+
+sum(dhyper( 21:23, 23, 18, 36))
+## [1] 0.3808337
+
+(b) The same conclusion. There is no significant association between radiation therapy and Treating Cancer
+with 5% level of significance.
+fisher.test(x)
+##
+## Fisher s Exact Test for Count Data
+## data: X
+## p-value = 0.6384
+## alternative hypothesis: true odds ratio is not equal to 1
+## 95 percent confidence interval:
+## 0.2089115 27.5538747
+## sample estimates:
+## odds ratio
+## 2.061731
+dhyper( 0:23, 23, 18, 36)
+## [1] 0.00000000 0.00000000 0.00000000 0.00000000 0.00000000 0.00000000
+## [7] 0.00000000 0.00000000 0.00000000 0.00000000 0.00000000 0.00000000
+## [13] 0.00000000 0.00000000 0.00000000 0.00000000 0.00000000 0.00000000
+## [19] 0.04490137 0.21269072 0.36157422 0.27548512 0.09391538 0.01143318
+p.value = 1- dhyper( 20, 23, 18, 36)
+## [1] 0.6384258
+
+# **Question 4**
+
+(a) Retrospective study. Independent Binomial distributions.
+(b)
+i. X-squared = 8.8647, df = 1, p-value = 0.002907
+ii G-squared = 8.9219, df = 1, p-value = 0.0028177
+There is a statistically significant association between the use of prenatal vitamin and autism.
+Y = matrix(c( 111, 143, 70, 159), ncol= 2)
+dimnames(Y) = list( Vitamin = c("No", "Yes"), Autism = c("Yes", "No") )
+Y
+##       Autism
+## Vitamin Yes  No
+##     No  111  70
+##     Yes 143 159
+chisq.test(Y, correct= F)
+##
+## Pearson s Chi-squared test
+## data: Y
+## X-squared = 8.8647, df = 1, p-value = 0.002907
+
+library(vcd)
+## Warning: package vcd was built under R version 4.1.2
+## Loading required package: grid
+assocstats (Y)
+##
+##        X^2 df P(> X^2)
+## Likelihood Ratio 8.9219  1 0.0028177
+## Pearson       8.8647  1 0.0029073
+##
+## Phi-Coefficient  : 0.135
+## Contingency Coeff.: 0.134
+## Cramer s V       : 0.135
+
+# **Question 5**
+
+Clinic = array( c(11, 25,10, 27,
+16, 4, 22, 10,
+14,5,7, 12,
+2, 14, 1, 16,
+6, 11,0, 12,
+1, 10,0, 10,
+1,4,1,8,
+4,2,6, 1), dim = c(2,2,8),
+dimnames = list (Treatment = c("Drug", "Control"), Infection = c("Success", "Failure"), Center = 1:8))
+Clinic
+## , , Center = 1
+##
+##            Infection
+## Treatment Success Failure
+##     Drug         11      10
+##     Control      25      27
+##
+## , , Center = 2
+##
+##            Infection
+## Treatment Success Failure
+##     Drug         16      22
+##     Control       4      10
+##
+## , , Center = 3
+##
+##            Infection
+## Treatment Success Failure
+##     Drug         14       7
+##     Control       5      12
+##
+## , , Center = 4
+##
+##            Infection
+## Treatment Success Failure
+##     Drug          2       1
+##     Control      14      16
+##
+## , , Center = 5
+##
+##            Infection
+## Treatment Success Failure
+##     Drug          6       0
+##     Control      11      12
+##
+## , , Center = 6
+##
+##            Infection
+## Treatment Success Failure
+##     Drug          0       1
+##     Control      10      10
+##
+## , , Center = 7
+##
+##            Infection
+## Treatment Success Failure
+##     Drug          1       1
+##     Control       4       8
+##
+## , , Center = 8
+##
+##            Infection
+## Treatment Success Failure
+##     Drug          4       6
+##     Control       2       1
+
+(a) marginal table
+Sample marginal odds ratio = (55 x 96)/(75 x 47) = 1.497872
+The odds of success for Drug treatment is estimated to be about 1.5 times odds for the control treatment.
+clinic.table = as.table(Clinic)
+margin.table(clinic.table, c(
+1,2))
+##            Infection
+## Treatment Success Failure
+##     Drug         55      47
+##     Control      75      96
+Y-addmargins(clinic.table)
+
+(b) We could commit a Simpson's paradox to ignore the confounder, such as centers in this case. Chi-squre
+test for the marginal table shows there is no significant association between Treatment and Response
+(Infection Success/fail) if we aggregate the data obtained from each center.
+(c) CMH test statistic
+
+6
+
+##
+## , , Center = 4
+##
+##            Infection
+## Treatment Success Failure
+##     Drug          2       1
+##     Control      14      16
+##
+## , , Center = 5
+##
+##            Infection
+## Treatment Success Failure
+##     Drug          6       0
+##     Control      11      12
+##
+## , , Center = 6
+##
+##            Infection
+## Treatment Success Failure
+##     Drug          0       1
+##     Control      10      10
+##
+## , , Center = 7
+##
+##            Infection
+## Treatment Success Failure
+##     Drug          1       1
+##     Control       4       8
+##
+## , , Center = 8
+##
+##            Infection
+## Treatment Success Failure
+##     Drug          4       6
+##     Control       2       1
+
+Automaded the process of computing the expectation and variance
+Exp.Cell = N.11 = rep(0,8)
+Var.Cell = rep(0,8)
+for(i in 1:8){
+k=3
+Exp.Cell [i] = Y[,,i] [k]*Y[,,i] [k+4]/Y[ ,i] [k+6]
+Var.Cell[i] = (Y[, i] [k]*Y [, i] [k+3] *Y [ ,i] [k+4]*Y[,,i] [k+5])/(Y[,,i][k+6]^2*(Y[,,i] [k+6]-1))
+N.11[i] = Y[,,i] [k-2]
+}
+stat = cbind(Centre=1:8, N.11, Exp.Cell, Var.Cell)
+stat
+##   Centre N.11 Exp.Cell Var.Cell
+## [1,]      1   11 10.3561644 3.7909552
+## [2,]      2   16 14.6153846 2.4689639
+## [3,]      3   14 10.5000000 2.4121622
+## [4,]      4    2  1.4545455 0.7024793
+## [5,]      5    6  3.5172414 1.1955155
+## [6,]      6    1  0.5238095 0.2494331
+## [7,]      7    1  0.7142857 0.4238619
+## [8,]      8    4  4.6153846 0.6213018
+CMH = sum(N.11-Exp.Cell)/sqrt(sum(Var.Cell))
+p.value = 2*pnorm(CMH, lower.tail=F)
+p.value
+## [1] 0.01151463
+CMH^2
+## [1] 6.384113
+P-value is 0.01151463. We reject the null hypothesis of conditional independence between Treatement and
+Infection cure.
+
+(d)
+Mantel-Haenszel's estimate of the common odds ratio = 2.134549
+If there is a homogeous association between Treatement and Response at each level of clinic then the estimated
+odds of infection success for those taking drugs is about 2.1 times the estimated odds of success for those
+who taking controls.
+Odds.numerator = Odds.denominator = rep(0,8)
+for(i in 1:8){
+k=1+ 9*(i-1)
+Odds.numerator [i] = (Y [k]*Y [k+4])/Y [k+8]
+Odds.denominator [i] = ((Y [k+1]*Y [k+3])/Y[k+8])
+}
+cbind(Odds.numerator, Odds.denominator)
+##   Odds.numerator Odds.denominator
+## [1,]      4.0684932        3.4246575
+## [2,]      3.0769231        1.6923077
+## [3,]      4.4210526        0.9210526
+
+7
+
+## [4,] 0.9696970 0.4242424
+## [5,] 2.4827586 0.0000000
+## [6,] 0.4761905 0.0000000
+## [7,] 0.5714286 0.2857143
+## [8,] 0.3076923 0.9230769
+common.odd.estimate = sum(Odds.numerator)/sum(Odds.denominator)
+common.odd.estimate
+## [1] 2.134549
+
+(e) we can check that they are the same as the hand-calculation.
+mantelhaen.test(Clinic, correct=F)
+##
+## Mantel-Haenszel chi-squared test without continuity correction
+##
+## data: Clinic
+## Mantel-Haenszel X-squared = 6.3841, df = 1, p-value = 0.01151
+## alternative hypothesis: true common odds ratio is not equal to 1
+## 95 percent confidence interval:
+## 1.177590 3.869174
+## sample estimates:
+## common odds ratio
+## 2.134549
+
+# **Question 6**
+
+(a)
+mydata = data.frame(drinks = c(0,0.5,1.5,4,7),
+absent = c(17066, 14464, 788, 126, 37),
+present = c(48, 38, 5, 1, 1))
+mydata$total = with(mydata, absent + present)
+mydata$proportion = with(mydata, present/total)
+glm.linear = glm(proportion~drinks, family=binomial(link="identity"), weight=total, data=mydata)
+summary(glm.linear)
+##
+## Call:
+## glm(formula = proportion ~ drinks, family = binomial(link = "identity"),
+##     data = mydata, weights = total)
+##
+##
+## Deviance Residuals:
+##      1       2       3       4       5
+##  0.6564 -1.0492  0.8631  0.1302  0.8282
+##
+## Coefficients:
+##             Estimate Std. Error z value Pr(>|z|)
+## (Intercept) 0.0025476  0.0003523   7.232  4.77e-13 ***
+## drinks      0.0010872  0.0008324   1.306   0.192
+##
+## Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+##
+## (Dispersion parameter for binomial family taken to be 1)
+##
+##     Null deviance: 6.2020  on 4 degrees of freedom
+## Residual deviance: 2.9795  on 3 degrees of freedom
+## AIC: 25.606
+##
+## Number of Fisher Scoring iterations: 10
+
+(b) (Solution)
+i. The fitted model is
+$\hat{\pi}(x) = 0.0025476 + 0.0010872x$
+Note: x is alcohol consumption level, $\hat{\pi}(x)$ is the estimated probability of congenital malformation of the
+baby when the mother's alcohol consumption level is x number of drinks per day during pregnancy.
+ii. Interpretation:
+•
+Intercept: If the mother had no alcohol consumption during pregnancy, the estimated probability the
+baby born with malformation is
+$\hat{\alpha} = 0.0255 = 0.255\%$
+•
+Slope: If the mother averages one more alcoholic drink per day, the probability of malformations of her
+baby is estimated to increase by
+$\hat{\beta} = 0.00109 = 0.109\%$
+iii. The probabilities of malformation for alcohol levels 0 and 7 are $\hat{\beta}(0) = 0.00255$ and
+$\hat{\beta}(7) = 0.00255 + 0.00109 \times 7 = 0.0102$
+respectively.
+The R code is below:
+predict(glm.linear, newdata= data.frame( drinks= 0))
+##  1
+## 0.002547627
+predict(glm.linear, newdata= data.frame( drinks= 7))
+##  1
+## 0.01015795
+iv. The relative risk is
+$\frac{\hat{\pi}(7)}{\hat{\pi}(0)} = \frac{0.0102}{0.00255} \approx 4$
+Interpretation: For mothers that had 7 drinks per day, the risk that a baby has congenital sex organ
+malformations is 4 times as high compared to mothers who had no drinks.
+(c) The 90% Wald CI for $\hat{\beta}$ is
+$\hat{\beta} \pm 1.645SE(\hat{\beta}) \approx 0.0010872 \pm 1.645 \times 0.0008324 = (-0.000282,0.002456)$
+which match the CI given by R.
+
+9
+
+confint.default(glm.linear,
+##
+parm="drinks", level= 0.9)
+,
+##     5 %
+## drinks -0.0002819948 0.002456372
+
+(d)
+i.
+glm.logit = glm(proportion~drinks, family= binomial, weight= total, data= mydata)
+summary(glm.logit)
+##
+## Call:
+## glm(formula = proportion ~ drinks, family = binomial, data = mydata,
+##     weights = total)
+##
+##
+## Deviance Residuals:
+##      1       2       3       4       5
+##  0.5921 -0.8801  0.8865 -0.1449  0.1291
+##
+## Coefficients:
+##             Estimate Std. Error z value Pr(>|z|)
+## (Intercept) -5.9605    0.1154  -51.637  <2e-16 ***
+## drinks       0.3166    0.1254    2.523  0.0116 *
+##
+## Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+##
+## (Dispersion parameter for binomial family taken to be 1)
+##
+##     Null deviance: 6.2020  on 4 degrees of freedom
+## Residual deviance: 1.9487  on 3 degrees of freedom
+## AIC: 24.576
+##
+## Number of Fisher Scoring iterations: 4
+The model is
+$log(odds) = \frac{\pi(x)}{1 – \pi(x)} = \alpha + \beta x \Rightarrow \pi(x) = \frac{exp(\alpha + \beta x)}{1+ exp(\alpha + \beta x)}$
+The fitted model is
+$log(odds) = -5.9605+0.3166x$
+and the estimated probabilities from the fitted model are
+$\hat{\pi}(x) = \frac{exp(-5.9605+0.3166x)}{1+ exp(-5.9605+0.3166x)}$
+ii. Interpretation:
+•
+Intercept: If the mother had no alcohol consumption during pregnancy, the estimated odds of the baby
+born with malformation are
+$exp(\hat{\alpha}) = exp(-5.9605) = 0 .002578622$
+•
+Slope: If the mother averages one more alcoholic drink per day, the odds of malformation of her baby is
+estimated to increase by a multiple of
+$exp(\hat{\beta}) = exp(0.3166) = 1 .37\%$
+, or 37%.
+
+10
+
+iii. The probabilities of malformation for scores 0 and 7 are
+and
+respectively.
+$\hat{\pi}(0) = \frac{exp(-5.9605)}{(1+exp(-5.9605))} = 0.00257$
+$\hat{\pi}(7) = \frac{exp(-5.9605+0.3166 \times 7)}{(1+exp(-5.9605 + 0.3166 \times 7))} = 0.0231$
+iv. The relative risk is
+$\frac{0.0231}{0.00257} \approx 8.988$. Interpretation: For mothers that had 6 or more drinks per day, the
+risk that a baby has congenital sex organ malformations is 8.988 times as high compared to mothers
+who had no drinks.
+v. The estimated odds ratio (x = 7 v.s. x = 0) is
+•
+$exp (\hat{\beta} \times 7) = exp(7 \times 0.3166) \approx 9.17$
+Interpretation: For mothers that had 7 drinks per day, the odds that a baby has congenital sex organ
+malformations is 9.17 times as high compared to mothers who had no drinks.
+(e)
+plot(mydata$drink, mydata$proportion,
+xlab = "Number of Drinks Per Day"
+ylab = "Proportion of Babies with \n Sex Organ Malformation" ,
+ylim = c( 0, 0.026 ))
+lm.linear = lm(proportion~drinks, data= mydata)
+abline(glm.linear)
+abline(lm.linear,
+col= 2)
+a = glm.logit$coef[ 1]
+b = glm.logit$coef[ 2]
+legend( "topleft", c( "ML linear" , "LS linear" , "ML Logit"), col=c(1,2,3), lty= 1)
+curve(exp(a+b*x)/(1+exp(a+b*x)), add=TRUE, col= 3)
+
+11
+
+[Figure: Plot showing three lines representing ML linear, LS linear, and ML Logit fits, with data points plotted.]
+
+iii. The GLM (maximum likelihood)fit based on binomial likelihood gives more weight to the sample
+proportions for categories with more observations while the least square method gives equal weights to
+the five sample proportions.
+Thus, the GLM fit picks the trend of the first 2 or 3 or 4 dots corresponds to lower alcohol consumption,
+which has a flatter slope, while the least square fit gives a much higher weight to the last point corresponds
+to the highest alcohol and its sudden increase in malformation rate, and thus has a steeper slope.
+
+12

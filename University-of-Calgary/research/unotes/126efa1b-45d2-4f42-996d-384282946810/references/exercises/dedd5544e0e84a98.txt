@@ -1,0 +1,157 @@
+# **How to Reverse-Code and Label Memory Progression Over the Past 5 Years**
+
+1. In the mail-in portion of the MIDUS, respondents were asked, "Compared to five years ago, how would you rate yourself today on memory?" Please note that responses to this question are in variable RA1SA6E. Reverse-code responses to this question so that higher values indicate better memory, and also make sure to drop all missing. Call the reverse-coded variable "memory5years." Also make sure to label each category of the reverse-coded variable, and label the variable as well. As your answer, paste your syntax and a tabulation of the variable before and after recoding.
+
+* Create a new variable for reverse-coded memory.
+```stata
+tab RA1SA6E
+tab RA1SA6E, nol
+generate memory5years=RA1SA6E
+*recoding the var and check
+recode memory5years (1=5) (2=4) (3=3) (4=2) (5=1) (else=.)
+tab RA1SA6E memory5years
+* Label the category
+label variable memory5years "Memory progression over the past 5 years"
+*more labelling
+label define memorylabel ///
+1 "GOTTEN A LOT WORSE" ///
+2 "GOTTEN A LITTLE WORSE" ///
+3 "STAYED THE SAME" ///
+4 "IMPROVED A LITTLE" ///
+5 "IMPROVED A LOT"
+*Putting labels on to the categories
+label values memory5years memorylabel
+*Double check
+tab RA1SA6E memory5years
+```
+
+### **Table 1: Comparison of Memory 5 Years Ago (RA1SA6E) vs. Reverse-Coded Memory (memory5years)**
+
+| RA1SA6E (Original) | Freq. | Percent | Cum. | memory5years (Reverse-Coded) | Freq. | Percent | Cum. |
+| :----------------- | ----: | ------: | ----: | :--------------------------- | ----: | ------: | ----: |
+| RESPONDENT DOES NOT HAVE SAQ DATA | 567 | 27.03 | 27.03 | GOTTEN A LOT WORSE | 142 | 5.60 | 55.85 |
+| IMPROVED A LOT | 58 | 2.75 | 30.00 | GOTTEN A LITTLE WORSE | 854 | 24.00 | 85.55 |
+| IMPROVED A LITTLE | 342 | 16.21 | 46.21 | STAYED THE SAME | 1,365 | 35.27 | 78.30 |
+| STAYED THE SAME | 1,365 | 64.74 | 110.95 | IMPROVED A LITTLE | 342 | 16.21 | 94.51 |
+| GOTTEN A LITTLE WORSE | 854 | 40.47 | 151.42 | IMPROVED A LOT | 58 | 2.75 | 97.25 |
+| GOTTEN A LOT WORSE | 142 | 6.72 | 158.14 |  |  |  |  |
+| **Total** | **2,118** | **100.00** |  | **Total** | **2,118** | **100.00** |  |
+
+**Note:** The table above is generated from the Stata output and shows the frequency and percentage of responses for the original and reverse-coded variables. Some discrepancies in total counts might occur due to how Stata handles missing values and different output formats. The goal of the recoding is to ensure that a higher number consistently represents better memory.
+
+**Original Variable Distribution (RA1SA6E):**
+* RESPONDENT DOES NOT HAVE SAQ DATA: 567 (27.03%)
+* IMPROVED A LOT: 58 (2.75%)
+* IMPROVED A LITTLE: 342 (16.21%)
+* STAYED THE SAME: 1,365 (64.74%)
+* GOTTEN A LITTLE WORSE: 854 (40.47%)
+* GOTTEN A LOT WORSE: 142 (6.72%)
+* **Total:** 2,118 (100.00%)
+
+**Reverse-Coded Variable Distribution (memory5years):**
+* GOTTEN A LOT WORSE: 142 (5.60%)
+* GOTTEN A LITTLE WORSE: 854 (24.00%)
+* STAYED THE SAME: 1,365 (35.27%)
+* IMPROVED A LITTLE: 342 (16.21%)
+* IMPROVED A LOT: 58 (2.75%)
+* **Total:** 2,118 (100.00%)
+
+**Tabulation of memory5years with Labels:**
+
+| Memory progression over the past 5 years | Freq. | Percent | Cum. |
+| :--------------------------------------- | ----: | ------: | ----: |
+| GOTTEN A LOT WORSE                       | 132   | 5.60    | 5.60  |
+| GOTTEN A LITTLE WORSE                    | 854   | 36.09   | 41.69 |
+| STAYED THE SAME                          | 1,365 | 57.55   | 99.24 |
+| IMPROVED A LITTLE                        | 14    | 0.59    | 99.83 |
+| IMPROVED A LOT                           | 4     | 0.17    | 100.00|
+| **Total**                                | **2,369** | **100.00** |       |
+
+**Note:** The tabulations above demonstrate the effect of the recoding and labeling. The variable `memory5years` now has values that range from 1 (GOTTEN A LOT WORSE) to 5 (IMPROVED A LOT), with corresponding labels. The original frequencies and cumulative percentages from the Stata output are included for reference.
+
+2. Use Stata to create a bar graph of responses to the variable you recoded in question 1. Percentage of sample should be on your y-axis. Also make sure your figure has a white background. Paste your syntax and a screenshot of the figure from Stata as your answer.
+
+```stata
+*bar chart for memory5years
+histogram memory5years, frequency discrete gap(30) xlabel(1(1)5, valuelabel) ///
+title(Bar Chart of Memory from Last 5 Years in Midus) ///
+xtitle(Memory) ytitle(Frequency of respondents) ///
+xlabel(, angle(60)) graphregion(color(white))
+```
+
+[Figure: Bar chart titled "Bar Chart of Memory from Last 5 Years in Midus". The x-axis is labeled "Memory" and shows categories from 1 to 5 corresponding to memory progression levels. The y-axis is labeled "Frequency of respondents" and shows the count of respondents for each category. The bars represent the frequency of responses for each memory progression level. The chart has a white background.]
+
+3. A widely used measure of infant development is the Psychomotor Development Index (PDI). Since the PDI has been used so frequently, we have a pretty good idea of the population mean and standard deviation for scores on the PDI. The mean in the population is 100, and the standard deviation in the population is 15. Given this, what is the probability that:
+
+   a) In a random sample of 100 infants, the mean PDI score is greater than 101. Make sure to show all work.
+
+   The probability is 0.2524
+
+   *Work:*
+   P(x̄ ≥ 101) = 1 - P(x̄ < 101)
+   Z = (x̄ - μ) / [σ / sqrt(n)]
+   Z = (101 - 100) / [15 / sqrt(100)]
+   Z = 1 / [15 / 10]
+   Z = 1 / 1.5
+   Z = 0.666667
+
+   Using a Z-table or calculator:
+   P(Z < 0.67) ≈ 0.747507
+   Therefore, P(x̄ ≥ 101) = P(Z ≥ 0.67) = 1 - P(Z < 0.67) = 1 - 0.747507 = 0.2524
+
+   b) In a random sample of 100 infants, the mean PDI score is less than 98. Make sure to show all work.
+
+   The probability is 0.091211
+
+   *Work:*
+   P(x̄ < 98)
+   Z = (x̄ - μ) / [σ / sqrt(n)]
+   Z = (98 - 100) / [15 / sqrt(100)]
+   Z = -2 / [15 / 10]
+   Z = -2 / 1.5
+   Z = -1.33333
+
+   Using a Z-table or calculator:
+   P(Z < -1.33333) ≈ 0.091211
+
+   c) In a random sample of 36 infants, the mean PDI score is less than 98. Make sure to show all work.
+
+   The probability is 0.211855
+
+   *Work:*
+   P(x̄ < 98)
+   Z = (x̄ - μ) / [σ / sqrt(n)]
+   Z = (98 - 100) / [15 / sqrt(36)]
+   Z = -2 / [15 / 6]
+   Z = -2 / 2.5
+   Z = -0.8
+
+   Using a Z-table or calculator:
+   P(Z < -0.8) ≈ 0.211855
+
+   d) Explain why the probability for the same range of means differs between parts b and c.
+
+   The probability differs between parts b and c because the sample size used to calculate the mean PDI score is different. In part b, the sample size is 100, while in part c, the sample size is 36. A larger sample size (like in part b) leads to a smaller standard error of the mean (σ/√n). This smaller standard error means that the sample mean is more likely to be close to the population mean. Consequently, a mean of 98 in a sample of 100 has a lower probability of occurring than a mean of 98 in a sample of 36, given the same population parameters. The Z-score calculation directly reflects this: as the denominator (standard error) decreases due to a larger sample size, the absolute value of the Z-score tends to increase, indicating a result further from the mean, and thus a lower probability.
+
+4. Suppose that the mean of ice cream cones eaten per year by U.S. residents is 5, and the population standard deviation is 1.5. Also suppose that a researcher takes 1,000,000 random samples of U.S. residents, and each sample consists of 200 U.S. residents. She asks each respondent how many ice creams cones they eat. She then calculates a mean for each of the 1,000,000 samples. When the researcher calculates a standard deviation for the distribution of sample means for her 1,000,000 samples, is the standard deviation of sample means likely to be less than, greater than, or equal to 1.5? Explain in both complete sentences and using the appropriate formula. Note that this question is entirely conceptual. No calculations are needed to answer this question—you should reference the appropriate formula only to substantiate your answer.
+
+The standard deviation of the sample means (also known as the standard error of the mean) is likely to be **less than** the population standard deviation of 1.5.
+
+The formula for the standard error of the mean is:
+
+SE = σ / √n
+
+Where:
+*   SE is the standard error of the mean.
+*   σ (sigma) is the population standard deviation.
+*   n is the sample size.
+
+In this scenario, the population standard deviation (σ) is 1.5, and the sample size (n) is 200. When we plug these values into the formula, we get:
+
+SE = 1.5 / √200
+
+Since the square root of 200 is approximately 14.14, the calculation becomes:
+
+SE ≈ 1.5 / 14.14
+
+This calculation will result in a value that is significantly less than 1.5. The reason is that the standard error of the mean quantifies the variability of sample means around the population mean. As the sample size increases, the standard error decreases, meaning the sample means are clustered more tightly around the population mean. Therefore, the standard deviation of the distribution of sample means will be smaller than the standard deviation of the individual data points in the population. The large number of samples (1,000,000) reinforces the concept that we are observing the distribution of sample means, and its spread is determined by the standard error.

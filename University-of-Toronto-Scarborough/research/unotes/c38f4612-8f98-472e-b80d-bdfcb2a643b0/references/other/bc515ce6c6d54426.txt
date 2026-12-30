@@ -1,0 +1,300 @@
+# CSCC43 UTSC Fall 2021
+## Tutorial Week 10 - ER Diagrams to Relational model and Functional Dependencies
+
+---
+
+### Part 1
+
+1.  **Consider the following ER Diagram:**
+
+    [Diagram: An Entity-Relationship diagram showing entities EMPLOYEE, PROJECT, DEPARTMENT, BRANCH, MANAGEMENT, MEMBERSHIP, PARTICIPATION, COMPOSITION, and PHONE. Relationships are indicated with lines and cardinality constraints. For example, EMPLOYEE has a (0,1) relationship with MANAGEMENT and a (1,1) relationship with DEPARTMENT. PROJECT has a (1,N) relationship with PARTICIPATION. BRANCH has a (1,1) relationship with DEPARTMENT. PHONE is linked to DEPARTMENT with a (1,N) cardinality.]
+
+    (a) Name a weak entity set in this diagram.
+    Department
+
+    (b) What attributes form a key for this entity set? Name and City
+
+    (c) Can a department exist without a manager?
+    No
+
+    (d) How many departments can an employee belong to?
+    At most one
+
+    (e) Find an example of each of these kinds of relationship if there is one.
+    *   A one-to-one relationship: Management
+    *   A one-to-many relationship: Membership
+    *   A many-to-many relationship: Participation
+
+    (f) Find an example of each of these if there is one.
+    *   A ternary relationship:
+
+    A recursive relationship:
+
+2.  **Translate the ER diagram into a relational schema without making any simplifications.**
+    That is, create one relation for every entity set and one relation for every relationship set.
+    Underline the key of each relation, and explain foreign keys in the relations.
+
+    **Solution:**
+    Here, we assume the cardinality of all attributes is (1,1) unless otherwise specified.
+
+    *   **Employee**(Code, Surname, Salary, Age)
+        All attributes of Employee are not null.
+
+    *   **Project**(Name, Budget, ReleaseDate)
+        Name and Budget are not null. ReleaseDate, however, could be null.
+
+    *   **Participation**(Emp, Proj, StartDate)
+        Emp foreign key of Employee, Proj foreign key of Project. All attributes of
+        Participation are not null.
+
+    *   **Branch**(City, Number, Street, PostCode)
+        All attributes of Branch are not null.
+
+    *   **Department**(Name, City)
+        City is foreign key of Branch (note that this foreign key represents the
+        relationship Composition). All attributes of Department are not null.
+
+    *   **DeptPhone**(Name, City, Phone)
+        (Name, City) foreign key of Department. All attributes of DeptPhone are not null.
+
+    *   **Management**(Emp, Dept, City)
+        Emp foreign key of Employee. (Dept, City) is unique and a foreign key of
+        Department. All attributes of Management are not null.
+
+    *   **Membership**(Emp, Dept, City, StartDate)
+        Emp is a foreign key of Employee. (Dept, City) is unique and a foreign key of
+        Department. All attributes of Membership are not null.
+
+    *   There are several relationships with a "minimum 1" constraint. These can be
+        expressed in the relational model as follows:
+        *   Project[Name] \<- Participation[Proj]
+            (This enforces the minimum 1 constraint on Project's involvement in the
+            Participation relationship.)
+        *   Branch[City] \<- Department[City]
+            (This enforces the minimum 1 constraint on Branch's involvement in the
+            Composition relationship.)
+        *   Department[Name, City] \<- Membership[Dept, City]
+            (This enforces the minimum 1 constraint on Department's involvement in
+            the Membership relationship.)
+        *   Department[Name, City] \<- Management[Dept, City]
+            (This enforces the minimum 1 constraint on Department's involvement in
+            the Management relationship.)
+
+        None of these can be expressed as FOREIGN KEY constraints in SQL, since they
+        do not refer to attributes that are either PRIMARY KEY or UNIQUE in their home
+        table.
+    *   We have not enforced the "minimum 1" constraint on the phone attribute of
+        Department.
+
+3.  **Which relationship sets represent information that can be collapsed onto an entity set?**
+    Revise the schema accordingly.
+
+    **Solution:**
+    *   Management and Composition (Composition is already collapsed above)
+    *   Management can be collapsed into Department. In that case, the minimum 1
+        constraint cannot be expressed as a constraint between Department and
+        Management as shown above. However, we can still enforce it using a not-null
+        constraint.
+
+---
+
+### Part 2 - Functional Dependencies
+
+1.  **What an FD means. Suppose the functional dependency BC → D holds in R. Create an
+    instance of R that violates this FD.**
+
+    **Solution:**
+    In order to violate this FD, we need two tuples with the same value for B and the
+    same value for C (both!), yet different values for D.
+
+    | A | B | C | D |
+    |---|---|---|---|
+    | 1 | 3 | 6 | 4 |
+    | 2 | 3 | 6 | 5 |
+
+2.  **Equivalent sets of FDs.**
+
+    (a) Are the sets A→ BC and A→ B, A→ C equivalent? If yes, explain why. If no,
+    construct an instance of R that satisfies one set of FDs but not the other.
+
+    **Solution:**
+    These are equivalent - there is no instance of the relation that satisfies one but not
+    the other. This can be proven, and now that you know the closure test, the proof is
+    very concise:
+    *   Assume that A → BC.
+        *   Under this assumption, A⁺ = ABC.
+        *   Therefore A → B, and A → C.
+    *   Assume that A → B, and A → C.
+        *   Under this assumption, A⁺ = ABC.
+        *   Therefore A → BC.
+    *   Therefore, each set of FDs follows from the other. They are equivalent.
+
+    In fact, we can always "split the RHS" of an FD. Review the definition of an FD to see
+    why this makes sense.
+
+    (b) Are the sets PQ → R and P → R, Q → R equivalent? If yes, explain why. If no,
+    construct an instance of R that satisfies one set of FDs but not the other.
+
+    **Solution:**
+    These are not equivalent, as demonstrated by the same instance. It satisfies PQ
+    → R but not P → R; Q → R:
+
+    | P | Q | R |
+    |---|---|---|
+    | 1 | 2 | 4 |
+    | 3 | 2 | 5 |
+
+    We can never split the LHS of an FD. Again, the definition of FD makes clear
+    why.
+
+    (c) Are the sets PQ → R and P → Q; P → R equivalent? If yes, explain why. If no,
+    construct an instance of R that satisfies one set of FDs but not the other.
+
+    **Solution:**
+    These are not equivalent, as demonstrated by this instance that satisfies PQ → R
+    but not P → Q; P → R:
+
+    | P | Q | R |
+    |---|---|---|
+    | 1 | 2 | 4 |
+    | 1 | 8 | 9 |
+
+3.  **Keys and FDs.**
+
+    (a) We claimed that if a set of attributes K functionally determines all attributes, K must be
+    a superkey (i.e., no two tuples can agree on all attributes in K). Do you believe this?
+    Suppose these FDs hold in R: A→ BC, C→ D.
+    Does A functionally determine all attributes of R? Can two tuples agree on A?
+
+    **Solution:**
+    This is left as an exercise to explore on your own, in order to build your intuition.
+
+    (b) We also said that if K is a superkey (i.e., no two tuples can agree on all attributes in K)
+    K must functionally determine all attributes. Do you believe this? Suppose A is a
+    superkey of R Does A functionally determine all attributes of R?
+
+    **Solution:**
+    Again, this is left as an intuition-building exercise.
+
+4.  **Does an FD follow from a set of FDs?** Suppose we have a relation on attributes
+    ABCDEF with these FDs:
+    AC → F, CEF → B, CD → DF, DC → A
+
+    (a) Does it follow that C → F?
+
+    (b) Does it follow that ACD → B?
+
+    **Solution:**
+    We use the closure test to check whether an FD follow from a set of FDs.
+    C⁺ = CDAF. Therefore, C → F does follow.
+    ACD⁺ = ACDF. Therefore, ACD → B does not follow.
+
+5.  **Projecting a set of FDs onto a subset of the attributes.** Suppose we have a relation
+    on attributes ABCDE with these FDs:
+    AC → C, CE → E, E → BD
+
+    (a) Project the FDs onto attributes ABC.
+
+    **Solution:**
+    To project onto a set of attributes, we systematically consider every possible LHS of
+    an FD that might hold on those attributes.
+    *   A⁺ = ACEBD, therefore A → BC. (It also functionally determines DE, but these
+        are not in our set of attributes. And it functionally determines itself, but we don't
+        need to write down dependencies that are tautologies.)
+    *   B⁺ = B. This yields no FDs for our set of attributes.
+    *   C⁺ = CEBD, therefore C → B.
+    *   We don't need to consider any supersets of A. A already determines all of our
+        attributes ABC, so supersets of A will be only yield FDs that already follow from A
+        → BC.
+    *   The only remaining subset of the attributes ABC to consider is BC. BC⁺ = BCED.
+        This yields no FDs for our set of attributes.
+    *   So the projection of the FDs onto ABC is: {A → BC, C → B}.
+
+    (b) Project the FDs onto attributes ADE.
+
+    **Solution:**
+    *   A⁺ = ACEBD, therefore A → DE.
+    *   D⁺ = D. This yields no non-trivial FDs.
+    *   E⁺ = EBD, therfore E → D.
+    *   Again, we don't need to consider any supersets of A, since A determines all the
+        attributes ADE also.
+    *   The only remaining subset of the attributes ABC to consider is DE. DE⁺ = DEB.
+        This yields no FDs for our set of attributes.
+    *   So the projection of the FDs onto ADE is: {A → DE, E → D}.
+
+---
+
+### Part 3 - Projection and Minimal Basis
+
+1.  **Suppose we have these FDs:** :
+    S = {ABE → CF, DF → BD, C → DF, E → A, AF → B}
+    Project the FDs onto: L = CDEF
+
+    **Solution:**
+
+    | C | D | E | F | closure | FDs |
+    |---|---|---|---|---------|-----|
+    | ✓ | ✓ | ✓ | ✓ | C = CDFBD | C → DF |
+    |   | ✓ |   |   | D = D | nothing |
+    |   |   | ✓ |   | E = EA | nothing |
+    |   |   |   | ✓ | F = F | nothing |
+    | ✓ | ✓ |   | ✓ | CD = CDFB | nothing, since CD → DF is weaker than C → DF which we have already |
+    | ✓ |   | ✓ | ✓ | CE = CEDFAB | nothing, since CE → DF is weaker than C → DF which we have already |
+    | ✓ | ✓ | ✓ |   | CDE = CDEF | nothing, since CF → D is weaker than C → DF which we have already |
+    | ✓ | ✓ |   | ✓ | CDF = CDFB | nothing |
+    | ✓ | ✓ | ✓ | ✓ | CDEF = CDEF | nothing |
+    |   | ✓ | ✓ | ✓ | DEF = DEFB | nothing |
+    | ✓ | ✓ | ✓ | ✓ | EF = EFABCDEF | nothing, since CDEF is weaker than C → DF which we have already |
+    | ✓ | ✓ | ✓ | ✓ | CDF = CDFB | nothing |
+    | ✓ | ✓ | ✓ | ✓ | since EF is a key, supersets of EF can only yield FDs that are weaker than ones we have. |
+    | ✓ | ✓ | ✓ | ✓ | since EF is a key, supersets of EF can only yield FDs that are weaker than ones we have. |
+
+    Final answer: The projection of S onto L is C → DF, EF → CD.
+
+2.  **Find a minimal basis for this set of FDs:**
+    S = {ABFG → G, BC → H, BCH → EG, BE → GH}.
+
+    **Solution:**
+    Step 1: Split the RHSs to get our initial set of FDs, S1:
+    (a) ABF → G
+    (b) BC → H
+    (c) BCH → E
+    (d) BCH → G
+    (e) BE → G
+    (f) BE → H.
+
+    Step 2: For each FD, try to reduce the LHS:
+    (a) A⁺ = A, B⁺ = B, F⁺ = F. In fact, no singleton LHS yields anything. AB⁺ = AB, AF⁺
+    = AF, and BF⁺ = BF, so none of them yields G either. We cannot reduce the
+    LHS of this FD.
+    (b) Since this FD has only two attributes on the LHS, and no singleton LHS yields
+    anything, we cannot reduce the LHS of this FD.
+    (c) Since no singleton LHS yields anything, we need only consider LHSs with two or
+    more attributes. We only have three to begin with, so that leaves LHSs with two
+    attributes. BC⁺ = BCHEG. So we can reduce the LHS of this FD, yielding the
+    new FD: BC → E.
+    (d) By the same argument, we can reduce this FD to: BC → G.
+    (e) Since no singleton LHS yields anything, we cannot reduce the LHS of this FD.
+    (f) Since no singleton LHS yields anything, we cannot reduce the LHS of this FD.
+
+    Our new set of FDs, let's call it S2, is
+    (a) ABF → G
+    (b) BC → H
+    (c) BC → E
+    (d) BC → G
+    (e) BE → G
+    (f) BE → H.
+
+    Step 3: Try to eliminate each FD.
+    (a) ??? +2^(????. We need this FD.
+    (b)?? +2 a^" (?) `⑦?????. We can remove this FD.
+    (c)?? †2 a^ {(?),(?)???. We need this FD.
+    (d) ?? +2 - {(?),(?)}=?????
+    (e)?? `†2 - {(?),(?),(?)} = ???. We can remove this FD.
+    (f)?? †2 - {(?),(?),(?)} = ??? . We need this FD.
+
+    Our final set of FDs is:
+    (a) ABF → G
+    (b) BC → E
+    (c) BE → G
+    (d) BE → H.

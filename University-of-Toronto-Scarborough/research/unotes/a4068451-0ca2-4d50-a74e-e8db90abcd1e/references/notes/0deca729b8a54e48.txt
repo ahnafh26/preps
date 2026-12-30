@@ -1,0 +1,200 @@
+# MA 589 Spring 2023
+
+## Chapter 1: Brief Review of Linear Algebra concepts
+
+For more details on the content of this chapter, I recommend numerical linear algebra textbooks such as [3].
+
+### 1. Matrix-vector product
+
+All vectors u ∈ Rm are column vectors. If A is a matrix, Aj, or A+,j, or A.,j denotes the j-th column of A.
+Similarly Aj,, or Aj,. will denote the j-th row vectors.
+
+Let X ∈ Rm×n and b ∈ Rn. Xb ∈ Rm is the usual product of X by b. It is often very useful to look at Xb
+as
+
+$$ Xb = \sum_{j=1}^{n} b_j X_j, $$
+
+where X is the j-th column of X. Similarly if Y = [Y1,..., Yp] ∈ Rn×p, it is often helpful to view the
+product XY as [XY1, . . ., XYp]. In complete analogy, for v ∈ Rm, we look at v'X as
+
+$$ v'X = \sum_{k=1}^{m} v_k X_{k,.} $$
+
+as linear combination of rows of X.
+
+Here are some important but immediate consequence of this interpretation. The range of X is defined
+Range(X) = {Xb, b ∈ Rn}, also called the column space of X. From the above interpretation of Xb,
+we see that Range(X) is the space spanned by the columns of X. The null space of X is Ker(X) = {b ∈
+Rn : Xb = 0}. Hence Ker(X) ≠ {0} iif a non-trivial linear combination of the columns of X is zero,
+that is the columns of X are non linearly independent. The dimension of Range(X) is called the column-
+rank of X. And the row-rank of X is the dimension of the linear space spanned by the rows of X, that is
+dim {vX, v ∈ Rm}. The column rank is always equal to the row-rank, and we simply speak of the rank of
+X and write Rank(X). Of course Rank(X) ≤ m ∧ n. An important theorem of linear algebra says that
+
+Rank(X) + dim Ker(X) = n. (1)
+
+Remark 1. The cost (the number of basic arithmetic operations performed) in computing Xb is 2mn. If
+B ∈ RnXP, the cost of computing XB is 2mnp. In particular if X ∈ Rmxm, the cost of computing X² is
+2m³ (not cheap! It is of the same order as computing X⁻¹ as we will see later).
+
+### 2. Matrix norms
+
+We introduce here the Frobenius norm and the spectral norm, two of the most commonly used matrix norm.
+The p-norm of a vector is ||x||p = (∑ᵢ |xᵢ|ᵖ)¹/ᵖ, p ≥ 1, with ||x||∞ = maxᵢ |xᵢ|. For a matrix
+
+1
+imsart ver. 2005/10/19 file: Chap_1.tex date: January 18, 2023
+
+X ∈ Rmxn there are many norms. Although are all these norm are topologically equivalent, they have other
+different properties. One the most common matrix norm is the Frobenius norm. This is the norm we get by
+looking at X as a vector in Rmn:
+
+$$ || X ||_F \overset{\text{def}}{=} \sqrt{\sum_{i,j} X_{ij}^2} $$
+
+The very nice property of the Frobenius norm is that the space (Rm×n, || · ||F) is a Euclidean space with inner
+product
+
+$$ (A, B) = \text{Tr}(A^HB) = \text{Tr}(AB^H) = \sum_{i,j} A_{ij} B_{ij}. $$
+
+The Frobenius norm is not very subtle. We will also often use the ²-operator norm or spectral norm defined
+as
+
+$$ ||X ||_2 = \sup_{\substack{b \in \mathbb{R}^n \\ b \neq 0}} \frac{||Xb||_2}{||b||_2} $$
+
+There is no easy formula for computing ||X||₂. We will see below that || X ||₂ is the largest singular value of
+X, and ||X ||₂ is the largest eigenvalue of XᵀX.
+
+The Frobenius norm and the spectral norm are invariant under multiplication by a an orthogonal matrix: if
+U ∈ Rn×n and V ∈ Rmxm, are such that UᵀU = In, and V'V = Im, then ||VX ||* = ||XU||* = ||X ||*, for
+* ∈ {2, F}. It is also important to know that these two norm are sub-multiplicative. That is for ∗ ∈ {2,F},
+Y ∈Rnxp,
+
+$$ ||XY||_* \leq ||X||_*||Y||_*. $$
+
+### 3. The Singular value decomposition and some applications
+
+A very important generalization of the eigen-decomposition is the singular value decomposition (SVD). It is
+arguably the most fundamental matrix factorization. An important feature of the SVD it that it always exists.
+
+A matrix X ∈ Rmxn admits a SVD if there exist orthogonal matrix U ∈ Rmxm, orthogonal matrix
+V∈ Rnxn and diagonal matrix Σ∈ Rm×n with non-negative diagonal elements in nonincreasing order
+such that X = UΣ V'. The diagonal elements of ∑ are called singular values of X, the columns of U are
+called left-singular vectors and the columns of V are called right singular vectors. It is easy to check the the
+decomposition X = UΣV' can also be written as
+
+$$ X = \sum_{j=1}^{\min(m,n)} \sigma_j U_j V_j', $$
+
+where Uⱼ (resp. Vⱼ) is the j-th column of U (resp. V) and σⱼ is the j-th singular value of X (the j-th diagonal
+of Sigma). Let
+
+$$ r \overset{\text{def}}{=} \max \{k \geq 1: \sigma_k > 0\}, $$
+
+and set r = 0 if all σⱼ = 0. Then the SVD of X can be written as
+
+$$ X = \sum_{j=1}^{r} \sigma_j U_j V_j'. $$
+
+Using the svd of X we introduce the following important definition.
+
+2
+
+### Definition 3.1. The condition number of the matrix X ∈ Rm×n, is the quantity
+
+$$ \kappa_2(X) \overset{\text{def}}{=} \frac{\sigma_1}{\sigma_{mn}} \in [1, +\infty]. $$
+
+An important feature of the SVD it that it always exists.
+
+### Theorem 3.2. Any matrix X ∈ Rm×n admits a SVD. Furthermore, the singular values are unique.
+
+Proof. Since XᵀX is symmetric semi-positive definite, all its eigenvalues are nonnegative real numbers. Let
+σ₁ > … > σᵣ > 0 be the positive eigenvalues of X'X and σᵣ₊₁ = ··· = σn = 0. Let V = [v₁, ..., Un]
+an orthogonal matrix of Rn, made of eigenvectors of X'X. Set V₁ = [v₁,..., vᵣ], V₂ = [vᵣ₊₁,..., Vn],
+S = diag (σ₁, ..., σᵣ) ∈ Rʳˣʳ, and U₁ = XV₁S⁻¹/².
+
+Claim 1: U₁U₁ = Ir.
+In view of Claim 1, we complete U₁ to form an orthogonal matrix of Rᵐ U = [U₁, U₂].
+
+Claim 2:
+$$ U'XV = \begin{pmatrix} S^{1/2} & 0 \\ 0 & 0 \end{pmatrix}. $$
+
+We have (X'X)V₂ = 0, so that V₂' (X'X)V₂ = 0. Hence XV₂ = 0. Also, U₂XV₁ = 0 because XV₁ =
+U₁S¹/².
+
+A SVD has many useful consequences.
+
+### Proposition 3.3. Let X ∈ Rm xn with SVD X = ∑ⱼ=₁ ⁰ⱼUⱼ Vⱼ', with r as defined above.
+
+1. Range(X) = {Xb, b ∈ Rⁿ} = span(U₁,..., Uᵣ), {v'X, v ∈ Rm} = span(first r rows of V'), and
+Ker(X) = span(Vᵣ₊₁,..., Vn).
+2. Rank(X) = r, ||X||₂ = σ₁ and ||X||F = √∑𝑘=₁ʳ ⁰𝑘².
+3. If m = n, det(X) = ± (∏ᵏ=₁ʳ ⁰k).
+
+Proof.
+1. Follows readily from X = ∑ⱼ=₁ ⁰ⱼUⱼ Vⱼ'.
+2. Given the characterization of Range (X) given in (1), it follows automatically that Rank (X) = r. For
+* ∈ {2,F}, ||X||² = ||UΣV'||² = ||Σ||². Then calculate that ||Σ||₂ = σ₁ and ||Σ||F = √∑𝑘=₁ʳ ⁰𝑘².
+3. This is because det(U) = ±1, and det(V) = ±1.
+
+### Proposition 3.4. The singular values of X are the square root of the eigenvalues of X'X or XX'. Further-
+more, if X is symmetric, the singular values of X are the absolute values of the eigenvalues of X.
+
+Proof. We easily check that X'X = VΣ'ΣV', which is the eigen-decomposition of X'X. Similarly, XX' =
+UΣΣ'U'. If X is symmetric, its eigen-decomposition is X = WΛW', with the diagonal matrix Λ in nonin-
+creasing absolute value order. The SVD of X follows as X = W [Λsign (Λ)] [sign (Λ)W'], where sign (Λ) is
+the diagonal matrix of signs of Λ.
+
+3
+
+### 3.1. Rank-one matrices
+
+For vectors u ∈ Rm, v ∈ Rn, the matrix uv' is called a rank-one matrix. Rightly so, because it is easily
+checked that its column space is span (u), and its row space is span (v). Hence Rank (uv') = 1. Rank-one
+matrices are easy to work with. Please check the following. For b ∈ Rm, b'(uv') = (b'u) v', for a ∈ Rⁿ,
+(uv')a = (v'a) u. For u₁ ∈ Rᵐ, v₁ ∈ Rⁿ, u₂ ∈ Rᵐ, v₂ ∈ Rᵖ, (u₁v₁')(u₂v₂') = (v₁'u₂) u₁v₂'.
+
+If u₁, ..., u<0xE2><0x82><0x96> ∈ Rᵐ, v₁, ..., v<0xE2><0x82><0x96> ∈ Rⁿ, the column space of u₁ví + ... + u<0xE2><0x82><0x96>v<0xE2><0x82><0x96>' is span (u₁, ..., u<0xE2><0x82><0x96> ), and
+its row space is span (v₁', ..., v<0xE2><0x82><0x96>'). Hence if u₁, ..., u<0xE2><0x82><0x96> are linearly independent and v₁,···, v<0xE2><0x82><0x96> are linear
+independent, then
+
+Rank (u₁v₁' + ... + u<0xE2><0x82><0x96>v<0xE2><0x82><0x96>') = k.
+
+In particular if u₁, ..., u<0xE2><0x82><0x96> ∈ Rᵐ are orthonormal vectors, and v₁, ..., v<0xE2><0x82><0x96> ∈ Rⁿ are orthonormal, then for real
+numbers a₁,..., a<0xE2><0x82><0x96> that are all non-zero
+
+$$ \text{Rank} \left( \sum_{i=1}^k a_i u_i v_i' \right) = k. $$
+
+The SVD is a converse of the last statement. It says that any matrix A ∈ Rm×n can be written as sum of those
+rank-one matrices
+
+$$ A = \sum_{i=1}^{\min(m,n)} \sigma_i u_i v_i' = \sum_{i=1}^{\text{Rank}(A)} \sigma_i u_i v_i', $$
+
+for orthonormal vector u₁, ..., u<0xE2><0x82><0x98> of Rm, and orthonormal vectors v₁, ..., v<0xE2><0x82><0x98> ofRⁿ, and nonnegative σ₁, ..., σ<0xE2><0x82><0x98>.
+Here, it is useful to know that for any matrix U ∈ Rmxk, V ∈ Rkxn, and a diagonal matrix A ∈ Rkxk,
+
+$$ UAV' = \sum_{i=1}^k A_{ii} U_i V_i'. $$
+
+Our last result deals with the approximation of a matrix by a lower rank matrix.
+
+### Theorem 3.5 (Eckart-Young theorem). Let X ∈ Rm×n be a matrix with rank r and SVD decomposition
+X = ∑ᵢ=₁ʳ ⁰ᵢUᵢ Vᵢ'. For 1 ≤ q≤r, set Bq
+=
+∑ⱼ=₁ q ⁰ⱼUⱼ Vⱼ'. Then
+
+Bq ∈ Argmin {B∈Rm×n, Rank (B)= q} ||X – B ||₂.
+
+The result continues to hold with the Frobenius norm.
+
+Proof. Clearly Bq is of rank q, and X - Bq = U DV' where D = diag (0,..., 0, ⁰<0xE2><0x82><0x99>₊₁, ..., ⁰ᵣ, 0, . . ., 0).
+Hence ||X - Bq ||₂ = ⁰<0xE2><0x82><0x99>₊₁. Now take B ∈ Rm ×n_such that Rank (B) = q. Then dimKer(B) = n – q. Since
+n-q+q+1 > n, we can find vo ∈ Ker(B) ∩ span ( V₁, ..., V<0xE2><0x82><0x99>₊₁ ) with ||v0|| = 1. Therefore
+||(X – B) v0||₂ = ||Xv0||₂ = ||UΣ V'v0||₂ = ||∑V'v0||₂ = ||∑ᵢ=₁ʳ ⁰ᵢ(Vᵢ', v0) Vᵢ||₂ =
+$$ ||(X – B) v_0||_2 = ||Xv_0||_2 = ||U \Sigma V' v_0||_2 = ||\sum_{j=1}^r \sigma_j V_j' v_0 V_j||_2 = \sum_{j=1}^r \sigma_j^2 (V_j, v_0)^2 \geq \sigma_{q+1}^2 $$
+Hence for any matrix B ∈ Rm×n such that Rank (B) = q, ||X – B ||₂ ≥ ||X – Bq ||₂.
+
+4
+
+# References
+
+[1] CASELLA, G. and BERGER, R. (2001). Statistical Inference, 2th Ed. Cengage Learning, New York.
+[2] GIVENS, G. and HOETING, J. (2013). Computational statistics, 2th Ed. Wiley and Sons, New York.
+[3] TREFETHEN, L. N. and BAU, D. (1997). Numerical linear algebra. SIAM, Philadelphia.
+
+5

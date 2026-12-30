@@ -1,0 +1,1009 @@
+# Chapter 3: Linear regression
+## Part II - Multivariate regression
+
+Simon Fraser University
+ECON 333
+Summer 2023
+
+[Image: SFU Department of Economics logo]
+
+---
+
+## Disclaimer
+
+I do not allow this content to be published without my consent.
+All rights reserved ©2023 Thomas Vigié
+
+---
+
+## Introduction
+
+* We previously saw how to regress a variable $Y_i$ on a regressor $X_i$
+* In reality, $Y_i$ depends on many other variables than one
+    * Medicine: Other factors will affect vascular functions than cholesterol
+    * Finance: News are not the only thing affecting stock prices
+    * Politics: Candidates' programs also affect voting intentions
+    * Economics: Consumption depends on other factors than the price (income, household size, housing prices, . . . ), school performance does not only depend on the class size, air quality is affected by other variables than an environmental laws
+
+---
+
+## Outline
+
+* Multivariate extension: Matrix algebra basics
+* Multivariate linear models: Definition, assumptions
+    * The Ordinary Least Squares estimator
+        * Principle
+        * Derivation
+        * Goodness of fit
+        * Properties
+        * Inference
+* Illustration in R
+    * Beauty and the Labour Market (1994)
+    * Fast food prices and race discrimination (1997)
+* Suggested reading: Chapters 6 and 7 in *Stock and Watson*
+
+---
+
+## Matrix algebra basics
+
+---
+
+## Linear algebra
+
+* Linear algebra is a field in Mathematics
+* It primarily focuses on vectors, "spaces" (2D, 3D and more)
+* There are many applications of linear algebra
+* Today, We will go over the basic operations between vectors and matrices
+* Keep in mind, OLS estimators etc have a geometric interpretation
+
+---
+
+## Linear algebra
+
+* A vector is a collection of numbers, usually represented in a column
+$$
+x = \begin{pmatrix} x_1 \\ x_2 \\ \vdots \\ x_K \end{pmatrix}
+$$
+* If $x$ is a vector, then
+$$
+x = \begin{pmatrix} x_1 \\ x_2 \\ \vdots \\ x_K \end{pmatrix}
+$$
+* The transpose of a vector, denoted $x^T$, flips the coordinates. So if $x$ is a column vector, $x^T$ is a row vector
+$$
+x^T = \begin{pmatrix} x_1 & x_2 & \dots & x_K \end{pmatrix}
+$$
+
+---
+
+## Linear algebra: Basic operations
+
+* When doing operations on vectors, one has to make sure the dimensions match
+* Let
+$$
+x = \begin{pmatrix} x_1 \\ x_2 \\ \vdots \\ x_K \end{pmatrix}
+\quad \text{and} \quad
+y = \begin{pmatrix} y_1 \\ y_2 \\ \vdots \\ y_K \end{pmatrix}
+$$
+* Then
+$$
+x + y = \begin{pmatrix} x_1 + y_1 \\ x_2 + y_2 \\ \vdots \\ x_K + y_K \end{pmatrix}
+$$
+* It produces a vector of the same size (i.e. same amount of coordinates) as $x$ and $y$
+
+---
+
+## Linear algebra: Basic operations
+
+* The scalar product between two vectors returns a single number, not a vector
+* The number of columns of the first vector must match the number of rows of the second one
+* So the scalar product of $x$ and $y$ must employ the transpose:
+$$
+x^T y = \begin{pmatrix} x_1 & x_2 & \dots & x_K \end{pmatrix}
+\begin{pmatrix} y_1 \\ y_2 \\ \vdots \\ y_K \end{pmatrix}
+= x_1y_1 + x_2y_2 + \dots + x_KY_K
+$$
+
+---
+
+## Linear algebra: Matrices
+
+* A matrix is a combination of column vectors. It has $n$ rows and $K$ columns
+* We usually denote them
+$$
+X = \begin{pmatrix}
+x_{1,1} & x_{1,2} & \dots & x_{1,K} \\
+x_{2,1} & x_{2,2} & \dots & x_{2,K} \\
+\vdots & \vdots & \ddots & \vdots \\
+x_{n,1} & x_{n,2} & \dots & x_{n,K}
+\end{pmatrix}
+$$
+* First column is the vector of the variable $x_1$, with observations 1 to $n$
+* Second column is the vector of the variable $x_2$, with observations 1 to $n$
+
+---
+
+## Linear algebra: Matrix operations
+
+* In order to perform operations on matrices, dimensions must match
+* To add or subtract two matrices, we need the same number of rows and columns
+* To multiply matrices, things are a bit different: Since we will take scalar products, we need columns of the first matrix to match the rows of the second matrix
+* Let
+$$
+A = \begin{pmatrix} 1 & 2 \\ 3 & 4 \end{pmatrix}_{[2\times 2]}
+\quad \text{and} \quad
+B = \begin{pmatrix} 5 & 6 & 7 \\ 8 & 9 & 10 \end{pmatrix}_{[2\times 3]}
+$$
+* Then $A + B$ is impossible: Some numbers would not be able to add up
+* $A \times B$ is possible as the number of columns in $A$ ($2$) is the same as the number of rows in $B$ ($2$)
+* It will be a $[2 \times 3]$ matrix
+$$
+A \times B = \begin{pmatrix}
+1\times 5+2 \times 8 & 1\times 6+2 \times 9 & 1\times 7+2 \times 10 \\
+3\times 5+4 \times 8 & 3\times 6+4 \times 9 & 3\times 7+4 \times 10
+\end{pmatrix}_{[2\times 3]}
+$$
+
+---
+
+## Linear algebra: Matrix operations
+
+* Let
+$$
+A = \begin{pmatrix} 1 & 2 \\ 3 & 4 \end{pmatrix}_{[2\times 2]}
+\quad \text{and} \quad
+B = \begin{pmatrix} 5 & 6 & 7 \\ 8 & 9 & 10 \end{pmatrix}_{[2\times 3]}
+$$
+$$
+A \times B = \begin{pmatrix} 21 & 24 & 27 \\ 47 & 54 & 61 \end{pmatrix}_{[2\times 3]}
+$$
+* The transposes are
+$$
+A^T = \begin{pmatrix} 1 & 3 \\ 2 & 4 \end{pmatrix}_{[2\times 2]}
+\quad \text{and} \quad
+B^T = \begin{pmatrix} 5 & 8 \\ 6 & 9 \\ 7 & 10 \end{pmatrix}_{[3\times 2]}
+$$
+* $A B$ is impossible, but $B A$ is (the order matters when multiplying matrices!)
+
+---
+
+## Linear algebra: Matrix operations
+
+* If $x$ and $y$ are $K$ dimensional vectors, we saw that $x^T y$ is the scalar product (returns a single number)
+* What about $xy^T$? A $[K \times 1]$ vector multiplied by a $[1 \times K]$ vector
+* It will return a $[K \times K]$ matrix:
+$$
+xy^T = \begin{pmatrix} x_1 \\ x_2 \\ \vdots \\ x_K \end{pmatrix}
+\begin{pmatrix} y_1 & y_2 & \dots & y_K \end{pmatrix}
+= \begin{pmatrix}
+x_1y_1 & x_1y_2 & \dots & x_1y_K \\
+x_2y_1 & x_2y_2 & \dots & x_2y_K \\
+\vdots & \vdots & \ddots & \vdots \\
+x_Ky_1 & x_Ky_2 & \dots & x_Ky_K
+\end{pmatrix}
+$$
+
+---
+
+## Linear algebra: Matrix operations
+
+* We saw how to add, subtract and multiply matrices (when dimensions are conformable)
+* Dividing matrices is a bit different
+* Dividing a number $a$ by $b$ is the same as multiplying by the inverse: $a \times b^{-1}$
+* For a matrix $A$, $A^{-1}$ only exists if $A$ is a square matrix, i.e. if $A$ has as many rows as it has columns
+* It will be important as the OLS formula is a ratio. In the multivariate extension, the bottom term will be the inverse of a matrix (instead of the sample variance of $X_i$)
+
+---
+
+## Multivariate linear model
+
+* Consider the following model:
+$$
+Y_i = \beta_0 + \beta_1 X_{i,1} + \beta_2 X_{i,2} + \dots + \beta_K X_{i,K} + u_i
+$$
+* There are $K + 1$ different variables (the $+1$ is the covariate corresponding to the intercept), with their associated coefficients
+* Using the previous notation:
+$$
+Y_i = \begin{pmatrix} 1 & X_{i,1} & X_{i,2} & \dots & X_{i,K} \end{pmatrix}
+\begin{pmatrix} \beta_0 \\ \beta_1 \\ \beta_2 \\ \vdots \\ \beta_K \end{pmatrix} + u_i
+$$
+$$
+Y_i = X_i \beta + u_i
+$$
+
+---
+
+## Multivariate linear model
+
+* $X_i$ could be $(1, \text{Age}_i, \text{Education}_i, \dots, \text{Income}_i)$
+* We can then stack these rows on top of each other to get the covariates matrix
+$$
+X = \begin{pmatrix}
+1 & \text{Age}_1 & \text{Education}_1 & \dots & \text{Income}_1 \\
+1 & \text{Age}_2 & \text{Education}_2 & \dots & \text{Income}_2 \\
+\vdots & \vdots & \vdots & \ddots & \vdots \\
+1 & \text{Age}_n & \text{Education}_n & \dots & \text{Income}_n
+\end{pmatrix}
+$$
+* Each row is an observation, each column is a covariate
+
+---
+
+## Linear models: Assumptions
+
+### Assumption 1 : Linearity
+
+Consider the following model:
+$$
+Y_i = X_i \beta + u_i
+$$
+where:
+* $Y_i$ is the dependent variable
+* $X_i$ is the vector of $K+1$ independent variables or explanatory variables
+* $\beta$ is the $K+1$ vector parameters of interest: $\beta_0, \beta_1, \dots, \beta_K$
+* $u_i$ is the error term
+
+* Note: The model is linear in the parameters
+
+---
+
+## Linear model (cont'd)
+
+### Assumption 2 : i.i.d. sample
+
+An Independent and Identically Distributed sample is available:
+$\{X_{i, 1}, X_{i, 2}, \dots, X_{i, K}, Y_i\}, i = 1, \dots, n$
+
+* Note: For Assumption 2 we use lower case letters are they are observations of the random variables $X_{i, 1}, X_{i, 2}, \dots, X_{i, K}$ and $Y_i$
+
+---
+
+## Linear model (cont'd)
+
+### Assumption 3 : Exogeneity
+
+The error term has an expectation of 0 conditional on $X_i$:
+$$
+E[u_i | X_i] = 0 \quad \forall i = 1, \dots, n
+$$
+* In words: When fixing $X_i$ to a value $x$, the error term $u_i$ is on average 0. I.e. when looking at individuals for which $X = x$, their error term is equal to 0 on average
+* Note: $X_i$ is now a vector, so $x$ is a vector of numbers too
+* Note: By the law of iterated expectation it means
+$$
+E[u_i] = E[E(u_i | X_i)] = E[0] = 0
+$$
+* Interpretation: $E[Y_i | X_i = x_i] = E[X_i \beta + u_i | X_i = x_i] = x_i \beta$
+
+---
+
+## Linear model (cont'd)
+
+### Assumption 4 : No collinearity
+
+The $[n \times (K+1)]$ matrix $X$ gathering the observations $x_i$ has rank $K+1$, i.e. it is full column rank.
+
+* In words: No covariate can be expressed as a linear combination of the other covariates. For instance, do not include $X_i$ and a covariate $Z_i = a X_i$ where $a$ is a constant
+* Interpretation: Using $X_i$ or $Z_i$ is equivalent to using the same information, so using both is redundant
+* Numerically speaking, that implies a problem when computing the inverse of a matrix. It is the equivalent of dividing by 0 when we divide by a number
+
+---
+
+## Linear model (cont'd)
+
+### Assumption 5 : Homoskedasticity
+
+The conditional variance of the error term does not change with $i$:
+$$
+V[u_i | X_i] = \sigma^2(x_i) = \sigma^2
+$$
+* Note: Assumption 5 states that the variance of the error term does not depend on the value taken by $X_i$
+* Here, $x_i$ gathers the realization of the $K+1$ random variables that are the covariates
+
+---
+
+## Assumptions: Remarks
+
+* Assumption 1 assumes the form of the relationship between $Y_i$ and $X_i$. A linear form makes the coefficients interpretable: A coefficient $\beta_k$ associated to a variable $X_{i,k}$ represents the marginal effect of $X_{i,k}$ on $Y_i$: $\beta_k = \frac{\partial Y_i}{\partial X_{i,k}}$, keeping all the other $X$'s constant. It is also needed to show the consistency, unbiasedness, and asymptotic normality of the OLS estimator
+* Assumption 2 is needed to show the consistency, unbiasedness, and asymptotic normality of the OLS estimator
+* Assumption 3 is needed to show the consistency, unbiasedness, and asymptotic normality of the OLS estimator
+* Assumption 4 is needed to show the consistency, unbiasedness, and asymptotic normality of the OLS estimator
+* Assumption 5 allows the OLS estimator to have an appealing property (BLUE), but is not needed to show consistency, unbiasedness or asymptotic normality
+
+---
+
+## Ordinary Least Squares
+
+---
+
+## The Ordinary Least Squares (OLS) estimator
+
+* As in the univariate case, we want to minimize the distance between the predictions and the actual data:
+$$
+\hat{\beta}_{OLS} = \underset{\{\beta_0, \dots, \beta_K\}}{\operatorname{argmin}} \frac{1}{n} \sum_{i=1}^n (y_i - x_i \beta)^2
+$$
+* We now have $K+1$ first order conditions. But they look all the same (same as the univariate case)
+* But matrix notation can help us solve the system of equations more easily
+* The objective function can be rewritten in matrix terms
+* Let
+$$
+Y = \begin{pmatrix} Y_1 \\ Y_2 \\ \vdots \\ Y_n \end{pmatrix}
+$$
+be $[n \times 1]$ the vector of data about the dependent variable
+
+---
+
+## The Ordinary Least Squares (OLS) estimator
+
+* Let
+$$
+X = \begin{pmatrix}
+1 & x_{1,1} & \dots & x_{1,K} \\
+1 & x_{2,1} & \dots & x_{2,K} \\
+\vdots & \vdots & \ddots & \vdots \\
+1 & x_{n,1} & \dots & x_{n,K}
+\end{pmatrix}
+$$
+be the $[n \times (K+1)]$ matrix of data containing the observations for the covariates
+* The first column is full of ones: It is the intercept!
+
+---
+
+## The Ordinary Least Squares (OLS) estimator
+
+* Then
+$$
+X\beta = \begin{pmatrix}
+1 & x_{1,1} & \dots & x_{1,K} \\
+1 & x_{2,1} & \dots & x_{2,K} \\
+\vdots & \vdots & \ddots & \vdots \\
+1 & x_{n,1} & \dots & x_{n,K}
+\end{pmatrix}_{[n \times (K+1)]}
+\begin{pmatrix} \beta_0 \\ \beta_1 \\ \vdots \\ \beta_K \end{pmatrix}_{[(K+1)\times 1]} = \begin{pmatrix} x_1 \beta \\ x_2 \beta \\ \vdots \\ x_n \beta \end{pmatrix}_{[n \times 1]}
+$$
+
+---
+
+## The Ordinary Least Squares (OLS) estimator
+
+* Now notice that
+$$
+Y - X\beta = \begin{pmatrix} Y_1 \\ Y_2 \\ \vdots \\ Y_n \end{pmatrix} - \begin{pmatrix} x_1 \beta \\ x_2 \beta \\ \vdots \\ x_n \beta \end{pmatrix} = \begin{pmatrix} Y_1 - x_1 \beta \\ Y_2 - x_2 \beta \\ \vdots \\ Y_n - x_n \beta \end{pmatrix}
+$$
+* And
+$$
+(Y - X\beta)^T (Y - X\beta) = \begin{pmatrix} Y_1 - x_1 \beta & Y_2 - x_2 \beta & \dots & Y_n - x_n \beta \end{pmatrix}
+\begin{pmatrix} Y_1 - x_1 \beta \\ Y_2 - x_2 \beta \\ \vdots \\ Y_n - x_n \beta \end{pmatrix}
+$$
+$$
+(Y - X\beta)^T (Y - X\beta) = \sum_{i=1}^n (y_i - x_i \beta)^2
+$$
+
+---
+
+## The Ordinary Least Squares (OLS) estimator
+
+$$
+(Y - X\beta)^T (Y - X\beta) = \sum_{i=1}^n (Y_i - x_i \beta)^2
+$$
+* Back to the original objective function! Hence
+$$
+\hat{\beta}_{OLS} = \underset{\{\beta_0, \dots, \beta_K\}}{\operatorname{argmin}} \frac{1}{n} \sum_{i=1}^n (y_i - x_i \beta)^2
+$$
+is the same as
+$$
+\hat{\beta}_{OLS} = \underset{\{\beta_0, \dots, \beta_K\}}{\operatorname{argmin}} Q(\beta) = (Y - X\beta)^T (Y - X\beta)
+$$
+* The $1/n$ missing at the front does not change anything, as it multiplies the whole function
+
+---
+
+## The Ordinary Least Squares (OLS) estimator: FOC
+
+* Time to take the first order conditions!
+* There will be $K+1$ of them, and hence a system of $K+1$ equations with $K+1$ unknowns
+* That is where linear algebra meets calculus. It allows us to take a derivative with respect to a vector, i.e. with respect to each variable in a vector at once, and the system of equations will be easier to solve that the traditional substitution method
+$$
+\frac{\partial Q}{\partial \beta}(\hat{\beta}_{OLS}) = -2 X^T (Y - X\hat{\beta}_{OLS}) = 0
+$$
+$$
+\Rightarrow X^T X \hat{\beta}_{OLS} = X^T Y
+$$
+$$
+\Rightarrow \hat{\beta}_{OLS} = (X^T X)^{-1} X^T Y
+$$
+
+---
+
+## The Ordinary Least Squares (OLS) estimator
+
+$$
+\hat{\beta}_{OLS} = (X^T X)^{-1} X^T Y
+$$
+* The $(X^T X)^{-1}$ term is the equivalent of $1/\text{Var}(X_i)$ in the univariate case
+$$
+X^T X = \begin{pmatrix}
+1 \\ x_{1,1} \\ \vdots \\ x_{1,K}
+\end{pmatrix}
+\begin{pmatrix} 1 & x_{1,1} & \dots & x_{1,K} \end{pmatrix}
++ \begin{pmatrix}
+1 \\ x_{2,1} \\ \vdots \\ x_{2,K}
+\end{pmatrix}
+\begin{pmatrix} 1 & x_{2,1} & \dots & x_{2,K} \end{pmatrix}
++ \dots +
+\begin{pmatrix}
+1 \\ x_{n,1} \\ \vdots \\ x_{n,K}
+\end{pmatrix}
+\begin{pmatrix} 1 & x_{n,1} & \dots & x_{n,K} \end{pmatrix}
+$$
+$$
+X^T X = \begin{pmatrix}
+n & \sum_{i=1}^n x_{i,1} & \dots & \sum_{i=1}^n x_{i,K} \\
+\sum_{i=1}^n x_{i,1} & \sum_{i=1}^n x_{i,1}^2 & \dots & \sum_{i=1}^n x_{i,1}x_{i,K} \\
+\vdots & \vdots & \ddots & \vdots \\
+\sum_{i=1}^n x_{i,K} & \sum_{i=1}^n x_{i,K}x_{i,1} & \dots & \sum_{i=1}^n x_{i,K}^2
+\end{pmatrix}
+$$
+
+---
+
+## The OLS estimator formula
+
+$$
+X^T X = \begin{pmatrix}
+n & \sum_{i=1}^n x_{i,1} & \dots & \sum_{i=1}^n x_{i,K} \\
+\sum_{i=1}^n x_{i,1} & \sum_{i=1}^n x_{i,1}^2 & \dots & \sum_{i=1}^n x_{i,1}x_{i,K} \\
+\vdots & \vdots & \ddots & \vdots \\
+\sum_{i=1}^n x_{i,K} & \sum_{i=1}^n x_{i,K}x_{i,1} & \dots & \sum_{i=1}^n x_{i,K}^2
+\end{pmatrix}
+$$
+* We can see portions of sample variances and covariances
+* The inverse of that matrix will contain elements of sample variances and covariances too
+* But careful : In the multivariate case, $\hat{\beta}_1 = \frac{\text{Cov}(X_{1,j}, Y_i)}{\text{Var}(X_{1,1})}$!
+* It is because the covariance between all the different $X$'s gets in the way
+
+---
+
+## The OLS estimator formula
+
+* The $X^T Y$ term is the equivalent of $\text{Cov}(X_i, Y_i)$ in the univariate case
+$$
+X^T Y = \begin{pmatrix}
+1 \\ x_{1,1} \\ \vdots \\ x_{1,K}
+\end{pmatrix}
+\begin{pmatrix} Y_1 \\ Y_2 \\ \vdots \\ Y_n \end{pmatrix}
+= \begin{pmatrix}
+\sum_{i=1}^n Y_i \\
+\sum_{i=1}^n Y_i x_{i,1} \\
+\vdots \\
+\sum_{i=1}^n Y_i x_{i,K}
+\end{pmatrix}
+$$
+
+---
+
+## The OLS estimator: Estimate and predictions
+
+* We now have an estimate of the marginal effect of each $X_k$ on $Y_i$: $\hat{\beta}_k$
+* We can also build predictions of $\hat{y}_i$ for any value of $x_i$:
+$$
+\hat{y}_i = \hat{\beta}_0 + \hat{\beta}_1 x_{i,1} + \hat{\beta}_2 x_{i,2} + \dots + \hat{\beta}_K x_{i,K}
+$$
+* Note: If $x_{i,k} = 0$ for each $k$, then $\hat{y}_i = \hat{\beta}_0$, the intercept of the estimated regression line
+* It would make less sense to plot $Y_i$ against $X_{i,k}$ since there are many other $X$'s
+* A plot of $Y_i$ against $\hat{Y}_i$ always makes sense: The closer the points to the 45 degrees line, the closer the predictions to the actual data
+
+---
+
+## The OLS estimator: Interpretation
+
+* Say we have a regression with 2 variables, $X_{i,1}$ and $X_{i,2}$
+* We find and $\hat{\beta}_0 = 2, \hat{\beta}_1 = 3.5$ and $\hat{\beta}_2 = 5$
+* It means that if $x_{i,1}$ increases by one unit, $Y_i$ increases by $\frac{\partial y_i}{\partial x_{i,1}} = \hat{\beta}_1 = 3.5$ units
+* And if $x_{i,2}$ increases by one unit, $Y_i$ increases by $\frac{\partial y_i}{\partial x_{i,2}} = \hat{\beta}_1 = 5$ units
+* Typically, we look at the change in one covariate at a time. All the other ones are held fixed ("ceteris paribus": Everything else being equal)
+* $\hat{\beta}_1$ is the estimate of the marginal effect of $x_{i,1}$ on $y_i$ (analogously for $\hat{\beta}_2$)
+* For an observation where $x_{i,1} = 50$ and $x_{i,2} = 12$, we predict that observation will have
+$$
+\hat{y}_i = \hat{\beta}_0 + \hat{\beta}_1 \times 50 + \hat{\beta}_2 \times 12 = 2 + 3.5 \times 50 + 5 \times 12 = 237
+$$
+
+---
+
+## Fitted values and residuals
+
+* $\hat{y}_i$ are the predictions, i.e. the points on the regression "line" (a line with one covariate, a surface with two, a volume with three, etc. . .)
+* The residuals are defined as before: $\hat{u}_i = Y_i - \hat{y}_i$
+* $\hat{u}_i$ is not an estimate of the error term $u_i$ (which is a random variable, not a parameter to estimate). It is just what is left by the regression
+* Two important remarks about fitted values and residuals:
+    * Since $\bar{y} = \hat{\beta}_0 + \hat{\beta}_1 \bar{x}_1 + \dots + \hat{\beta}_K \bar{x}_K$,
+    $\bar{y} = \beta_0 + \beta_1\bar{x}_1 + \beta_2\bar{x}_2 + \dots + \beta_K \bar{x}_K$ and we have
+    $\bar{y} = \beta_0 + \beta_1\bar{x}_1 + \beta_2\bar{x}_2 + \dots + \beta_K \bar{x}_K = \bar{y}$: The regression line goes through the mean point $(\bar{x}_1, \bar{x}_2, \dots, \bar{x}_K, \bar{y})$
+    * The average value of the residuals is then 0: $\bar{\hat{u}} = \bar{y} - \bar{\hat{y}} = \bar{y} - \bar{y} = 0$
+    * So the average data point is perfectly predicted by the OLS estimator
+
+---
+
+## Goodness-of-fit
+
+* The R-squared is the same as before
+* It can be expressed in terms of the ESS but we can also use the Sum of squared residuals, or SSR:
+$$
+R^2 = \frac{ESS}{TSS} = \frac{\frac{1}{n}\sum_{i=1}^n (\hat{y}_i - \bar{y})^2}{\frac{1}{n}\sum_{i=1}^n (y_i - \bar{y})^2} = 1 - \frac{SSR}{TSS} = 1 - \frac{\frac{1}{n}\sum_{i=1}^n \hat{u}_i^2}{\frac{1}{n}\sum_{i=1}^n (y_i - \bar{y})^2}
+$$
+where $\bar{y}$ is the sample mean of $y_i$
+* The adjusted R-squared, denoted $\bar{R}^2$, is a modified version of the $R^2$:
+$$
+\bar{R}^2 = 1 - \frac{SSR/ (n - K - 1)}{TSS/(n - 1)}
+$$
+* Idea: Adding more variables for a given $n$ increases $R^2$, although too many variables is not good either. $R^2$ might increase when $K$ increases, but not if the extra variables are irrelevant
+
+---
+
+## Properties of the OLS estimator
+
+---
+
+## Properties of the OLS estimator
+
+* Let us focus on the properties of the OLS estimator
+* Like previous estimators (sample average/proportion, corrected sample variance), it is relevant to ask whether the OLS estimator is consistent, biased, and asymptotically normal
+* The assumptions made previously will be crucial in determining these properties
+* Let $\hat{\beta}_{OLS} = (\hat{\beta}_0, \hat{\beta}_1, \dots, \hat{\beta}_K)$ and let $\beta = (\beta_0, \beta_1, \dots, \beta_K)$
+
+---
+
+## OLS estimator properties: Consistency
+
+* To study the consistency of the OLS estimator, we need to breakdown the formula:
+$$
+\hat{\beta}_{OLS} = (X^T X)^{-1} X^T Y
+$$
+$$
+= \left(\frac{1}{n}X^T X\right)^{-1} \frac{1}{n} X^T Y
+$$
+$$
+= \left(\frac{1}{n}X^T X\right)^{-1} \frac{1}{n} X (X\beta + U)
+$$
+$$
+= \left(\frac{1}{n}X^T X\right)^{-1} \frac{1}{n} X X\beta + \left(\frac{1}{n}X^T X\right)^{-1} \frac{1}{n} X U
+$$
+$$
+= \beta + \left(\frac{1}{n}X^T X\right)^{-1} \frac{1}{n} X U \quad (\text{Canceled the } X^T X \text{ and } (X^T X)^{-1})
+$$
+* As in the univariate case, we need to use the assumptions in order to invoke the law of large numbers and central limit theorem
+
+---
+
+## OLS estimator properties: Consistency
+
+* Now, we use the fact that
+$$
+\frac{1}{n} X^T X = \frac{1}{n} \sum_{i=1}^n x_i x_i^T = \begin{pmatrix}
+\frac{1}{n}\sum_{i=1}^n x_{i,1} & \frac{1}{n}\sum_{i=1}^n x_{i,1} x_{i,1} & \dots & \frac{1}{n}\sum_{i=1}^n x_{i,1} x_{i,K} \\
+\frac{1}{n}\sum_{i=1}^n x_{i,2} & \frac{1}{n}\sum_{i=1}^n x_{i,2} x_{i,1} & \dots & \frac{1}{n}\sum_{i=1}^n x_{i,2} x_{i,K} \\
+\vdots & \vdots & \ddots & \vdots \\
+\frac{1}{n}\sum_{i=1}^n x_{i,K} & \frac{1}{n}\sum_{i=1}^n x_{i,K} x_{i,1} & \dots & \frac{1}{n}\sum_{i=1}^n x_{i,K}^2
+\end{pmatrix}
+$$
+$$
+\frac{1}{n} X^T U = \frac{1}{n} \sum_{i=1}^n x_i u_i^T = \begin{pmatrix}
+\frac{1}{n}\sum_{i=1}^n u_i \\
+\frac{1}{n}\sum_{i=1}^n u_i x_{i,1} \\
+\vdots \\
+\frac{1}{n}\sum_{i=1}^n u_i x_{i,K}
+\end{pmatrix}
+$$
+
+---
+
+## OLS estimator properties: Consistency
+
+* Every term with a $\frac{1}{n} \sum_{i=1}^n$ turns into a $E[\dots]$ by the law of large numbers!
+$$
+\frac{1}{n} X^T X = \begin{pmatrix}
+\frac{1}{n}\sum_{i=1}^n x_{i,1} & \frac{1}{n}\sum_{i=1}^n x_{i,1} x_{i,1} & \dots & \frac{1}{n}\sum_{i=1}^n x_{i,1} x_{i,K} \\
+\frac{1}{n}\sum_{i=1}^n x_{i,1} & \frac{1}{n}\sum_{i=1}^n x_{i,1} x_{i,1} & \dots & \frac{1}{n}\sum_{i=1}^n x_{i,1} x_{i,K} \\
+\vdots & \vdots & \ddots & \vdots \\
+\frac{1}{n}\sum_{i=1}^n x_{i,K} & \frac{1}{n}\sum_{i=1}^n x_{i,1} x_{i,K} & \dots & \frac{1}{n}\sum_{i=1}^n x_{i,K}^2
+\end{pmatrix}
+\xrightarrow{P}
+\begin{pmatrix}
+E[X_{i,1}] & E[X_{i,1}^2] & \dots & E[X_{i,1}X_{i,K}] \\
+E[X_{i,1}] & E[X_{i,1}^2] & \dots & E[X_{i,1}X_{i,K}] \\
+\vdots & \vdots & \ddots & \vdots \\
+E[X_{i,K}] & E[X_{i,1}X_{i,K}] & \dots & E[X_{i,K}^2]
+\end{pmatrix}
+= E[X_i X_i^T]
+$$
+
+---
+
+## OLS estimator properties: Consistency
+
+* Every term with a $\frac{1}{n} \sum_{i=1}^n$ turns into a $E[\dots]$ by the law of large numbers!
+$$
+\frac{1}{n} X^T U = \begin{pmatrix}
+\frac{1}{n}\sum_{i=1}^n u_i \\
+\frac{1}{n}\sum_{i=1}^n u_i x_{i,1} \\
+\vdots \\
+\frac{1}{n}\sum_{i=1}^n u_i x_{i,K}
+\end{pmatrix}
+\xrightarrow{P}
+\begin{pmatrix}
+E[u_i] \\
+E[u_i X_{i,1}] \\
+\vdots \\
+E[u_i X_{i,K}]
+\end{pmatrix}
+= E[X_i u_i]
+$$
+
+---
+
+## OLS estimator properties: Consistency
+
+* All the elements inside $E[X_i u_i]$ are equal to 0 by Assumption 3!
+* And the formula comes down to
+$$
+\hat{\beta}_{OLS} = (X^T X)^{-1} X^T Y \xrightarrow{P} \beta + (E[X_i X_i^T])^{-1} \times 0 = \beta
+$$
+* We used Assumptions 2 and 3 to use the law of large numbers and get the second term equal to 0
+* We needed Assumption 4 (full rank or no collinearity) to make sure $E[X_i X_i^T]^{-1}$ exists
+
+### Theorem 1 : Consistency
+
+If Assumptions 1, 2, 3 and 4 are satisfied, then:
+$$
+\hat{\beta}_{OLS} \xrightarrow{P} \beta
+$$
+where $\xrightarrow{P}$ denotes convergence in probability, i.e. $\forall \varepsilon > 0, P(|\hat{\beta}_{OLS} - \beta| > \varepsilon) \to 0$ as $n \to \infty$
+
+---
+
+## OLS estimator properties: Unbiasedness
+
+### Theorem 2 : Unbiasedness
+
+If Assumptions 1, 2, 3 and 4 are satisfied, then the OLS estimator is unbiased, i.e.:
+$$
+E[\hat{\beta}_{OLS}] = \beta
+$$
+* Assumption 3 is particularly important for that property
+* Idea: Compute $E[\hat{\beta}_{OLS} | X = x]$, then take the expectation of it again to get $E[\hat{\beta}_{OLS}]$ by the law of iterated expectations
+* We will later cover the case where Assumption 3 is not satisfied, in which case $\hat{\beta}_{OLS}$ is biased and inconsistent
+
+---
+
+## OLS estimator properties: Asymptotic normality
+
+* Recall that we have
+$$
+\hat{\beta}_{OLS} - \beta = (X^T X)^{-1} X^T U
+$$
+
+### Theorem 3 : Asymptotic normality
+
+If Assumptions 1, 2, 3, 4 and 5 are satisfied, then:
+$$
+\sqrt{n} (\hat{\beta}_{OLS} - \beta) \xrightarrow{d} \mathcal{N}(0, \sigma^2 (E[X_i X_i^T])^{-1})
+$$
+where $\xrightarrow{d}$ refers to convergence in distribution.
+
+* Theorem 3 is an application of the Central Limit Theorem on the right hand side of the expression above
+* $(E[X_i X_i^T])^{-1}$ is the equivalent of $1/\text{Var}(X_i)$ in the univariate case. It is a $[(K+1) \times (K+1)]$ matrix
+
+---
+
+## Best Linear Unbiased Estimator
+
+### Theorem 4 : B.L.U.E.
+
+If Assumptions 1, 2, 3, 4 and 5 are satisfied, then the OLS estimator is the Best Linear Unbiased Estimator (BLUE), in the sense that its variance is the smallest possible variance a linear unbiased estimator can achieve, i.e.:
+$$
+V[\hat{\beta}_{OLS}] \leq V[\tilde{\beta}]
+$$
+where $\tilde{\beta}$ is any other linear unbiased estimator.
+
+---
+
+## Inference and hypothesis testing
+
+---
+
+## Single hypothesis testing
+
+* We can test hypotheses about the value of $\beta_0, \beta_1, \dots, \beta_K$ individually using the same procedure as before since we have the distribution from the CLT:
+$\mathcal{N}(0, \sigma^2 (E[X_i X_i^T])^{-1})$
+* But we first need to estimate $\sigma^2$
+* It can be shown that the sum of squared residuals is a consistent estimator of $\sigma^2$:
+$$
+\hat{\sigma}^2 = \frac{SSR}{n - (K+1)} = \frac{\sum_{i=1}^n \hat{u}_i^2}{n - (K+1)}
+$$
+* The $n - (K+1)$ is coming from the fact that there are $K+1$ estimated parameters and we need to divide by $n - (K+1)$ to get the student distribution we get for sample means
+
+---
+
+## Single hypothesis testing (cont'd)
+
+* For $(E[X_i X_i^T])^{-1}$, sample estimates for each element in the matrix will do (using $n-1$ is not incorrect, but it makes little difference when $n$ is large, and both estimators are consistent anyway)
+* For the variance of $\hat{\beta}_k$, we need to look into the $(k+1)^{th}$ diagonal element of $\hat{\sigma}^2 \frac{1}{n} \sum_{i=1}^n x_i x_i^T)^{-1}$ (as for $\beta_0$, we look at the first element of the matrix)
+* So under $H_0$:
+$$
+t = \frac{\sqrt{n} (\hat{\beta}_k - 0)}{\sqrt{\hat{\sigma}^2 (\frac{1}{n}\sum_{i=1}^n x_i x_i^T)^{-1}_{(k+1), (k+1)}}} \sim t_{n-K-1}
+$$
+* If the sample size is big enough (typically $n > 100$), then $t_{n-K-1}$ can be replaced by $\mathcal{N}(0,1)$
+* As fancy as it looks, even if the bottom term has a matrix in it, we only look at the $(k+1)^{th}$ diagonal element to compute the standard error of $\hat{\beta}_k$
+
+---
+
+## Single hypothesis testing (cont'd)
+
+* Typically, regressions results look like this:
+$$
+\hat{Y}_i = \hat{\beta}_0 + \hat{\beta}_1 X_{i,1} + \hat{\beta}_2 X_{i,2}
+$$
+$$
+(\text{se}(\hat{\beta}_0)) \quad (\text{se}(\hat{\beta}_1)) \quad (\text{se}(\hat{\beta}_2))
+$$
+* The number in parentheses are the standard errors, i.e. the estimates of the standard deviations of the $\hat{\beta}$ divided by $\sqrt{n}$
+* They correspond to the square root of the diagonal elements of $\hat{\sigma}^2 (\frac{1}{n}\sum_{i=1}^n x_i x_i^T)^{-1}$
+* For instance:
+$$
+\text{Wage}_i = 0.67 + 2.1 \text{Age}_i - 3.7 \text{nkids}_i
+$$
+$$
+(0.12) \quad (0.3) \quad (0.2)
+$$
+
+---
+
+## Single hypothesis testing
+
+* Let us test $H_0: \beta_1 = 0$ vs $H_1: \beta_1 \neq 0$
+* The test statistic would be:
+$$
+t = \frac{\hat{\beta}_1 - 0}{0.3} = 7
+$$
+* The critical value will come from the Normal distribution if the sample size is large enough ($n > 100$) or the Student distribution otherwise (with $n - (K+1)$ degrees of freedom)
+* The p-value will follow from looking at the probability of observing a higher number than the test statistic using the appropriate distribution
+
+---
+
+## Joint hypothesis testing
+
+* What if we want to test 2 or more hypotheses at the same time?
+* Example: $\beta_0 = 5$ and $\beta_3 = 12$
+* We need a joint hypotheses test
+* Which means a joint hypothesis and a joint distribution between the estimates to get a statistic formula
+* We know the distribution of the whole vector $\hat{\beta} = (\hat{\beta}_0, \hat{\beta}_1, \dots, \hat{\beta}_K)$
+
+---
+
+## Joint hypothesis testing: The F-test
+
+* The F-test is used to test several hypotheses at the same time
+* It consists in comparing two regressions: One with all the variables of interest (the unrestricted model), and one where plug the $H_0$ values and estimate the betas that don't appear in $H_0$ (the restricted model)
+* Each model will feature a SSR: $SSR_R$ and $SSR_U$
+* $SSR_U < SSR_R$ (can be shown with some algebra). Idea: When variables are dropped, the sum of squared residuals increases
+* The test is about looking at how much bigger $SSR_R$ is compared to $SSR_U$
+
+---
+
+## Joint hypothesis testing: The F-test
+
+* For a test with $q$ different restrictions on parameters, the $F$ statistic is defined as
+$$
+F = \frac{(SSR_R - SSR_U)/q}{SSR_U / (n - K - 1)}
+$$
+* Turns out, it is a ratio of $\chi^2$ distributions, divided by their respective degrees of freedom!
+* So $F$ follows a $F_{q, n-K-1}$ distribution!
+* The table shows quantiles (percentiles)
+
+---
+
+## Joint hypothesis testing: The F-test
+
+* In practice, it involves running two regressions: The unrestricted one and the restricted one
+* Get the two $SSR$, and compute the $F$ statistic. Tedious, if you had to do it by hand...
+* Fortunately, there is an equivalent formula!
+* Remember where $SSR$ showed up before? In the $R^2$ formula!
+$$
+R^2 = 1 - \frac{SSR}{TSS} \quad \text{so} \quad SSR = TSS(1 - R^2)
+$$
+
+---
+
+## Joint hypothesis testing: The F-test
+
+* Note that $TSS$ appears in both $R_R^2$ and $R_U^2$ as it is only about $y_i$. So $SSR_R = TSS(1 - R_R^2)$ and $SSR_U = TSS(1 - R_U^2)$ and $TSS$ will cancel out in the formula
+* Plugging that in the previous formula:
+$$
+F = \frac{(R_U^2 - R_R^2)/q}{(1 - R_U^2)/(n - K - 1)}
+$$
+* We just need to run 2 regressions and get their $R^2$ now!
+
+---
+
+## Joint hypothesis testing: The F-test
+
+* We mostly use F tests to test the joint significance of several variables
+* If one of the hypotheses says $\beta_k = 2$ or any number different from 0, the $R^2$ formula will not work. You will have to go through the $SSR$ formula
+* Generally, we will look into hypotheses like $H_0: \beta_1=0, \beta_3=0, \beta_7=0$ against the alternative that at least one of them is not 0
+* In the example above, there would be $q = 3$ restrictions
+* The restricted regression would not include $X_{i,1}, X_{i,3}$ and $X_{i,7}$ because under $H_0$, the corresponding betas are equal to 0
+
+---
+
+## Illustration in Rstudio : Beauty and the Labor Market (AER, 1994)
+
+* In 1994, Hamermesh and Biddle published a paper in *American Economic Review*, one of the most prestigious Economics Journals
+* The paper studies the importance of beauty on the labour market
+* Do more attractive people earn more? If they do, is it purely because they are good looking?
+* It is called the beauty premium
+
+---
+
+## Illustration in Rstudio : Beauty and the Labor Market (AER, 1994)
+
+* In order to find out, the authors gathered data from three surveys about workers Canada and the United States
+* For each survey, interviewers meet the respondents, recorded data about them, and also rated their physical appearance: Below average, average, above average
+* We are interested in the impact of being in either category on the hourly wage (or the logarithm of the hourly wage)
+* But we obviously should add other relevant variables:
+    * Age
+    * Sex (can help us find evidence of a gender gap)
+    * Ethnicity (can help us find evidence of racial discrimination)
+    * Is the worker unionized or not? (Workers belonging to a union tend to get paid more as their union is active in their firm)
+    * Is the worker married? (can help us find evidence of a marriage premium)
+
+---
+
+## Illustration in Rstudio : Beauty and the Labor Market (AER, 1994)
+
+```
+## wage lwage belavg abvavg exper looks union goodhlth black female married
+## 1 5.73 1.745715 0 1 30 4 0 1 0 1 1
+## 2 4.28 1.453953 0 0 28 3 0 1 0 1 1
+## 3 7.96 2.074429 0 1 35 4 0 1 0 1 1
+## 4 11.57 2.448416 0 0 38 3 0 1 0 0 1
+## 5 11.42 2.435366 0 0 27 3 0 1 0 0 1
+## 6 3.91 1.363537 0 0 20 3 0 0 0 1 1
+## south bigcity smllcity service expersq educ
+## 1 0 0 1 1 900 14
+## 2 1 0 1 0 784 12
+## 3 0 0 1 0 1225 10
+## 4 0 1 0 1 1444 16
+## 5 0 0 1 0 729 16
+## 6 0 1 0 0 400 12
+```
+
+---
+
+## Illustration in Rstudio : Beauty and the Labor Market (AER, 1994)
+
+```r
+model <- lm(wage ~ belavg + abvavg + black + female + married + educ + union, data = beauty)
+summary(model)
+
+## Call:
+## lm(formula = wage ~ belavg + abvavg + black + female + married +
+##     educ + union, data = beauty)
+##
+## Residuals:
+##     Min      1Q  Median      3Q     Max
+## -6.804 -2.258 -0.667  1.128 71.831
+##
+## Coefficients:
+##             Estimate Std. Error t value Pr(>|t|)    
+## (Intercept)  1.35514    0.68011   1.993  0.04653 *  
+## belavg      -0.79626    0.38039  -2.093  0.03653 *  
+## abvavg      -0.11535    0.27343  -0.422  0.67318    
+## black        0.21968    0.47184   0.466  0.64160    
+## female      -2.67679    0.26907  -9.948  < 2e-16 ***
+## married      1.05972    0.27743   3.820 0.00014 ***
+## educ         0.40069    0.04709   8.509  < 2e-16 ***
+## union        0.83731    0.27425   3.053  0.00231 ** 
+## ---
+## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+##
+## Residual standard error: 4.272 on 1252 degrees of freedom
+## Multiple R-squared:  0.1644,	Adjusted R-squared:  0.1597
+## F-statistic: 35.19 on 7 and 1252 DF,  p-value: < 2.2e-16
+```
+
+---
+
+## Illustration in Rstudio : Beauty and the Labor Market (AER, 1994)
+
+A couple of remarks from the above regression:
+* Being below average in terms of beauty standards seems to pay less (significant at 5%): Rather than a beauty premium, an "ugliness penalty"
+* Being black doesn't seem to pay less
+* Being a women seems to get them paid less than a man ( gender gap )
+* Education seems to pay more
+* Unionized workers seem getting paid more on average than non-unionized workers
+
+---
+
+## Illustration in Rstudio : Beauty and the Labor Market (AER, 1994)
+
+Is that it? Are we done? Many questions remain, and they can potentially invalidate all the results above:
+* The interviewers rated the respondent's attractiveness. To each their own tastes, and data suggests that women are put in more extreme categories more often than men. Could that bias the results?
+* Some surveys were made in the US, and one in Canada. Maybe interviewers are nicer in Canada than in the US. That wouldn't be surprising
+* People who look good according to the beauty standards tend to choose jobs that reward beauty (sales, modeling, acting, singing, . . .). This can result in better wages but not because of discrimination when getting hired
+* Other factors help predict wage and are correlated with beauty. Not including these factors would introduce a bias in the estimates
+* Does beauty affect men and women the same way? Maybe it rewards one gender more than the other. And maybe un-attractiveness can penalize one gender more than the other
+
+---
+
+## Illustration in Rstudio : Do Fast-Food Chains Price Discriminate on the Race and Income Characteristics of an Area? (1997)
+
+* Kathryn Graddy studied the impact of the proportion of black people in an area on the price of fast food items
+* Idea: KFC restaurants serve the same items everywhere, but not always at the same price. Why?
+    * Is it a reflection of the costs associated to serving in one area vs another?
+    * Is it due to the composition of the demand? (Rich vs poor households? Black vs white customers)
+* In order to answer the question, she used data on item prices from fast food stores across different areas, and regressed these prices on population related variables as well as other economic indicators: Proportion of black people in the area, average income in the area, housing prices in the area, etc
+
+---
+
+## Illustration in Rstudio : Graddy (1997)
+
+```r
+model <- lm(pfries ~ prpblck + lincome + prppov + BK + KFC, data = discrim)
+summary(model)
+
+## Call:
+## lm(formula = pfries ~ prpblck + lincome + prppov + BK + KFC,
+##     data = discrim)
+##
+## Residuals:
+##      Min       1Q   Median       3Q      Max
+## -0.26395 -0.06476 -0.00111  0.05536  0.40641
+##
+## Coefficients:
+##             Estimate Std. Error t value Pr(>|t|)    
+## (Intercept) -0.94705    0.35349  -2.679  0.00770 ** 
+## prpblck      0.08368    0.03682   2.272  0.02362 *  
+## lincome      0.17349    0.03219   5.390 1.23e-07 ***
+## prppov       0.43048    0.15857   2.715  0.00693 ** 
+## BK          -0.03199    0.01097  -2.917  0.00374 ** 
+## KFC         -0.08714    0.01368  -6.371 5.35e-10 ***
+## ---
+## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+##
+## Residual standard error: 0.09667 on 386 degrees of freedom
+## (18 observations deleted due to missingness)
+## Multiple R-squared:  0.1792,	Adjusted R-squared:  0.1685
+## F-statistic: 16.85 on 5 and 386 DF,  p-value: 4.52e-15
+```
+
+---
+
+## Illustration in Rstudio : Graddy (1997)
+
+* The results above suggests that an increase in the black population in the area of the restaurant leads to an increase in the price of fries in a fast food!
+* The proportion of black people is a number between 0 and 1, so looking at a 1 unit increase does not make sense
+* A 0.5 increase in the proportion of black people in the area leads to a $0.5 \times 0.08368 = \$0.04184$ increase in the price of fries)
+* Interesting. And results are similar for the price of sodas and of a meal overall. What could explain that?
+
+---
+
+## Illustration in Rstudio : Graddy (1997)
+
+* It could be pure discrimination, yes. Some stores would want to charge black people more for that reason
+* Do black people have a more inelastic demand for fast foods than other people?
+* What are the characteristics of these neighborhoods vs other neighborhoods?
+* It could also be due to factors that were not measured and correlated with the proportion of black people
+* These factors are inside the error term, and will result in a violation of Assumption 3
+* We will go over what to do in these cases later
+
+---
+
+## Summary
+
+* We learnt how linear regression works when there are multiple variables
+* It is essentially a matrix extension of it
+* We are going to use them throughout the rest of the course
+* Many questions are yet to be answered
+    * What variables should we use at the end of the day?
+    * What if some Assumptions are not satisfied?
+    * What if some variables seem to have a non linear relationship?
+* A thorough study would look at all potential problems until one can settle on a couple of regressions to show the audience
+* So we are far from being done!

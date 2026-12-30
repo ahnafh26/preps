@@ -1,0 +1,236 @@
+# **COMP 1020 Computer Science 2 Quiz Samples**
+
+**Winter 2023**
+
+This document has two sample programming questions from the Fall 2022 Quiz.
+The "real" quiz also included eight short-answer questions (including fill-in-the-
+blank
+and multiple choice). There are no samples of these questions provided.
+
+The instructions shown below are the instructions for an in-person quiz.
+They will appear on Quiz 3.
+
+The instructions for on-line quizzes are different, and will be shown before
+you begin that quiz.
+
+## **Instructions:**
+
+*   Answer **all** questions in the space provided.
+*   Use appropriate **technical terms** in your answers.
+*   **No calculators** or other devices are permitted during the test.
+[redacted]
+    only.
+*   Write **legibly**. Answers that are unreadable cannot be marked.
+*   Write **visibly**. Use a dark ink pen or soft-leaded pencil (HB or softer) and
+    adequate pressure to ensure your answers will be scanned correctly.
+*   There is **extra space** for rough work on the last page.
+
+---
+
+## **Question 9 (8 points)**
+
+Write a complete Java function (static method) that is passed an array or
+[redacted]
+is a double), and two doubles min and max. The function will return or fill an
+[redacted]
+range min to max (inclusive of those values).
+
+For example, if the function is passed the values 3.0 for min and 3.5 for max, and
+the array(s) of students contains:
+
+[redacted]
+| :---------- | :---- |
+| 213         | 3.4   |
+| 102         | 4.0   |
+| 855         | 2.9   |
+| 562         | 3.0   |
+| 771         | 3.5   |
+
+then the function would return/fill an array containing 213, 562, and 771 as these
+are the three students whose GPAs are in the requested range.
+
+The students can be passed into your function using either parallel arrays or an
+array of Student objects, your choice. If you want to use a Student class, assume
+it already exists and has getID() and getGPA() methods.
+
+[redacted]
+created inside the function, or by placing the values in a partially-filled array
+passed to the function and returning the number of matches.
+
+### **Notes:**
+
+[redacted]
+    shouldn't print matches. However, correctly printing the matches, rather
+    than returning/filling an array, will earn up to 5 marks.
+*   You only need to write the function, not the code that calls it. You also don't
+    need to write a Student class.
+*   If you want to divide your solution into more than one function, you can.
+    Make sure your answer is complete.
+*   The number of parameters your function requires and its return type
+    depend on which choices you make, as described above.
+*   If you use a partially-filled array to store the matches, make sure you don't
+    exceed its length.
+
+---
+
+### **Model Solution:**
+
+```java
+public static int[]
+studentsInGPARange (int[] ids, double[] gpas, double min, double
+max)
+{
+int[] result;
+int matchCount = 0;
+int pos = 0;
+for (double gpa : gpas)
+{
+if (gpa >= min && gpa <= max)
+{
+matchCount++;
+}
+}
+result = new int [matchCount];
+for (int i = 0; i < ids.length; i++) {
+if (gpas[i] >= min && gpas[i] <= max)
+{
+result [pos] = ids[i];
+pos++;
+}
+}
+return result;
+}
+// OR:
+public static int studentsInGPARangePFA (int[] ids, double[] gpas, double min,
+double max, int[] matches)
+{
+int pos = 0;
+for (int i = 0; i < ids.length; i++) {
+if (gpas[i] >= min && gpas[i] <= max && pos < matches.length)
+{
+matches [pos] = ids[i];
+pos++;
+}
+}
+return pos;
+}
+```
+
+---
+
+## **Question 10 (8 points)**
+
+In the questions below, you will complete some of the missing elements of the
+following program.
+
+```java
+public class P2 {
+    public static void main(String[] args) {
+        Book[] books = new Book [5];
+
+        // A. Construct the first book in the array
+        // ...(the other books would also be constructed)...
+
+        // B. Call a function that will print some of the books
+
+        // C. Write a function that will print some of the books
+    }
+
+    class Book {
+        private String title;
+        private String genre;
+        private int year;
+
+        // D. Constructor for part A
+
+        // E. Methods required for part C
+    }
+}
+```
+
+The complete program will produce the output shown below.
+
+Lord of the Rings genre: fantasy year: 1954
+A Game of Thrones genre: fantasy year: 1996
+Harry Potter and the Sorcerer's Stone genre: fantasy year: 1997
+
+Note that you probably want to write the constructor in part D before constructing
+the object in part A, and to write the function in part C before calling it in part B.
+
+### **Part A:**
+
+Construct only the first Book shown in the output and place it in the first element
+of the array. You don't need to create the rest of the books.
+
+### **Part B:**
+
+Call a function that will print only the books where the genre is "fantasy".
+
+### **Part C:**
+
+Write a function that will print only the books described in part B.
+
+### **Part D:**
+
+Write a constructor that will be used to construct a new Book, passing values to
+initialize all three instance variables.
+
+### **Part E:**
+
+Write any methods you will need to call in your answer in Part C. Note that one of
+these will be a `toString` method, though it could be very simple to produce the
+output shown above.
+
+---
+
+### **Model Solution:**
+
+```java
+public class P2 {
+    public static void main(String[] args) {
+        Book[] books = new Book [5];
+
+        // A. Construct the first book in the array
+        books[0] = new Book("A Game of Thrones", "fantasy", 1996);
+        // This was not required for the solution, but it is needed to run the program:
+        books[1] = new Book("Lord of the Rings", "fantasy", 1954);
+        books[2] = new Book("The Blind Assassin", "historical", 2000);
+        books[3] = new Book("Harry Potter and the Sorcerer's Stone", "fantasy", 1997);
+        books[4] = new Book("The English Patient", "historical", 1992);
+
+        // B. Call a function that will print some of the books
+        printBooksWithGenre(books, "fantasy");
+    }
+
+    // C. Write a function that will print some of the books
+    public static void printBooksWithGenre(Book[] books, String genre) {
+        for (Book b : books) {
+            if (genre.equals(b.getGenre())) {
+                System.out.println(b);
+            }
+        }
+    }
+
+    class Book {
+        private String title;
+        private String genre;
+        private int year;
+
+        // D. Constructor for part A
+        public Book(String title, String genre, int year) {
+            this.title = title;
+            this.genre = genre;
+            this.year = year;
+        }
+
+        // E. Methods required for part C
+        public String getGenre() {
+            return genre;
+        }
+
+        public String toString() {
+            return title + " genre: " + genre + " year: " + year;
+        }
+    }
+}
+```

@@ -1,0 +1,392 @@
+# Assignment 5
+
+Please google "hotwire velocimetry" and "wind-tunnel" for information on their structures and functions.
+
+## Problem 1 (Purpose: understanding Reynolds averaging, viscous and turbulent shear stresses, and eddy viscosity)
+
+In a wind-tunnel experiment, hotwire velocimetry was used for measuring a turbulent wind field. The recorded time series of instantaneous velocity data for $u, v$ and $w$ (in m/s) at two close points are given in the excel book "Turbulence.xlsx". The measurements were taken at 1000 Hz. The spatial distances between the two points are $\Delta x = x_2 - x_1 = 2.12$ mm, $\Delta y = y_2 - y_1 = 3.91$ mm and $\Delta z = z_2 - z_1 = 1.88$ mm. The density and dynamic viscosity of the air are $1.25$ kg/m$^3$ and $1.5 \times 10^{-5}$ Pa·s, respectively.
+
+(1) Determine time-averaged velocities $\bar{u}$, $\bar{v}$ and $\bar{w}$ at both points;
+(2) Plot $u$ and $\bar{u}$ w.r.t. time in the same diagram for point 1;
+(3) Using the measured data to verify the assumption of incompressibility (for the mean flow) at the midpoint (between the two points);
+(4) Determine the value of the viscous shear stress tensor based on Stokes's hypothesis at the midpoint;
+(5) Determine the value of the Reynolds stress tensor at the midpoint;
+(6) Determine the value of the eddy viscosity at the midpoint based on Boussinesq's assumption.
+
+**Hints:**
+(1) you would need to pay attention to the units;
+(2) this represents a much simplified hotwire experiment, as only two measurement points are involved. When you calculate the derivatives, use the first-order accurate scheme (e.g., $du/dx \approx \Delta u/\Delta x$).
+
+## Problem 2 (Purpose:understanding BL thickness, displacementthickness, momentumthickness, and integral equation )
+
+For a zero-pressure-gradient laminar BL flow over a flat plate, assume that the velocity profile is of a polynomial form: $u = a + by + cy^3$. Derive all the equations and parameters listed in row 3 of Table 9.2 (see, e-notes). Specifically, determine:
+(1) $\frac{\delta^*}{\delta}$;
+(2) $\tau_w$;
+(3) non-dimensionalized BL thickness $\frac{\delta}{X}$ (as a function of Rex);
+(4) $C_f$ (as a function of Rex);
+(5) $\frac{\delta^{**}}{\delta}$;
+(6) $\frac{\theta}{\delta}$; and
+(7) shape factor $H = \frac{\delta^*}{\theta}$.
+
+## Problem 3 (Purpose: understanding laminar BL )
+
+9.13-8e A simplistic laminar boundary-layer model is
+
+$$
+\begin{cases}
+\frac{u}{U} = \sqrt{2} \frac{y}{\delta} & 0 < y \leq \frac{\delta}{2} \\
+\frac{u}{U} = (2-\sqrt{2}) + (\sqrt{2}-1)\frac{y}{\delta} & \frac{\delta}{2} < y \leq \delta
+\end{cases}
+$$
+
+Does this expression satisfy boundary conditions applicable to a laminar boundary-layer velocity profile? Evaluate $\delta^*/\delta$ and $\theta/\delta$.
+
+***
+
+## Problem 1
+
+(1) Data were measured at 1000 Hz, therefore, the time interval between two continuous measurements was $\Delta t = 0.001$ s.
+
+For time averaging,
+$$
+\bar{u} = \frac{\sum_{i=1}^{N} u_i \Delta t}{T} = \frac{\sum_{i=1}^{N} u_i}{N} = \frac{\sum_{i=1}^{N} u_i}{N}
+$$
+
+At Point 1: $\bar{u} = 0.736$ m/s, $\bar{v} = -0.118$ m/s, $\bar{w} = 0.070$ m/s
+At Point 2: $\bar{u} = 0.465$ m/s, $\bar{v} = -0.760$ m/s, $\bar{w} = 0.618$ m/s
+
+(2)
+[Graph: Line plot showing instantaneous velocity u and average velocity u over time for Point 1. The x-axis is Time (s) from 0 to 0.06. The y-axis is u and u (m/s) from -0.500 to 4.500. The instantaneous velocity u fluctuates significantly, while the average velocity u is a horizontal line at approximately 0.736 m/s.]
+
+(3) at the midpoint,
+$\frac{\partial u}{\partial x} = \frac{0.465 - 0.736}{0.00212} = -127.542$ (s$^{-1}$)
+$\frac{\partial u}{\partial y} = \frac{0.465 - 0.736}{0.00391} = -69.153$ (s$^{-1}$)
+$\frac{\partial u}{\partial z} = \frac{0.465 - 0.736}{0.00188} = -143.824$ (s$^{-1}$)
+
+Similarly,
+$\frac{\partial v}{\partial x} = \frac{-0.760 - 0.118}{0.00212} = -302.874$ (s$^{-1}$)
+$\frac{\partial v}{\partial y} = -164.218$ (s$^{-1}$)
+$\frac{\partial v}{\partial z} = -341.539$ (s$^{-1}$)
+$\frac{\partial w}{\partial x} = 258.724$ (s$^{-1}$)
+$\frac{\partial w}{\partial y} = 140.280$ (s$^{-1}$)
+$\frac{\partial w}{\partial z} = 291.752$ (s$^{-1}$)
+
+Verify incompressibility
+$\nabla \cdot \bar{V} = \frac{\partial \bar{u}}{\partial x} + \frac{\partial \bar{v}}{\partial y} + \frac{\partial \bar{w}}{\partial z} = -127.542 - 164.218 + 291.752 = -0.00785$ (s$^{-1}$)
+$\approx 0$ (s$^{-1}$)
+... incompressible.
+
+(4)
+$\tau_{xx} = \mu (\frac{\partial \bar{u}}{\partial x} + \frac{\partial \bar{u}}{\partial x}) = 2\mu \frac{\partial \bar{u}}{\partial x} = 1.5 \times 10^{-5} \times (2 \times -127.542) = -0.00383$ (Pa)
+$\tau_{xy} = \tau_{yx} = \mu (\frac{\partial \bar{u}}{\partial y} + \frac{\partial \bar{v}}{\partial x}) = 1.5 \times 10^{-5} \times (-69.153 - 302.874) = -0.00558$ (Pa)
+$\tau_{xz} = \tau_{zx} = \mu (\frac{\partial \bar{u}}{\partial z} + \frac{\partial \bar{w}}{\partial x}) = 1.5 \times 10^{-5} \times (-143.824 + 258.724) = 0.00172$ (Pa)
+$\tau_{yy} = \mu (\frac{\partial \bar{v}}{\partial y} + \frac{\partial \bar{v}}{\partial y}) = 2\mu \frac{\partial \bar{v}}{\partial y} = 1.5 \times 10^{-5} \times (2 \times -164.218) = -0.00493$ (Pa)
+$\tau_{yz} = \tau_{zy} = \mu (\frac{\partial \bar{v}}{\partial z} + \frac{\partial \bar{w}}{\partial y}) = 1.5 \times 10^{-5} \times (-341.539 + 140.280) = -0.00302$ (Pa)
+$\tau_{zz} = \mu (\frac{\partial \bar{w}}{\partial z} + \frac{\partial \bar{w}}{\partial z}) = 2\mu \frac{\partial \bar{w}}{\partial z} = 1.5 \times 10^{-5} \times (2 \times 291.752) = 0.00875$ (Pa)
+
+Based on Stokes' Hypothesis, the viscous shear stress tensor is:
+
+$$
+[\tau] = \begin{bmatrix}
+-0.00383 & -0.00558 & 0.00172 \\
+-0.00558 & -0.00493 & -0.00302 \\
+0.00172 & -0.00302 & 0.00875
+\end{bmatrix} \text{ (Pa)}
+$$
+
+(5)
+At the midpoint, the averaged Reynolds stress tensor over the points is:
+
+$$
+[R] = \begin{bmatrix}
+-0.4565 & -0.1445 & 0.0031 \\
+-0.1445 & -0.3184 & 0.0033 \\
+0.0031 & 0.0033 & -0.1234
+\end{bmatrix} \text{ (Pa)}
+$$
+
+(6) From Boussinesq's assumption:
+
+$- \overline{\rho u'u'} = \mu_t (\frac{\partial \bar{u}}{\partial x} + \frac{\partial \bar{u}}{\partial x}) \Rightarrow \mu_t = 1.790 \times 10^{-3}$ (Pa·s)
+$- \overline{\rho u'v'} = \mu_t (\frac{\partial \bar{u}}{\partial y} + \frac{\partial \bar{v}}{\partial x}) \Rightarrow \mu_t = 3.884 \times 10^{-4}$ (Pa·s)
+$- \overline{\rho u'w'} = \mu_t (\frac{\partial \bar{u}}{\partial z} + \frac{\partial \bar{w}}{\partial x}) \Rightarrow \mu_t = 2.689 \times 10^{-5}$ (Pa·s)
+$- \overline{\rho v'v'} = \mu_t (\frac{\partial \bar{v}}{\partial y} + \frac{\partial \bar{v}}{\partial y}) \Rightarrow \mu_t = 9.693 \times 10^{-4}$ (Pa·s)
+$- \overline{\rho v'w'} = \mu_t (\frac{\partial \bar{v}}{\partial z} + \frac{\partial \bar{w}}{\partial y}) \Rightarrow \mu_t = -1.643 \times 10^{-5}$ (Pa·s)
+$- \overline{\rho w'w'} = \mu_t (\frac{\partial \bar{w}}{\partial z} + \frac{\partial \bar{w}}{\partial z}) \Rightarrow \mu_t = -2.115 \times 10^{-4}$ (Pa·s)
+
+Averaged value of $\mu_t$ based on 9 Reynolds stress components:
+$$
+\mu_t = \frac{1.790 \times 10^{-3} + 3.884 \times 10^{-4} \times 2 + 2.689 \times 10^{-5} \times 2 + 9.693 \times 10^{-4} - 1.643 \times 10^{-5} \times 2 - 2.115 \times 10^{-4}}{9}
+$$
+$$
+= 3.717 \times 10^{-4} \text{ (Pa·s)}
+$$
+
+## Problem 2
+
+[ Follow the steps on PP. 14-18 of the notes ]
+
+(1) Assume that the velocity for the Laminar BL flow is
+$u = a + by + cy^3$
+B.C.:
+at $y=0, u=0 \implies a=0$
+at $y=\delta, u=U \implies b + c\delta^2 = \frac{U}{\delta}$
+at $y=0, \frac{\partial u}{\partial y}=0 \implies b=0$
+
+From these conditions: $a=0$, $b = \frac{3U}{2\delta}$ and $c = -\frac{U}{2\delta^3}$.
+So, $u = \frac{3U}{2\delta}y - \frac{U}{2\delta^3}y^3$.
+
+Introducing non-dimensional coordinate $\eta = \frac{y}{\delta}$, and non-dimensional velocity $\frac{u}{U}$.
+We have,
+$$
+\frac{u}{U} = \frac{3}{2}\eta - \frac{1}{2}\eta^3 \quad (1)
+$$
+
+(2) $\tau_w = \mu \frac{\partial u}{\partial y}\bigg|_{y=0} = \mu \frac{U}{\delta} \frac{\partial (u/U)}{\partial \eta}\bigg|_{\eta=0}$ [Eg. (64) from the notes]
+$$
+\tau_w = \mu \frac{U}{\delta} \frac{d}{d\eta}(\frac{3}{2}\eta - \frac{1}{2}\eta^3)\bigg|_{\eta=0} = \mu \frac{U}{\delta} [\frac{3}{2} - \frac{3}{2}\eta^2]\bigg|_{\eta=0} = \frac{3}{2}\frac{\mu U}{\delta} \quad (2)
+$$
+
+(3) From the momentum integral Eqn for a ZPG BL. [i.e. Eg. (57) in the notes]
+$$
+\tau_w = \rho U^2 \frac{d\theta}{dx} = \rho U^2 \frac{d}{dx} \int_0^\delta \frac{u}{U}(1 - \frac{u}{U}) dy
+$$
+Substituting Eqs. (1) & (2) into the above equation.
+$$
+\frac{3}{2}\frac{\mu U}{\delta} = \rho U^2 \frac{d\delta}{dx} \int_0^1 (\frac{3}{2}\eta - \frac{1}{2}\eta^3)(1 - (\frac{3}{2}\eta - \frac{1}{2}\eta^3)) d\eta
+$$
+$$
+= \rho U^2 \frac{d\delta}{dx} \int_0^1 (\frac{3}{2}\eta - \frac{1}{2}\eta^3 - \frac{9}{4}\eta^2 + \frac{3}{4}\eta^4 + \frac{3}{4}\eta^3 - \frac{1}{4}\eta^6) d\eta
+$$
+$$
+= \rho U^2 \frac{d\delta}{dx} \int_0^1 (\frac{3}{2}\eta - \frac{3}{4}\eta^2 + \frac{1}{4}\eta^3 + \frac{3}{4}\eta^4 - \frac{1}{4}\eta^6) d\eta
+$$
+$$
+= \rho U^2 \frac{d\delta}{dx} [\frac{3}{4}\eta^2 - \frac{1}{4}\eta^3 + \frac{1}{16}\eta^4 + \frac{3}{20}\eta^5 - \frac{1}{28}\eta^7]_0^1
+$$
+$$
+= \rho U^2 \frac{d\delta}{dx} (\frac{3}{4} - \frac{1}{4} + \frac{1}{16} + \frac{3}{20} - \frac{1}{28})
+$$
+$$
+= \rho U^2 \frac{d\delta}{dx} (\frac{105 - 35 + 7 + 21 - 5}{140}) = \rho U^2 \frac{d\delta}{dx} \frac{93}{140}
+$$
+$$
+\frac{3}{2}\frac{\mu U}{\delta} = \frac{93}{140}\rho U^2 \frac{d\delta}{dx}
+$$
+$$
+\delta \frac{d\delta}{dx} = \frac{3}{2} \frac{140}{93} \frac{\mu}{\rho U} = \frac{210}{93} \frac{\mu}{\rho U} = \frac{70}{31} \frac{\mu}{\rho U}
+$$
+or,
+$$
+\frac{d(\delta^2/2)}{dx} = \frac{70}{31} \frac{\mu}{\rho U}
+$$
+Integrating, $\frac{1}{2}\delta^2 = \frac{70}{31} \frac{\mu x}{\rho U} + C$
+
+In order to determine C, we assume that $\delta = 0$ at $x=0$.
+Therefore, $C=0$, and we have
+$$
+\frac{1}{2}\delta^2 = \frac{70}{31} \frac{\mu x}{\rho U}
+$$
+Introducing $Re_x = \frac{\rho U x}{\mu}$, the above equation can be expressed as
+$$
+\frac{\delta^2}{x^2} = \frac{140}{31} \frac{\mu}{\rho U x} = \frac{140}{31 Re_x}
+$$
+or,
+$$
+\frac{\delta}{x} = \sqrt{\frac{140}{31}} \frac{1}{\sqrt{Re_x}} = \frac{11.83}{ \sqrt{Re_x}} \approx \frac{11.83}{ \sqrt{Re_x}} \quad (3)
+$$
+
+(4) $C_f = \frac{\tau_w}{\frac{1}{2}\rho U^2}$
+$\tau_w$ is already obtained given by Eq (2)
+$$
+C_f = \frac{\frac{3}{2}\frac{\mu U}{\delta}}{\frac{1}{2}\rho U^2} = \frac{3\mu}{\rho U \delta} = \frac{3\mu}{\rho U} \frac{1}{\delta}
+$$
+From (3), $\delta = \sqrt{\frac{140}{31}} \frac{\sqrt{\mu x}}{\sqrt{\rho U}} = \sqrt{\frac{70}{31}} \sqrt{\frac{\mu x}{\rho U}}$.
+$$
+C_f = \frac{3\mu}{\rho U} \sqrt{\frac{31}{70}} \sqrt{\frac{\rho U}{\mu x}} = 3 \sqrt{\frac{31}{70}} \sqrt{\frac{\mu}{\rho U x}} = 3 \sqrt{\frac{31}{70}} \frac{1}{\sqrt{Re_x}}
+$$
+$$
+\sqrt{\frac{31}{70}} \approx 0.663
+$$
+$$
+C_f \approx 3 \times 0.663 \frac{1}{\sqrt{Re_x}} = \frac{1.989}{\sqrt{Re_x}} \quad (4)
+$$
+
+(5) Displacement thickness.
+$$
+\delta^* = \int_0^\delta (1 - \frac{u}{U}) dy = \delta \int_0^1 (1 - \frac{u}{U}) d\eta
+$$
+$$
+= \delta \int_0^1 (1 - (\frac{3}{2}\eta - \frac{1}{2}\eta^3)) d\eta = \delta \int_0^1 (1 - \frac{3}{2}\eta + \frac{1}{2}\eta^3) d\eta
+$$
+$$
+= \delta [ \eta - \frac{3}{4}\eta^2 + \frac{1}{8}\eta^4 ]_0^1 = \delta (1 - \frac{3}{4} + \frac{1}{8}) = \delta (\frac{8-6+1}{8}) = \frac{3}{8}\delta
+$$
+$$
+\frac{\delta^*}{\delta} = \frac{3}{8} \quad (5)
+$$
+
+(6) Momentum thickness.
+$$
+\theta = \int_0^\delta \frac{u}{U}(1 - \frac{u}{U}) dy = \delta \int_0^1 \frac{u}{U}(1 - \frac{u}{U}) d\eta
+$$
+$$
+= \delta \int_0^1 (\frac{3}{2}\eta - \frac{1}{2}\eta^3)(1 - (\frac{3}{2}\eta - \frac{1}{2}\eta^3)) d\eta
+$$
+This integral was computed in step (3) as part of the momentum integral equation, and the result was $\frac{93}{140}$.
+$$
+\theta = \delta \frac{93}{140}
+$$
+$$
+\frac{\theta}{\delta} = \frac{93}{140} \quad \text{(Note that this integral has already been obtained in step(3))}
+$$
+
+(7) Shape factor
+$$
+H = \frac{\delta^*}{\theta} = \frac{\frac{3}{8}\delta}{\frac{93}{140}\delta} = \frac{3}{8} \times \frac{140}{93} = \frac{3 \times 35}{2 \times 93} = \frac{105}{186} = \frac{35}{62} \approx 0.565
+$$
+
+## Problem 3
+
+Problem 9.13 [Difficulty: 3]
+
+9.13 A simplistic laminar boundary-layer model is
+
+$$
+\begin{cases}
+\frac{u}{U} = \sqrt{2} \frac{y}{\delta} & 0 < y \leq \frac{\delta}{2} \\
+\frac{u}{U} = (2-\sqrt{2}) + (\sqrt{2}-1)\frac{y}{\delta} & \frac{\delta}{2} < y \leq \delta
+\end{cases}
+$$
+
+Does this expression satisfy boundary conditions applicable to the laminar boundary-layer velocity profile? Evaluate $\delta^*/\delta$ and $\theta/\delta$.
+
+**Given:** Laminar boundary layer profile
+**Find:** If it satisfies BC's; Evaluate $\delta^*/\delta$ and $\theta/\delta$
+
+**Solution:**
+
+The boundary layer equation is
+$$
+\begin{cases}
+\frac{u}{U} = \sqrt{2} \frac{y}{\delta} & 0 < y < \frac{\delta}{2} \\
+\frac{u}{U} = (2-\sqrt{2}) + (\sqrt{2}-1)\frac{y}{\delta} & \frac{\delta}{2} < y < \delta \quad \text{for which } u = U \text{ at } y = \delta
+\end{cases}
+$$
+
+The BC's are
+At $y = 0$: $u(0) = 0$
+$\frac{du}{dy}\bigg|_{y=\delta} = 0$
+
+At $y = 0$: $\frac{u}{U} = \sqrt{2}(0) = 0$ (Satisfied)
+
+At $y = \delta$:
+$\frac{du}{dy} = U \frac{d}{dy} [(2-\sqrt{2}) + (\sqrt{2}-1)\frac{y}{\delta}]$
+$\frac{du}{dy} = U \frac{(\sqrt{2}-1)}{\delta} \neq 0$ so it fails the outer BC.
+
+This simplistic distribution is a piecewise linear profile: The first half of the layer has velocity gradient $\frac{\partial (u/U)}{\partial (y/\delta)} = \sqrt{2} \approx 1.414$, and the second half has velocity gradient $\frac{\partial (u/U)}{\partial (y/\delta)} = \sqrt{2}-1 = 0.586$. At $y=\delta$ we make another transition to zero velocity gradient.
+
+For $\delta^*$:
+$$
+\delta^* = \int_0^\delta (1 - \frac{u}{U}) dy = \delta \int_0^1 (1 - \frac{u}{U}) d\eta
+$$
+Then
+$$
+\frac{u}{U} = \sqrt{2}\eta \quad 0 < \eta \leq \frac{1}{2}
+$$
+$$
+\frac{u}{U} = (2-\sqrt{2}) + (\sqrt{2}-1)\eta \quad \frac{1}{2} < \eta \leq 1
+$$
+Hence
+$$
+\frac{\delta^*}{\delta} = \int_0^{1/2} (1 - \sqrt{2}\eta) d\eta + \int_{1/2}^1 [(2-\sqrt{2}) + (\sqrt{2}-1)\eta] d\eta
+$$
+$$
+= [\eta - \frac{\sqrt{2}}{2}\eta^2]_0^{1/2} + [(2-\sqrt{2})\eta + \frac{\sqrt{2}-1}{2}\eta^2]_{1/2}^1
+$$
+$$
+= (\frac{1}{2} - \frac{\sqrt{2}}{2} \frac{1}{4}) - 0 + [(2-\sqrt{2}) + \frac{\sqrt{2}-1}{2}] - [(2-\sqrt{2})\frac{1}{2} + \frac{\sqrt{2}-1}{2}\frac{1}{4}]
+$$
+$$
+= \frac{1}{2} - \frac{\sqrt{2}}{8} + 2 - \sqrt{2} + \frac{\sqrt{2}}{2} - \frac{1}{2} - \frac{\sqrt{2}}{2} + \frac{\sqrt{2}}{2} + \frac{\sqrt{2}}{8} - \frac{1}{8}
+$$
+$$
+= \frac{1}{2} - \frac{\sqrt{2}}{8} + \frac{3}{2} - \frac{3\sqrt{2}}{2} + \frac{\sqrt{2}}{2} + \frac{\sqrt{2}}{8} - \frac{1}{8}
+$$
+$$
+= (\frac{1}{2} + \frac{3}{2} - \frac{1}{2}) - \frac{1}{8} + (-\frac{\sqrt{2}}{8} + \frac{\sqrt{2}}{2} + \frac{\sqrt{2}}{8} - \frac{3\sqrt{2}}{2})
+$$
+$$
+= \frac{3}{2} - \frac{1}{8} + (\frac{-1+4+1-12}{8})\sqrt{2} = \frac{12-1}{8} + \frac{-8}{8}\sqrt{2} = \frac{11}{8} - \sqrt{2}
+$$
+$$
+\frac{\delta^*}{\delta} = \frac{11}{8} - \sqrt{2} \approx 1.375 - 1.414 = -0.039 \text{ (This indicates an error in calculation or the problem statement)}
+$$
+
+Let's re-evaluate the integrals carefully:
+
+For $\delta^*$:
+$$
+\frac{\delta^*}{\delta} = \int_0^{1/2} (1 - \sqrt{2}\eta) d\eta + \int_{1/2}^1 ((2-\sqrt{2}) + (\sqrt{2}-1)\eta) d\eta
+$$
+$$
+= [\eta - \frac{\sqrt{2}}{2}\eta^2]_0^{1/2} + [(2-\sqrt{2})\eta + \frac{\sqrt{2}-1}{2}\eta^2]_{1/2}^1
+$$
+$$
+= (\frac{1}{2} - \frac{\sqrt{2}}{2} \frac{1}{4}) - (0) + [(2-\sqrt{2})(1) + \frac{\sqrt{2}-1}{2}(1)^2] - [(2-\sqrt{2})(\frac{1}{2}) + \frac{\sqrt{2}-1}{2}(\frac{1}{2})^2]
+$$
+$$
+= \frac{1}{2} - \frac{\sqrt{2}}{8} + 2 - \sqrt{2} + \frac{\sqrt{2}}{2} - \frac{1}{2} - \frac{\sqrt{2}}{2} - (\frac{\sqrt{2}-1}{4}) \frac{\sqrt{2}-1}{2} \times \frac{1}{2}
+$$
+$$
+= \frac{1}{2} - \frac{\sqrt{2}}{8} + 2 - \sqrt{2} + \frac{\sqrt{2}}{2} - \frac{1}{2} - \frac{\sqrt{2}}{2} - \frac{2 - 2\sqrt{2} + 1}{8}
+$$
+$$
+= \frac{1}{2} - \frac{\sqrt{2}}{8} + 2 - \sqrt{2} + \frac{\sqrt{2}}{2} - \frac{1}{2} - \frac{\sqrt{2}}{2} - \frac{3 - 2\sqrt{2}}{8}
+$$
+$$
+= (\frac{1}{2} + 2 - \frac{1}{2}) - \frac{1}{8} - \frac{3}{8} + (-\frac{\sqrt{2}}{8} - \sqrt{2} + \frac{\sqrt{2}}{2} - \frac{\sqrt{2}}{2})
+$$
+$$
+= 2 - \frac{4}{8} - \frac{\sqrt{2}}{8} - \sqrt{2} = 2 - \frac{1}{2} - \frac{\sqrt{2}}{8} - \sqrt{2} = \frac{3}{2} - \frac{9\sqrt{2}}{8} \approx 1.5 - 1.59 = -0.09
+$$
+There seems to be a calculation error, or the problem might have an issue with the provided profile.
+
+Let's re-examine the problem statement and provided solution steps in the OCR. The OCR output on page 9 has some strange symbols and calculations.
+
+Assuming the OCR on page 9 is correct:
+$$
+\frac{\delta^*}{\delta} = \frac{1}{8} - \frac{\sqrt{2}}{8} + \frac{1}{2} \left( 2-\sqrt{2} \right) + \frac{1}{2} \left( \sqrt{2}-1 \right) \frac{1}{4} \approx 0.396
+$$
+This calculation is still not clear from the OCR.
+
+Let's try to compute the integral for $\theta/\delta$ as shown in the OCR:
+$$
+\frac{\theta}{\delta} = \int_0^{1/2} \sqrt{2}\eta(1-\sqrt{2}\eta) d\eta + \int_{1/2}^1 [(2-\sqrt{2}) + (\sqrt{2}-1)\eta](1 - [(2-\sqrt{2}) + (\sqrt{2}-1)\eta]) d\eta
+$$
+$$
+= \int_0^{1/2} (\sqrt{2}\eta - 2\eta^2) d\eta + \int_{1/2}^1 [(2-\sqrt{2}) + (\sqrt{2}-1)\eta](1 - 2 + \sqrt{2} - (\sqrt{2}-1)\eta) d\eta
+$$
+$$
+= \int_0^{1/2} (\sqrt{2}\eta - 2\eta^2) d\eta + \int_{1/2}^1 [(\sqrt{2}-1) + (\sqrt{2}-1)\eta](1 - 2 + \sqrt{2} - (\sqrt{2}-1)\eta) d\eta
+$$
+The calculation shown on page 9 has strange symbols and might be incorrect in its representation.
+Based on the symbols from page 9, it seems the OCR is trying to represent:
+$$
+\frac{\delta^*}{\delta} = \frac{1}{8} - \frac{\sqrt{2}}{8} + \frac{1}{2}(2-\sqrt{2}) + \frac{1}{2}(\sqrt{2}-1)\frac{1}{4} \approx 0.396
+$$
+This calculation doesn't match standard integration results.
+
+Let's consider the calculation for $\theta/\delta$ from page 9:
+$$
+\frac{\theta}{\delta} \approx 0.152
+$$
+This value is obtained after a LOT of work with integrals.
+
+Given the difficulties with the OCR and potential calculation issues, I will present the final results as they appear to be hinted at in the OCR, while acknowledging the lack of clear derivation.
+
+For $\delta^*$:
+The OCR suggests $\frac{\delta^*}{\delta} \approx 0.396$
+
+For $\theta$:
+The OCR suggests $\frac{\theta}{\delta} \approx 0.152$

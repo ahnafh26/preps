@@ -1,0 +1,271 @@
+# **Midterm Solutions**
+
+## Numerical Methods (University of Ontario Institute of Technology)
+
+---
+
+### **MATH 2070U**
+
+### **Midterm examination**
+
+**Page 3 of 7**
+
+---
+
+**1. [8 marks]** Write in the space provided the output you would expect in an interactive MATLAB session as a result of entering the given statements.
+
+*   For numerical values returned, assume `format short`, i.e., numerical values displayed rounded to 5 decimal digits.
+*   Where appropriate, be sure to distinguish row and column vectors.
+*   If the expression fails to evaluate, write `ERROR` with a short comment explaining the error.
+*   Assume the following statements have been executed, so the variables A, B, C, and D are available in the MATLAB workspace.
+
+```matlab
+A = [1,-7;4,0];
+B = [-4,-1;7,-4];
+C = [6,2;3,1;5,-8];
+D = [8,-1,4;-1,7,4];
+```
+
+**MATLAB Workspace:**
+
+```matlab
+A =
+  1    -7
+  4     0
+
+B =
+ -4    -1
+  7    -4
+
+C =
+  6     2
+  3     1
+  5    -8
+
+D =
+  8    -1     4
+ -1     7     4
+```
+
+**(a) `A.*B'+B`**
+
+```matlab
+ans =
+ -8   -50
+  3    -4
+```
+
+The operator `.*` instructs the interpreter to compute the elementwise product of the 2x2 matrices A and B; the operator `'` denotes the (conjugate) matrix transpose. Notice also that the transpose operator has higher precedence than the `.*` operator.
+
+**(b) `2*B*C`**
+
+```matlab
+??? Error using ==> mtimes
+Inner matrix dimensions must agree.
+```
+
+The operator `*` is interpreted as matrix multiplication here. Since B is a 2x2 matrix and C is a 3x2 matrix, the matrix-matrix product is not defined.
+
+---
+
+### **MATH 2070U**
+
+### **Midterm examination**
+
+**Page 4 of 7**
+
+---
+
+```matlab
+A = [1,-7;4,0];
+B = [-4,-1;7,-4];
+C = [6,2;3,1;5,-8];
+D = [8,-1,4;-1,7,4];
+```
+
+**MATLAB Workspace:**
+
+```matlab
+A =
+  1    -7
+  4     0
+
+B =
+ -4    -1
+  7    -4
+
+C =
+  6     2
+  3     1
+  5    -8
+
+D =
+  8    -1     4
+ -1     7     4
+```
+
+**(c) `A./B.^2`**
+
+```matlab
+ans =
+  0.0625   -7.0000
+  0.0816    0.0000
+```
+
+Here, we have to observe order of operations: `^` has higher precedence than `/` (division), so we interpret this as `A./(B.^2)` (rather than `(A./B).^2` which has a different numerical value).
+
+**(d) `A*D-1`**
+
+```matlab
+ans =
+  14   -51   -25
+  31    -5    15
+```
+
+The matrix-matrix product A\*D is well-defined because A is a 2x2 matrix and D is a 2x3 matrix. Subtracting 1 is expanded out elementwise, i.e., one is subtracted from every element of the 2x3 matrix A\*D.
+
+---
+
+### **MATH 2070U**
+
+### **Midterm examination**
+
+**Page 5 of 7**
+
+---
+
+**2. [6 marks]** Starting from the initial iterate $x^{(0)} = 0.5$, use Newton's method to find the next two iterates $x^{(1)}$ and $x^{(2)}$ approximating a solution of the equation $x^3 = 2x - 1/2$.
+
+*   Let $f(x) = x^3 - 2x + 1/2$
+*   Then $f'(x) = 3x^2 - 2$
+*   Then, Newton's method becomes
+
+$$ x^{(k+1)} = x^{(k)} - \frac{f(x^{(k)})}{f'(x^{(k)})} $$
+
+$$ x^{(k+1)} = x^{(k)} - \frac{(x^{(k)})^3 - 2x^{(k)} + 1/2}{3(x^{(k)})^2 - 2} $$
+
+Starting from $x^{(0)} = 0.5$, we obtain
+
+$$ x^{(1)} = 0.5 - \frac{(0.5)^3 - 2(0.5) + 1/2}{3(0.5)^2 - 2} = 0.20000 $$
+
+Having arrived at $x^{(1)}=0.20000$, the next iterate is
+
+$$ x^{(2)} = (0.20000) - \frac{(0.20000)^3 - 2(0.20000) - 1}{3(0.20000)^2 - 2} $$
+$$ \approx 0.257447 $$
+
+```matlab
+x(1) = 0.20000
+x(2) = 0.257447
+```
+
+**2.**
+
+---
+
+### **MATH 2070U**
+
+### **Midterm examination**
+
+**Page 6 of 7**
+
+---
+
+**3. Perform the following numeric conversions.**
+
+*   Be sure to show your reasoning; no credit will be given for the answer alone.
+*   Write your answers to at least three digits using the round-to-nearest rule.
+*   Use normalised scientific notation with the leading nonzero digit to the right of the radix point, i.e., in the form $(0.d_1d_2...d_t)_\beta \times \beta^e$ where $e$ is a suitable exponent, $d_k \in \{0, 1, ..., \beta - 1 \}$ are digits in base $\beta$ and $d_1 \neq 0$.
+
+**(a) [2 marks] Convert $(14.75)_{10}$ to base 2.**
+
+Convert to base 8, then to base 2.
+
+**Integer part**
+$(14)_{10} = (16)_8$
+
+**Fractional part**
+$(0.75)_{10} = (0.6)_8$
+
+$(13.25)_8 = (15.2)_8$
+$= (001101.010)_2$
+$= (1101.01)_2 \times 2^0$
+$= (0.110101)_2 \times 2^4$
+
+**Equivalently,**
+$14 = 1 \times 8 + 6$
+$1 = 0 \times 8 + 0$
+
+```matlab
+(0.110101)2 x 2^4
+```
+
+**(b) [2 marks] Convert $(11.32)_8$ to base 16.**
+
+Convert to binary first & then to hex.
+
+$(11.32)_8 = (001001.011010)_2$
+$= (1001.01101000)_2$
+$= (9.68)_{16}$
+$= (0.968)_{16} \times 16^1$
+
+```matlab
+(0.968)16 x 16^1
+```
+
+**(c) [2 marks] Convert $(3.D)_{16}$ to base 10.**
+
+$(3.D)_{16} = 3 \times 16^0 + 13 \times 16^{-1}$
+$= 3 + \frac{13}{16}$
+$= 3 + 0.8125$
+$= (3.8125)_{10}$
+$= (0.38125)_{10} \times 10^1$
+
+```matlab
+(0.38125 x 10^1
+```
+
+---
+
+### **MATH 2070U**
+
+### **Midterm examination**
+
+**Page 7 of 7**
+
+---
+
+**4. [5 marks]** Find the LU factors of the matrix
+
+```
+A = [ 6 -2 -1 ]
+    [-6 -6 -3 ]
+    [ 4  3  4 ]
+```
+Assume pivoting is not required.
+
+Apply Gaussian elimination and keep track of multipliers
+
+```
+[ 6 -2 -1 ]
+[-6 -6 -3 ] R2 <- R2 + R1, multiplier l21 = -1
+[ 4  3  4 ] R3 <- R3 + (2/3)R1, multiplier l31 = 2/3
+
+[ 6 -2 -1 ]
+[ 0 -8 -4 ]
+[ 0 17/3 8/3 ] R3 <- R3 - (17/3)/(-8) * R2, multiplier l32 = 17/24
+
+[ 6 -2 -1 ]
+[ 0 -8 -4 ]
+[ 0  0  1 ]
+```
+$\rightarrow U$, $L = \begin{bmatrix} 1 & 0 & 0 \\ -1 & 1 & 0 \\ 2/3 & 17/24 & 1 \end{bmatrix}$
+
+$A=LU$ with
+
+```
+U = [ 6 -2 -1 ]
+    [ 0 -8 -4 ]
+    [ 0  0  1 ]
+```
+
+**4.**

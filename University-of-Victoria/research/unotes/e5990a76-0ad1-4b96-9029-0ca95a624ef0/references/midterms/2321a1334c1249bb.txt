@@ -1,0 +1,388 @@
+# CSC 115: Fundamentals of Programming: II
+## Midterm Exam #2
+**Sections:** A01 and A02
+**CRNS:** 10766 and 10767
+**Thursday, November 4th, 2021**
+[redacted]
+UVic ID number: _________________________
+Signature: _________________________
+Exam duration: 50 minutes
+Instructor: Anthony Estey
+
+Students must check the number of pages in this examination paper before
+beginning to write, and report any discrepancy immediately.
+
+*   We will not answer questions during the exam. If you feel there is an error or
+    ambiguity, write your assumption and answer the question based on that assumption.
+*   Answer all questions on this exam paper.
+*   The exam is closed book. No books or notes are permitted.
+*   No electronic devices of any type are permitted.
+*   The marks assigned to each question and to each part of a question are printed within
+    brackets. Partial marks are available.
+*   There are twelve (12) pages in this document, including this cover page.
+*   Pages 2 and 12 are left blank for scratch work. If you write an answer on either page,
+    clearly indicate this for the grader under the corresponding question.
+*   Clearly indicate only one answer to be graded. Questions with more than one answer
+    will be given a zero grade.
+*   It is strongly recommended that you read the entire exam through from beginning to
+    end before beginning to answer the questions.
+*   Please have your ID card available on the desk.
+
+Page 1 of 12
+
+... Left blank for scratch work...
+
+Page 2 of 12
+
+### Part 1: Nodes and References (6 marks)
+
+[Diagram showing five linked nodes labeled A, B, C, D, E. `head` points to A, `tail` points to E. E's `next` points to `null`.]
+
+1.  Examine the node visualization above, showing five nodes linked together. Next, consider
+    the following code, which updates the state of the nodes shown above:
+
+    ```java
+    Node cur = head.next.next;
+    tail.next = cur.next;
+    cur.next = tail;
+    head.next.next = head;
+    head.next = cur;
+    ```
+
+    After the code above is executed, draw the updated state of the five nodes (draw a boxes
+    and arrows diagram).
+
+    Draw the updated linked list here:
+
+    [Diagram showing the updated linked list with `head` pointing to A, A's `next` pointing to C, C's `next` pointing to E, E's `next` pointing to `null`. `cur` points to C. `tail` points to E. An arrow from `cur.next` points to `tail` (which is E). An arrow from `tail.next` points to `cur.next` (which is E). An arrow from `head.next.next` points to `head`. An arrow from `head.next` points to `cur` (which is C). The original arrows are implicitly overwritten by these new assignments.]
+    -1 per missing/incorrect arrow
+
+Page 3 of 12
+
+### Part 2: Linked List Programming (8 marks)
+
+```java
+public class Node<T> {
+  public T data;
+  public Node<T> next;
+}
+```
+
+2.  Given the generic Node class given above, complete the implementation of the
+    `numberOfOccurrences` method outlined below. Assume that all of the other methods in
+    the `LinkedList` class have been implemented correctly.
+
+    ```java
+    public class LinkedList<T> {
+      private Node<T> head;
+      int numElements;
+
+      public LinkedList() {
+        head = null;
+        numElements = 0;
+      }
+
+      public int size() { /* implemented for you */ }
+      public void addBack (T val) { /* implemented for you */ }
+      public T removeBack() { /* implemented for you */ }
+
+      /*
+      * Purpose: return the number of times toFind
+      * is found in this list
+      * Parameters: T toFind the value to search for
+      * Returns: int the number of occurrences of toFind
+      */
+      public int numberOfOccurrences (T toFind) {
+        //TODO: implement this!
+      }
+    }
+    ```
+
+Page 4 of 12
+
+Complete the implementation of `numberOfOccurrences` here:
+
+```java
+public int numberOfOccurrences(T val) {
+  Node<T> cur = head;
+  int result = 0;
+  while (cur != null) {
+    if (cur.data.equals(val)) {
+      result++;
+    }
+    cur = cur.next;
+  }
+  return result;
+}
+```
+
+**Grade breakdown:**
+*   3 marks: loop iteration (start at head, cur = cur.next until null)
+*   3 marks: accumulator (initialized to 0, incremented, returned)
+*   2 marks: value identified (must use .equals)
+
+Additional marks may be subtracted for other errors, depending on their severity
+*   -1 mark: small syntax issues
+*   -2+ marks: NullPointerException, ArrayOutOfBoundsException, etc.
+
+Page 5 of 12
+
+### Part 3: Recursion (7 marks)
+
+3.  Examine the following iterative implementation of the `removeOddElements` method,
+    which removes every second element from a linked list.
+
+    ```java
+    /*
+    * Purpose: remove every second element from this list
+    * Parameters: none
+    * Returns: void nothing
+    */
+    public void removeOddElements() {
+      Node cur = head;
+      while (cur != null && cur.next != null) {
+        cur.next = cur.next.next;
+        cur = cur.next;
+        numElements--;
+      }
+    }
+    ```
+
+    Complete the recursive helper method to implement this function recursively. Its
+    behaviour should be the same as the iterative version (ie. it should remove every second
+    element and update the `numElements` field correctly).
+
+    To receive any mark, your implementation must be recursive.
+
+    ```java
+    /*
+    * Purpose: remove every second element from this list
+    * Parameters: none
+    * Returns: void nothing
+    */
+    public void removeOddElements() {
+      removeOddElementsRecursive(head);
+    }
+
+    public void removeOddElementsRecursive (Node cur) {
+      // TODO: implement this!
+    }
+    ```
+
+Page 6 of 12
+
+Complete the implementation of `removeOddElementsRecursive` here:
+
+```java
+public void removeOddElementsRecursive(Node cur) {
+  if (cur == null) {
+    return;
+  } else if (cur.next == null) {
+    return;
+  } else {
+    cur.next = cur.next.next;
+    numElements--;
+    removeOddElementsRecursive(cur.next);
+  }
+}
+```
+
+**Grade Breakdown:**
+*   0/7 if loops are used in any way
+*   2 marks: base cases (cur and cur.next null)
+*   2 marks: change next to point two ahead
+*   2 marks: recursive calls correctly traverses list
+*   1 mark: update numElements
+
+Additional marks may be subtracted for other errors, depending on their severity
+*   -1 mark: small syntax issues
+*   -2+ marks: NullPointerException, ArrayOutOfBoundsException, etc.
+
+Page 7 of 12
+
+### Part 4: Using Lists (9 marks)
+
+1.  Read through the following List interface shown below:
+
+    ```java
+    public interface List {
+      /* Purpose: gets the number of elements in this list
+       * Parameters: none
+       * Returns: int the number of elements */
+      public int size();
+
+      /* Purpose: inserts val onto the back of the list.
+       * Parameters: int val value to insert.
+       * Returns: void nothing */
+      public void addBack (int val);
+
+      /* Purpose: removes the last element from this list
+       * Parameters: none
+       * Returns: int the value removed, -1 if empty */
+      public int removeBack();
+
+      /* Purpose: gets the value of the element at given position
+       * Parameters: int pos the position of the element
+       * Returns: int the value of the element at given position */
+      public int get.At. (int pos);
+
+      /* Purpose: removes the element at the given position
+       * Parameters: int pos the position of the element to remove
+       * Returns: int the value of the removed element
+       * or -1 if nothing was removed
+       * For example: A list containing elements: 19876
+       * After removeAt(1) is called, contents are: (976) */
+      public int removeAt(int pos);
+    }
+    ```
+
+    Assume that an `IntegerList` class that implements the `List` interface has been completed
+    for you, and that each method in the `List` interface is implemented correctly.
+
+    The list uses 0-based positioning. The first element in the list is stored at position 0, and the
+    last element is stored at position `size()-1`.
+
+Page 8 of 12
+
+Implement the following method that takes an `IntegerList` and an integer, and removes all
+occurrences of the given integer from the given list:
+
+```java
+/* Purpose: remove all occurences of toFind from theList.
+ * Parameters: IntegerList theList, int tofind
+ * Returns: void nothing */
+public static void removeAll(IntegerList theList, int toFind) {
+  // TODO: implement this!
+}
+```
+
+Remember that the `removeAll` method is a static method that is passed an `IntegerList`
+instance, and the `IntegerList` class correctly implements the `List` interface provided.
+
+Complete the implementation of `removeAll` here:
+
+```java
+public static void removeAll(IntegerList theList, int toFind) {
+  int i = 0;
+  while (i < theList.size()) {
+    if (theList.getAt(i) == toFind) {
+      theList.removeAt(i);
+    } else {
+      i++;
+    }
+  }
+}
+```
+
+**Grade Breakdown:**
+*   2 marks: loop through elements correctly
+*   2 marks: get value of element at each position correctly
+*   1 mark: determine if element equals toFind
+*   2 marks: remove element correctly
+*   2 marks handle duplicates (only increment `i` when element is not toFind)
+
+Additional marks may be subtracted for other errors, depending on their severity
+*   -1 mark: small syntax issues
+*   -2+ marks: NullPointerException, ArrayOutOfBoundsException, etc.
+
+Page 9 of 12
+
+### Part 5: Stacks and Exceptions (6 marks)
+
+2.  Read through the following `push` and `pop` methods, found in an `IntegerStack` class
+    that has been implemented for you:
+
+    ```java
+    /* Purpose: insert an item onto the top of the stack
+     * Parameters: int val the item to insert
+     * Returns: void nothing
+     * Throws: OutOfOrderException if the value being pushed
+     * does not maintain the stack order */
+    public void push(int val) throws OutOfOrderException {
+      System.out.println("pushing " + val);
+      Node n = new Node (val);
+      if (top == null) {
+        top = n;
+      } else if (top.data > val) {
+        throw new OutOfOrderException();
+      } else {
+        n.next = top;
+        top = n;
+      }
+    }
+
+    /* Purpose: removes and returns the top item from the stack
+     * Parameters: None
+     * Returns: int the data value of the element removed
+     * Throws: EmptyStackException if there is nothing to pop */
+    public void pop() throws EmptyStackException {
+      if (top == null) {
+        throw new EmptyStackException();
+      }
+      System.out.println("Popping " + top.data);
+      top = top.next;
+    }
+    ```
+
+Page 10 of 12
+
+Given the push and pop methods from the previous page, what is the output of the
+following code?
+
+```java
+IntegerStack s1 = new IntegerStack();
+
+try {
+  sl.push(2);
+  sl.push(5);
+  sl.push(3);
+  sl.push(/); // Assuming this is a typo and meant to be a number or it's meant to cause an error. If it's meant to be '5', it would throw OutOfOrderException. If it's meant to be '3', it would also throw. If it's meant to be '6' it wouldn't. Given the output, it seems '3' was pushed and then an error occurred.
+  System.out.println("finished pushes");
+} catch (OutOfOrderException e) {
+  System.out.println("error pushing");
+}
+
+try {
+  sl.pop();
+  sl.pop();
+  sl.pop();
+  sl.pop();
+  System.out.println("finished popping");
+} catch (EmptyStackException e) {
+  System.out.println("error popping");
+}
+```
+
+Write the output here:
+
+```
+pushing 2
+pushing 5
+pushing 3
+error pushing
+Popping 5
+Popping 2
+error popping
+```
+
+**Grade Breakdown:**
+*   2 points: push 2, push 5, push 3 error pushing. 1/2 'push 3' output is missing
+*   2 points: 7 not output. 0/2 if 'finished pushes' is output.
+*   2 points: pop 5 pop 2 error popping. 0/2 if 'finished popping' is output.
+
+Page 11 of 12
+
+... Left blank for scratch work...
+
+### END OF EXAM
+
+| Question                      | Value | Mark |
+| :---------------------------- | :---- | :--- |
+| Part 1: Nodes and References  | 6     |      |
+| Part 2: Linked List Programming | 8     |      |
+| Part 3: Recursion             | 7     |      |
+| Part 4: Using Lists           | 9     |      |
+| Part 5: Stacks and Exceptions | 6     |      |
+| **Total**                     | **36**|      |
+
+Page 12 of 12

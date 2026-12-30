@@ -1,0 +1,218 @@
+# **Project 5: Memory Management and Deadlock Prevention**
+
+This project is divided in two parts. The first part deals with memory management where you will design a contiguous memory allocator library, and the second
+part deals with deadlocks where you will design a smart locking library that prevents deadlocks. You need to submit two separated archive in course system.
+
+Project 5 will be worth bonus 7.5%. Note that this will make an overall course total of 107.5%. However, the 7.5% grade will be bonus, i.e., you will be graded
+out of a 100% cap, and if your overall score goes above 100%, your score will be considered as 100%.
+
+## **Marking**
+
+Both of the two parts will be graded based on correctness (45%) and correct memory management (5%). For correctness, you can assume that there will be more
+than 45 test cases for each project, and every test failure will cause one point deduction. For correct memory management, you will lose 2.5% for memory leak
+and 2.5% for memory error (such as incorrect memory access). The correct management part will be checked by valgrind.
+
+## **Part 1: Memory Management [50%]**
+
+### **Overview**
+
+In this part, you will implement a simple contiguous allocator that supports different allocation techniques that were discussed in class. The allocator will be
+used as a library that exposes interface to allocate, deallocate and manage memory.
+
+### **Design**
+
+1.  **Initializing contiguous memory allocation:**
+    The allocator needs to know the total size of memory assumed in this project and the memory allocation algorithm to be used. This information will be
+    supplied by the following API:
+
+    ```c
+    void initialize_allocator(int size, enum allocation_algorithm _aalgorithm);
+    ```
+
+    In the above function, `size` indicates the contiguous memory chunk size that is assumed for the rest of the program. Any requests for allocation and
+    deallocation requests (see point 2) will be served from this contiguous chunk. You must allocate the memory chunk using `malloc()`. In the above API,
+    `allocation_algorithm` is an enum (as shown below) which will determine the algorithm used for allocation in the rest of the program:
+
+    ```c
+    enum allocation_algorithm {FIRST_FIT, BEST_FIT, WORST_FIT};
+    ```
+
+    `FIRST_FIT` satisfies the allocation request from the first available memory block (from left) that is at least as large as the requested size. `BEST FIT` Satisfies
+    the allocation request from the available memory block that at least as large as the requested size and that results in the smallest remainder fragment.
+    `WORST_FIT` satisfies the allocation request from the available memory block that at least as large as the requested size and that results in the largest
+    remainder fragment.
+
+2.  **The allocation and deallocation requests will be similar to `malloc` and `free` calls in C, except that they are called `kalloc` and `kfree` as shown below:**
+
+    ```c
+    void* kalloc(int size);
+    void kfree(void* _ptr);
+    ```
+
+    As expected, `kalloc` returns a pointer to the allocated block of `size_size` and `kfree` takes away the ownership of the block pointed by `ptr`. If allocation
+    cannot be satisfied, `kalloc` returns `NULL`. Hence, the calling program can now look like:
+
+    ```c
+    int* p = (int*) kalloc(sizeof(int));
+    if (p != NULL) {
+    }
+    // do_some_work(p);
+    kfree(p);
+    ```
+
+    Your allocator must maintain meta-data (pointer to the block and size of block) about the allocated and free blocks so that they can be used for faster
+    allocation and compaction (as discussed in point 3). This meta-data must be held in form of linked lists (separate lists for allocated blocks and free
+    blocks). When a block gets allocated (using `kalloc`), its meta-data must be inserted to the list of allocated blocks. Similarly when a block gets freed (using
+    `kfree`), its meta-data must be inserted to the list of free blocks. The free list must never maintain contiguous free blocks (as shown in Figure 1), i.e., if two
+    blocks, one of size m and other of size n, are consecutive in the memory chunk, they must become a combined block of size m + n (as shown in Figure 2).
+    This combination must happen when `kfree` is called.
+
+    [Figure: Two adjacent memory blocks, initially labeled 'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k' are shown. Some blocks are colored while others are not. A label indicates that each block is labeled with its size. White indicates free blocks while allocated blocks are colored.]
+
+    [Figure: Two adjacent memory blocks are shown. The first block is labeled 'e=m+n' and the second block is labeled 'i=x+y'. The remaining blocks are labeled 'a', 'b', 'c', 'd', 'f', 'g', 'h', 'j', 'k'. A label indicates this should not occur as contiguous free blocks should be merged immediately (as shown in Figure 1).]
+
+3.  **Compact contiguous allocation in fragmentation, the allocator must support a compaction API as shown below:**
+
+    ```c
+    void compact_allocation(void** _first, void** _after);
+    ```
+
+    Compaction will be performed by grouping the allocated memory blocks in the beginning of the memory chunk and combining the free memory at the end of the
+    memory chunk (as shown in Figure 3). This process will require you to manipulate the allocated and free meta-data lists. The process of compaction must be
+    in-place which means that you must not declare extra memory chunk to perform compaction. This can be done by going through the allocated
+    list in a sorted manner and copying the contents of allocated blocks on free block from left to right.
+
+    [Figure: A memory chunk is shown with blocks labeled 'a', 'b', 'c', 'd', 'f', 'g', 'h', 'j', 'k' in the beginning. The remaining space at the end is labeled 'p'. A label indicates this is a result of compaction in the memory chunk shown in Figure 1.]
+
+    As compaction reallocates data, the allocter driver program must also be updated. Hence, the API accepts `_before` and `_after` arrays of `void*` pointers (hence
+    they are `void*`). The relocation logic will map the previous address and new address of each allocated block in `_before` and `_after` array. You must fill `_before` and `_after` arrays supplied by the driver program (it is large enough to hold all the allocated blocks of the current memory chunk - size of these arrays are two times the number of allocated blocks). The return value is an integer which is the total number of pointers inserted in the `_before`/`_after` array. This way, the calling program can perform pointer adjustment like this:
+
+    ```c
+    void* kalloc(int size);
+    // The caller should maintain a list of pointers to the allocated blocks.
+    // For example:
+    // void* allocated_pointers[MAX_POINTERS];
+    // int count = 0;
+    // ...
+    // allocated_pointers[count++] = kalloc(size);
+    // ...
+    // int num_pointers = compact_allocation(allocated_pointers, allocated_pointers + count);
+    // // Pointer adjustment for the relocated blocks
+    // for (int i = 0; i < num_pointers; i++) {
+    //   // update the pointers to allocated_pointers[i] to point to the new address
+    // }
+    ```
+
+4.  **Information about the current state of memory can be found by the following API:**
+
+    ```c
+    void print_statistics();
+    int availableMemory();
+    ```
+
+    `print_statistics()` prints the detailed statistics as shown below (`<x>` is a number):
+
+    ```
+    Allocated chunk size = <x>
+    Free chunk size = <x>
+    Free list size = <x>
+    Largest free chunk size = <x>
+    Smallest free chunk size = <x>
+    ```
+
+    `availableMemory()` returns the available memory size (same as `Free size` in `print_statistics()`)
+
+5.  **In order to avoid memory leaks after using your contiguous allocator, you need to implement a function that will release any dynamically allocated
+    memory in your contiguous allocator.**
+
+    ```c
+    void destroy_allocator();
+    ```
+
+    **Notes**
+
+    You can assume that the `destroy_allocator()` will always be the last function call of `main` function in the test cases. And similar to previous projects,
+    valgrind will be used to detect memory leaks and memory errors.
+
+    You can use your own linked list solution or the provided solution set from project 1.
+
+    **Submission**
+
+    Submit an archive `kallocation.tar.gz` of your code (including `main.c`) and `makefile` (`Sample Codes`) on CourSys. We will build your code using your
+    `Makefile`, and then run it using the command: `./kallocation`. You may use more than one `.c/.h` file in your solution, and your `Makefile` must correctly build
+    your project. Please remember that all submissions will automatically be compared for unexplainable similarities.
+
+## **Part 2: Deadlock Prevention [50%]**
+
+### **Overview**
+
+In this part, you will implement a smart locking library that prevents deadlocks. Deadlocks will be prevented by ensuring that circular wait never occurs. The
+library will internally rely on `pthread` mutex locks.
+
+### **Design**
+
+The smart lock structure will be defined as follows:
+
+```c
+typedef struct {
+    pthread_mutex_t mutex;
+    /* Add other variables */
+} SmartLock;
+```
+
+```c
+void init_lock(SmartLock* lock) {
+    pthread_mutex_init(&(lock->mutex), NULL);
+}
+
+int lock (SmartLock* lock) {
+    pthread_mutex_lock(&(lock->mutex));
+    return 1;
+}
+
+void unlock (SmartLock* lock) {
+    pthread_mutex_unlock(&(lock->mutex));
+}
+
+/*
+ * Cleanup any dynamic allocated memory for SmartLock to avoid memory leak
+ * You can assume that cleanup will always be the last function call
+ * in main function of the test cases.
+ */
+void cleanup() {
+}
+```
+
+As shown above, `SmartLock` will internally hold a `pthread_mutex_t` instance for correct locking and unlocking mechanism. You need to update `init_lock()`,
+`lock()`, `unlock()` and `cleanup()` functions to incorporate the deadlock prevention logic in `SmartLock`. While APIs for `init_lock()` and `unlock()` appear
+straightforward, the `lock()` function returns an `int` value. This value should either be 0 or 1 where 1 indicates that the lock got acquired and 0 indicates that the
+lock was not acquired (in order to prevent deadlocks). This means, even if the program calls `lock`, it is not always guaranteed to acquire the lock and hence, it
+must first check the return value before proceeding, as shown below:
+
+```c
+while (lock(&mySmartLock) == 0);
+```
+
+In the above code, `mySmartLock` is guaranteed to be acquired when the `while` loop ends.
+
+Similar to `destroy_allocator()` function in part 1, the `cleanup()` function will release any dynamically allocated memory of `SmartLock` (such as internal
+resource allocation graph described in the next paragraph) to avoid memory leaks. You can assume that `cleanup()` will always be the last function call in `main`
+function of the test cases, and valgrind will be used to detect memory leaks and memory errors during grading.
+
+Deadlock prevention will be performed by ensuring that `lock()` does not result in a circular wait. As shown in Figure 4, when `lock()` is called, a dotted edge is
+represented in the resource allocation graph (RAG). If the allocation cannot be satisfied, the calling process is blocked (i.e., the solid request edge is maintained
+as shown in top case) or (0 is returned back to the calling process (i.e., request edge is not maintained as shown in the bottom case) so that the process does not
+block.
+
+[Figure: A 2x2 grid of diagrams titled "CALL TO lock()" and "RESULTING RAG". The diagrams show processes (P1, P2) and locks (S1, S2) and their relationships in a resource allocation graph. The top row shows a blocked process, and the bottom row shows a process that does not block.]
+
+**Note** that in order to perform cycle detection, you will need to represent each thread and each lock with a unique id. This can be achieved by using
+`pthread_self()` for threads and by assigning unique integer id for each `SmartLock` variable.
+
+**Submission**
+
+Submit an archive `deadlocks.tar.gz` of your code (including `main.c`) and `makefile` (`Sample Codes`) on CourSys. We will build your code using your `Makefile`,
+and then run it using the command: `./locking`. You may use more than one `.c/.h` file in your solution, and your `Makefile` must correctly build your project.
+Please remember that all submissions will automatically be compared for unexplainable similarities.
+
+1.  Created by Keval Vora. top

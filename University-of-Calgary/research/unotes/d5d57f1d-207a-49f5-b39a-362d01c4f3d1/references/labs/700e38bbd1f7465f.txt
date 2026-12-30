@@ -1,0 +1,462 @@
+# **Programming Fundamental Lab 7 Clock Class Implementation and**
+
+**Course:** Programming Fundamental - ENSF 337
+**Lab #:** Lab 7
+**Instructor:** M. Moussavi
+[redacted]
+**Lab Section:** B01
+**Date submitted:** Nov 18, 2022
+
+## Contents
+
+*   **Exercise A:** ............................................................................................................................2
+    *   Memory Diagram: ...........................................................................................................2
+*   **Exercise B:** ............................................................................................................................3
+*   **Exercise C:** ............................................................................................................................4
+    *   lab7Clock.h: ...................................................................................................................4
+    *   lab7Clock.cpp: ................................................................................................................5
+    *   Output: ...........................................................................................................................8
+*   **Exercise D:** ............................................................................................................................9
+    *   Memory Diagram: ...........................................................................................................9
+    *   Answers to Questions: .....................................................................................................9
+        1.  The constructor is called 0 times and the destructor is called 1 time for the object c because it left the scope of the braces it was called in.
+        2.  The constructor is called 0 times and the destructor is called 1 time because the object b will have its destructor called from the statement before the return. In the point after the last brace, a will have its destructor called.
+    *   append function: ............................................................................................................10
+    *   Output: .........................................................................................................................10
+*   **Exercise E:** ..........................................................................................................................11
+    *   simpleVector.cpp ............................................................................................................11
+    *   Output: .........................................................................................................................13
+
+---
+
+# **Exercise A:**
+
+## Memory Diagram:
+
+[Image: A hand-drawn diagram showing memory allocation for two points (Point 1 and Point 2), illustrating stack frames, AR (activation records), local variables, and arguments.]
+
+---
+
+# **Exercise B:**
+
+---
+
+# **Exercise C:**
+
+## lab7Clock.h:
+
+```c++
+/*
+ * File Name: lab7Clock.h
+ * Assignment: Lab 7 Exercise C
+ * Lab section: B01
+ * Completed by: Mohamad Hussein
+ * Submission Date: Nov 18, 2022
+ */
+
+#ifndef lab7Clock_h
+#define lab7Clock_h
+
+class Clock {
+public:
+    Clock();
+    Clock(int s);
+    Clock(int h, int m, int s);
+
+    int get_second() const;
+    int get_minute() const;
+    int get_hour() const;
+
+    void set_second(int s);
+    void set_minute(int m);
+    void set_hour(int h);
+
+    void increment();
+    void decrement();
+    void add_seconds(int x);
+
+private:
+    int second = 0;
+    int minute = 0;
+    int hour = 0;
+
+    // helper functions
+    int hms_to_sec();
+    void sec_to_hms(int n);
+};
+
+#endif /* lab7Clock_h */
+```
+
+## lab7Clock.cpp:
+
+```c++
+/*
+ * File Name: lab7Clock.cpp
+ * Assignment: Lab 7 Exercise C
+ * Lab section: B01
+ * Completed by: Mohamad Hussein
+ * Submission Date: Nov 18, 2022
+ */
+
+#include "lab7Clock.h"
+
+Clock::Clock(): second(0), minute(0), hour(0) {}
+
+Clock::Clock(int s) {
+    if (s <= 0) {
+        second = minute = hour = 0;
+    } else {
+        sec_to_hms(s);
+    }
+}
+
+Clock::Clock(int h, int m, int s) {
+    if (!(0 <= s && s <= 59) || !(0 <= m && m <= 59) || !(0 <= h && h <= 23)) {
+        second = minute = hour = 0;
+    } else {
+        second = s;
+        minute = m;
+        hour = h;
+    }
+}
+
+int Clock::get_second() const { return second; }
+int Clock::get_minute() const { return minute; }
+int Clock::get_hour() const { return hour; }
+
+void Clock::set_second(int s) {
+    if (!(0 <= s && s <= 59)) {
+        return;
+    } else {
+        second = s;
+    }
+}
+
+void Clock::set_minute(int m) {
+    if (!(0 <= m && m <= 59)) {
+        return;
+    } else {
+        minute = m;
+    }
+}
+
+void Clock::set_hour(int h) {
+    if (!(0 <= h && h <= 23)) {
+        return;
+    } else {
+        hour = h; // this is going to reset to convention
+    }
+}
+
+void Clock::increment() {
+    second += 1;
+    if (second == 60) {
+        minute += 1;
+        second = 0;
+        if (minute == 60) {
+            hour += 1;
+            minute = 0;
+            if (hour == 24) {
+                hour = 0;
+            }
+        }
+    }
+}
+
+void Clock::decrement() {
+    second -= 1;
+    if (second < 0) {
+        minute -= 1;
+        second += 60;
+        if (minute < 0) {
+            hour -= 1;
+            minute += 60;
+            if (hour < 0) {
+                hour += 24;
+            }
+        }
+    }
+}
+
+void Clock::add_seconds(int x) {
+    second += x;
+    // to optimize
+    if (second >= 60) {
+        // transfer from seconds to minutes
+        minute += second / 60;
+        second = second % 60;
+        if (minute >= 60) {
+            // transfer from minutes to hours
+            hour += minute / 60;
+            minute = minute % 60;
+            // resetting hours
+            hour = hour % 24;
+        }
+    }
+}
+
+int Clock::hms_to_sec() {
+    return (second + minute * 60 + hour * 3600);
+}
+
+void Clock::sec_to_hms(int n) {
+    second = n % 60;
+    minute = n / 60;
+    int add_h = minute % 60;
+    minute = minute % 60;
+    hour = n / 3600;
+    hour += add_h;
+    hour = hour % 24;
+}
+```
+
+## Output:
+
+```
+Mohamad Hussein@DESKTOP-00K771N/cygdrive/c/Users/Mohamad Hussein/OneDrive - Uni
+versity of Calgary/cfiles/lab 7
+$ g++ -wall lab7Exc.cpp lab7clock.cpp
+Mohamad Hussein@DESKTOP-00K771N /cygdrive/c/Users/Mohamad Hussein/OneDrive
+Uni
+versity of Calgary/cfiles/lab 7
+./a.exe
+Object tl is created. Expected time is: 00:00:00
+00:00:00
+Object tl incremented by 86400 seconds. Expected time is: 00:00:00
+00:00:00
+Object t2 is created. Expected time is: 00:00:05
+00:00:05
+Object t2 decremented by 6 seconds. Expected time is: 23:59:59
+23:59:59
+After setting tl's hour to 21. Expected time is: 21:00:00
+21:00:00
+Setting tl's hour to 60 (invalid value). Expected time is: 21:00:00
+21:00:00
+Setting t2's minute to 20. Expected time is: 23:20:59
+23:20:59
+Setting t2's second to 50. Expected time is 23:20:50
+23:20:50
+Adding 2350 seconds to t2. Expected time is: 00:00:00
+00:00:00
+Adding 72000 seconds to t2. Expected time is: 20:00:00
+20:00:00
+Adding 216000 seconds to t2. Expected time is: 08:00:00
+08:00:00
+Object t3 is created. Expected time is: 00:00:00
+00:00:00
+Adding 1 second to clock t3. Expected time is: 00:00:01
+00:00:01
+After calling decrement for t3. Expected time is: 00:00:00
+00:00:00
+After incrementing t3 by 86400 seconds. Expected time is: 00:00:00
+00:00:00
+After decrementing t3 by 86401 seconds. Expected time is: 23:59:59
+23:59:59
+After decrementing t3 by 864010 seconds. Expected time is: 23:59:49
+23:59:49
+t4 is created with invalid value (25 for hour). Expected to show: 00:00:00
+00:00:00
+t5 is created with invalid value (-8 for minute). Expected to show: 00:00:00
+00:00:00
+t6 is created with invalid value (61 for second). Expected to show: 00:00:00
+00:00:00
+t7 is created with invalid value (negative value). Expected to show: 00:00:00
+00:00:00
+Mohamad Hussein@DESKTOP-00K771N/cygdrive/c/Users/Mohamad Hussein/OneDrive
+versity of Calgary/cfiles/lab 7
+$|
+Uni
+```
+
+---
+
+# **Exercise D:**
+
+## Part 1:
+
+### Memory Diagram:
+
+[Image: A hand-drawn diagram illustrating memory layout for a 'DynString' object within a stack frame, showing AR (activation record) for `main`, static memory, heap memory, and stack memory with variables like `lengthM`, `storageM`, `cha`, and `tail`.]
+
+---
+
+## Part 2:
+
+### append function:
+
+```c++
+void DynString::append(const DynString& tail)
+{
+    char *cha = new char [lengthM + 1 + tail.lengthM];
+    assert(cha != NULL);
+
+    //Original characters
+    for(int i = 0; i < length; i++) {
+        cha[i] = storageM[i];
+    }
+
+    //Added characters
+    for(int j = 0; j < tail.lengthM; j++) {
+        cha[lengthM + j] = tail.storageM[j];
+    }
+    cha[lengthM + tail.lengthM] = '\0';
+
+    //Setting the right values
+    delete[] storageM;
+    lengthM = (int)strlen(cha);
+    storageM = cha;
+}
+```
+
+### Output:
+
+```
+Mohamad Hussein@DESKTOP-00K771N/cygdrive/c/Users/Mohamad Hussein/OneDrive Uni
+versity of Calgary/Cfiles/lab 7
+$ g++ -Wall part2.cpp DynString.cpp
+Mohamad Hussein@DESKTOP-00K771N/cygdrive/c/Users/Mohamad Hussein/OneDrive
+Uni
+versity of Calgary/Cfiles/lab 7
+./a.exe
+Contents of x: "foo" (expected "foo").
+Length of x: 3 (expected 3).
+Contents of x: "" (expected "").
+Length of x: 0 (expected 0).
+Contents of x: "foot" (expected "foot").
+Length of x: 4 (expected 4).
+Contents of x: "foot" (expected "foot").
+Length of x: 4 (expected 4).
+Contents of x: "football" (expected "football").
+Length of x: 8 (expected 8).
+Mohamad Hussein@DESKTOP-00K771N/cygdrive/c/Users/Mohamad Hussein/OneDrive
+versity of Calgary/Cfiles/lab 7
+Uni
+$
+```
+
+---
+
+# **Exercise E:**
+
+## simpleVector.cpp
+
+```c++
+#include <cstddef>
+#include "simpleVector.h"
+#include <cassert>
+
+using namespace std;
+
+SimpleVector:: SimpleVector (const TYPE *arr, int n) {
+    storageM = new TYPE[n];
+    sizeM = n;
+    capacityM = n;
+    for(int i=0; i < sizeM; i++)
+        storageM[i] = arr[i];
+}
+
+TYPE & SimpleVector::at(int i) {
+    assert(i >= 0 && i < sizeM);
+    return storageM[i];
+}
+
+const TYPE& SimpleVector::at(int i)const {
+    assert(i >= 0 && i < sizeM);
+    return storageM[i];
+}
+
+void SimpleVector::push_back(TYPE val) {
+    if (sizeM >= capacityM) {
+        // Allocate new memory with increased capacity
+        // Capacity increases by (sizeM / 3) + 1
+        int *mem = new int[(sizeM / 3) + 1];
+        assert(mem != NULL);
+
+        // Copy existing elements to new memory
+        for(int i = 0;i < sizeM;i++) {
+            mem[i] = storageM[i];
+        }
+        // Add the new value at the end
+        mem[sizeM] = val;
+
+        // Delete old storage and update pointers
+        delete[] storageM;
+        storageM = mem;
+        capacityM = (sizeM / 3) + 1; // Update capacity
+        sizeM += 1;
+    } else {
+        // If there is enough capacity, just add the element
+        storageM[sizeM] = val;
+        sizeM += 1;
+    }
+}
+
+// Copy constructor
+SimpleVector::SimpleVector (const SimpleVector& source) {
+    sizeM = source.sizeM;
+    capacityM = source.capacityM;
+    storageM = new int[source.capacityM]; // Allocate new memory
+    assert(storageM != NULL);
+    // Copy elements from source
+    for(int i = 0;i < sizeM;i++){
+        storageM[i] = source.storageM[i];
+    }
+}
+
+// Assignment operator
+SimpleVector& SimpleVector::operator= (const SimpleVector& rhs ){
+    if(this != &rhs) { // Protect against self-assignment
+        sizeM = rhs.sizeM;
+        capacityM = rhs.capacityM;
+        delete[] storageM; // Deallocate existing memory
+        storageM = new int[capacityM]; // Allocate new memory
+        assert(storageM != NULL);
+        // Copy elements from rhs
+        for(int i = 0;i < sizeM;i++){
+            storageM[i] = rhs.storageM[i];
+        }
+    }
+    return *this; // Return a reference to this object
+}
+```
+
+## Output:
+
+```
+Mohamad Hussein@DESKTOP-00K771N/cygdrive/c/Users/Mohamad Hussein/OneDrive - Uni
+versity of Calgary/Cfiles/lab/
+$ g++ -wall lab/ExE.cpp simplevector.cpp
+Mohamad Hussein@DESKTOP-00K771N/cygdrive/c/Users/Mohamad Hussein/OneDrive
+Uni
+versity of Calgary/Cfiles/lab 7
+./a.exe
+Object v1 is expected to display: 45 69 12
+45 69 12
+Object v2 is expected to diaplay: 3000 6000 7000 8000
+3000 6000 7000 8000
+After two calls to at v1 is expected to display: 1000 2000 12:
+1000 2000 12
+v2 expected to display: 3000 6000 7000 8000 21 28
+3000 6000 7000 8000 21 28
+After copy v2 is expected to display: 1000 2000 12
+1000 2000 12
+v1 is expected to display: 1000 2000 8000
+1000 2000 8000
+v3 is expected to diplay: 1000 2000 12
+1000 2000 12
+v2 is expected to display: -333 2000 12
+-333 2000 12
+v4 is expected to diplay: 1000 2000 8000
+1000 2000 8000
+v1 after self-copy is expected to diplay: -1000 2000 8000
+-1000 2000 8000
+v1 after chain copy is expected to diplay: 1000 2000 12
+1000 2000 12
+v2 after chain-copy is expected to diplay: 1000 2000 12
+1000 2000 12
+Mohamad Hussein@DESKTOP-00K771N/cygdrive/c/Users/Mohamad Hussein/OneDrive
+versity of Calgary/Cfiles/lab 7
+Uni
+5
+```

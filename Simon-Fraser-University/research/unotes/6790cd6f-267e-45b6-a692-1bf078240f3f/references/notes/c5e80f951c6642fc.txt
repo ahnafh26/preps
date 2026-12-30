@@ -1,0 +1,400 @@
+# CMPT 125: Introduction to Computing Science and Programming II
+
+**Spring 2023**
+
+Week 10: Introduction to Graphs, Trees, and their Operations
+Instructor: Victor Cheung, PhD
+School of Computing Science, Simon Fraser University
+
+© Victor Cheung, 2023
+
+***
+
+## Joke of the day
+
+How do you know someone is a programmer?
+
+Tell them to:
+Get a loaf of bread, if there are eggs get 10.
+If they come back with 10 loaves of bread, this person is a programmer.
+
+***
+
+## Recap from Last Lecture
+
+*   **Graphs**
+    *   A way to store relationships between data beyond a single order (array/linked list) - represented by vertices & edges
+    *   E.g., social circles, transportation networks
+
+*   **Trees**
+    *   A way to store relationships between data to preserve a hierarchy - use structures similar to linked list except with branches
+    *   E.g., arithmetic operations, file structures, decision-making
+    *   Binary Trees - each node has at most 2 children
+    *   Some code to create them in C - structs similar to Linked Lists
+
+***
+
+## Review from Last Lecture
+
+*   We've learned that in a complete graph there is an edge between every 2 vertices. How many edges are there if we have a graph with 3 vertices? Is there a formula to calculate that?
+    *   A complete graph with 3 vertices will have 3 edges connecting each vertex to the other 2
+    *   The formula is $\text{NC}_2$, where N is the number of vertices
+
+*   Implement the BTree struct in C. Then, write some functions to create tree & node, and build this binary tree:
+    *   Refer to the provided figure
+
+```c
+//create an empty Binary Tree
+BTree* createBTree() {
+    BTree* newBTree = malloc(sizeof(BTree));
+    newBTree->root = NULL;
+    return newBTree;
+}
+```
+
+```c
+//create a Binary Tree node
+BTreeNode* createBTreeNode(int value) {
+    BTreeNode* newNode = malloc(sizeof(BTreeNode));
+    newNode->value = value;
+    newNode->left = NULL;
+    newNode->right = NULL;
+    newNode->parent = NULL;
+    return newNode;
+}
+```
+
+[Image: A diagram of a binary tree with nodes labeled 0, 61, 15, 57, 17, 25, 13, 1, 6, 8]
+
+***
+
+# Today
+
+*   **Binary Trees (cont'd)**
+    *   What they are and functions on them - print Tree
+
+*   **Binary Search Trees (BSTs)**
+    *   Binary trees in which nodes need to follow a specific rule
+    *   Standard functions of BSTs
+
+***
+
+## Binary Tree Functions - printTree
+
+*   2 main steps: (1) "visit" a node (and print its content), (2) go to its left/right subtree
+*   Main idea: to print all data of a tree, each of the node needs to be visited once, there are 3 ways to do it (traverse the tree):
+    *   in-order, pre-order, post-order
+
+[Image: A binary tree with nodes labeled 10, 5, 21, 1, 7, 16, 25]
+
+[Image: A person on a scooter]
+
+***
+
+## Binary Tree Functions - printTree (In-Order)
+
+*   In-order traversal: go left (until you can't), visit (print content), go right (until you can't), return to parent
+
+*   Example:
+    start at root (10), go left (5), go left (1), can't go left anymore, visit (print 1)
+    can't go right anymore, return to parent (5), visit (print 5)
+    go right (7), can't go left anymore, visit (print 7)
+    can't go right anymore, return to parent (5), return to parent (10), visit (print 10)
+    go right (21), go left (16), can't go left anymore, visit (print 16)
+    can't go right anymore, return to parent (21), visit (print 21)
+    go right (25), can't go left anymore, visit (print 25)
+    can't go right anymore, return to parent (21), return to parent (10)
+
+[Image: A binary tree with nodes labeled 10, 5, 21, 1, 7, 16, 25]
+1, 5, 7, 10, 16, 21, 25
+
+***
+
+## Binary Tree Functions - printTree (In-Order) Code
+
+*   In-order traversal: go left (until you can't), visit (print content), go right (until you can't), return to parent
+*   Base case: if the node is NULL it means can't traverse anymore, return
+*   Recursive case: otherwise go to the left subtree, print, go to the right subtree
+
+```c
+//it's a recursive function
+void printTree (BTreeNode* node) {
+    if (node == NULL) {
+        return;
+    } else { //note the order of actions
+        printTree(node->left);
+        printf("%d ", node->value);
+        printTree(node->right);
+        return;
+    }
+}
+```
+
+//start from the root if you want to print the whole tree
+printTree(myBTree->root);
+
+[Image: A diagram illustrating a root node and a left subtree within a binary tree structure.]
+
+***
+
+## Binary Tree Functions - printTree (Pre-Order)
+
+*   Pre-order traversal: visit (print content), go left (until you can't), go right (until you can't), return to parent
+
+*   Example:
+    start at root (10), visit (print 10)
+    go left (5) visit (print 5)
+    go left (1), visit (print 1)
+    can't go left anymore, can't go right anymore, return to parent (5)
+    go right (7), visit (print 7)
+    can't go left anymore, can't go right anymore, return to parent (5), return to parent (10)
+    go right (21), visit (print 21)
+    go left (16), visit (print 16)
+    can't go left anymore, can't go right anymore, return to parent (21)
+    go right (25), visit (print 25)
+    can't go left anymore, can't go right anymore, return to parent (21), return to parent (10)
+
+[Image: A binary tree with nodes labeled 10, 5, 21, 1, 7, 16, 25]
+10, 5, 1, 7, 21, 16, 25
+
+***
+
+## Binary Tree Functions - printTree (Post-Order)
+
+*   Pre-order traversal : go left (until you can't), go right (until you can't), visit (print content), return to parent
+
+*   Example:
+    start at root (10), go left (5), go left (1), can't go left anymore, can't go right anymore, visit (print 1)
+    return to parent (5), go right (7), can't go left anymore, can't go right anymore, visit (print 7)
+    return to parent (5), visit (print 5)
+    return to parent (10), go right (21), go left (16), can't go left anymore, can't go right anymore, visit (print 16)
+    return to parent (21), go right (25), can't go left anymore, can't go right anymore, visit (print 25)
+    return to parent (21), visit (print 21)
+    return to parent (10), visit (print 10)
+
+[Image: A binary tree with nodes labeled 10, 5, 21, 1, 7, 16, 25]
+1, 7, 5, 16, 25, 21, 10
+
+***
+
+## Traversal Implementation Details
+
+*   Similar concept, just the order is different (compare these with in-order)
+
+```c
+void printTree (BTreeNode* node) {
+    if (node == NULL) {
+        return;
+    } else { //note the order of actions
+        printf("%d ", node->value);
+        printTree(node->left);
+        printTree(node->right);
+        return;
+    }
+} //pre-order
+```
+
+```c
+void printTree (BTreeNode* node) {
+    if (node == NULL) {
+        return;
+    } else { //note the order of actions
+        printTree(node->left);
+        printTree(node->right);
+        printf("%d ", node->value);
+        return;
+    }
+} //post-order
+```
+
+[Arrow connecting the code blocks, indicating a difference in the order of operations.]
+
+***
+
+## More Functions on Binary Trees
+
+*   Besides the standard functions, there are other functions that figure out specific things within the binary tree
+*   isDescendant - check if a node is a descendent of another node (i.e., a node is in a subtree of another node)
+
+**Pseudo-code:** let the function checks if u is a descendant of v
+
+```
+if u == v return true
+if u's parent == NULL return false
+end if
+let p = u's parent
+while p != NULL
+    if p == v return true
+    p ← p's parent
+end while
+return false
+```
+
+[Image: A small binary tree with nodes labeled m, s, q, r. The node 'm' is the root, 's' and 'q' are its children, and 'r' is a child of 's'.]
+
+What is the time-complexity of this function if there are
+N nodes in the tree?
+
+***
+
+## Binary Tree - Example of Use
+
+*   Most algebraic expressions are binary (e.g., 1+2, 4-3, 5\*6, 7/8)
+    *   internal nodes are operations, leaves are operands
+*   To evaluate an compound expression
+    *   start from bottom
+    *   each internal node needs 2 operands, replace its value with the result of performing the operation
+    *   this preserves the order of operations
+    *   repeat until the root operator is replaced with a result
+    *   (4\*(x/7)) + (x-(y/3))
+
+*   Exercise: what is the result if x=14, y=3?
+
+[Image: An expression tree representing the algebraic expression (4\*(x/7)) + (x-(y/3)). Internal nodes are operators (+, \*, -, /) and leaves are operands (4, x, 7, y, 3). The expression is broken down from top to bottom.]
+
+***
+
+## Implementing An Algebraic Expression Tree
+
+*   Can use a recursion like printTree
+*   Base case : if it is a leaf, it stores an operand (i.e., value) -> return it
+*   Recursive case : if it is an internal node, it stores an operator -> use the 2 values returned from its 2 children, perform the operation
+*   Exercise: Write the recursive function for this operation
+
+***
+
+## Binary Search Trees (BSTs)
+
+Binary trees following a specific rule
+
+***
+
+## Binary Search Trees (BSTs)
+
+*   A BST is a binary tree where:
+    *   for every node, the value in the node is greater than the values in its left child and all its descendants
+    *   for every node, the value in the node is smaller than or equal to the value in its right child and all its descendants
+    *   generally no node in the tree has the same value
+*   Because of this property, sometimes the tree will look very "sparse"
+
+[Image: A diagram illustrating the properties of a BST. A root node 'm' has a left child 'p' and a right child 'q'. The left subtree (containing 'p') is labeled '<m', and the right subtree (containing 'q') is labeled '>=m'.]
+
+***
+
+## Poll
+
+*   Which of the following is a BST?
+
+[Image: A binary tree with nodes labeled 10, 14, 21, 25, 24.]
+
+[Image: A binary tree with nodes labeled 10, 21, 25, 24.]
+
+***
+
+## Standard Functions of BSTs
+
+*   Since BST is a Binary tree, all standard functions such as getSize and getDepth also work for BSTs
+*   printTree - given a BST, print all its data
+*   findNode - given a BST, find the node containing a given value and return its address
+*   insertNode - given a BST, add a node containing a given value, while maintaining the structure of BST
+*   removeNode - given a BST, remove a node containing a given value, while maintaining the structure of BST
+
+***
+
+## BST Functions - printTree (In-Order)
+
+*   In-order traversal : go left (until you can't), visit (print content), go right (until you can't), return to parent
+
+*   Example:
+    start at root (10), go left (5), go left (1), can't go left anymore, visit (print 1)
+    can't go right anymore, return to parent (5), visit (print 5)
+    go right (7), can't go left anymore, visit (print 7)
+    can't go right anymore, return to parent (5), return to parent (10), visit (print 10)
+    go right (21), go left (16), can't go left anymore, visit (print 16)
+    can't go right anymore, return to parent (21), visit (print 21)
+    go right (25), can't go left anymore, visit (print 25)
+    can't go right anymore, return to parent (21), return to parent (10)
+
+[Image: A binary tree with nodes labeled 10, 5, 21, 1, 7, 16, 25.]
+1, 5, 7, 10, 16, 21, 25
+
+*   You'll notice that in-order traversal prints the values in **sorted order!**
+
+***
+
+## BST Functions - findNode
+
+*   Main idea: when visiting a node, check its value
+*   if node is NULL, it means not found; if == key, found
+*   if > key, match must be in the left sub-tree (go left); if < key, match must be in the right sub-tree (go right)
+
+```c
+//it's a recursive function
+BSTNode* findNode (BTreeNode* node, int key) {
+    if (node == NULL) return NULL;
+    if (node->value == key) return node;
+    //continue search either in the left- or right-subtree
+    if (node->value > key) return findNode(node->left, key);
+    else return findNode(node->right, key);
+}
+```
+
+//start from the root if you want to search in the whole tree
+findNode(myBTree->root, 7);
+
+[Image: A binary tree with nodes labeled 10, 5, 21, 1, 7, 16, 25. An arrow points to node 7, indicating it's the target.]
+
+skipped {}
+to save
+space, not
+a good
+practice
+
+Example: find 7
+
+***
+
+## BST Functions - findNode (More Examples)
+
+Example: find 16
+
+[Image: A binary tree with nodes labeled 10, 5, 21, 1, 7, 16, 25.]
+
+Example: find 8 (not found)
+
+[Image: A binary tree with nodes labeled 10, 5, 21, 1, 7, 16, 25.]
+
+***
+
+## BST's findNode is Faster than BTree's findNode
+
+*   In BST, there is only one route in the search process (it works like Binary Search)
+*   Do you remember the time complexity of Binary Search?
+*   In BTree, you have to check all the nodes
+*   Can you derive the time complexity of its findNode?
+
+***
+
+# Today's Review
+
+*   **Binary Trees (cont'd)**
+    *   What they are and functions on them - printTree (different orders)
+
+*   **Binary Search Trees (BSTs)**
+    *   Binary trees in which nodes need to follow a specific rule - all values in left-subtree are less than node's value, all values in right-subtree are larger than (or equal to) node's value
+    *   Standard functions of BSTs - standard functions for Binary Trees also works on BSTs, printTree, findNode
+
+***
+
+# Homework!
+
+*   BST's findNode function can be implemented non-recursively by just a while-loop, find out how
+*   Think of a way to calculate the distance (i.e., # branches) between any 2 nodes in a binary tree
+    *   For example: distance(0, 1) = 4, distance(1, 6) = 2, distance(57, 1) = 4
+    *   Hint: first think of a function that lists a path from the root to the node
+
+[Image: A binary tree with nodes labeled 0, 61, 15, 57, 17, 25, 11, 13, 1, 6, 8.]
+
+*   Read this for more information about BSTs
+    (we'll also cover more next week)
+    https://www.programiz.com/dsa/binary-search-tree

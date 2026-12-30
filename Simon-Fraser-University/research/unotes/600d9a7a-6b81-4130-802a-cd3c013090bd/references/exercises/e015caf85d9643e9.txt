@@ -1,0 +1,43 @@
+# CMPT 409/981: Optimization for Machine Learning
+## Assignment 4
+
+Total marks: 300
+Due: Monday, 12 December, 11.59 pm
+
+### Submission Instructions
+
+*   Assignments typed in Latex (the Latex source is provided) are preferred, but can be handwritten.
+*   You can write the code in any language, but are not allowed to make use of automatic differentiation (using Numpy + Python is preferred). The code is to be submitted as a separate zip file.
+*   Assignment (PDF + zip file for code) is to be submitted online via Piazza as a private post (with the tag "hw4") to the instructor.
+*   Late submission is until Thursday, 15 December, 11.59 pm.
+*   The late submission deadline is strict and submissions beyond 15th December are not allowed.
+
+(1) [50 marks] In Lecture 15, we proved a regret bound for scalar AdaGrad on convex, differentiable, G-Lipschitz functions. In order to derive the regret bound for scalar AdaGrad on $\mu$ strongly-convex, differentiable and G-Lipschitz functions, first prove the following result using induction: for $a_s \ge 0$,
+    $$ \sum_{k=1}^T \left[ \frac{a_k}{1 + \sum_{s=1}^k a_s} \right] \le 1 + \log \left( 1 + \sum_{k=1}^T a_k \right) $$
+    [20 marks]
+
+    Now use the above result to prove the following claim for $\mathcal{C}$: if the convex set $\mathcal{C}$ has diameter $D$ i.e. for all $x, y \in \mathcal{C}$, $||x - y|| \le D$, for an arbitrary sequence losses such that each $f_k$ is $\mu$ strongly-convex, differentiable and G-Lipschitz, scalar AdaGrad with $\eta_k = \frac{G^{2/\mu}}{\sqrt{1+\sum_{i=1}^k ||\nabla f_i(w_i)||^2}}$ and $\mathcal{C}$ has the following regret for all $u \in \mathcal{C}$,
+    $$ R_T(u) \le \frac{G^2}{2\mu} \left( 1 + \log(1 + G^2 T) \right) $$
+    [30 marks]
+
+(2) [50 marks] In Lecture 18, we saw the convergence of AMSGrad on L-smooth, convex functions. Prove the following claim for stochastic heavy-ball (SHB) momentum. At iteration $k$, SHB has the following update
+    $$ w_{k+1} = w_k - \eta \nabla f_{i_k}(w_k) + \beta (w_k - w_{k-1}) $$
+*   Prove that the SHB update is equivalent to the following update:
+    $$ w_{k+1} = w_k - P^{-1} m_k \quad ; \quad m_k = \beta m_{k-1} + (1 - \beta) \nabla f_{i_k}(w_k) $$
+    where $P = \frac{1}{\eta d}$. [20 marks]
+*   Using the above equivalent update and the AMSGrad proof in Lecture 18, prove the following claim for the convergence of SHB: for minimizing a finite-sum of convex, L-smooth functions, assuming that for all $k \in [T]$, $||w_k - w^*||^2 \le D^2$, $T$ iterations of the SHB update with $\eta = \frac{1 - \beta}{1 + \beta^2 L}$ and $\beta \in (0,1)$ returns an iterate $\bar{w}_T = \frac{1}{T} \sum_{k=1}^T w_k$ such that,
+    $$ \mathbb{E}[\bar{f}(\bar{w}_T) - f(\bar{w}^*) ] \le \frac{1+\beta}{1-\beta} \frac{2 D^2 L}{T} + \zeta^2 $$
+    where $\zeta^2 := \mathbb{E}_i [f_i(w^*) - f_i^*]$. [30 marks]
+
+(3) [100 marks] To examine the effect of over-parametrization, consider the following regression problem: $\min_{W_1, W_2} \mathbb{E}_{x \sim \mathcal{N}(0,I)} ||W_2 W_1 x - y||^2$. The data (in q3.zip) is generated according to the following true model: $y \in \mathbb{R}^{10 \times 1000}$ and each $y_i \in \mathbb{R}^{10} = Ax_i$ where $A \in \mathbb{R}^{10 \times 6}$ and $x_i \in \mathbb{R}^6$. We control the model's expressivity via the rank $k$ of the matrix factors $W_1 \in \mathbb{R}^{k \times 6}$ and $W_2 \in \mathbb{R}^{10 \times k}$ and vary $k \in \{1, 4, 10\}$. Compare the performance of Adam, AdaGrad, AMSGrad (with a batch-size equal to 100) for 50 epochs (passes over the data). Specifically, implement the following algorithms.
+*   Diagonal variant of AdaGrad with the default PyTorch hyper-parameters: $\eta = 0.01$ and $G_0 = \varepsilon I_d$ where $\varepsilon = 10^{-8}$. [20 marks]
+*   Diagonal variant of Adam and AMSGrad with the default PyTorch hyper-parameters: $\eta = 0.001$, $\beta_1 = 0.9$, $\beta_2 = 0.999$ and $G_0 = \varepsilon I_d$ where $\varepsilon = 10^{-8}$. [40 marks]
+*   For each $k \in \{1, 4, 10\}$, compare the average (across 20 independent runs) performance of AdaGrad, Adam and AMSGrad by plotting the loss vs number of epochs (use a log-scale if required to better visualize the results). [15 marks]
+*   For $k = 10$, let us compare the effect of the step-size on the performance of AdaGrad, Adam and AMSGrad. Specifically, for each method, using the same settings of the other hyper-parameters, grid-search over a range of $\eta \in [10^{-5}, 10^{-4}, \dots, 1]$ and plot the loss vs number of epochs (use a log-scale if required to better visualize the results). For this question, show the performance of each method (with different step-sizes) on a different plot. For each method, compute the "best" step-size - one that minimizes the average (across 20 independent runs) loss. [25 marks]
+
+(4) [100 marks] For the one-dimensional bilinear problem: $\min_{w \in \mathbb{R}} \max_{v \in \mathbb{R}} w v$, implement and compare the following methods and for each method, plot the $l_2$ distance to the Nash equilibrium $(0,0)$ vs the number of iterations $(T)$. For each method, use the initialization $(w_0, v_0) = (1, 1)$, $\eta = 0.1$ and $T = 10^4$.
+*   Gradient Descent Ascent. [15 marks]
+*   Averaged Gradient Descent Ascent with $\eta_t = \frac{1}{\sqrt{t}}$ (plot the running average of the iterates). [20 marks]
+*   Proximal Point Method. [25 marks]
+*   Optimistic Gradient Descent (for this, you can use that $(w_0, v_0) = (w_1, v_1) = (1, 1))$ [20 marks]
+*   Extra-Gradient Method. [20 marks]

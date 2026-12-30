@@ -1,0 +1,124 @@
+# **a)**
+
+covariance matrix
+
+```
+0.6589925 0.54862551 0.17596704
+0.5486255 2.32645017 0.02276967
+0.1759670 0.02276967 3.06299975
+```
+
+Mean vector
+
+```
+0.1439247
+0.8632319
+0.1925513
+```
+
+# **b)**
+
+matrix scatter plot with histogram diagonal plots
+
+[Figure: Scatter plot matrix with histograms on the diagonal, showing three variables V1, V2, and V3. Correlation values are displayed in the upper triangle.]
+
+# **Column1 Q-Q plot**
+
+[Figure: Normal Q-Q plot for Column1.]
+
+# **Column2 Q-Q plot**
+
+[Figure: Normal Q-Q plot for Column2.]
+
+# **Column3 Q-Q plot**
+
+[Figure: Normal Q-Q plot for Column3.]
+
+# **c)**
+
+[Figure: Scatter plot of X values against Index.]
+
+# **d)**
+
+We see that the three largest values of D^2 are associated with indices 55(84.31988228), 62(46.49861734), and 4(24.89178857) and they are outliers because they have large distances from other points on the D^2 plot, and from matrix scatter plots we see that 55,62,4 share an unusually large difference between the first and second, and second and third components.
+
+# **e)**
+
+covariance matrix
+
+```
+0.6689383 0.5171966 0.2272908
+0.5171966 0.9378366 0.2636635
+0.2272908 0.2636635 0.4991111
+```
+
+Mean vector
+
+```
+0.1451533
+0.7102030
+-0.3447557
+```
+
+Removing outliers from the data results in fewer values for the mean vector and covariance matrix.
+
+# **f)**
+
+matrix scatter plot with histogram diagonal plots
+
+[Figure: Scatter plot matrix with histograms on the diagonal, showing three variables V1, V2, and V3 after outlier removal. Correlation values are displayed in the upper triangle.]
+
+# **Column1 Q-Q plot**
+
+[Figure: Normal Q-Q plot for Column1 after outlier removal.]
+
+# **Column2 Q-Q plot**
+
+[Figure: Normal Q-Q plot for Column2 after outlier removal.]
+
+# **Column3 Q-Q plot**
+
+[Figure: Normal Q-Q plot for Column3 after outlier removal.]
+
+# **g)**
+
+The pieces of evidence consistent with normal distribution are the histogram's symmetry, the elliptical shape distribution of the scatter plots, and whether the QQ plot has many points that fall along the reference line.
+
+The distribution for the first column looks relatively normal because the histogram is symmetry and the distribution of the scatter plot is approximately elliptical in shape and most of the points fall along the reference line.
+
+but the other two distributions exhibit skewness because their distribution of the scatter plot is not elliptical shape and most of the points that not fall along the reference line.
+
+```R
+library("readxl")
+library("dplyr")
+x<- read.table("/Users/yangjian/Downloads/sfu/STAT
+445/project4/assignment4_data1_2023.txt")
+cov(x)
+cbind(colMeans(x))
+library(mStats)
+library(psych)
+pairs.panels(x, ellipses = FALSE)
+qqnorm(x$V1)
+qqline(x$V1,col="red",lwd=2)
+qqnorm(x$V2)
+qqline(x$V2,col="red",lwd=2)
+qqnorm(x$V3)
+qqline(x$V3,col="red",lwd=2)
+X=matrix(NA,nrow=nrow(x))
+x1 = matrix(as.numeric(unlist(x)),nrow=nrow(x))
+for(i in 1:nrow(x1)){
+Di=t(x1[i,]-colMeans(x1))%*%solve(cov(x1))%*%(x1[i,]-colMeans(x1))
+X[i]=Di
+}
+plot(X)
+xro<-x[-c(55,62,4),]
+cov(xro)
+cbind(colMeans(xro))
+pairs.panels(xro, ellipses = FALSE)
+qqnorm(xro$V1)
+qqline(xro$V1,col="red",lwd=2)
+qqnorm(xro$V2)
+qqline(xro$V2,col="red",lwd=2)
+qqnorm(xro$V3)
+qqline(xro$V3,col="red",lwd=2)
+```

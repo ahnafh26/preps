@@ -1,0 +1,358 @@
+# Midterm 1 Review
+
+## Regression
+
+**Performance Measure for Regression Models**
+$RMSE(X, h) = \sqrt{\frac{1}{m} \sum_{i=1}^{m} (h(x^{(i)}) - y^{(i)})^2}$
+
+Gives rise to defining the cost function for training linear regression.
+
+### Data Exploration
+
+```python
+housing.describe()
+```
+
+[Figure: Scatter plot of housing data with latitude on the y-axis and longitude on the x-axis. Points are colored based on median house value and sized based on population. A color bar indicates the scale for median house value.]
+
+[Figure: Histogram of latitude values in the housing dataset.]
+
+[Figure: Histogram of 'ocean_proximity' values in the housing dataset.]
+
+```python
+housing["ocean_proximity"].value_counts()
+```
+
+```python
+housing.hist(bins=50)
+housing[['population']].hist(bins=50)
+np.log10(housing['population']).hist(bins=50)
+```
+
+### Data Splitting
+
+```python
+train_set, test_set = train_test_split(housing, test_size=0.2)
+strat_train_set, strat_test_set = train_test_split(housing, test_size=0.2,
+                                                 stratify=housing["income_cat"])
+```
+
+### Data Visualization
+
+```python
+housing.plot(kind='scatter', x='longitude', y='latitude',
+             s=housing['population']/1000,
+             c=housing['median_house_value'],
+             colorbar=True,
+             cmap=plt.get_cmap('jet'))
+```
+
+[Figure: Scatter plot of housing data showing longitude vs. latitude. The size of each point represents the population, and the color represents the median house value, with a color bar indicating the range of values.]
+
+### Correlation Matrix
+
+```python
+housing.corr()
+```
+
+|                    |   longitude |   latitude |   housing_median_age |   total_rooms |   total_bedrooms |   population |   households |   median_income |   median_house_value |
+|:-------------------|------------:|-----------:|---------------------:|--------------:|-----------------:|-------------:|-------------:|----------------:|---------------------:|
+| longitude          |    1        |   -0.924213|            -0.102937 |      0.044558 |         0.068210 |      0.104236|      0.054261|       -0.016542|           -0.050859|
+| latitude           |   -0.924213 |    1        |             0.005692 |     -0.036753 |        -0.066391 |     -0.115677|     -0.071604|       -0.078137|           -0.139584|
+| housing_median_age |   -0.102937 |    0.005692 |            1        |     -0.361710 |        -0.317978 |     -0.301906|     -0.300075|       -0.127043|            0.102175|
+| total_rooms        |    0.044558 |   -0.036753 |           -0.361710 |      1        |         0.930076 |      0.863967|      0.916143|        0.197720|            0.137455|
+| total_bedrooms     |    0.068210 |   -0.066391 |           -0.317978 |      0.930076 |         1        |      0.886200|      0.978822|       -0.000038|            0.054635|
+| population         |    0.104236 |   -0.115677 |           -0.301906 |      0.863967 |         0.886200 |      1        |      0.916237|        0.004782|           -0.020153|
+| households         |    0.054261 |   -0.071604 |           -0.300075 |      0.916143 |         0.978822 |      0.916237|      1        |        0.013637|            0.071426|
+| median_income      |   -0.016542 |   -0.078137 |           -0.127043 |      0.197720 |        -0.000038 |      0.004782|      0.013637|        1        |            0.688380|
+| median_house_value |   -0.050859 |   -0.139584 |            0.102175 |      0.137455 |         0.054635 |     -0.020153|      0.071426|        0.688380|            1        |
+
+### Feature Engineering and Transformation
+
+```python
+imputer = SimpleImputer(strategy='median')
+X = imputer.transform(housing_num)
+
+cat_encoder = OneHotEncoder()
+housing_cat_1hot = cat_encoder.fit_transform(housing_cat)
+cat_encoder.get_feature_names_out()
+```
+
+```
+['ocean_proximity_<1H OCEAN', 'ocean_proximity_INLAND', 'ocean_proximity_ISLAND', 'ocean_proximity_NEAR BAY', 'ocean_proximity_NEAR OCEAN']
+```
+
+```python
+min_max_scaler = MinMaxScaler()
+housing_num_min_max_scaled = min_max_scaler.fit_transform(housing_num)
+
+std_scaler = StandardScaler()
+housing_num_std_scaled = std_scaler.fit_transform(housing_num)
+```
+
+```python
+log_transformer = FunctionTransformer(np.log, inverse_func=np.exp, feature_names_out="one-to-one")
+log_pop = log_transformer.transform(housing[["population"]])
+```
+
+### Data Preprocessing Pipeline
+
+```python
+num_attribs = ["longitude", "latitude",
+               "housing_median_age",
+               "total_rooms",
+               "total_bedrooms",
+               "population",
+               "households",
+               "median_income"]
+cat_attribs = ["ocean_proximity"]
+
+num_pipeline = Pipeline([
+    ("impute", SimpleImputer(strategy="median")),
+    ("standardize", StandardScaler()),
+])
+
+cat_pipeline = make_pipeline(
+    SimpleImputer(strategy="most_frequent"),
+    OneHotEncoder(handle_unknown="ignore"))
+
+preprocessing = ColumnTransformer([
+    ("num", num_pipeline, num_attribs),
+    ("cat", cat_pipeline, cat_attribs)])
+```
+
+[Figure: Diagram illustrating a ColumnTransformer with 'num' and 'cat' branches. The 'num' branch contains SimpleImputer and StandardScaler. The 'cat' branch contains SimpleImputer and OneHotEncoder.]
+
+```python
+preprocessing = ColumnTransformer([
+    ("bedrooms_per_rooms", ratio_pipeline, ["total_bedrooms", "total_rooms"]),
+    ("rooms_per_house", ratio_pipeline, ["total_rooms", "households"]),
+    ("people_per_house", ratio_pipeline, ["population", "households"]),
+    ("log", log_pipeline, ["total_bedrooms", "total_rooms", "population", "households", "median_income"]),
+    ("cat", cat_pipeline, ["ocean_proximity"])],
+    remainder=default_num_pipeline)
+
+housing_prepared = preprocessing.fit_transform(housing)
+print(preprocessing.get_feature_names_out())
+```
+
+```
+['bedrooms_per_rooms_ratio', 'rooms_per_house_ratio', 'people_per_house_ratio', 'log_total_bedrooms', 'log_total_rooms', 'log_population', 'log_households', 'log_median_income', 'cat_ocean_proximity_<1H OCEAN', 'cat_ocean_proximity_INLAND', 'cat_ocean_proximity_ISLAND', 'cat_ocean_proximity_NEAR BAY', 'cat_ocean_proximity_NEAR OCEAN', 'remainder_longitude', 'remainder_latitude', 'remainder_housing_median_age']
+```
+
+[Figure: Diagram of a Pipeline for a machine learning workflow. It shows a ColumnTransformer with multiple transformations for different features, including ratio calculations, logarithmic transformations, one-hot encoding, and a remainder for other features. Finally, a LinearRegression model is applied.]
+
+### Model Evaluation
+
+```python
+tree_rmses = -cross_val_score(tree_reg,
+                              housing, housing_labels,
+                              scoring="neg_root_mean_squared_error",
+                              cv=10)
+tree_rmses
+np.mean(tree_rmses)
+
+grid_search = GridSearchCV(full_pipeline,
+                           param_grid,
+                           cv=3,
+                           scoring='neg_root_mean_squared_error')
+grid_search.fit(housing, housing_labels)
+```
+
+## Classification Metrics
+
+### Confusion Matrix
+
+|           | P                 | N                   | Predicted class |
+|:----------|:------------------|:--------------------|:----------------|
+| **P**     | #True Positives (TP) | #False Negatives (FN) |                 |
+| **N**     | #False Positives (FP)| #True Negatives (TN)  |                 |
+| Actual class |                   |                     |                 |
+
+Because of cross-validation, if there are *n* training instances, scikit-learn will generate a confusion matrix whose entries sum-up to *n*. This is because every training instance is used once as a test instance (when it is included in the test fold).
+
+### True Positives and False Positives
+
+*   **True positive rate** is
+    $TPR = P \text{ correctly classified} / P = TP / P$
+*   **False positive rate** is
+    $FPR = P \text{ incorrectly classified} / N = FP / N$
+
+[Figure: ROC curve plot with True Positive Rate on the y-axis and False Positive Rate on the x-axis. Points A, B, C, D, and E are plotted, representing different classifier performances.]
+
+| Inst# | Class | Score | Inst# | Class | Score |
+|:------|:------|:------|:------|:------|:------|
+| 1     | p     | .9    | 11    | p     | .4    |
+| 2     | p     | .8    | 12    | n     | .39   |
+| 3     | n     | .7    | 13    | p     | .38   |
+| 4     | p     | .6    | 14    | n     | .37   |
+| 5     | p     | .55   | 15    | n     | .36   |
+| 6     | p     | .54   | 16    | n     | .35   |
+| 7     | n     | .53   | 17    | p     | .34   |
+| 8     | n     | .52   | 18    | n     | .33   |
+| 9     | p     | .51   | 19    | p     | .30   |
+| 10    | n     | .505  | 20    | n     | .1    |
+
+[Figure: ROC curve plot with True Positive Rate on the y-axis and False Positive Rate on the x-axis. The curve shows points labeled with their corresponding scores. Explanatory text describes how lowering the threshold affects the curve.]
+
+**Question:** Why do we have increments of 0.1 for both TPR and FPR? When would the increments be different?
+
+### Precision and Recall
+
+*   **Precision** = $TP / (TP+FP)$
+*   **Recall** = $TP / P$ (same as TPR)
+
+*   **F measure** is the harmonic mean of the two:
+    $F_{measure} = \frac{2}{\frac{1}{Precision} + \frac{1}{Recall}} = \frac{2 \times Precision \times Recall}{Precision + Recall}$
+
+*   **Example:** A dumb classifier that always says "Yes" has a 100% recall, but very bad precision (e.g. 10% is there are only 10% positives in the test dataset).
+*   **Example:** Consider now a classifier that has a recall of 90% and a precision of 40%.
+    *   The F measure for the first classifier is: $2*1*0.1/(1+0.1) \approx 0.18$
+    *   The F measure for the second classifier is: $2*0.9*0.4/(0.9+0.4) \approx 0.55$
+    *   So, the F measure clearly shows that the second classifier is much better.
+
+### Precision and Recall Examples
+
+[Figure: Three diagrams illustrating classification scenarios. Each diagram shows a blue rectangle divided by a diagonal line, representing a classification boundary. The left side is labeled 'N' (negative class) and the right side is labeled 'P' (positive class). A red vertical line indicates the classification line.]
+
+*   **Low recall, high precision.**
+*   **Higher recall, lower precision.**
+*   **Highest recall (100%), quite low precision.**
+
+The red line is the classification line. Everything on the right is classified as "P". Everything on the left is classified as N.
+
+### Sensitivity and Specificity
+
+Popular in the medical domain.
+
+*   **Sensitivity** = $TP / P$ (same as TPR and Recall)
+    *   Example: Fraction of patients with cancer that the classifier rightly predicts.
+*   **Specificity** = $TN / N$
+    *   Example: Fraction of patients without cancer that the classifier rightly rules out.
+
+*   Often doctors like to increase sensitivity at the expense of specificity.
+    *   Typically, achieved by lowering the threshold for predicting "Yes", i.e. going more on the right of the ROC curve.
+
+```python
+y_train_pred = cross_val_predict(sgd_clf, X_train, y_train_5, cv=3)
+
+precision_score(y_train_5, y_train_pred)
+recall_score(y_train_5, y_train_pred)
+f1_score(y_train_5, y_train_pred)
+
+threshold = 3000
+y_some_digit_pred = (y_scores > threshold)
+y_some_digit_pred
+
+fpr, tpr, thresholds = roc_curve(y_train_5, y_scores)
+```
+
+## GD for Multivariate Regression
+
+| size($x_1$) | bedrooms($x_2$) | floors($x_3$) | age($x_4$) | price($y$) |
+|:------------|:----------------|:-------------|:----------|:----------|
+| 2104        | 5               | 1            | 45        | 460       |
+| 1416        | 3               | 2            | 40        | 232       |
+| 1534        | 3               | 2            | 30        | 315       |
+| 852         | 2               | 1            | 36        | 178       |
+
+**To recap:**
+
+*   **Hypothesis:** $h_{\theta}(x) = \theta_0 + \theta_1 x_1 + \dots + \theta_n x_n = \theta^T \cdot x$
+*   **Parameters:** $\theta_0, \theta_1, \dots, \theta_n$
+*   **Cost function:** $J(\theta_0, \theta_1, \dots, \theta_n) = \frac{1}{2m} \sum_{i=1}^{m} (h_{\theta}(x^{(i)}) - y^{(i)})^2$
+
+**GD Algorithm:**
+
+*   Repeat until convergence
+    *   $\theta_j := \theta_j - \alpha \frac{\partial}{\partial \theta_j} J(\theta_0, \theta_1, \dots, \theta_n)$, for $j=0, 1, \dots, n$
+
+$\frac{\partial}{\partial \theta_j} J(\theta) = \frac{1}{m} \sum_{i=1}^{m} (h_{\theta}(x^{(i)}) - y^{(i)}) x_j^{(i)}$
+
+## Logistic Regression Classification
+
+### Logistic Regression Model - Hypothesis Representation
+
+Want $0 \le h_{\theta}(x) \le 1$
+
+$h_{\theta}(x) = g(\theta^T x)$
+
+$g(z) = \frac{1}{1+e^{-z}}$
+
+**Sigmoid function**
+**Logistic function**
+
+[Figure: Graph of the sigmoid function, showing a curve that starts near 0, rises through 0.5 at z=0, and approaches 1.]
+
+### Interpretation of Hypothesis Output
+
+$h_{\theta}(x) =$ estimated probability that $y = 1$ on input $x$
+
+**Example:** If $x = \begin{bmatrix} x_0 \\ x_1 \end{bmatrix} = \begin{bmatrix} 1 \\ \text{tumorSize} \end{bmatrix}$
+
+$h_{\theta}(x) = 0.7$
+
+Tell patient that 70% chance of tumor being malignant
+
+$h_{\theta}(?) = P(y=1|?; \theta)$
+
+"probability that $y=1$, given $x$, parameterized by $\theta$"
+
+$P(y=0|x;\theta) + P(y=1|x;\theta) = 1$
+$P(y=0|x;\theta) = 1 - P(y=1|x;\theta)$
+
+### Logistic Regression Prediction
+
+$h_{\theta}(x) = g(\theta^T x)$
+
+$g(z) = \frac{1}{1+e^{-z}}$
+
+Suppose predict "$y = 1$" if $h_{\theta}(x) \ge 0.5$
+$\theta^T x \ge 0$
+
+predict "$y = 0$" if $h_{\theta}(x) < 0.5$
+$\theta^T x < 0$
+
+[Figure: Graph of the sigmoid function $g(z)$. It shows that $g(z) \ge 0.5$ when $z \ge 0$, and $g(z) < 0.5$ when $z < 0$.]
+
+### Decision Boundary
+
+$h_{\theta}(x) = g(\theta_0 + \theta_1 x_1 + \theta_2 x_2)$
+
+Predict "$y=1$" if $-3 + x_1 + x_2 \ge 0$
+$\theta^T x \ge 0$
+$h_{\theta}(?) = g(\theta^T ?) \ge 0.5$
+
+[Figure: 2D plot showing data points and a decision boundary. Points marked with 'o' represent $y=0$, and points marked with 'x' represent $y=1$. The decision boundary is a line that separates the two classes. The axes are labeled $x_1$ and $x_2$.]
+
+### Logistic Regression Cost Function
+
+$Cost(h_{\theta}(x), y) = \begin{cases} -\log(h_{\theta}(x)) & \text{if } y = 1 \\ -\log(1 - h_{\theta}(x)) & \text{if } y = 0 \end{cases}$
+
+**If y = 1**
+
+[Figure: Graph showing the cost function $-\log(z)$ where $z$ is on the x-axis and cost is on the y-axis. The curve starts high and decreases as $z$ approaches 1.]
+
+Captures intuition that if $h_{\theta}(x) = 0$, (predict $P(y=1|x; \theta)=0$), but $y=1$, we'll penalize the learning algorithm by a very large cost.
+
+**If y = 0**
+
+[Figure: Graph showing the cost function $-\log(1-z)$ where $z$ is on the x-axis and cost is on the y-axis. The curve starts high at $z=0$ and decreases as $z$ approaches 1.]
+
+### Gradient Descent
+
+$J(\theta) = -\frac{1}{m} \sum_{i=1}^{m} [y^{(i)} \log h_{\theta}(x^{(i)}) + (1 - y^{(i)}) \log (1 - h_{\theta}(x^{(i)}))]$
+
+Want $\min_{\theta} J(\theta)$:
+
+$\theta = \begin{bmatrix} \theta_0 \\ \theta_1 \\ \vdots \\ \theta_n \end{bmatrix}$ for $i=0$ to $n$
+
+Repeat {
+    $\rightarrow \theta_j := \theta_j - \alpha \sum_{i=1}^{m} (h_{\theta}(x^{(i)}) - y^{(i)})x_j^{(i)}$
+    (simultaneously update all $\theta_j$)
+}
+
+$h_{\theta}(x) = \theta^T x$
+$h_{\theta}(x) = \frac{1}{1+e^{-\theta^T x}}$
+
+Algorithm looks identical to linear regression!

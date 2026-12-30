@@ -1,0 +1,212 @@
+# Case Study 4: Hilbert matrices
+
+## Abstract
+We study the effects of rounding errors that occur when solving a certain family of linear systems that make use of Hilbert matrices.
+
+## Author Keywords
+round-off error, condition number
+
+## Introduction
+In the numerical solution of linear systems, round-off errors can lead to inaccurate results. This case study is designed to showcase how bad things can get even with relatively small problem sizes.
+
+At the end of the day, we emphasize the fact that even though the numerical solution obtained from Gaussian elimination with partial pivoting always has a small residual, this does not necessarily mean that the solution is accurate.
+
+## Background
+The Hilbert matrices are a family of matrices with entries given by
+
+$ h_{ij} = \frac{1}{i+j-1} $ (1)
+
+University of Saskatchewan
+Department of
+Mathematics and Statistics
+Numerical Analysis I
+(MATH 211)
+Raymond J. Spiteri
+Sebastian Dominguez
+
+We denote the Hilbert matrix of dimension n as $ H_n $. So, e.g.,
+
+$ H_5 = \begin{bmatrix} 1 & 1/2 & 1/3 & 1/4 & 1/5 \\ 1/2 & 1/3 & 1/4 & 1/5 & 1/6 \\ 1/3 & 1/4 & 1/5 & 1/6 & 1/7 \\ 1/4 & 1/5 & 1/6 & 1/7 & 1/8 \\ 1/5 & 1/6 & 1/7 & 1/8 & 1/9 \end{bmatrix} $
+
+Hilbert matrices arise in many practical applications, often in the context of performing least-squares fitting of polynomials to data. Their structure can be seen to arise (even if you do not read German) in the original 1894 article by Hilbert [1].
+
+Other useful concepts required here - round-off errors, condition numbers - are covered thoroughly in the Chapter 2 lecture notes.
+
+## Problem Statement
+
+1.  **Consider the linear system**
+
+    $ H_n x_n = b_n, $ (2)
+
+    with entries $ h_{ij} $ of $ H_n $ given by (1) and $ x_n, b_n \in \mathbb{R}^n $.
+
+    If the exact solution to this system is
+
+    $ x_n = \begin{bmatrix} 1 & 2 & 3 & \cdots & n \end{bmatrix}^T, $ (3)
+
+    what is the exact value of $ b_n $ when $ n = 5 $?
+
+2.  Use Matlab to solve eq. (2) using your $ b_n $ value from question 1. Compare the numerical answer with the exact solution. Is there anything wrong with the numerical solution?
+
+3.  Repeat questions 1 and 2 with $ n = 12 $. Is there anything different from the $ n = 5 $ case?
+
+## Solution
+Hilbert matrices, round-off, and condition numbers
+
+### Question 1
+
+```matlab
+clear all, close all
+% rational output
+format rat
+% Matlab has a built-in function for Hilbert matrices
+H5 = hilb(5);
+x5 = [1:5]';
+b5 = H5*x5
+```
+
+**Output:**
+```
+b5 =
+      5
+  71/20
+ 197/70
+ 657/280
+1271/630
+```
+
+### Question 2
+
+```matlab
+% floating-point output
+format long
+x5_solve = H5\b5
+err5 = norm(x5-x5_solve)
+```
+
+**Output:**
+```
+x5_solve =
+  1.000000000000094
+  1.999999999998271
+  3.000000000007268
+  3.999999999989268
+  5.000000000005154
+
+err5 =
+  1.405555278390975e-11
+```
+
+### Question 3
+
+```matlab
+n = 12;
+H12 = hilb(n);
+x12 = [1:n]';
+b12 = H12*x12;
+% errors show up even in short display!
+format short
+x12_solve = H12\b12
+err12 = norm(x12-x12_solve)
+```
+
+**Output:**
+```
+x12_solve =
+  1.0000
+  2.0000
+  2.9998
+  4.0000
+  5.0001
+  6.0000
+  7.0000
+  7.9999
+  9.0000
+ 10.0000
+ 10.9999
+ 11.9999
+
+err12 =
+  0.9938
+```
+
+### Question 4
+
+```matlab
+% loop over n values
+n_arr = 1:20;
+for n = n_arr
+  H = hilb(n);
+  x = [1:n]';
+  b = H*x;
+  x_solve = H\b;
+  % store error and condition number in arrays
+  err(n) = norm(x-x_solve);
+  cc(n) = cond(H);
+  res (n) = norm(H*x_solve-b);
+end
+
+% plot the error
+figure()
+semilogy(n_arr,err);
+title('Error plot');
+xlabel('n');
+ylabel('Error');
+
+% plot residual
+figure()
+semilogy(n_arr,res);
+title('Residual plot');
+xlabel('n');
+ylabel('Residual');
+
+% plot the condition number
+figure()
+semilogy(n_arr,cc);
+title('Condition number plot');
+xlabel('n');
+ylabel('Condition number');
+
+% plot error vs condition number
+figure()
+loglog(err,cc,'o');
+title('Error vs. Condition number');
+xlabel('Condition number');
+ylabel('Error');
+```
+
+**Output:**
+```
+Warning: Matrix is close to singular or badly scaled.
+Results may be inaccurate.
+RCOND = 2.592620e-17.
+Warning: Matrix is close to singular or badly scaled.
+Results may be inaccurate.
+RCOND = 1.636734e-18.
+Warning: Matrix is close to singular or badly scaled.
+Results may be inaccurate.
+RCOND = 3.190019e-19.
+Warning: Matrix is close to singular or badly scaled.
+Results may be inaccurate.
+RCOND = 5.460912e-19.
+Warning: Matrix is close to singular or badly scaled.
+Results may be inaccurate.
+RCOND = 5.742337e-20.
+Warning: Matrix is close to singular or badly scaled.
+Results may be inaccurate.
+RCOND = 1.532670e-19.
+Warning: Matrix is close to singular or badly scaled.
+Results may be inaccurate.
+RCOND = 2.290676e-19.
+Warning: Matrix is close to singular or badly scaled.
+Results may be inaccurate.
+RCOND = 2.317628e-19.
+Warning: Matrix is close to singular or badly scaled.
+Results may be inaccurate.
+RCOND = 5.231543e-20.
+```
+
+[Figure: Four plots showing the behavior of error, residual, and condition number as a function of matrix size (n), and a plot of error versus condition number. The x-axis of the first three plots represents n from 2 to 20, and the y-axis is on a logarithmic scale. The fourth plot shows error on the y-axis and condition number on the x-axis, both on a logarithmic scale.]
+
+## References
+[1] HILBERT, D. Ein beitrag zur theorie des legendre'schen polynoms. Acta Mathematica 18 (1894), 155-159.

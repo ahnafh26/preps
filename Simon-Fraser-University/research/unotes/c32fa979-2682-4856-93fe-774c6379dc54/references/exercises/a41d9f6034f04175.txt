@@ -1,0 +1,139 @@
+# **Assignment 2 Solutions**
+Rachel Altman
+12/10/2023
+
+## **Question 1**
+
+a. Let $\beta_1$ be the effect of birthweight in the model.
+
+i. $H_0: \beta_1 = 0$ vs. $H_A: \beta_1 > 0$
+   1 mark - 0.5 for each hypothesis
+
+ii. $t_{136}$
+   1 mark
+
+iii. The value of the test statistic is $t = 2.286$.
+    1 mark
+
+```R
+df=read.table("IQ.txt",header=TRUE)
+fit=lm(IQ~birthweight,df)
+summary(fit)
+```
+
+```
+##
+## Call:
+## lm(formula = IQ ~ birthweight, data = df)
+##
+## Residuals:
+##     Min      1Q  Median      3Q     Max
+## -37.705  -8.993  -0.635   8.046  33.411
+##
+## Coefficients:
+##             Estimate Std. Error t value Pr(>|t|)
+## (Intercept) 87.015672   3.988953  21.814  < 2e-16 ***
+## birthweight  0.008974   0.003927   2.286   0.0238 *
+##
+## Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+##
+## Residual standard error: 12.59 on 136 degrees of freedom
+## Multiple R-squared:  0.03699,	Adjusted R-squared:  0.02991
+## F-statistic: 5.224 on 1 and 136 DF,  p-value: 0.02383
+```
+
+iv. The p-value is 0.012 (right-tail probability).
+    1 mark
+
+```R
+pt(2.286,136,lower.tail = FALSE)
+## [1] 0.01190008
+```
+
+v. Since p-value > 0.01, we do not reject $H_0$. We have no evidence at the 1% level of a positive effect of birthweight on IQ.
+   2 marks - 1 for "do not reject", 1 for the conclusion in the language of the problem.
+
+b. $\hat{y} = 87.0 + 0.00897x$
+   1 mark
+
+c. The IQ of Child #127 is lower than predicted by the fitted regression line given his/her birthweight.
+
+d. A point prediction of the IQ of a baby with birthweight of 750 g is $\hat{y} = 93.7$.
+   1 mark
+
+```R
+predict(fit,data.frame(birthweight=750), interval="prediction",level=0.99)
+#   fit      lwr      upr
+#1 93.74631 60.64212 126.8505
+```
+
+e. A 99% PI for the IQ of a baby with birthweight of 750 g is (60.6, 126).
+   1 mark
+
+f. We have much more information about **mean** IQ for a given birthweight than about an **individual's** IQ for a given birthweight. Mean is a parameter; we can estimate it as precisely as we'd like by increasing n. But IQ is a random variable with inherent variability; the precision with which we can predict it is limited.
+
+g. Increase the sample size and increase the spread of birthweights in the sample.
+   2 marks - 1 for each. "Reduce" is an alternative reason but should get only 0.5 marks because we can't control it.
+
+h. The estimated mean of the IQ of a baby with birthweight of 750 g is $\hat{\mu} = 93.7$.
+   1 mark
+
+## **Question 2**
+
+If this plot is correct, the scatterplot of $y$ vs. $x$ with line of best fit should look approximately like the one below (though the numbers on the y-axis are arbitrary). However, clearly the line is not the best, which contradicts our assumption that the plot is correct.
+
+[Figure: Scatterplot with points and a line of best fit.]
+
+## **Question 3**
+
+a. **Clustered**. Sampling occurs at the cluster (medical centre) level, not the individual (patient) level.
+
+b. **Time series**. A single individual (the hospital) is measured weekly, the number of malaria patients recorded each time.
+
+c. **None of the above**. Sampling occurs at the individual level, individuals are measured only once, and individuals are not ordered in time or space.
+
+d. **Longitudinal**. The daily sales of multiple Starbucks locations are recorded over time. The data might also have a spatial component, but if the Starbucks store are far apart geographically, this component is likely negligible.
+
+8 marks - 1 for each classification, 1 for each explanation
+
+## **Question 4**
+
+```R
+df=read.csv("nitro.csv", header=TRUE)
+fit=lm(Inter.Time~Nitrogen, df)
+df = df %>% add_column(Residual=resid(fit),
+                       Fitted=fitted(fit))
+ggplot(df,aes (y=Residual,x=Fitted))+
+  geom_point(size=2,colour="lightblue")+
+  geom_hline(yintercept=0)+
+  theme_bw()+
+  theme(axis.title=element_text(size=20))+
+  labs(x="Fitted", y="Residual")
+```
+
+[Figure: Scatterplot of Residuals vs. Fitted values.]
+
+```R
+ggplot(df,aes(sample=Residual))+
+  stat_qq(size=2,colour="lightblue")+
+  stat_qq_line(linewidth=1)+
+  labs(y="Residual", x="Theoretical Quantiles")+
+  theme_bw()+
+  theme(axis.title=element_text(size=20))
+```
+
+[Figure: Q-Q plot of Residuals.]
+
+The residuals vs. fitted values plot looks like random scatter; it does not show any obvious trend. The linearity assumption is therefore reasonable. Moreover, the vertical spread of the points on this plot looks relatively constant over the range of the fitted values. Therefore, the common SD assumption is reasonable. Finally, the normal quantile plot shows no obvious systematic deviations from the line, suggesting that the normality assumption is reasonable.
+
+6 marks - 1.5 for each plot, 1 for each assumption assessment.
+
+## **Question 5**
+
+$\sum_{i=1}^{n} e_i = \sum_{i=1}^{n} (y_i - \hat{y}_i)$
+$= \sum_{i=1}^{n} (y_i - \hat{\beta}_0 - \hat{\beta}_1 x_i)$
+$= \sum_{i=1}^{n} y_i - n\hat{\beta}_0 - \hat{\beta}_1 \sum_{i=1}^{n} x_i$
+$= n\bar{y} - n\hat{\beta}_0 - n\hat{\beta}_1 \bar{x}$
+$= 0$
+
+3 marks - 1 for the correct definition of the sum of the residuals, 2 for the rest

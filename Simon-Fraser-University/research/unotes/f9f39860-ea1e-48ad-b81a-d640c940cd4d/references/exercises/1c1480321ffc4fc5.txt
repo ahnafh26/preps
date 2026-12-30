@@ -1,0 +1,140 @@
+# ECON 333 - Summer 2023
+Thomas Vigié
+
+## ECON 333: Statistical Analysis of Economic Data¹
+
+### Problem Set 4 solutions
+
+**1. In a survey of 500 voters, 240 responded that they would vote for the incumbent and 260 responded that they would vote for the challenger. Let p be the fraction of all voters who preferred the incumbent at the time of the survey.**
+
+**(a) Compute the sample proportion of respondents who preferred the incumbent. Call it p. Compute the estimate of the variance of p.**
+
+Answer: p = 240/500 = 0.48. p has a variance $\frac{p(1-p)}{n}$ which we estimate using $\hat{p}$ to get
+$\frac{\hat{p}(1-\hat{p})}{n} = \frac{0.48(1-0.48)}{500} = 0.0004992$
+
+**(b) Test the following hypothesis: $H_0 : p = 0.5$ vs $H_1 : p \neq 0.5$ at a 5% significance level, both using the p-value and the critical value.**
+
+Answer: Under $H_0$ and thanks to the Central Limit Theorem:
+$Z = \frac{\hat{p} - 0.5}{\sqrt{p(1-p)/n}} \sim N(0,1)$
+
+Use $\hat{p}$ in place of p in the denominator to get $Z \sim -0.90$. In the standard normal distribution table, we find that the corresponding probability is 0.8159, so the p-value is $1 – 0.8159 = 0.1841$.
+It is a two sided test, so we compare the p-value 0.1841 with half of the significance level 0.025. The p-value is greater, so we do not reject the null hypothesis.
+
+Equivalently, we can compare the absolute value of the test statistic $|Z| \sim -0.90$ with the quantile of the standard normal distribution corresponding to a probability 97.5% (97.5% on the left side of the critical value, and 2.5% on the right side). The critical value is 1.96, which is bigger than $|Z|$. Hence, once again, we do not reject the null hypothesis.
+
+**(c) Test the following hypothesis: $H_0: p = 0.5$ against $H_1 : p < 0.5$ at a 5% significance level, both using the p-value and the critical value.**
+
+Answer: The test statistic will be the same as the previous question: $Z = -0.90$. The p-
+value corresponding to this test will be the probability that the statistic is lower than Z, i.e. $P(N(0,1) < −0.90) = 1 −P(N (0, 1) < 0.90) = 1 − 0.8159 = 0.1841$. It is bigger than the
+significance level of 5%, so we do not reject the null hypothesis.
+
+Equivalently, compare the test statistic with the critical value corresponding to a probability of 5%.
+We have $Z = −0.9 > −1.644854$ hence once again, we do not reject the null hypothesis.
+
+**(d) Construct a 90% confidence interval for p**
+
+Answer: Given the asymptotic distribution of $\hat{p}$, we have
+$90\% = P(-1.644854 < \frac{\hat{p}-p}{\sqrt{p(1-p)/n}} < 1.644854)$
+$= P(-1.644854 \times \sqrt{\frac{\hat{p}(1-\hat{p})}{n}} < \hat{p}-p < 1.644854 \times \sqrt{\frac{\hat{p}(1-\hat{p})}{n}})$
+$= P(\hat{p} - 1.644854 \times \sqrt{\frac{\hat{p}(1-\hat{p})}{n}} < p < \hat{p} + 1.644854 \times \sqrt{\frac{\hat{p}(1-\hat{p})}{n}})$
+$= P(0.48 - 1.644854 \times \sqrt{0.0004992} < p < 0.48 + 1.644854 \times \sqrt{0.0004992})$
+$= 0.4432494 < p < 0.5167506$
+
+Thus: $CI_{90\%} = [0.4432494, 0.5167506]$. Note that 0.5 is included in the interval, which
+corroborates our decision to not reject the null hypothesis in the previous question (as the significance
+level was 5% for a one sided test).
+
+*¹All rights reserved ©2023 Thomas Vigié.*
+1
+
+# ECON 333 - Summer 2023
+Thomas Vigié
+
+**2. In 2004, a survey regarding the difference in earnings between male college graduates and female
+college graduates was conducted. Let $X_M$ and $X_F$ denote the hourly earnings of men and women
+respectively. Because the survey was conducted with different randomly selected samples, $X_M$ and $X_F$
+are independent. Assume they respectively have an expectation $\mu_M$ and $\mu_F$, with standard deviations
+$\sigma_M$ and $\sigma_F$.**
+
+The average hourly earnings for males was obtained from a sample $n_M = 1,901$ men and equal to
+$\bar{X}_M = \$21.99$, the standard deviation $s_M = \$10.39$. The average hourly earnings for females was
+obtained from a sample $n_F = 1, 739$ women and equal to $\bar{X}_F = \$18.48$, the standard deviation equals
+$s_F = \$8.16$.
+
+**(a) Compute the difference in the average hourly earnings of men and women. Call it $\bar{d}$.**
+
+Answer: $\bar{d} = \bar{X}_M - \bar{X}_F = \$21.99 – \$18.48 = \$3.51$.
+
+**(b) What is the standard deviation of $\bar{d}$, denoted $s_{\bar{d}}$? Show its expression and estimate it.**
+
+Answer: $\bar{d}$ is the difference between two sample means coming from independent random variables, thus:
+$V[\bar{d}] = V[\bar{X}_M - \bar{X}_F]$
+$= V[\bar{X}_M ] + V[\bar{X}_F ]$ (the - becomes a + with the variance and the covariance is 0)
+$= \frac{\sigma_M^2}{n_M} + \frac{\sigma_F^2}{n_F}$
+(from the variance of sample averages)
+
+And
+$s_{\bar{d}} = \sqrt{\frac{s_M^2}{n_M} + \frac{s_F^2}{n_F}}$
+
+Replace $s_M^2$ and $s_F^2$ by their sample values to get $s_{\bar{d}} \approx 0.31$
+
+**(c) Test the hypothesis $H_0 : \mu_d = 0$ vs $H_1 : \mu_d \neq 0$ at a significance level of 5%. Does the evidence
+suggest there is a gender gap?**
+
+Answer:
+The test statistic will be
+$t = \frac{\bar{d}-0}{s_{\bar{d}}} = \frac{3.51}{0.31} \approx 11.38336$
+
+which is bigger than the critical value of a standard normal distribution for a probability of 97.5%,
+1.96. Hence, we reject the null hypothesis of no difference in average earnings between men and
+women. This conclusion supports the idea that the gender gap exists.
+
+**(d) Construct a confidence interval for $\bar{d}$ with a confidence level of 95%. If gender gap there is, does
+it look in favor of men or women?**
+
+Answer:
+$CI_{95\%} = [\bar{d} - 1.96 \times s_{\bar{d}}, \bar{d} + 1.96 \times s_{\bar{d}}]$
+$= [3.51 - 1.96 \times 0.31, 3.51 + 1.96 \times 0.31]$
+
+Plugging the numbers, we obtain
+$CI_{95\%} = [\$2.91, \$4.11]$
+
+The value 0 is not included in the interval, which corroborates our decision to reject the null
+hypothesis in the previous question. The interval only contains positive values: The true difference
+in earnings between men and women is likely positive, so the gender gap favors males.
+
+2
+
+# ECON 333 - Summer 2023
+Thomas Vigié
+
+**3. In a data set of 100 observations, the sample average of yearly income is reported to be $\bar{X} = 40,000\$$.
+Various data analysis tasks were carried out, included a hypothesis test about the true average income
+at the 5% significance level: $H_0 : \mu = \$42,000$ vs $H_1 : \mu \neq \$42.000$. The study reported a test
+statistic $t = -0.9$**
+
+**(a) What was the decision regarding the hypothesis test?**
+
+Answer: The null hypothesis wasn't rejected as $|t|< 1.96$, i.e. the test statistic is smaller (in
+absolute value) than the critical value of a normal distribution (here, the sample size is at the edge
+between using the Student distribution and using the normal distribution. The critical value for a
+Student distribution with 99 degrees of freedom is around 1.98).
+
+**(b) The data got lost, and only the information above is available. What was the sample standard
+deviation of X? What was the estimate of the standard deviation of X?**
+
+Answer: The sample standard deviation of X is such that
+$-0.9 = \frac{40,000 - 42,000}{s/\sqrt{100}}$
+
+Solving this equation, we get $s = 22, 222.22$. The estimate of the standard deviation of X is
+$s/\sqrt{n} = 22, 222.22/ \sqrt{100} = 2222.22$.
+
+**(c) Construct a 90% confidence interval for $\mu$.**
+
+Answer: For a 90% confidence interval, the critical
+values will be -1.644854 and 1.644854, so that the confidence interval will be $CI_{90\%}$
+$= [\bar{X} - 1.644854 \times 2222.22, \bar{X} + 1.644854 \times 2222.22]$ so that
+
+$CI_{90\%} = [36, 344.77, 43, 655.23]$
+
+3

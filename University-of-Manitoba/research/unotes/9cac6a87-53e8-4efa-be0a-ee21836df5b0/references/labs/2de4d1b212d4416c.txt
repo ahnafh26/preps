@@ -1,0 +1,117 @@
+# ECE2160 Electronics II
+University of Manitoba
+
+## Lab 2: Basic OpAmp Circuits
+
+### Prelab Assignment:
+Reading Assignment: 2.1, 2.2, 2.3
+
+### Part 1:
+1) Design an inverting amplifier with a gain of -6.8V/V using standard resistors in the kΩ range.
+2) Using standard resistors only, design a non-inverting amplifier with a gain of +19V/V.
+
+## Introduction
+
+In this lab, we will examine the characteristics of a few OpAmp circuits. You will be required to design linear and nonlinear circuits with OpAmps. The OpAmp that we use in this lab is ¹/4741 which is a general purpose bipolar OpAmp. Besides the popularity of this OpAmp in electronic systems, the internal circuitry of 741 has been modified and used in many OpAmps which were introduced later. Most commonly, 741 is used in an 8-pin plastic package (DIP 8) as shown in Figure 1.
+
+[Diagram: Pinout of a 741 OpAmp in an 8-pin DIP package, with labels for Offset Null, Inverting Input, Non-Inverting Input, V-, V+, Output, and NC.]
+
+**Figure 1. 741 pinout (DIP 8).**
+
+There are two golden rules for quick analysis of OpAmp circuits:
+1) the input currents at the positive and negative terminals of an OpAmp are almost zero, and
+2) when there is a feedback loop between the output of the OpAmp and its non-inverting input, the voltages at the input terminals are almost equal (virtual short circuit between the inputs).
+
+For most practical applications, these two rules may be used to analyze OpAmp circuits quickly, and often with good accuracy.
+
+---
+
+ECE2160 Electronics II
+University of Manitoba
+
+### Part 1: OpAmp Amplifiers
+
+#### 1.A. Inverting Amplifier
+
+[Diagram: Schematic of an inverting amplifier using an OpAmp, with input voltage Vin, resistor R1 connected from Vin to the inverting input, feedback resistor R2 connected from the output to the inverting input, and the non-inverting input connected to ground.]
+
+**Figure 2. The inverting amplifier.**
+
+Circuit shown in Figure 2 is known as inverting amplifier. Using the OpAmp golden rules, we have:
+
+$$
+\frac{V_{out}}{V_{in}} = \frac{A_{v_{open\_loop}} \cdot R_f}{R_f + R_{in} + A_{v_{open\_loop}} \cdot R_{in}} \approx -\frac{R_f}{R_{in}} \quad (1)
+$$
+
+Wire up the circuit you designed for Question 1 of the prelab on your breadboard and use ±15V power supplies to bias the OpAmp. Use as small number of wires as possibleTurn on the power supply and function generator only when the wiring of the circuit is complete and you have double checked all of the connections. Apply a 1V peak-to-peak sine wave with no DC and a frequency of 1kHz to the input of your amplifier. Monitor the input on Channel 1 and output on Channel 2. Explain the reason for the possible difference between the measured and expected gain of the amplifier.
+
+Vary the input signal amplitude and draw $V_{out}$ VS. $V_{in}$ for input voltage amplitudes from 0V to 3V. What happens to the output voltage waveform when a large signal is applied to the input?
+
+Apply a 6V peak-to-peak (no DC) triangular waveform with a frequency of ~200Hz to the input of your amplifier. Use the scope's XY drawing mode to observe the characteristic curve of your amplifier on screen. Estimate the clipping voltages at the output of your amplifier and calculate the corresponding input amplitudes. How can you calculate the gain using the characteristic curve?
+
+---
+
+ECE2160 Electronics II
+University of Manitoba
+
+#### 1.B. Non-Inverting Amplifier
+
+[Diagram: Schematic of a non-inverting amplifier using an OpAmp, with input voltage Vin connected to the non-inverting input, resistor R1 connected from the inverting input to ground, feedback resistor R2 connected from the output to the inverting input, and the output voltage Vout.]
+
+**Figure 3. The non-inverting amplifier.**
+
+Circuit shown in Figure 3 is commonly known as the non-inverting amplifier. Using the golden analysis rules, we have:
+
+$$
+\frac{V_{out}}{V_{in}} = \frac{A_{v_{open\_loop}} \cdot (R_1 + R_2)}{R_1 + A_{v_{open\_loop}} \cdot R_1} \approx 1 + \frac{R_2}{R_1} \quad (2)
+$$
+
+Wire up the circuit you designed for Question 2 of the prelab on your breadboard and use the ±15V supplies to bias the OpAmp. Apply a 1 V peak-to-peak sine wave with no DC and a frequency of 1kHz to the input of your amplifier and monitor the output. Measure the gain and compare it to the theoretical value. In what cases should non-inverting amplifiers be used instead of inverting amplifiers? Why?
+
+For most of general purpose OpAmps, the product of amplifier gain and its bandwidth is a constant. Bandwidth of a circuit is defined as the frequency range over which the gain of the amplifier is constant. General purpose OpAmps behave like low-pass filters; i.e., their gain is constant from DC up to a corner frequency, and then drops as a function of frequency (often with a slope of -20dB/Decade when drawn on logarithmic scale).
+
+$$
+Gain \cdot Bandwidth \approx Constant
+$$
+
+The gain-bandwidth product for 741 is around 1MHzV/V. Therefore, if you use 741 to design an amplifier with a gain of 100V/V, the corner frequency will be:
+
+$$
+f_c = \frac{GBW}{Gain} = \frac{1MHzV/V}{100V/V} = 10kHz
+$$
+
+This means signals with frequencies higher than about 10kHz will be not be amplified by the low frequency gain of the amplifier (i.e., <100V/V).
+
+Use a resistive voltage divider to obtain a 100mV peak-to-peak sine wave (0 DC) from the function generator. Change the frequency of the input sine wave from 100Hz ~ 1MHz and monitor
+
+3
+
+the output. Make adjustments to vertical and/or horizontal scales whenever necessary. At what frequency does the gain of the amplifier drop by a factor of $1/\sqrt{2}$? This frequency is equal to the bandwidth of your circuit. Calculate and record the gain-bandwidth product of your OpAmp.
+
+## Part 2: Comparators
+
+OpAmps have open loop voltage gains on the order of $10^5$ to $10^6$ V/V. If an OpAmp is used without the negative feedback loop, its output voltage will saturate at the positive supply if $V_{in+} > V_{in-}$, and at the negative supply voltage if $V_{in+} < V_{in-}$, where $V_{in+}$ and $V_{in-}$ are the voltages on the non-inverting and inverting inputs of the OpAmp, respectively. In other words, depending on the magnitudes of the two analog voltages at the input, a digital output will be produced. This circuit can be used for comparing the amplitude of two analog voltages, and hence the name comparator.
+
+As you will learn later, one of the most widely used applications of comparators is in analog to digital and digital to analog converters. There are integrated circuits specifically designed as comparators, such as LM339. However, in this lab we will use 741 without the feedback loop as a comparator.
+
+[Diagram: Schematic of an analog comparator using an OpAmp with a 10kΩ resistor connected from the input signal to the non-inverting input, and the inverting input connected to ground. The output is labeled Vout.]
+
+**Figure 4. An analog comparator.**
+
+[Diagram: Waveform showing a pulse with a high duration T1 and a total period T, labeled for definition of duty cycle.]
+
+**Figure 5. Diagram used for definition of duty cycle.**
+
+Wire up the circuit shown in Figure 4 on your breadboard. Apply a 1V peak-to-peak (0 DC) triangular waveform with a frequency of ~200Hz to the positive input, while the negative input is grounded. What does the output waveform look like? What is the duty cycle for the output wave
+
+4
+
+in Figure 4? For a square wave, the ratio of the time in each period during which the voltage is high ($T_1$ in Figure 5) to the period of the wave ($T$ in Figure 5) is called duty cycle (i.e., $T_1/T$).
+
+Assume we cannot modify any of the triangular waveform parameters (i.e., amplitude, frequency, or phase). In such case, how can you modify the duty cycle of the output waveform? Propose a circuit which uses a reference triangular wave to convert the information in the amplitude of a given signal to changes in the duty cycle of a pulse train. This technique is called pulse-width modulation and has various applications in telecommunications, power electronics, and non-linear power amplifiers. Note that the frequency of the pulse train is fixed and determined by the frequency of the triangular wave (the carrier signal). Draw the schematic of your proposed circuit in your notebook. By choosing a carrier signal, what limitations are imposed on the frequency and amplitude of the input signal?
+
+**Doing the experiment below is optional.**
+
+Assume that the reference signal is a triangular waveform with a peak-to-peak amplitude of 6 V, 0V DC, and a frequency of 1kHz. Calculate the DC voltages at the input of your circuit to generate square waves with duty cycles of 25%, 50%, and 75% at the output. Use the function generator to obtain the reference signal as given above. Use the ±15V power supplies on your breadboard and a resistive voltage divider to obtain the DC voltages you calculated. Measure the duty cycle of the output signal and explain the possible differences between designed and observed values. Record all the steps in your experiment in your lab-book.
+
+5

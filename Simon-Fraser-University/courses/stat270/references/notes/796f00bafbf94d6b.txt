@@ -1,0 +1,243 @@
+# Chapter 6: Inference: Single Sample - Part 2
+## Stat 270: Introduction to Probability and Statistics
+### Pulindu Ratnasekera
+
+---
+
+## The Binomial Case - Confidence interval for population proportion (p)
+
+* When we are interested in total number of success in n trial we say the random variable (X),
+  $X \sim Binomial(n, p)$
+* We can construct a confidence interval for p, given that,
+    * $np \ge 5$
+    * $n(1-p) \ge 5$
+* That is $X \sim N(np, np(1 – p))$
+* In practice p is unknown
+* Can estimate p with $\hat{p}$, where $\hat{p}$ proportion of successes
+  $\hat{p} = \frac{X}{n}$
+
+---
+
+### The Binomial Case - Confidence interval for population proportion (p) ...
+
+* $\hat{p}$ is a linear combination of X
+    * $\hat{p} \sim Normal(?, ?)$
+* $E(\hat{p}) = E(\frac{X}{n}) = \frac{E(X)}{n} = \frac{np}{n} = p$
+* $V(\hat{p}) = V(\frac{X}{n}) = \frac{V(X)}{n^2} = \frac{np(1-p)}{n^2} = \frac{p(1-p)}{n}$
+  $\hat{p} \sim N(p, \frac{p(1-p)}{n})$
+
+---
+
+### The Binomial Case - Confidence interval for population proportion (p) ...
+
+* $(1 - \alpha)100\%$ confidence interval of $\hat{p}$,
+  $P(-Z_{\frac{\alpha}{2}} < Z < Z_{\frac{\alpha}{2}}) = 1-\alpha$
+  $P(-Z_{\frac{\alpha}{2}} < \frac{\hat{p} - p}{\sqrt{\frac{p(1-p)}{n}}} < Z_{\frac{\alpha}{2}}) = 1-\alpha$
+  $P(\hat{p} - Z_{\frac{\alpha}{2}}\sqrt{\frac{p(1-p)}{n}} < p < \hat{p} + Z_{\frac{\alpha}{2}}\sqrt{\frac{p(1-p)}{n}}) = 1-\alpha$
+* $(1-\alpha)100\%$ confidence interval of p
+  $\hat{p} \pm Z_{\frac{\alpha}{2}}\sqrt{\frac{p(1-p)}{n}}$
+
+---
+
+### The Binomial Case - Confidence interval for population proportion (p) ...
+
+* However, p is unknown
+* We replace p with $\hat{p}$ to obtain approximate $(1 - \alpha)100\%$ confidence interval
+  $\hat{p} \pm Z_{\frac{\alpha}{2}}\sqrt{\frac{\hat{p}(1-\hat{p})}{n}}$
+
+---
+
+## Example 6.2 - Page 126
+
+Suppose that 1250 voters in British Columbia are randomly selected and 420 of them claim to support the Liberal Party. Obtain a 95% confidence interval for the proportion of BC voters who support the Liberal Party.
+
+* Need to compute,
+  $\hat{p} \pm Z_{\frac{\alpha}{2}}\sqrt{\frac{\hat{p}(1-\hat{p})}{n}}$
+* $\hat{p} = \frac{420}{1250} = 0.336$
+* $n = 1250$
+* $Z_{\frac{0.5}{2}} = 1.96$
+  $0.336 \pm 1.96 \sqrt{0.336(1 - 0.336)/1250} = 0.336 \pm 0.026$
+* 95% confidence interval for p: [0.310, 0.362]
+
+---
+
+## Summary
+
+| Sample data   | $\sigma$  | Sample size | CI                                         | Comment |
+| :------------ | :-------- | :---------- | :----------------------------------------- | :------ |
+| Normal        | Known     | any n       | $\bar{X} \pm Z_{\alpha/2} \frac{\sigma}{\sqrt{n}}$ |         |
+| Not specified | Unknown   | $n \ge 30$  | $\bar{X} \pm Z_{\alpha/2} \frac{s}{\sqrt{n}}$   | $\sigma \approx s$ |
+| Not specified | Unknown   | $n < 30$    | $\bar{X} \pm t_{\alpha/2, n-1} \frac{s}{\sqrt{n}}$ |         |
+| Binomial      | -         | $np \ge 5$ $nq \ge 5$ | $\hat{p} \pm Z_{\frac{\alpha}{2}} \sqrt{\frac{\hat{p}(1-\hat{p})}{n}}$ | $p \approx \hat{p}$ |
+
+---
+
+## Hypothesis Testing
+
+* Interested in identifying whether a particular statement is true or not in relation to a parameter
+* We can study a sample and based on the sample statistics we attempt to make a decision regarding the parameter of interest
+* This process is called Hypothesis testing
+
+---
+
+## Hypothesis Testing - Steps
+
+* Step 1: Form a hypothesis
+    * Null hypothesis ($H_0$): status quo / no effect
+    * Alternate hypothesis ($H_1$): what experimenter attempts to establish
+    * $H_0$ and $H_1$ are disjoint and are not interchangeable
+    * Exactly one of $H_0$ and $H_1$ must be true
+    * We begin the experiment assuming $H_0$ is true
+
+---
+
+## Hypothesis Testing - Steps...
+
+* Step 2: Calculate the p-value
+    * p-value: probability of observing data as extreme or more extreme than what we observed given $H_0$ is true
+    * Probability of not rejecting the null hypothesis
+    * Using which we can evaluate whether the data is compatible with respect to null hypothesis. If
+        * Yes: do not reject null hypothesis
+        * No: we reject null hypothesis
+* Step 3: Decision
+    * If p-value is large: do not reject null hypothesis ($p > \alpha$)
+    * If p-value is small: we reject null hypothesis ($p < \alpha$)
+
+---
+
+## Hypothesis Testing - Example 6.6 (Page 130)
+
+Weekly coffee sales follow a $N(320, 40^2)$ and with some advertising it increased to 350 in the following week. Test whether advertising improved sales or not. Let X be the sales. Thus, $X \sim N(320, 40^2)$.
+
+* Hypotheses:
+    * $H_0 : \mu = 320$ (no change due to advertising)
+    * $H_1 : \mu > 320$
+* We need to look at the p-value: probability of observing data as extreme or more extreme than what we observed given $H_0$ is true
+  $p = P(X \ge 350 | H_0 \text{ is true}) = P(X \ge 350 | \mu = 320)$
+    * Larger p value: data is compatible
+    * Smaller p value: data is not compatible
+
+---
+
+## Hypothesis Testing - Example 6.6 (Page 130) . . .
+
+$p = P(X \ge 350 | \mu = 320)$
+$p = P(\frac{X-\mu}{\sigma} \ge \frac{350-\mu}{\sigma} | \mu = 320)$
+$p = P(Z \ge \frac{350-320}{40} | \mu = 320)$
+
+* Test statistic: $Z = \frac{X-\mu}{\sigma} = \frac{350-320}{40} = 0.75$
+* P-value: $P(Z \ge 0.75 | H_0 \text{ true}) = 0.2266$
+* P-value is fairly large, thus we fail to reject null hypothesis
+    * Usually we take $\alpha = 0.05$ (cut-off point)
+    * $p$-value $> \alpha$
+    * We do not reject null hypothesis
+* This is a one-tailed test
+
+---
+
+## Hypothesis Testing - Example 6.8 (Page 131)
+
+A coin is flipped 10 times and 8 heads appear. Is the coin fair?
+Let p denote the probability of a head on a single flip of the coin.
+
+* Hypotheses:
+    * $H_0 : p = 0.5$
+    * $H_1 : p \neq 0.5$
+* Let X be the binomial random variable: number of heads observed in 10 trials
+  $X \sim Binomial(10, p)$
+
+---
+
+## Hypothesis Testing - Example 6.8 (Page 131) . . .
+
+* P-value ?
+* Null hypothesis can be rejected under two scenarios
+    * Check the sign of alternate hypothesis
+    * When X is small ($X \le 2$) as well as X is large ($X \ge 8$)
+    * We call such a test as a two-tailed test
+  $p = 2P (X \ge 8 | p = 0.5) = 2[P(X = 8) + P(X = 9) + P(X = 10)]$
+  $p = 2 \left[ \binom{10}{8}(0.5)^8(0.5)^2 + \binom{10}{9}(0.5)^9(0.5)^1 + \binom{10}{10}(0.5)^{10}(0.5)^0 \right]$
+  $p = 0.109$
+* $p > 0.05$: we do not reject $H_0$ at a 0.05 level of significance.
+* The coin is fair.
+
+---
+
+## Hypothesis Testing - Example 6.10 (Page 133)
+
+Paint is applied to tin panels and the panels are baked for one hour such that the mean index of durability is 35.2. Suppose that 20 test panels are baked for three hours and the sample mean index of durability is $\bar{X} = 37.2$ with $s = 1.4$. Does baking for three hours strengthen panels? Assume normal data.
+
+* Hypotheses:
+    * $H_0 : \mu = 35.2$
+    * $H_1 : \mu > 35.2$
+* One-tailed test
+* p-value = $P(\bar{X} > 37.2 | \mu = 35.2)$
+    * $\sigma$ unknown
+    * $n < 30$
+    * $X \sim t_{n-1}$
+
+---
+
+## Hypothesis Testing - Example 6.10 (Page 133) . . .
+
+$p = P(\bar{X} > 37.2 | \mu = 35.2)$
+$p = P(\frac{\bar{X}- \mu}{s/\sqrt{n}} > \frac{37.2 - 35.2}{1.4/\sqrt{20}} | \mu = 35.2)$
+$p = P(t_{20-1} > 6.39) \approx 0$
+* $p < 0.05$: we reject $H_0$ at 0.05 level of significance
+
+---
+
+## Type I and Type II errors
+
+* In hypothesis testing we make statements concerning populations based on random samples.
+* Given the random sample, it is possible to make mistakes when making inferences.
+* There are four possible outcomes in hypothesis testing
+
+|                 | Ho True  | H1 True      |
+| :-------------- | :------- | :----------- |
+| Reject Ho       | Type I Error | No Error     |
+| Do no reject Ho | No Error | Type II Error |
+
+* Correct decisions: off-diagonal entries
+* Incorrect decisions: diagonal entries
+
+---
+
+## Type I and Type II errors
+
+Example: Consider the invention of a new drug to prevent a particular disease
+$H_0$ : drug has no effect on the disease
+$H_1$ : drug is effective in preventing the disease
+
+* Type I error: conclude that drug is effective when it is not
+    * false positive
+    * more critical
+    * $P(\text{Type I error}) = \alpha$
+* Type II error: conclude that drug is not effective when it is actually effective
+    * false negative
+    * less critical
+    * $P(\text{Type II error}) = \beta$
+
+---
+
+## Type I and Type II errors
+
+[Figure: Two overlapping normal distribution curves, one labeled $H_0$ (Null Hypothesis) and the other $H_1$ (Your Hypothesis). The area under the $H_0$ curve to the right of a dashed vertical line is shaded orange and labeled $\beta$ (Type II error). The area under the $H_1$ curve to the left of the dashed vertical line is shaded teal and labeled $\alpha$ (Type I error). The dashed line separates the rejection region for $H_1$ from the non-rejection region for $H_0$.]
+
+$H_0$ (Null Hypothesis) $H_1$ (Your Hypothesis)
+$\beta$ $\alpha$
+Type II error Type I error
+
+---
+
+## Type I and Type II errors
+
+* Can we design a test with no error (perfect test)
+* What if there is no "Type I error":
+    * The test will never reject $H_0$
+    * Always make a "Type II error" when $H_1$ is true
+* What if there is no "Type II error":
+    * The test will always reject $H_0$
+    * Always make a "Type I error" when $H_0$ is true
+* Standard approach is to fix "Type I error" and perform hypothesis test
+    * Generally, "Type I error" is considered to be critical compared to "Type II error"

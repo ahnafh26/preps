@@ -1,0 +1,357 @@
+# Weeks 3: The Cross-Section of Stock Returns: Stock Selection Strategies
+## MGDF10: Investments
+
+Yoshio Nozawa
+January 26, 2023
+
+***
+
+## Introduction
+
+In this set of lectures, we learn how to select stocks from the universe.
+The key question: You have two stocks A and B. Which one you should buy, and which one you should sell?
+This is in contrast to the first two weeks, where we asked when to get in and out of the market.
+
+*   First, we learn methods to find **cross-sectional variation in expected returns** - i.e., which stocks will give you higher expected returns than others?
+    *   Portfolio sort
+    *   Fama-MacBeth cross-sectional regressions
+*   Second, we estimate the risk of those stocks and see if a factor model can explain the difference in expected stock returns.
+    *   Time-series factor regressions
+    *   Fama-MacBeth cross-sectional regressions
+
+***
+
+## Portfolio Analysis
+
+***
+
+## Signals for Cross-Section of Stock Returns
+
+1.  For each stock, we look for a value of signal available to the investor at the end of month $t$.
+2.  At the end of month $t$, we form portfolios of stocks based on the signal. For example, if we have 100 stocks, we can put them in 10 buckets based on their signal ranking.
+3.  For each portfolio, calculate the average of stock returns in month $t+1$.
+4.  Repeat the procedure above in the data from $t=1, \dots, T$ to obtain the history of portfolio returns.
+
+[Diagram showing a timeline with points t-1, t, and t+1, illustrating signal observation and portfolio formation.]
+
+**Important:** Never use the information after time $t$ to form a portfolio in time $t$.
+
+***
+
+## Examples for Signals
+
+We use **characteristics** of stocks to predict returns.
+
+*   **Size:** Market capitalization of the stock (stock price $\times$ shares outstanding)
+*   **B/M:** Book-to-market ratio (the book value of equity divided by the market value)
+*   **Momentum:** 11-month past stock returns from $t-11$ to $t-1$.
+
+Other characteristics you will see:
+
+*   **E/P:** Earnings to price ratio (earnings divided by the market value of equity)
+*   **C/P:** Cash flow to price ratio (earnings plus depreciation divided by the market value of equity)
+*   **5-Yr SR:** Past 5-year sales growth
+*   **Reversal:** Past 4-year stock returns from $t-59$ to $t-12$.
+
+***
+
+## Calculating Portfolio Returns
+
+Once we classify stocks into portfolios, we take a weighted average of individual stock returns to calculate the portfolio return:
+$$R_{p, t+1} = \sum_{i \in P} w_{i,t} R_{i,t+1}$$
+
+There are two ways to calculate the averages:
+
+*   **Equal-weighted portfolios:** You split the initial investment equally across stocks; i.e., if you have $100 and invest in 2 stocks, you invest $50 in each stock.
+    $$w_{i,t} = 1/N_p \text{ for all } i.$$
+*   **Value-weighted portfolios:** You split the investment in proportion to the market value of stocks; i.e., if you have $100 and invest in 2 stocks whose market cap is $30bn and $70bn, then you invest $30 and $70 those stocks.
+    $$w_{i,t} = \frac{MV_{i,t}}{\sum_{j \in p,t} MV_{j,t}}$$
+
+***
+
+## Performance of Signals
+
+Summary Statistics for Simple Monthly Excess Returns (in Percent) on the LSV Equal-Weight Deciles: 7/63-12/93, 366 Months
+Source: Fama and French, "Multifactor Explanations of Asset Pricing Anomalies", Journal of Finance, 1996, p61.
+
+| Deciles    | 1    | 2    | 3    | 4    | 5    | 6    | 7    | 8    | 9    | 10   |
+| :--------- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **BE/ME**  |      |      |      |      |      |      |      |      |      |      |
+| Low        |      |      |      |      |      |      |      |      |      | High |
+| Mean       | 0.42 | 0.50 | 0.53 | 0.58 | 0.65 | 0.72 | 0.81 | 0.84 | 1.03 | 1.22 |
+| Std.Dev.   | 5.81 | 5.56 | 5.57 | 5.52 | 5.23 | 5.03 | 4.96 | 5.06 | 5.52 | 6.82 |
+| t(Mean)    | 1.39 | 1.72 | 1.82 | 2.02 | 2.38 | 2.74 | 3.10 | 3.17 | 3.55 | 3.43 |
+| Ave.ME     | 2256 | 1390 | 1125 | 1037 | 1001 | 864  | 838  | 730  | 572  | 362  |
+| **E/P**    |      |      |      |      |      |      |      |      |      | High |
+| Low        |      |      |      |      |      |      |      |      |      |      |
+| Mean       | 0.55 | 0.45 | 0.54 | 0.63 | 0.67 | 0.77 | 0.82 | 0.9  | 0.99 | 1.03 |
+| Std.Dev.   | 6.09 | 5.62 | 5.51 | 5.35 | 5.14 | 5.18 | 4.94 | 4.88 | 5.05 | 5.87 |
+| t(Mean)    | 1.72 | 1.52 | 1.89 | 2.24 | 2.49 | 2.84 | 3.16 | 3.51 | 3.74 | 3.37 |
+| Ave.ME     | 1294 | 1367 | 1211 | 1209 | 1411 | 1029 | 1022 | 909  | 862  | 661  |
+| **C/P**    |      |      |      |      |      |      |      |      |      | High |
+| Low        |      |      |      |      |      |      |      |      |      |      |
+| Mean       | 0.43 | 0.45 | 0.60 | 0.67 | 0.70 | 0.76 | 0.77 | 0.86 | 0.97 | 1.16 |
+| Std.Dev.   | 5.80 | 5.67 | 5.57 | 5.39 | 5.39 | 5.19 | 5.00 | 4.88 | 4.96 | 6.36 |
+| t(Mean)    | 1.41 | 1.52 | 2.06 | 2.37 | 2.47 | 2.78 | 2.93 | 3.36 | 3.75 | 3.47 |
+| Ave.ME     | 1491 | 1266 | 1112 | 1198 | 990  | 994  | 974  | 951  | 990  | 652  |
+| **5-Yr SR**|      |      |      |      |      |      |      |      |      | Low  |
+| High       |      |      |      |      |      |      |      |      |      |      |
+| Mean       | 0.47 | 0.63 | 0.70 | 0.68 | 0.67 | 0.74 | 0.70 | 0.78 | 0.89 | 1.03 |
+| Std.Dev.   | 6.39 | 5.66 | 5.46 | 5.15 | 5.22 | 5.10 | 5.00 | 5.10 | 5.25 | 6.13 |
+| t(Mean)    | 1.42 | 2.14 | 2.45 | 2.52 | 2.46 | 2.78 | 2.68 | 2.91 | 3.23 | 3.21 |
+| Ave.ME     | 937  | 1233 | 1075 | 1182 | 1265 | 1186 | 1075 | 884  | 744  | 434  |
+
+***
+
+## The Value Effect
+
+[Line chart showing average excess returns (%) for different portfolios, with lines for BE/ME, E/P, CF/P, and SR5YR.]
+
+***
+
+## Value Versus Growth Stocks
+
+A stock with a low book-to-market ratio is called a growth stock. A stock with a high book-to-market ratio is called a value stock.
+
+*   In the data, the stocks with the highest BE/ME earns 1.22% per month (above the T-bill rate) on average. The stocks with the lowest BE/ME earns 0.42% per month on average.
+*   Value stocks outperform growth stocks.
+
+We observe a similar pattern if we normalize a stock price using earnings (E/P) or cash flows (C/P). Interestingly, firms whose sales growth was low tend to earn higher returns as well.
+
+Interpretation of the value effect is controversial.
+
+*   Fama and French view value stocks as those of firms in 'distress'. Since these firms are riskier, they earn higher returns on average. To support their view, they find that value stocks have persistently low earnings.
+*   Others, such as Josef Lakonishok, Andrei Shleifer, and Robert Vishny, view that irrational pricing causes the value effect. In their view, investors hate value stocks and undervalue them.
+
+***
+
+## Value Versus Growth Stocks
+
+Value stocks have higher returns than growth stocks, but perform very poorly in 2008 and 2020.
+
+[Two line charts showing the value of a dollar invested in 1963. The top chart shows "Stocks with Lowest B/M" and "Stocks with Highest B/M". The bottom chart shows the "Difference" between them.]
+
+***
+
+## Do the Stocks I Buy Outperform Those That I Short?
+
+On page 7, the stocks in the highest BE/ME decile on average earn 1.22% per month while those in the lowest decile earn 0.42% per month.
+
+Then, we know
+$$\bar{R}_{10-1} = \frac{1}{T}\sum_{t} R_{10,t} - \frac{1}{T}\sum_{t} R_{1,t} = 1.22\% - 0.42\% = 0.80\%$$
+
+So, if we keep a long position in D10 and a short position in D1 during the sample period, we earn on average 0.80% per month without market exposure.
+
+Then, the key question is whether this 0.80% per month is statistically significantly different from zero or not. Since $\bar{R}_{10-1}$ is the average of an excess return, $R_{10,t} - R_{1,t}$, we use the formula for the standard error of an average:
+$$\sigma(\bar{R}_{10-1}) = \frac{\sigma(R_{10,t} - R_{1,t})}{\sqrt{T}}$$
+
+Then, the t-statistic is $\bar{R}_{10-1}/\sigma(\bar{R}_{10-1})$. For example, if $\sigma(R_{10,t} - R_{1,t}) = 5\%$ and $T = 366$ months, then $t = 0.80/(5/\sqrt{366}) = 3.06$, which is greater than 1.96.
+
+***
+
+## Momentum Strategy
+
+Under the random walk hypothesis, nothing should predict stock returns.
+Is this true? Does the good performance in the past predict stock returns in the future?
+
+Jegadeesh and Titman (1993) find that stocks that had a higher return over the past year tend to do better than the stocks that had a lower return over the same period.
+
+Their method is to form portfolios based on 11-month stock returns between $t-11$ and $t-1$ and form portfolio in month $t$. If the past high returns persist, then the winner stocks will earn higher returns in month $t+1$ than the loser stocks will.
+
+(Why they did not form portfolios based on returns between $t-12$ and $t$? This is due to data problem called "bid-ask bounce" which artificially generates return predictability.)
+
+***
+
+## Performance of Signals: Sort on Past Returns
+
+Average Monthly Excess Returns (in Percent) on Equal-Weight NYSE Deciles Formed Monthly Based on Continuously Compounded Past Returns
+
+At the beginning of each month $t$, all NYSE firms on CRSP with returns for months $t-y$ to $t-x$ are allocated to deciles based on their continuously compounded returns between $t-y$ and $t-x$. For example, firms are allocated to the 12-2 portfolios for January 1931 based on their continuously compounded returns for January 1930 through November 1930. Decile 1 contains the NYSE stocks with the lowest continuously compounded past returns. The portfolios are reformed monthly, and equal-weight simple returns in excess of the one-month bill rate are calculated. The table shows the averages of these excess returns for 6307 to 9312 (366 months).
+
+| Portfolio Formation | Month | 1    | 2    | 3    | 4    | 5    | 6    | 7    | 8    | 9    | 10   |
+| :------------------ | :---- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| 12-2                |       | 0.00 | 0.46 | 0.61 | 0.55 | 0.72 | 0.68 | 0.85 | 0.90 | 1.08 | 1.31 |
+| 24-2                |       | 0.36 | 0.60 | 0.59 | 0.66 | 0.71 | 0.81 | 0.73 | 0.80 | 0.93 | 1.05 |
+| 36-2                |       | 0.46 | 0.60 | 0.77 | 0.69 | 0.73 | 0.81 | 0.69 | 0.78 | 0.84 | 0.97 |
+| 48-2                |       | 0.66 | 0.70 | 0.77 | 0.74 | 0.71 | 0.71 | 0.72 | 0.71 | 0.72 | 0.89 |
+| 60-2                |       | 0.86 | 0.76 | 0.73 | 0.75 | 0.70 | 0.71 | 0.74 | 0.70 | 0.66 | 0.73 |
+| 60-13               |       | 1.16 | 0.81 | 0.77 | 0.76 | 0.74 | 0.72 | 0.72 | 0.73 | 0.54 | 0.42 |
+
+Source: Fama and French, Journal of Finance, 1996, p66.
+
+*   Row for returns (12-2) corresponds to **momentum**.
+*   Row for returns (60-13) corresponds to **long-term reversal**.
+
+***
+
+## The Momentum and Long-Term Reversal Effect
+
+*   **Momentum:** Month $t-1$ signal is a return from $t-12$ to $t-2$.
+*   **LT Reversal:** Month $t-1$ signal is a return from $t-60$ to $t-13$.
+
+[Line chart showing average excess returns (%) for different portfolios, with lines for Momentum, LT Reversal, and Mom+Reversal.]
+
+***
+
+[Four line charts showing cumulative returns of Value, Momentum, and Combo strategies across different regions: U.S. Stocks, U.K. Stocks, Europe Stocks, and Japan Stocks. Source: Asness, Moskowitz, and Pedersen (2013) "Value and Momentum Everywhere" Journal of Finance, p953. "Combo" means 50/50 split of the value and momentum strategies.]
+
+***
+
+[Four line charts showing cumulative returns of Value, Momentum, and Combo strategies across different asset classes: Country Indices, Currencies, Fixed Income, and Commodities. Source: Asness, Moskowitz, and Pedersen (2013) "Value and Momentum Everywhere" Journal of Finance, p953. "Combo" means 50/50 split of the value and momentum strategies.]
+
+***
+
+## Performance of Signals: Double-Sort on Size and B/M
+
+What if both signal x and y works, but we want to know if each signal predicts returns beyond what is captured by the other?
+
+Fama and French classify stocks into 25 categories: 5 groups based on their B/M rankings and 5 groups based on market cap (size) rankings.
+
+Table: Summary Statistics and Three-Factor Regressions for Simple Monthly Percent Excess Returns on 25 Portfolios Formed on Size and BE/ME: 7/63-12/93, 366 Months
+
+| Size  | Low  | 2    | 3    | 4    | High |
+| :---- | :--- | :--- | :--- | :--- | :--- |
+| Small | 0.31 | 0.70 | 0.82 | 0.95 | 1.08 |
+| 2     | 0.48 | 0.71 | 0.91 | 0.93 | 1.09 |
+| 3     | 0.44 | 0.68 | 0.75 | 0.86 | 1.05 |
+| 4     | 0.51 | 0.39 | 0.64 | 0.80 | 1.04 |
+| Big   | 0.37 | 0.39 | 0.36 | 0.58 | 0.71 |
+
+Source: Fama and French, Journal of Finance, 1996, p58.
+
+***
+
+## Value-Weighted Versus Equal-Weighted Portfolios
+
+If you equally weight stocks within a portfolio:
+
+*   You put relatively large weights on small stocks (those in NASDAQ)
+*   The portfolio return would involve a lot of "rebalancing".
+
+To see this, consider the example of a portfolio including stocks A and B.
+
+| t | Price A | Price B | Returns A | Returns B | Value-Weighted Average | Equal-Weighted Average |
+| :- | :------ | :------ | :-------- | :-------- | :--------------------- | :--------------------- |
+| 0 | 100     | 100     |           |           |                        |                        |
+| 1 | 110     | 90      | 10.0%     | -10.0%    | 0.00%                  | 0.00%                  |
+| 2 | 100     | 100     | -9.1%     | 11.1%     | 0.00%                  | 1.01%                  |
+
+*   If you use equal weight, you buy Stock B and sell stock A in time 1 to maintain the equal weight.
+    $\Rightarrow$ Even though both stocks start in $100 and end in $100, portfolio returns seem positive when equally-weighted.
+*   In practice, frequent rebalancing is costly for small, hard-to-trade stocks.
+*   Value-weighted returns can be achieved by simple buy-and-hold strategies.
+
+***
+
+## Summary of the Portfolio Analysis, and Next Step
+
+Portfolio analysis is a useful tool to find signals that tell us which stocks we should buy, and which stocks we should sell. Comparing average returns across portfolios reveal **cross-sectional variation in expected returns**.
+
+There are many predictors that predict returns when used independently.
+
+*   Size, B/M, E/P, C/P, Sales Growth
+*   Past stock returns (momentum, long-term reversal)
+
+If we want to know which characteristic "works" on top of other characteristics, what can we do?
+
+Double sort (like the one for size, B/M) helps. But triple- or quadruple-sort would be difficult due to a lack of sufficient observations.
+
+Idea: how about running a **multivariate regression** of stock returns on many characteristics at once?
+
+***
+
+## Fama-MacBeth Regressions
+
+***
+
+## Fama-MacBeth Regressions
+
+Professors Eugene Fama and James MacBeth ran regressions of stock returns on the signals that predict returns (in 1973!).
+
+1.  Fix month $t$, regress stock returns across firms on the signals $k = 1, \dots, K$,
+    $$R_{i,t+1} = b_{0,t} + \gamma_{1,t} x_{1,t} + \gamma_{2,t} x_{2,t} + \dots + \gamma_{K,t} x_{K,t} + \varepsilon_{i,t+1} \quad \text{for } i = 1, \dots, N.$$
+2.  Repeat this for $t = 1, \dots, T$ in the sample. You have a history of $\gamma_{k,t}$.
+3.  Calculate the average of $\gamma_{k,t}$. If the signal is related with expected returns, then the average of $\gamma_k$ should be non-zero.
+    $$\bar{\gamma}_k = \frac{1}{T}\sum_{t=0}^{T} \gamma_{k,t}, \quad \sigma(\bar{\gamma}_k) = \frac{\sigma(\gamma_{k,t})}{\sqrt{T}}, \quad t(\bar{\gamma}_k) = \frac{\bar{\gamma}_k}{\sigma(\bar{\gamma}_k)}$$
+
+Signal $k$ predicts stock returns statistically significantly if $|t(\bar{\gamma}_k)| \ge t_{95\%}$.
+
+***
+
+Table: Average Slopes (t-Statistics) from Month-by-Month Regressions of Stock Returns on Size, Book-to-Market Equity, and E/P: July 1963 to December 1990
+
+| Specification | ln(ME)     | ln(BE/ME) | E/P Dummy | E(+)/P |
+| :------------ | :--------- | :-------- | :-------- | :----- |
+| (1)           | -0.15      |           |           |        |
+|               | (-2.58)    |           |           |        |
+| (2)           |            | 0.50      |           |        |
+|               |            | (5.71)    |           |        |
+| (3)           |            |           | 0.57      | 4.72   |
+|               |            |           | (2.28)    | (4.57) |
+| (4)           | -0.11      | 0.35      |           |        |
+|               | (-1.99)    | (4.44)    |           |        |
+| (5)           | -0.16      |           | 0.06      | 2.99   |
+|               | (-3.06)    |           | (0.38)    | (3.04) |
+| (6)           | -0.13      | 0.33      | -0.14     | 0.87   |
+|               | (-2.47)    | (4.46)    | (-0.90)   | (1.23) |
+
+***
+
+## Notes to the Fama-MacBeth Regression Results
+
+*   $\beta$: CAPM betas (more on this later)
+*   ME: the market value of equity
+*   BE: the book value of equity
+*   A: the book value of asset
+*   E/P: the earnings to price ratio
+
+Variable transformation:
+
+*   ln: Taking the natural logarithm transforms the right-skewed distribution to something closer to normal.
+*   E/P: When E > 0, a high E/P means a low stock price. When E < 0, a high E/P means a high stock price. So the meaning of the variable flips. So, Fama and French use
+    $$ E^{(+)}/P = \begin{cases} E/P & \text{if } E > 0 \\ 0 & \text{if } E \le 0 \end{cases} $$
+
+There is no economic theory that tells us how to transform signals (other than the CAPM $\beta$). This is just a reflection of statistical considerations.
+
+***
+
+## Interpreting the Fama-MacBeth Regressions
+
+The OLS estimate for the slope coefficient $\gamma_{k,t}$ is a portfolio return. To see this, recall the OLS estimate when there is only one right-hand-side variable ($x_{i,t}$) is:
+$$\hat{\gamma}_t = \frac{\sum_{i} (x_{i,t} - \bar{x}_t)(R_{i,t+1} - \bar{R}_{t+1})}{\sum_{i} (x_{i,t} - \bar{x}_t)^2}$$
+$$= \sum_{i} \frac{(x_{i,t} - \bar{x}_t)}{\sum_{i} (x_{i,t} - \bar{x}_t)^2} (R_{i,t+1} - \bar{R}_{t+1})$$
+$$= \sum_{i} w_{i,t} (R_{i,t+1} - \bar{R}_{t+1})$$
+
+So, it is the weighted average returns of all stocks that exist in month $t+1$! Here, the weight is a bit strange because it is linear in $x_{i,t}$ (rather than market value-weighting), but this is a valid return that investors can earn.
+
+If portfolio sorts and FM regressions are conceptually the same, why do we learn both?
+
+***
+
+## Fama-MacBeth Regressions Versus Portfolio Sorts
+
+In regression set up, we often assume that expected returns are a linear function of characteristic (ln B/M in this case). In portfolio sorts, we do not make such assumptions.
+
+[Scatter plot showing E(R) on the y-axis and Log(Book/market) on the x-axis. Securities are plotted as small dots. Sorted portfolios are shown as red rectangles with a red dot for the mean. The text "Better weights?" is next to a depiction of bell curves.]
+
+Source: Cochrane, "Discount Rates", Journal of Finance 2011, page 1061.
+
+***
+
+## Fama-MacBeth Regressions Versus Portfolio Sorts: Summary
+
+Both are useful tools to select stocks!
+
+**Portfolio sorts:**
+
+*   Easy to understand the practical implications.
+*   The flexible form allows us to detect return predictability even if the relationship between $E(R)$ and the signal is not linear.
+*   When there are more than two signals, it is difficult to evaluate the incremental contribution of each signal.
+
+**Fama-MacBeth regressions:**
+
+*   Easy to calculate using Excel's "slope" function.
+*   Allow us to run multivariate regressions with many signals together.
+*   The assumption of linearity is sometimes too restrictive and you may miss the information in each signal.
+
+Still, both share the same fundamental philosophy: expected returns are a function of characteristics, not a function of firm names.

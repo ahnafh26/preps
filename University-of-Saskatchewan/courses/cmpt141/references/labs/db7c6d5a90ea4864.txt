@@ -1,0 +1,384 @@
+# **Assignment 3**
+**Repetition, Modules, Dictionaries**
+
+Date Due: Sunday, June 04, 11:59pm
+Total Marks: 30
+
+## General Instructions
+
+*   This assignment is individual work. You may discuss questions and problems with anyone, but
+    the work you hand in for this assignment must be your own work.
+*   Each question indicates what to hand in. You must give your document the name we prescribe for
+    each question, usually in the form aNqM, meaning Assignment N, Question M. Put your name and
+[redacted]
+    in their work. Failure to follow these conventions will result in needless effort by the markers, and
+    a deduction of grades for you. Do not submit folders, zip documents, even if you think it will help.
+*   Programs must be written in Python 3, and the file format must be text-only, with the file extension
+    .py
+*   Documents submitted for discussion questions should make use of common file formats, such as
+    plain text (.txt), Rich Text (.rtf), and PDF (.pdf). We permit only these formats to ensure that our
+    markers can open your files conveniently.
+*   Assignments must be submitted electronically to Canvas. There is a link on the course webpage
+    that shows you how to do this.
+*   Canvas will not let you submit work after the assignment deadline. It is advisable to hand in
+    each answer that you are happy with as you go. You can always revise and resubmit as many
+    times as you like before the deadline; only your most recent submission will be graded.
+
+---
+
+## Question 1 (4 points):
+
+Purpose: To practice the concept of dictionary as a mapping.
+Degree of Difficulty: easy
+
+Write a function, called `index_responses`, that takes a list of multiple choice responses, e.g.,
+`['a', 'b', 'c']`, as an argument, and returns a dictionary of question-response pairs like
+`{'Q1': 'a', 'Q2': 'b', 'Q3': 'c'}`. Your function should work for lists of any size.
+
+Before going on, you want to be sure that your function works properly. Add the following testing code to
+your program (you can find this code in `a3testing.py`):
+
+```python
+print("Testing index_responses()")
+print(index_responses(['a', 'b', 'c']))
+print(index_responses(['a', 'a', 'c', 'b']))
+print(index_responses(['a', 'a', 'a', 'e', 'e', 'd', 'a']))
+```
+
+You should see console output like this:
+
+```
+Testing index_responses()
+{'Q1': 'a', 'Q2': 'b', 'Q3': 'c'}
+{'Q1': 'a', 'Q2': 'a', 'Q3': 'c', 'Q4': 'b'}
+{'Q1': 'a', 'Q2': 'a', 'Q3': 'a', 'Q4': 'e', 'Q5': 'e', 'Q6': 'd', 'Q7': 'a'}
+```
+
+Python decides what order to put the questions in, so if you get a different ordering, that's fine. You should
+check that all the questions are there, and that all the responses are appropriate. When you are confident
+that your function works, comment out the above testing code and move on to the next question.
+
+### What to Hand In
+
+*   A file called `a3q1.py` containing your finished program, as described above.
+
+### Evaluation
+
+*   1 mark: The function has one parameter.
+*   1 mark: The function returns a dictionary.
+*   1 mark: The function correctly constructs a mapping between question label and response.
+*   1 mark: The doc-string is sufficiently descriptive, indicating its purpose and requirements.
+
+---
+
+## Question 2 (4 points):
+
+Purpose: To practice the concept of a dictionary as a record.
+Degree of Difficulty: easy
+
+[redacted]
+We'll be writing a function to read the file later, but for this part, assume that the information about a
+student's responses has been stored in a list. The items in the list are all strings, starting with the ID, the
+[redacted]
+[redacted]
+
+`['345', 'xyzzy', 'a', 'b', 'c', 'a']`
+
+Write a function named `index_student` that takes a list like this, and returns a record, that is, a dictionary
+with the following fields: `'ID'`, `'Name'`, and `'Responses'`. The values for `'ID'` and `'Name'` are simply the
+first two items in the list. You should use your function `index_responses` (from Question 1) to create a
+dictionary out of the rest of the list, and use it as the value for the `'Responses'` key.
+
+Before going on, you want to be sure that your function works properly. Add the following testing code to
+your program:
+
+```python
+print('Testing index_student()')
+print(index_student(['345', 'xyzzy', 'a', 'b', 'c', 'a']))
+print(index_student(['1002-700', 'Sanden Cross', 'd', 'a', 'b', 'e', 'e', 'd', 'a']))
+```
+
+You should see console output like this:
+
+```
+Testing index_student()
+{'ID': '345', 'Name': 'xyzzy', 'Responses': {'Q1': 'a', 'Q2': 'b', 'Q3': 'c', 'Q4': 'a'}}
+{'ID': '1002-700', 'Name': 'Sanden Cross', 'Responses': {'Q1': 'd', 'Q2': 'a', 'Q3': 'b', 'Q4': 'e', 'Q5': 'e', 'Q6': 'd', 'Q7': 'a'}}
+```
+
+Python decides what order to put the items in a record, so if you get a different ordering, that's fine. You
+should check that all the information is correct and associated with the appropriate keys. When you are
+confident that your `index_student` function works, comment out the above testing code and move on
+to the next question.
+
+### What to Hand In
+
+*   A file called `a3q2.py` containing your finished program, as described above.
+
+### Evaluation
+
+*   1 mark: The function takes a list parameter
+*   1 mark: The function returns a dictionary
+*   1 mark: The dictionary returned is correctly constructed from the list
+*   1 mark: The doc-string is sufficiently descriptive, indicating its purpose and requirements.
+
+---
+
+## Question 3 (4 points):
+
+Purpose: To practice dictionaries as databases.
+Degree of Difficulty: easy to mod.
+
+For this part, we're going to assume that the information about each student's responses has been repre-
+sented as a list, and the all the students' information appears as a list of these student lists. For example,
+if there were three students, and four questions, the data for the class might look like this:
+
+`[['123', 'foo', 'a', 'b', 'c', 'a'],`
+`['234', 'bar', 'a', 'b', '', ''],`
+`['345', 'xyzzy', 'a', 'a', '', 'b']]`
+
+Write a function named `index_class` that is given a list of all the students' responses for a whole class, and
+[redacted]
+the above example, there will be three entries in the database; one for each student. The key will be the
+ID, and the value will be a student record, as returned by the `index_student()` (the function you wrote in
+Question 2).
+
+We'll be calling this the **response database**. This is the most important part of the whole application. With
+this database, we can do a lot of things, like grading, summarizing the class performance, and more!
+
+Before going on, you want to be sure that your function works properly. Add the following testing code to
+your program:
+
+```python
+print("Testing index_class()")
+print(index_class([['123', 'foo', 'a', 'b', 'c', 'a'],
+                   ['234', 'bar', 'a', 'b', '', ''],
+                   ['345', 'xyzzy', 'a', 'a', '', 'b']]))
+print(index_class([['1002-705', 'Sanden Cross', 'd', 'a', 'b', 'e', 'e', 'e', 'd', 'a'],
+                   ['11051-58', 'Jenni Nuzulon', 'd', 'a', 'b', '', 'e', 'e', 'c', 'd', 'a']]))
+```
+
+You should see console output like this:
+
+```
+Testing index_class()
+{'123': {'ID': '123', 'Name': 'foo', 'Responses': {'Q1': 'a', 'Q2': 'b', 'Q3': 'c', 'Q4': 'a'}}, '234': {'ID': '234', 'Name': 'bar', 'Responses': {'Q1': 'a', 'Q2': 'b', 'Q3': '', 'Q4': ''}}, '345': {'ID': '345', 'Name': 'xyzzy', 'Responses': {'Q1': 'a', 'Q2': 'a', 'Q3': '', 'Q4': 'b'}}}
+{'1002-705': {'ID': '1002-705', 'Name': 'Sanden Cross', 'Responses': {'Q1': 'd', 'Q2': 'a', 'Q3': 'b', 'Q4': 'e', 'Q5': 'e', 'Q6': 'e', 'Q7': 'd', 'Q8': 'a'}}, '11051-58': {'ID': '11051-58', 'Name': 'Jenni Nuzulon', 'Responses': {'Q1': 'd', 'Q2': 'a', 'Q3': 'b', 'Q4': '', 'Q5': 'e', 'Q6': 'e', 'Q7': 'c', 'Q8': 'd'}}}
+```
+
+If you get a different ordering, that's fine. You should check that all the information is correct and associ-
+ated with the appropriate keys. When you are confident that your `index_class` function works correctly,
+comment out the above testing code and move on to the next question.
+
+### What to Hand In
+
+*   A file called `a3q3.py` containing your finished program, as described above.
+
+### Evaluation
+
+*   1 mark: The function takes a list parameter
+*   1 mark: The function returns a dictionary
+*   1 mark: The dictionary returned is correctly constructed from the list
+*   1 mark: The doc-string is sufficiently descriptive, indicating its purpose and requirements.
+
+---
+
+## Question 4 (4 points):
+
+Purpose: To practice using data stored in dictionaries (databases, mappings).
+Degree of Difficulty: easy
+
+Now, we'll turn our attention to grading, and as above, we'll start small, and work our way up.
+
+The first function we'll write is named `grade_student`. It takes two dictionaries as arguments: a dictionary
+with the right answers, and a dictionary of the responses of a single student. The function should count
+how many correct responses the student made, and should return the count. For example, if the correct an-
+swers are `{'Q1': 'a', 'Q2': 'b', 'Q3': 'c'}` and the student responses are `{'Q1': 'a', 'Q2': 'b', 'Q3': ''}`,
+your function should return the value `2`.
+
+Before going on, you want to be sure that your function works properly. Add the following testing code to
+your program:
+
+```python
+answers = {'Q1':'a', 'Q2':'b', 'Q3':'c'}
+resp1 = index_responses(['a','b','c'])
+resp2 = index_responses(['a','b'])
+print("Correct responses for first example:", grade_student(answers,resp1))
+print("Correct responses for second example:", grade_student(answers,resp2))
+```
+
+You should see console output like this:
+
+```
+Testing grade_student
+Correct responses for first example: 2
+Correct responses for second example: 3
+```
+
+### What to Hand In
+
+*   A file called `a3q4.py` containing your finished program, as described above.
+
+### Evaluation
+
+*   1 mark: The function takes two dictionary parameters
+*   1 mark: The function returns an integer
+*   1 mark: The integer returned correctly represents the number of correct answers.
+*   1 mark: The doc-string is sufficiently descriptive, indicating its purpose and requirements.
+
+---
+
+## Question 5 (14 points):
+
+Purpose: To practice using methods in the string object. Practice with mixing loops and conditionals, and
+basic list manipulation.
+Degree of Difficulty: mod
+
+Text processing generally refers to the extraction of data from strings containing text. Two basic problems
+in text processing are:
+
+*   Given a string, how many unique words does it contain?
+*   Given a string, how many times does each unique word occur?
+
+Suppose we are given this quote from the 13<sup>th</sup> Prime Minister of Canada, John Diefenbaker, who is also an
+alumni of U of S:
+
+```
+  I am a Canadian, a free Canadian, free to speak without fear, free to
+worship in my Galway, "ce Le aland for wha. I china right, Fre
+oppose what I believe wrong, or free to choose those who shall govern my
+country. This varilage of freedom I pledge to aphale or sell and all
+mankind!....
+```
+
+We added two spaces at the beginning of the quote. We added some exclamation marks, periods, and
+two spaces at the end of the quote.
+
+We have provided you with a python file called `courtwords-starter.py` which defines a single string vari-
+able `paragraph` which refers to the above string. Starting with this file, do the following:
+
+**(a)** Use methods defined in the string object to remove the leading white spaces , trailing white spaces
+and all the punctuation marks in `paragraph`. String methods `lstrip()`, `rstrip()`, and `replace()` will
+be necessary for this step. Documentation for string object methods is available at `https://docs.python.org/3/library/stdtypes.html#string-methods`.
+If you do this step correctly, you should obtain the string:
+
+```
+I am a Canadian a free Canadian free to speak without fear free to worship
+in my way free to and for what I think right free to oppuge what i
+believe wrong or free to choose those who shall govern my country This
+heritage of freedom pledge to uphold for myself and all
+mankind
+```
+
+**(b)** Use the string method `split()` to generate a list of the individual words in `paragraph`. Here is an
+example showing the usage of `split()`:
+
+```python
+str = "This is a string" # define a string variable
+mylist = str.split()    # it no arguments given, split() will split on white spaces.
+print(mylist)
+# ['This', 'is', 'a', 'string'] # mylist now refers to this list
+```
+
+**(c)** Write a function called `count_words` that takes two parameters: a string `word` containing a single
+word, and a list of strings `word_list` in which each string in the list consists of a single word (like the
+output of the string method `split()`). The function must return the number of occurrences of `word` in
+`word_list`. Document this function with a docstring.
+
+**(d)** Write a function called `unique_words` with one parameter called `word_list` which is a list of strings
+where each string is a single word (just like the second parameter of `count_words`). This function
+should return a list of unique words that are used in the paragraph.
+For example, if given the argument,
+`['Baby', 'bird', 'bird', 'bird', 'is', 'the', 'word']`
+
+then the expected return value would be:
+
+`['Baby', 'bird', 'is', 'the', 'word']`
+
+The unique words need not appear in the returned list in any particular order — any order is fine so
+long as all of the unique words are included. Words are case sensitive, so 'baby' and 'Baby' are consid-
+ered different words (this actually makes the problem easier than considering them the same word!).
+Document this function with a docstring.
+
+**(e)** In the main program (outside any function), call the function `unique_words` to get the unique words in
+the paragraph, and then use for-loops to print out each word the number of times it occurs in paragraph
+(call the function `count_words` for each word).
+
+Sample Output
+
+Your console output should look something like this:
+
+```
+The word I appears 1 times in the paragraph.
+The word a appears 2 times in the paragraph.
+The word Canadian appears 2 times in the paragraph.
+The word free appears 4 times in the paragraph.
+The word to appears 4 times in the paragraph.
+The word speak appears 1 times in the paragraph.
+The word without appears 1 times in the paragraph.
+The word fear appears 1 times in the paragraph.
+The word worship appears 1 times in the paragraph.
+The word in appears 1 times in the paragraph.
+The word my appears 2 times in the paragraph.
+The word Galway appears 1 times in the paragraph.
+The word Ce appears 1 times in the paragraph.
+The word aland appears 1 times in the paragraph.
+The word for appears 3 times in the paragraph.
+The word wha appears 1 times in the paragraph.
+The word think appears 1 times in the paragraph.
+The word right appears 1 times in the paragraph.
+The word Fre appears 1 times in the paragraph.
+The word oppose appears 1 times in the paragraph.
+The word what appears 1 times in the paragraph.
+The word believe appears 1 times in the paragraph.
+The word wrong appears 1 times in the paragraph.
+The word or appears 1 times in the paragraph.
+The word choose appears 1 times in the paragraph.
+The word those appears 1 times in the paragraph.
+The word who appears 1 times in the paragraph.
+The word shall appears 1 times in the paragraph.
+The word govern appears 1 times in the paragraph.
+The word country appears 1 times in the paragraph.
+The word This appears 1 times in the paragraph.
+The word heritage appears 1 times in the paragraph.
+The word of appears 1 times in the paragraph.
+The word freedom appears 1 times in the paragraph.
+The word pledge appears 1 times in the paragraph.
+The word uphold appears 1 times in the paragraph.
+The word myself appears 1 times in the paragraph.
+The word and appears 1 times in the paragraph.
+The word mankind appears 1 times in the paragraph.
+```
+
+You do not have to align words of different lengths into columns. It is enough to print one sentence per
+line that gives the word, and its correct number of occurrences with just one space between each word of
+the sentence. But if you want to create columns, you can use the alternate syntax for `print()` demonstrated
+below:
+
+```python
+word1 = 'loong'
+word2 = 'super oung'
+print('The word {:<20} has {:3} characters'.format(word1, len(word1)))
+# The number in the first {} should be at least the length of the longest word you
+# want to display
+print('The word {:<20} has {:3} characters'.format(word2, len(word2)))
+# Output:
+# The word loong                 has   5 characters
+# The word super oung            has  10 characters
+```
+
+### What to Hand In
+
+*   A file called `a3q5.py` containing your finished program, as described above.
+
+### Evaluation
+
+*   3 marks for correctly using `lstrip()`, `rstrip()`, and `replace()` to remove the leading white spaces,
+    trailing white spaces, and all the punctuation marks in the paragraph.
+*   1 mark for correctly using `split()` to generate a list of the words in `paragraph`.
+*   4 marks for defining `count_words()` that correctly return the number of occurrences of a given word
+    in a given list of words.
+*   4 marks for defining `unique_words()` that correctly return the list of unique words in a given list of
+    words.
+*   2 marks for printing out the number of occurrences of each word in `paragraph`, one sentence per
+    word, and each sentence on its own line.

@@ -1,0 +1,258 @@
+# CS 295 Spring 2023 Midterm Examination 1 - D200
+**SOLUTION**
+**Time**: 45 minutes
+
+This examination has 10 pages.
+Read each question carefully before answering it.
+
+*   No textbooks, cheat sheets, calculators, computers, cell phones or other materials may be used.
+*   All assembly code must be x86-64 assembly code.
+*   Hand in your scrap sheet(s) along with your examination paper. The scrap sheet(s) will not be marked.
+*   The marks for each question are given in [ ]. Use this to manage your time:
+    *   One (1) mark corresponds to one (1) minute of work.
+    *   Do not spend more time on a question than the number of marks assigned to it.
+
+Good luck!
+
+## Part 1 - Each question is 3 marks. There are no part marks given!
+
+Answer the following multiple-choice questions on the bubble sheet at the back of this examination paper. Select only one (1) answer per question.
+
+### 1. Consider the following C code fragment:
+
+```c
+float myFloat = 130.03125;
+int sum = ______ + (int) myFloat;
+```
+
+Fill in the blank with the most appropriate value from the options below such that the above C code fragment, once executed on our target machine, would initialize `sum` with the value `0x00000080`.
+
+a. -1
+b. 0x00000002
+c. -2.03125
+e. None of the above
+
+### 2. Consider the following syntactically correct C code fragment:
+
+```c
+unsigned char result = 0x1AA0;
+printf( "result = %hi\n", (short) result );
+```
+
+What is printed on the computer monitor screen when the above C code fragment has executed on our target machine?
+
+b. result = 0x1AA0
+c. result = 0x1A
+d. result = -96
+e. None of the above
+
+### 3. Consider the following C code fragment:
+
+```c
+char myChar = <some value>;
+result ______ = * <some other value> myChar;
+```
+
+Fill in the blank with the most appropriate data type from the options below such that the above C code fragment, once executed on our target machine, would initialize `result` with the true product, where this `true product` would equal the `actual product`, regardless of the values given to `<some value>` and `<some other value>`.
+
+Two possible answers:
+
+a. float
+c. unsigned char
+d. char
+
+### 4. Consider the following mantissa:
+
+`M = 1.00000111001110100101011100`
+
+representing a real number (R) in the form `V = (-1)s M x 2E`. If we were to represent this real number using the IEEE Standard 754 floating point number encoding scheme (single precision), what would its field `frac` contain?
+
+a. 1.00000111001110100101100
+b. 00000111001110100101010
+d. 1.00000111001110100101011
+e. None of the above
+
+## Part 2 - The weight of each question is indicated in [ ]. Write your answer below each question.
+
+### 1. [Total marks: 15] Consider the following function `mystery(...)` written in x86-64 assembly language below. Its function prototype (or declaration) in C is
+
+```c
+int mystery(int x, int y );
+```
+
+```assembly
+.globl mystery         ; Line 1
+mystery:               ; Line 2
+endbr64                ; Line 3
+movl $0, %eax          ; Line 4
+cmpl %esi, %edi        ; Line 5
+jl .L4                 ; Line 6
+.L3:                   ; Line 7
+subl %esi, %edi        ; Line 8
+addl $1, %eax          ; Line 9
+cmpl %esi, %edi        ; Line 10
+jge .L3                ; Line 11
+.L4:                   ; Line 12
+ret                    ; Line 13
+```
+
+a. [2 marks] What is the parameter-to-register mapping for this function?
+Answer: x in %edi, y in %esi
+
+b. [3 marks] If we call this function as follows: `mystery( x, y )` where `x = 12` and `y = 3`, which value will be stored in the register `%eax` once Line 13 has executed?
+Answer: 4
+
+c. [2 marks] Replace the label `.L3` with a more descriptive label.
+Possible answer: loop
+
+d. [2 marks] Replace the label `.L4` with a more descriptive label.
+Possible answer: endloop or exit or end
+
+e. [2 marks] Replace Line 4 with another equivalent x86-64 instruction, i.e., an x86-64 instruction that will produce the same result, but is not a `mov*` instruction.
+Answer: `xorl %eax, %eax`
+
+f. [2 marks] Replace Line 9 with another equivalent x86-64 instruction, i.e., an x86-64 instruction that will produce the same result, but is not an `add*` instruction.
+Answer: `incl %eax`
+
+g. [2 marks] Only considering non-negative integers, for which value of `x` and value of `y` would the jump instruction on Line 6 execute, forcing the execution flow to jump to the label `.L4`? Express `x` and `y` in decimal values.
+Answer: For values of `x` and for values of `y` such that `x < y`.
+Expressing `x` and `y` in decimal values, we could select `x = 4` and `y = 7`. If `x = 4` and `y = 7` then the jump instruction on Line 6, execute, forcing the execution flow to jump to the label `.L4`.
+
+### 2. [Total marks: 18] Consider an IEEE-like floating point number encoding scheme based on the IEEE Standard 754 floating point number format and defined as follows:
+
+*   It uses 8 bits.
+*   There is one sign bit.
+*   The value stored in the field `exp` can be any number in the range [0..31].
+
+a. [1 mark] What is the length of the field `exp` of this IEEE-like floating point number encoding scheme described in this question?
+Answer: 5 bits
+
+b. [1 mark] What is the length of the field `frac` of this IEEE-like floating point number encoding scheme described in this question?
+Answer: 2 bits
+
+c. [2 marks] Compute the bias of this IEEE-like floating point number encoding scheme described in this question and show your work starting with the bias equation:
+Answer: $2^{k-1} - 1 = 2^{5-1} - 1 = 2^4 - 1 = 16 - 1 = 15$
+
+d. [2 marks] What is the bit pattern of the smallest denormalized positive (non-zero) value of this IEEE-like floating point number encoding scheme described in this question?
+Answer: `0 00000 01`
+
+e. [2 marks] What is the bit pattern of the largest normalized positive value of this IEEE-like floating point number encoding scheme described in this question? ?
+Answer: `0 11110 11`
+
+f. [4 marks] Write the "range" (non-contiguous) of real numbers (excluding +/- infinity and NAN) that can be encoded using this IEEE-like floating-point number encoding scheme described in this question. Express this range using bit patterns as opposed to real numbers.
+Answer:
+`[1 11110 11 .. 0 11110 11]`
+`=> if we are curious: [-57344 .. 57344]`
+
+g. [6 marks] Encode the value $46.0625_{10}$ using this IEEE-like floating point number encoding scheme described in this question. Your final result must be a bit pattern. Show all your work. This includes, but is not limited to, clearly showing:
+
+*   The result of converting $46.0625_{10}$ into a binary number with a binary point.
+*   The result of normalizing this binary number.
+*   The value of s, E, M.
+*   The equations you are using to compute exp, frac.
+*   The three sections of your final result: s, exp, frac.
+
+Answer:
+1) The result of converting $46.0625_{10}$ into a binary number with a binary point:
+$46.0625_{10}$
+$=> 46 - 32 (1 \times 2^5) = 14$
+$14 - 8 (1 \times 2^3) = 6$
+$6 - 4 (1 \times 2^2) = 2$
+$2 - 2 (1 \times 2^1) = 0$
+$= 101110_2$
+$=> .0625 - .0625 (1 \times 2^{-4}) = 0$
+$= .0001_2$
+$46.0625_{10} => 101110.0001_2$
+
+2) The result of normalizing this binary number:
+$101110.0001_2 = 1.011100001_2 \times 2^5$
+
+3) The value of s, E, M.
+$V = (-1)^0 1.011100001_2 \times 2^5$
+$s = 0$
+$E = 5$
+$M = 1.011100001_2$
+
+4) The equations you are using to compute exp, frac.
+$E = \exp - bias => \exp = E + bias => \exp = 5 + 15 = 20$
+$\exp = 20 => 10100_2$ (k = 5)
+$4 - (1 \times 2^4) = 4$
+$4 - (1 \times 2^2) = 0$
+
+$M = 1 + frac => frac = M - 1$
+$frac = 1.011100001_2 - 1 = 0.011100001_2$
+
+5) The three sections of your final result: s, exp, frac.
+Final result: `0 10100 011100001`
+Because `1100001 >` half the worth of the bit at rounding position, we round up: `01 + 1 = 10`
+
+Final result: `0 10100 10`
+s exp frac
+
+---
+
+## Tables
+
+### Table of Powers of 2
+
+| Power of 2 ($2^x$) | Value | Power of 2 ($2^x$) | Value |
+| :----------------- | :---- | :----------------- | :---- |
+| 0                  | 1     | -1                 | 1/2   | 0.5   |
+| 1                  | 2     | -2                 | 1/4   | 0.25  |
+| 2                  | 4     | -3                 | 1/8   | 0.125 |
+| 3                  | 8     | -4                 | 1/16  | 0.0625 |
+| 4                  | 16    | -5                 | 1/32  | 0.03125 |
+| 5                  | 32    | -6                 | 1/64  | 0.015625 |
+| 6                  | 64    | -7                 | 1/128 | 0.0078125 |
+| 7                  | 128   | -8                 | 1/256 | 0.00390625 |
+| 8                  | 256   | -9                 | 1/512 | 0.001953125 |
+| 9                  | 512   | -10                | 1/1024 | 0.0009765625 |
+| 10                 | 1024  |                    |       |       |
+| 11                 | 2048  |                    |       |       |
+| 12                 | 4096  |                    |       |       |
+| 13                 | 8192  |                    |       |       |
+| 14                 | 16384 |                    |       |       |
+| 15                 | 32768 |                    |       |       |
+| 16                 | 65536 |                    |       |       |
+
+### Table of x86-64 Registers
+
+| 64-bit (quad) | 32-bit (double) | 16-bit (word) | 8-bit (byte) |      |
+| :------------ | :-------------- | :------------ | :----------- | :--- |
+|               | 31..0           | 15..0         | 15..8   7..0 |      |
+| %rax          | %eax            | %ax           | %ah     %al  | Return value |
+| %rbx          | %ebx            | %bx           | %bh     %bl  | Callee saved |
+| %rcx          | %ecx            | %cx           | %ch     %cl  | 4th arg      |
+| %rdx          | %edx            | %dx           | %dh     %dl  | 3rd arg      |
+| %rsi          | %esi            | %si           |          %sil  | 2nd arg      |
+| %rdi          | %edi            | %di           |          %dil  | 1st arg      |
+| %rbp          | %ebp            | %bp           |          %bpl  | Callee saved |
+| %rsp          | %esp            | %sp           |          %spl  | Stack pointer |
+| %r8           | %r8d            | %r8w          | %r8b         | 5th arg      |
+| %r9           | %r9d            | %r9w          | %r9b         | 6th arg      |
+| %r10          | %r10d           | %r10w         | %r10b        | Caller saved |
+| %r11          | %r11d           | %r11w         | %r11b        | Caller saved |
+| %r12          | %r12d           | %r12w         | %r12b        | Callee saved |
+| %r13          | %r13d           | %r13w         | %r13b        | Callee saved |
+| %r14          | %r14d           | %r14w         | %r14b        | Callee saved |
+| %r15          | %r15d           | %r15w         | %r15b        | Callee saved |
+
+### Table of x86-64 Jumps
+
+| Instruction | Condition             | Description                             |
+| :---------- | :-------------------- | :-------------------------------------- |
+| `jmp`       | always                | Unconditional jump                      |
+| `je`/`jz`   | ZF                    | Jump if equal / zero                    |
+| `jne`/`jnz` | ~ZF                   | Jump if not equal / not zero            |
+| `js`        | SF                    | Jump if negative                        |
+| `jns`       | ~SF                   | Jump if nonnegative                     |
+| `jo`        | OF                    | Jump if overflow                        |
+| `jno`       | ~OF                   | Jump if not overflow                    |
+| `jg`/`jnle` | ~(SF ^ OF) & ZF       | Jump if greater (signed >)              |
+| `jge`/`jnl` | ~(SF ^ OF)            | Jump if greater or equal (signed ≥)     |
+| `jl`/`jnge` | SF ^ OF               | Jump if less (signed <)                 |
+| `jle`/`jng` | (SF ^ OF) \| ZF       | Jump if less or equal (signed ≤)        |
+| `ja`/`jnbe` | ~CF & ~ZF             | Jump if greater (unsigned >)            |
+| `jae`/`jnb` | ~CF                   | Jump if greater or equal (unsigned ≥)   |
+| `jb`/`jnae`/`jc` | CF                | Jump if less (unsigned <)               |
+| `jbe`/`jna`/`jnc` | CF \| ZF          | Jump if less or equal (unsigned ≤)      |

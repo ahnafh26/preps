@@ -1,0 +1,575 @@
+# Gaining Early Insights from Textual Data
+## Introducing the Dataset
+
+```python
+In []:
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+import re
+import nltk
+from nltk.corpus import stopwords
+from nltk.stem import WordNetLemmatizer
+from nltk.tokenize import word_tokenize
+from sklearn.feature_extraction.text import CountVectorizer
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import FunctionTransformer
+
+# suppress warnings
+import warnings
+warnings.filterwarnings('ignore')
+```
+
+```python
+In []:
+# read the data
+df = pd.read_csv('https://github.com/blueprints-for-text-analytics-python/blueprints-t
+```
+
+```python
+In []:
+df.head()
+# take a sample of 1000 rows for faster processing
+df = df.sample (1000, random_state=42)
+df.shape
+```
+
+```
+Out[ ]: (1000, 11)
+```
+
+## Blueprint: Getting an Overview of the Data with Pandas
+
+### Calculating Summary Statistics for Columns
+
+```python
+In []:
+# create a new column with the length of the text
+df['length'] = df['text'].str.len()
+# now describe the numerical columns
+# use the transpose to get a better visual view
+df.describe().T
+```
+
+```
+Out[ ]:
+count    mean    std    min    25%   50%   75%    max
+session  1000.0  48.950  12.888895  25.0  38.0  50.0  60.00  70.0
+year     1000.0  1993.950  12.888895  1970.0  1983.0  1995.0  2005.00  2015.0
+length   1000.0  18274.424  7618.119264  3534.0  12426.5  16727.5  23001.25  54633.0
+num_tokens 1000.0  1488.867  610.005763  300.0  1025.0  1377.0  1858.00  4307.0
+```
+
+```python
+In []:
+# what does the following describe?
+# use describe(include='0') to describe the object columns
+df[['country', 'speaker']].describe(include='0').T
+```
+
+```
+Out[ ]:
+count unique   top   freq
+country  1000    195   GHA     14
+speaker  1000    947 Haile Weldensae    4
+```
+
+### Checking for Missing Data
+
+```python
+In []:
+# find the number of na values in each column
+df.isna().sum()
+```
+
+```
+Out[ ]:
+session        0
+year           0
+country        0
+country_name   0
+speaker        0
+position     424
+text           0
+length         0
+tokens         0
+tokens2        0
+num_tokens     0
+dtype: int64
+```
+
+```python
+In**
+```python
+# fill the na values in the speaker column with 'uknown'
+df['speaker'].fillna('uknown', inplace=True)
+```
+
+```python
+In []:
+# finnd the number of speakers that contain the subword 'Bush'
+df[df['speaker'].str.contains('Bush')]['speaker'].value_counts()
+```
+
+```
+Out[ ]:
+Mr. George W Bush    1
+George Bush          1
+[redacted]
+```
+
+### Plotting Value Distributions
+
+```python
+In []:
+# plot the length (in chars) of the speeches as a histogram
+df['length'].plot(kind='hist', bins=30, figsize=(8,2))
+```
+
+```
+Out[ ]: <AxesSubplot:ylabel='Frequency'>
+```
+
+![Histogram of speech lengths](https://i.imgur.com/7x5rK9P.png)
+
+```python
+In []:
+# plot the length (in chars) of the speeches as a histogram and a kde plot
+# use the seaborn distplot function
+# A KDE plot, short for Kernel Density Estimate plot, is a method for
+# visualizing the distribution of observations in a dataset, analogous to a histogram.
+# KDE represents the data using a continuous probability density curve.
+# The approach is to create a smooth curve, which is drawn in such a way that
+# the area under the curve between two points on the x-axis indicates
+# the proportion of the data that falls within that range.
+plt.figure(figsize=(8, 2))
+sns.distplot(df['length'], bins=30, kde=True);
+```
+
+![KDE plot of speech lengths](https://i.imgur.com/5x2Rj8H.png)
+
+## Comparing Value Distributions across Categories
+
+We will use boxplots and violin plots.
+
+### Box Plots
+
+A box plot (or box-and-whisker plot) is a standardized way of displaying the distribution of
+data based on a five-number summary: minimum, first quartile (25th percentile), median (50th
+percentile), third quartile (75th percentile), and maximum.
+
+In seaborn, you can create a box plot using the `boxplot` function.
+
+Here's what a box plot shows:
+
+*   **Box**: The box in the box plot visualizes the IQR (Inter Quartile Range: 25th percentile to
+    75th percentile). The box represents the 'middle' 50% of the dataset.
+*   **Line in the box (Median)**: The line inside the box shows the median (50th percentile) of
+    the dataset.
+*   **Whiskers**: These are the lines extending from the box indicating variability outside the
+    upper and lower quartiles, hence they are also a measure of statistical dispersion. In
+    seaborn, the whiskers extend to points that lie within 1.5 times the IQR of the lower and
+    upper quartile.
+*   **Outliers**: Outliers are data points that are far from other data points, they are usually
+    represented as dots or asterisks.
+
+Here's how you can create a box plot using seaborn:
+
+```python
+import seaborn as sns
+import matplotlib.pyplot as plt
+
+Assuming you have a DataFrame df with a
+categorical column 'Category'
+and a numerical column 'Values'
+
+sns.boxplot(x='Category', y='Values', data=df)
+plt.show()
+```
+
+### Violin Plots
+
+A violin plot is a data visualization that combines aspects of a box plot and a kernel density
+plot. It's used to display the distribution of data and its probability density.
+
+The name "violin plot" comes from the shape of the plot, which can look a bit like a violin when
+the data distribution is symmetrical.
+
+Here's a breakdown of the components of a violin plot:
+
+*   The central white dot represents the median of the data.
+*   The thick gray bar in the center represents the interquartile range (IQR), the range between
+    the 25th percentile (Q1) and the 75th percentile (Q3).
+*   The thin gray line that extends from the IQR represents the confidence interval (often
+    covering roughly 95% of the data), though this can vary depending on how the plot is
+    constructed.
+*   The width of the 'violin' represents the density of the data at different values. Wider
+    sections of the violin plot represent a higher probability that members of the population
+    will take on the given value; the skinnier sections represent a lower probability.
+
+One of the main advantages of violin plots is that unlike box plots, they can reveal multiple
+modes (peaks) in the data. This makes them especially useful for comparing distributions across
+different categories.
+
+```python
+In []:
+# plot the length (in chars) of the speeches as a boxplot and violinplot
+# for each country in ['USA', 'FRA', 'GBR', 'CHN', 'RUS']
+# use the where variable to filter the data
+# use catplot to plot the boxplot and violinplot
+where = df[ 'country'].isin (['USA', 'FRA', 'GBR', 'CHN', 'RUS'])
+sns.catplot(data=df[where], x="country", y="length", kind='box')
+sns.catplot(data=df[where], x="country", y="length", kind='violin')
+```
+
+```
+Out[ ]: <seaborn.axisgrid.FacetGrid at 0x12bbd763340>
+```
+
+![Box plot of speech lengths by country](https://i.imgur.com/3q5fG3T.png)
+
+![Violin plot of speech lengths by country](https://i.imgur.com/3q5fG3T.png)
+
+## Visualizing Developments over Time
+
+```python
+In []:
+df.groupby('year').size().plot(title="Number of Countries", figsize=(6,2))
+```
+
+```
+Out[ ]: <AxesSubplot:title={'center':'Number of Countries'}, xlabel='year'>
+```
+
+![Line chart of number of countries over time](https://i.imgur.com/Xz4yF5k.png)
+
+```python
+In []:
+df.groupby('year').agg({'length': 'mean'}) \
+.plot(title="Avg. Speech Length", ylim=(0,30000), figsize=(6,2))
+```
+
+```
+Out[ ]: <AxesSubplot:title={'center':'Avg. Speech Length'}, xlabel='year'>
+```
+
+![Line chart of average speech length over time](https://i.imgur.com/U7jL6Xy.png)
+
+## Blueprint: Building a Simple Text Preprocessing Pipeline
+
+### Tokenization with Regular Expressions
+
+```python
+In []:
+import regex as re
+
+def tokenize(text):
+    return re.findall(r'[\w-]*\p{L}[\w-]*', text)
+
+text = "Let's defeat SARS-CoV-2 together in 2020!"
+tokens = tokenize(text)
+print("|".join(tokens))
+```
+
+```
+Let|s|defeat|SARS-CoV-2|together|in
+```
+
+```python
+In []:
+def lower_text (text):
+    return text.lower()
+```
+
+### Treating Stop Words
+
+When we perform text processing, each unique word can be represented as a feature (for
+example, in a bag-of-words model). Removing stop words reduces the number of features in
+the model, which can help improve computational efficiency and reduce the risk of overfitting.
+
+```python
+In []:
+import nltk
+nltk.download('stopwords')
+stopwords = set(nltk.corpus.stopwords.words('english'))
+
+include_stopwords = { 'dear', 'regards', 'must', 'would', 'also'}
+exclude_stopwords = {'against'}
+
+stopwords |= include_stopwords
+stopwords -= exclude_stopwords
+```
+
+```
+[nltk_data] Downloading package stopwords to
+[nltk_data]     C:\Users\Alex\AppData\Roaming\nltk_data...
+[nltk_data]   Package stopwords is already up-to-date!
+```
+
+```python
+In []:
+def remove_stop(tokens):
+    return [t for t in tokens if t.lower() not in stopwords]
+```
+
+### Processing a Pipeline with One Line of Code
+
+```python
+In []:
+to_lower_transformer = FunctionTransformer(lower_text)
+tokenizer_transformer = FunctionTransformer(tokenize)
+remove_stop_transformer = FunctionTransformer(remove_stop)
+
+# Build the pipeline
+pipeline_sk = Pipeline([
+    ('lower_text', to_lower_transformer),
+    ('tokenizer', tokenizer_transformer),
+    ('remove_stop', remove_stop_transformer)
+])
+
+# Now you can fit and transform text with the pipeline
+prepared_text = pipeline_sk.fit_transform('This is a sample text')
+print(prepared_text)
+```
+
+```
+['sample', 'text']
+```
+
+```python
+In []:
+df['tokens'] = df['text'].apply(pipeline_sk.fit_transform)
+```
+
+```python
+In []:
+df['num_tokens'] = df['tokens'].map(len)
+```
+
+## Blueprints for Word Frequency Analysis
+
+### Blueprint: Counting Words with a Counter
+
+```python
+In []:
+# The Counter function takes an iterable (like a list or a string) as an argument and
+# a dictionary-like object where the keys are the unique elements in the iterable,
+# and the values are their respective counts.
+# The elements in the iterable can be any hashable Python object.
+from collections import Counter
+
+tokens = tokenize("She likes my cats and my cats like my sofa.")
+counter = Counter(tokens)
+print(counter)
+```
+
+```
+Counter({'my': 3, 'cats': 2, 'She': 1, 'likes': 1, 'and': 1, 'like': 1, 'sofa': 1})
+```
+
+```python
+In []:
+more_tokens = tokenize("She likes dogs and cats.")
+counter.update(more_tokens)
+print(counter)
+```
+
+```
+Counter({'my': 3, 'cats': 3, 'She': 2, 'likes': 2, 'and': 2, 'like': 1, 'sofa': 1, 'dogs': 1})
+```
+
+```python
+In []:
+counter = Counter()
+df['tokens'].map(counter.update)
+```
+
+```python
+In []:
+print(counter.most_common(5))
+```
+
+```
+[('nations', 16765), ('united', 16156), ('international', 15769), ('world', 12305), ('countries', 11651)]
+```
+
+```python
+In []:
+# transform counter into data frame
+freq_df = pd.DataFrame.from_dict(counter, orient='index', columns=['freq'])
+freq_df = freq_df.query('freq >= 2')
+freq_df.index.name = 'token'
+freq_df.sort_values('freq', ascending=False).head(5)
+```
+
+```
+Out[ ]:
+          freq
+token
+nations  16765
+united   16156
+international  15769
+world    12305
+countries  11651
+```
+
+### Blueprint: Creating a Frequency Diagram
+
+```python
+In []:
+ax = freq_df.head(15).plot(kind='barh', width=0.95, figsize=(8,5))
+ax.invert_yaxis()
+ax.set(xlabel='Frequency', ylabel='Token', title='Top Words')
+```
+
+```
+Out[]: [Text(0.5, 0, 'Frequency'), Text(0, 0.5, 'Token'), Text(0.5, 1.0, 'Top Words')]
+```
+
+![Top words frequency bar chart](https://i.imgur.com/yG3b0Kk.png)
+
+## Blueprint: Creating Word Clouds
+
+```python
+In []:
+from wordcloud import WordCloud
+from matplotlib import pyplot as plt
+
+text = df.query("year==2015 and country=='USA'")[ 'text' ].values [0]
+wc = WordCloud(max_words=200, stopwords =stopwords )
+wc.generate (text)
+plt.figure(figsize =(7, 4)) ###
+plt.imshow (wc, interpolation ='bilinear' )
+plt.axis ("off" )
+```
+
+```
+Out[]: (-0.5, 399.5, 199.5, -0.5)
+```
+
+![Word cloud for USA speeches in 2015](https://i.imgur.com/D0kL1qB.png)
+
+```python
+In []:
+# generate word cloud for all speeches in 2015 for USA using the tokens column
+# use the tokens column
+tokens = df. query ("year==2015 and country=='USA'" )[ 'tokens' ]. values [0]
+text = ' '.join (tokens )
+wc = WordCloud (max_words=200, stopwords =stopwords )
+wc. generate (text)
+plt.figure (figsize =(7, 4))
+plt.imshow(wc, interpolation ='bilinear' )
+plt.axis ("off" )
+plt.title('Word Cloud for USA in 2015'
+)
+```
+
+```
+Text(0.5, 1.0, 'Word Cloud for USA in 2015')
+```
+
+![Word Cloud for USA in 2015](https://i.imgur.com/q0Qx9w5.png)
+
+```python
+In []:
+# generate word cloud for all speeches in 2015 using the tokens column
+# use the tokens column
+tokens = df. query ("year==2015" )[ 'tokens' ]. values [0]
+text = ' '.join (tokens )
+k = 20
+# find the top k tokens for in 2015
+counter = Counter (tokens )
+counter.most_common(k)
+# extract the keys from the counter
+keys = [k for k, v in counter.most_common(k)]
+# generate word cloud for all speeches in 2015 using the tokens column
+# but remove the top k tokens
+wc = WordCloud (max_words=200, stopwords =stopwords | set(keys))
+wc. generate (text)
+plt.figure (figsize =(7, 4))
+plt.imshow (wc, interpolation ='bilinear' )
+plt.axis ("off" )
+plt.title('Word Cloud for 2015 - without top 5 tokens'
+)
+```
+
+```
+Text(0.5, 1.0, 'Word Cloud for 2015 - without top 5 tokens')
+```
+
+![Word Cloud for 2015 - without top 5 tokens](https://i.imgur.com/O0cK08Q.png)
+
+## Blueprint: Ranking with TF-IDF
+
+```python
+In []:
+# Compute TF-IDF values
+vectorizer = TfidfVectorizer(stop_words ='english')
+tfidf_matrix = vectorizer.fit_transform(df ['text'])
+feature_names = vectorizer.get_feature_names_out()
+
+# Compute total TF-IDF weights for each term in a more memory-efficient way
+weights = tfidf_matrix.sum(axis =0).A1
+# Build a dictionary where keys are terms and values are weights
+tfidf_dict = dict(zip(feature_names, weights))
+
+# Create and display the word cloud
+wordcloud = WordCloud().generate_from_frequencies(tfidf_dict)
+plt.figure(figsize=(8,5)) ###
+plt.imshow(wordcloud, interpolation ="bilinear")
+plt.axis("off")
+plt.show()
+```
+
+![TF-IDF word cloud](https://i.imgur.com/2K5kE70.png)
+
+## Blueprint: Comparing Frequencies across Time-Intervals and Categories
+
+### Creating Frequency Timelines
+
+```python
+In []:
+def count_keywords (tokens, keywords):
+    tokens = [t for t in tokens if t in keywords ]
+    counter = Counter (tokens )
+    return [counter.get(k, 0) for k in keywords ]
+
+In []:
+keywords = ['nuclear', 'terrorism', 'climate', 'freedom']
+tokens = ['nuclear', 'climate', 'climate', 'freedom', 'climate', 'freedom']
+print(count_keywords(tokens, keywords))
+```
+
+```
+[1, 0, 3, 2]
+```
+
+```python
+In []:
+def count_keywords_by (df, by, keywords column ='tokens' ):
+    df = df.reset_index(drop=True) # if the supplied dataframe has gaps in the index
+    freq_matrix = df[column].apply(count_keywords, keywords =keywords)
+    freq_df = pd.DataFrame.from_records(freq_matrix, columns =keywords)
+    freq_df[by] = df[by] #copy the grouping column(s)
+    return freq_df.groupby(by).sum().sort_values(by)
+
+In []:
+freq_df = count_keywords_by(df, by='year', keywords=keywords)
+
+In []:
+pd.options.display.max_rows = 4
+
+In []:
+pd.options.display.max_rows = 60
+
+In []:
+freq_df.plot(kind='line', figsize=(8,3))
+```
+
+```
+Out[]: <AxesSubplot:xlabel='year'>
+```
+
+![Frequency timelines for keywords](https://i.imgur.com/1hHn64F.png)

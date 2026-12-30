@@ -1,0 +1,432 @@
+# **Introduction to Statistics Midterm - Fall 2023**
+
+## **UNIVERSITY OF TORONTO SCARBOROUGH**
+Department of Computer and Mathematical Sciences
+
+**STAB57H3F: An Introduction to Statistics**
+Midterm, Fall 2023 (Date: October 27, 2023)
+Duration: 1 hour and 40 minutes
+
+NAME (Please print): SHAHRIAR
+Signature: _______________________________
+[redacted]
+
+Aids allowed: A calculator (No phone calculators are allowed).
+
+If you do not find an exact table value in the formula sheet, mention in your answer the one you are looking for and continue with the calculation by using the closest one from the formula sheet.
+All your work must be presented clearly in order to get credit. Answer alone (even though correct) will only qualify for ZERO credit. Show your answer strictly in the space provided.
+
+There are 14 pages including this page. Please check to see if you have all the pages. Use pages 12 and 14 for rough work.
+
+Good Luck!
+
+---
+
+## **Question-1 [6 points]**
+
+Suppose $X_1, X_2, ..., X_n$ are independently drawn from a Bernoulli($\theta$) with probability mass function
+$$P(X_i = x_i) = \theta^{x_i}(1-\theta)^{1-x_i}$$
+where $x_i = 0, 1$ and $\theta \in (0,1)$. Assume $\theta$ is the unknown parameter.
+
+### **a. [3 points]**
+
+By showing detailed calculation, find a maximum likelihood estimator (MLE) of $\theta$.
+No need to check the sign of the second derivative.
+
+**Solution:**
+The likelihood function is:
+$L(\theta) = \prod_{i=1}^{n} P(X_i=x_i) = \prod_{i=1}^{n} \theta^{x_i}(1-\theta)^{1-x_i}$
+$L(\theta) = \theta^{\sum x_i} (1-\theta)^{\sum (1-x_i)}$
+$L(\theta) = \theta^{\sum x_i} (1-\theta)^{n - \sum x_i}$
+
+The log-likelihood function is:
+$l(\theta) = \log(L(\theta)) = (\sum x_i) \log(\theta) + (n - \sum x_i) \log(1-\theta)$
+
+To find the MLE, we take the first derivative with respect to $\theta$ and set it to zero:
+$l'(\theta) = \frac{\partial l}{\partial \theta} = \frac{\sum x_i}{\theta} - \frac{n - \sum x_i}{1-\theta}$
+
+Setting $l'(\theta) = 0$:
+$\frac{\sum x_i}{\theta} - \frac{n - \sum x_i}{1-\theta} = 0$
+$\frac{\sum x_i}{\theta} = \frac{n - \sum x_i}{1-\theta}$
+$(1-\theta) \sum x_i = \theta (n - \sum x_i)$
+$\sum x_i - \theta \sum x_i = n\theta - \theta \sum x_i$
+$\sum x_i = n\theta$
+$\theta = \frac{\sum x_i}{n}$
+
+The maximum likelihood estimator of $\theta$ is $\hat{\theta} = \bar{X}$.
+
+MLE of $\theta$: $\hat{\theta} = \bar{X}$ (estimate)
+
+Estimator: $\hat{\theta} = \bar{X}$
+Ans:
+
+### **b. [3 points]**
+
+Suppose you are told that $E[X_i] = \theta$ and $V[X_i] = \theta(1-\theta)$. By showing detailed calculation, find the MSE of your estimator that you have found in part(a).
+
+**Solution:**
+The estimator found in part (a) is $\hat{\theta} = \bar{X}$.
+
+We are given $E[X_i] = \theta$ and $V[X_i] = \theta(1-\theta)$.
+
+The expected value of the estimator is:
+$E[\hat{\theta}] = E[\bar{X}] = E\left[\frac{1}{n}\sum_{i=1}^{n} X_i\right] = \frac{1}{n}\sum_{i=1}^{n} E[X_i] = \frac{1}{n}\sum_{i=1}^{n} \theta = \frac{1}{n}(n\theta) = \theta$.
+Since $E[\hat{\theta}] = \theta$, the estimator $\hat{\theta} = \bar{X}$ is unbiased for $\theta$.
+The bias is $Bias[\hat{\theta}] = E[\hat{\theta}] - \theta = \theta - \theta = 0$.
+
+The variance of the estimator is:
+$V[\hat{\theta}] = V[\bar{X}] = V\left[\frac{1}{n}\sum_{i=1}^{n} X_i\right]$
+Since $X_i$ are independent,
+$V[\bar{X}] = \frac{1}{n^2}\sum_{i=1}^{n} V[X_i] = \frac{1}{n^2}\sum_{i=1}^{n} \theta(1-\theta) = \frac{1}{n^2}(n \cdot \theta(1-\theta)) = \frac{\theta(1-\theta)}{n}$.
+
+The Mean Squared Error (MSE) of an estimator is given by $MSE[\hat{\theta}] = V[\hat{\theta}] + (Bias[\hat{\theta}])^2$.
+$MSE[\hat{\theta}] = \frac{\theta(1-\theta)}{n} + (0)^2 = \frac{\theta(1-\theta)}{n}$.
+
+MSE of your estimator:
+$MSE[\bar{X}] = V[\bar{X}] + (Bias[\bar{X}])^2 = \frac{\theta(1-\theta)}{n} + 0^2 = \frac{\theta(1-\theta)}{n}$.
+
+Ans:
+
+---
+
+## **Question-2 [6 points]**
+
+Suppose X is a discrete random variable with
+$$P(X=-1) = \frac{\beta}{4}, \quad P(X=0)=1-\frac{3\beta}{4}, \quad P(X=1)=\frac{\beta}{2}$$
+where $\beta > 0$.
+You have an independent sample $(X_1, X_2, ..., X_n)$.
+
+### **a. [3 points]**
+
+Find a method of moments estimator of $\beta$. (hint: you need to find $E[X]$)
+
+**Solution:**
+First, we need to find the expected value of X.
+$E[X] = (-1)P(X=-1) + (0)P(X=0) + (1)P(X=1)$
+$E[X] = (-1)\left(\frac{\beta}{4}\right) + (0)\left(1-\frac{3\beta}{4}\right) + (1)\left(\frac{\beta}{2}\right)$
+$E[X] = -\frac{\beta}{4} + 0 + \frac{\beta}{2}$
+$E[X] = -\frac{\beta}{4} + \frac{2\beta}{4} = \frac{\beta}{4}$
+
+For the method of moments estimator, we set the sample mean equal to the expected value:
+$\bar{X} = E[X]$
+$\bar{X} = \frac{\beta}{4}$
+
+Solving for $\beta$:
+$\beta = 4\bar{X}$
+
+Method of moments estimator of $\beta$:
+$\hat{\beta} = 4\bar{X}$
+Ans:
+
+### **b. [1 points]**
+
+Is your estimator unbiased for $\beta$? Justify.
+
+**Solution:**
+The estimator is $\hat{\beta} = 4\bar{X}$.
+To check if it is unbiased, we need to find its expected value:
+$E[\hat{\beta}] = E[4\bar{X}]$
+Using the property of expectation, $E[cX] = cE[X]$:
+$E[\hat{\beta}] = 4E[\bar{X}]$
+From part (a), we know that $E[\bar{X}] = E[X] = \frac{\beta}{4}$.
+So, $E[\hat{\beta}] = 4 \left(\frac{\beta}{4}\right) = \beta$.
+
+Since $E[\hat{\beta}] = \beta$, the estimator $\hat{\beta} = 4\bar{X}$ is an unbiased estimator for $\beta$.
+
+**Justification:**
+$E[\hat{\beta}] = E[4\bar{X}] = 4E[\bar{X}] = 4 \left(\frac{\beta}{4}\right) = \beta$.
+Therefore, $\hat{\beta}$ is an unbiased estimator of $\beta$.
+
+### **c. [2 points]**
+
+You are told that the variance of X (which we typically denote using $\sigma^2$) is $\frac{12\beta - \beta^2}{16}$.
+Find the variance of your estimator that you found in part(a).
+
+**Solution:**
+The estimator is $\hat{\beta} = 4\bar{X}$.
+We need to find $V[\hat{\beta}]$.
+$V[\hat{\beta}] = V[4\bar{X}]$
+Using the property of variance, $V[cX] = c^2V[X]$:
+$V[\hat{\beta}] = 4^2 V[\bar{X}] = 16 V[\bar{X}]$
+
+The variance of the sample mean $\bar{X}$ is given by $V[\bar{X}] = \frac{V[X]}{n}$.
+We are given $V[X] = \frac{12\beta - \beta^2}{16}$.
+So, $V[\bar{X}] = \frac{1}{n} \left(\frac{12\beta - \beta^2}{16}\right) = \frac{12\beta - \beta^2}{16n}$.
+
+Now, substitute this back into the variance of $\hat{\beta}$:
+$V[\hat{\beta}] = 16 V[\bar{X}] = 16 \left(\frac{12\beta - \beta^2}{16n}\right) = \frac{12\beta - \beta^2}{n}$.
+
+Variance of your estimator:
+$V[\hat{\beta}] = \frac{12\beta - \beta^2}{n}$
+Ans:
+
+---
+
+## **Question-3 [6 points]**
+
+a. [4 points] Suppose $X_1, X_2, ..., X_n \sim N(\mu, \sigma^2)$. Your friend suggests $\frac{1}{n-1}\sum_{i=1}^{n}(X_i-\bar{X})^2$ as an estimator of $\sigma^2$. Calculate the MSE of this estimator.
+
+**Solution:**
+Let $T = \frac{1}{n-1}\sum_{i=1}^{n}(X_i-\bar{X})^2$. This is the sample variance, commonly denoted as $S^2$.
+We know that for a sample from a Normal distribution $N(\mu, \sigma^2)$:
+$\frac{(n-1)S^2}{\sigma^2} \sim \chi^2_{n-1}$
+
+The expected value of a $\chi^2$ distribution with $k$ degrees of freedom is $k$.
+So, $E\left[\frac{(n-1)S^2}{\sigma^2}\right] = n-1$.
+$\frac{n-1}{\sigma^2} E[S^2] = n-1$
+$E[S^2] = \sigma^2$.
+
+This means the sample variance $S^2$ is an unbiased estimator of $\sigma^2$. The bias is $Bias[S^2] = E[S^2] - \sigma^2 = \sigma^2 - \sigma^2 = 0$.
+
+The variance of a $\chi^2$ distribution with $k$ degrees of freedom is $2k$.
+So, $V\left[\frac{(n-1)S^2}{\sigma^2}\right] = 2(n-1)$.
+Using the property $V[cX] = c^2V[X]$, where $c = \frac{n-1}{\sigma^2}$:
+$\left(\frac{n-1}{\sigma^2}\right)^2 V[S^2] = 2(n-1)$
+$V[S^2] = \frac{2(n-1)}{\left(\frac{n-1}{\sigma^2}\right)^2} = \frac{2(n-1)\sigma^4}{(n-1)^2} = \frac{2\sigma^4}{n-1}$.
+
+The Mean Squared Error (MSE) of the estimator $T=S^2$ is:
+$MSE[T] = V[T] + (Bias[T])^2$
+$MSE[S^2] = V[S^2] + (Bias[S^2])^2$
+$MSE[S^2] = \frac{2\sigma^4}{n-1} + (0)^2$
+$MSE[S^2] = \frac{2\sigma^4}{n-1}$
+
+MSE of this estimator:
+$MSE[S^2] = \frac{2\sigma^4}{n-1}$
+Ans:
+
+### **b. [2 points]**
+
+[unrelated to part(a)] Suppose you have three independent Standard Normal (i.e. $N(0,1)$) random variables ($Z_1, Z_2$ and $Z_3$). Using all three of them (not necessarily in every example), provide two examples of each of the following distributions.
+(provide your expressions in terms of $Z$'s and provide the corresponding degrees of freedom)
+
+**i) t distribution**
+
+*   Example 1:
+    $$ \frac{Z_1}{\sqrt{\frac{Z_2^2 + Z_3^2}{2}}} \sim t_{(2)} $$
+    Here, the degrees of freedom are 2.
+
+*   Example 2:
+    $$ \frac{Z_1}{\sqrt{\frac{Z_2^2}{1}}} \sim t_{(1)} $$
+    Here, the degrees of freedom are 1.
+
+**ii) F distribution**
+
+*   Example 1:
+    $$ \frac{Z_1^2/1}{(Z_2^2 + Z_3^2)/2} \sim F_{(1, 2)} $$
+    Here, the degrees of freedom are (1, 2).
+
+*   Example 2:
+    $$ \frac{Z_1^2/1}{Z_2^2/1} \sim F_{(1, 1)} $$
+    Here, the degrees of freedom are (1, 1).
+
+---
+
+## **Question-4 [6 points]**
+
+Suppose a market research company wants to estimate the proportion of households in Toronto with Rogers as the internet service provider. They want their 90% confidence interval (two sided) to have a margin of error of $\pm0.07$. They decide to call some randomly selected households and ask one simple question, "Is Rogers your internet service provider?".
+
+Assume for every household their is only one service provider, one household is independent of the others and every person being contacted will answer the question (so no missing values) and one person can only belong to one household only.
+
+### **a. [3 points]**
+
+In order to achieve the desired margin of error, at least how many households should be contacted? (i.e. $n$ = ?)
+
+**Solution:**
+We want to achieve a margin of error (ME) of $\pm0.07$ for a 90% confidence interval.
+For a 90% confidence interval, the z-score is $z_{0.05} = 1.644854$.
+The formula for the margin of error for a proportion is $ME = z_{\alpha/2} \sqrt{\frac{\hat{p}(1-\hat{p})}{n}}$.
+We want $ME \le 0.07$.
+
+To find the minimum sample size, we need to use the most conservative estimate for $\hat{p}(1-\hat{p})$, which occurs when $\hat{p} = 0.5$. In this case, $\hat{p}(1-\hat{p}) = 0.5(1-0.5) = 0.25$.
+
+So, we have:
+$0.07 \ge z_{0.05} \sqrt{\frac{0.25}{n}}$
+$0.07 \ge 1.644854 \sqrt{\frac{0.25}{n}}$
+
+Square both sides:
+$(0.07)^2 \ge (1.644854)^2 \left(\frac{0.25}{n}\right)$
+$0.0049 \ge 2.705536 \left(\frac{0.25}{n}\right)$
+$0.0049 \ge \frac{0.676384}{n}$
+$n \ge \frac{0.676384}{0.0049}$
+$n \ge 138.03755$
+
+Since the number of households must be an integer, we round up to the nearest whole number.
+
+At least how many households should be contacted?
+$n \approx 139$
+Ans:
+
+### **b. [2 points]**
+
+Suppose they end up contacting 200 households. 70 of those households said "yes" to the survey question. Calculate a 95% two-sided CI for the true proportion of households with Rogers as the internet service provider.
+
+**Solution:**
+Here, sample size $n = 200$.
+Number of "yes" responses = 70.
+The sample proportion is $\hat{p} = \frac{70}{200} = 0.35$.
+For a 95% two-sided confidence interval, $z_{\alpha/2} = z_{0.025} = 1.959964$.
+
+The formula for the confidence interval for a proportion is:
+$CI = \hat{p} \pm z_{\alpha/2} \sqrt{\frac{\hat{p}(1-\hat{p})}{n}}$
+$CI = 0.35 \pm 1.959964 \sqrt{\frac{0.35(1-0.35)}{200}}$
+$CI = 0.35 \pm 1.959964 \sqrt{\frac{0.35(0.65)}{200}}$
+$CI = 0.35 \pm 1.959964 \sqrt{\frac{0.2275}{200}}$
+$CI = 0.35 \pm 1.959964 \sqrt{0.0011375}$
+$CI = 0.35 \pm 1.959964 \times 0.0337267$
+$CI = 0.35 \pm 0.0661068$
+
+Lower bound = $0.35 - 0.0661068 = 0.2838932$
+Upper bound = $0.35 + 0.0661068 = 0.4161068$
+
+The 95% CI is approximately (0.2838932, 0.4161068).
+
+Calculate a 95% two-sided CI:
+(0.2838966, 0.4161034)
+
+### **c. [1 point]**
+
+Interpret the CI that you have calculated in part(b).
+
+**Interpretation:**
+We are 95% confident that the true proportion of households in Toronto with Rogers as their internet service provider lies between 0.2839 and 0.4161.
+Alternatively: If we were to repeatedly take samples of size 200 and construct 95% confidence intervals for the true proportion, then approximately 95% of these intervals would contain the true proportion of households with Rogers as their internet service provider.
+
+If we keep taking samples of size 200 repeatedly from this pop and Keep calculating 95% CI fore the prepartion, 95% of the confidence intervals will contain the true pop proportion.
+
+---
+
+## **Question-5 [6 points]**
+
+An instructor is interested in the variation ($\sigma^2$) among the final scores for a particular course. She takes a random sample of 30 students and records their final scores ($x_1, x_2, ..., x_{30}$). Assume all the observations are independently sampled from a $N(\mu, \sigma^2)$ distribution.
+
+You are told that for this particular sample $\sum_{i=1}^{30}(x_i-\bar{x})^2 = 2450$.
+
+### **a. [3 points]**
+
+Construct a 90% CI for $\sigma^2$.
+
+**Solution:**
+Given:
+Sample size $n = 30$.
+Sum of squared deviations from the mean $\sum_{i=1}^{30}(x_i-\bar{x})^2 = 2450$.
+The sample variance $s^2 = \frac{\sum_{i=1}^{n}(x_i-\bar{x})^2}{n-1} = \frac{2450}{30-1} = \frac{2450}{29}$.
+
+For a 90% CI for $\sigma^2$, we use the chi-squared distribution. The formula is:
+$CI = \left( \frac{(n-1)s^2}{\chi^2_{\alpha/2, n-1}}, \frac{(n-1)s^2}{\chi^2_{1-\alpha/2, n-1}} \right)$
+
+For a 90% CI, $\alpha = 0.10$, so $\alpha/2 = 0.05$ and $1-\alpha/2 = 0.95$.
+The degrees of freedom are $df = n-1 = 30-1 = 29$.
+
+We need the values of $\chi^2_{0.05, 29}$ and $\chi^2_{0.95, 29}$.
+From the provided table (or standard chi-squared tables):
+$\chi^2_{0.05, 29} = 17.70837$
+$\chi^2_{0.95, 29} = 42.55697$
+
+Now, calculate the components of the CI:
+$(n-1)s^2 = 2450$
+
+Lower bound:
+$LB = \frac{2450}{42.55697} \approx 57.56989$
+
+Upper bound:
+$UB = \frac{2450}{17.70837} \approx 138.3527$
+
+Construct a 90% CI for $\sigma^2$:
+(57.56989, 138.3527)
+
+### **b. [3 points]**
+
+By constructing the rejection regions for $\alpha = 0.05$, test the hypothesis $H_0: \sigma^2 = 100$ vs. $H_a: \sigma^2 \neq 100$. Write down your conclusion in plain words.
+
+**Solution:**
+**Hypotheses:**
+$H_0: \sigma^2 = 100$
+$H_a: \sigma^2 \neq 100$
+
+**Significance level:** $\alpha = 0.05$.
+This is a two-sided test.
+
+**Test Statistic:**
+The test statistic for the variance of a normal distribution is:
+$T = \frac{(n-1)s^2}{\sigma_0^2}$
+where $\sigma_0^2$ is the hypothesized variance under $H_0$.
+
+From part (a), we have $n=30$ and $\sum_{i=1}^{30}(x_i-\bar{x})^2 = 2450$.
+So, $s^2 = \frac{2450}{29}$.
+The hypothesized variance is $\sigma_0^2 = 100$.
+
+Test statistic value:
+$T = \frac{(30-1) \left(\frac{2450}{29}\right)}{100} = \frac{29 \times \frac{2450}{29}}{100} = \frac{2450}{100} = 24.5$
+
+**Rejection Region:**
+The test statistic follows a $\chi^2$ distribution with $n-1 = 29$ degrees of freedom.
+For a two-sided test with $\alpha = 0.05$, we need to find the critical values for $\alpha/2 = 0.025$ and $1-\alpha/2 = 0.975$.
+The critical values are $\chi^2_{0.025, 29}$ and $\chi^2_{0.975, 29}$.
+
+From the provided table (or standard chi-squared tables):
+$\chi^2_{0.025, 29} = 16.04707$ (Note: The table provided has $\chi_{0.975}$ values but the labels are $X_{0.025}$ and $X_{0.975}$. Assuming $\chi_{0.975}$ corresponds to the left tail and $\chi_{0.025}$ to the right tail for standard notation.)
+
+Using the formula from the sheet:
+$X_{0.025}(df=29)=16.04707$
+$X_{0.975}(df=29)=45.72229$
+
+The rejection region is $T < \chi^2_{0.975, 29}$ or $T > \chi^2_{0.025, 29}$.
+Rejection Region: $(0, 16.04707) \cup (45.72229, \infty)$
+
+**Decision:**
+Compare the test statistic to the rejection region.
+Our test statistic is $T = 24.5$.
+$16.04707 < 24.5 < 45.72229$.
+The test statistic does not fall into the rejection region.
+
+**Conclusion:**
+We fail to reject $H_0$ at $\alpha = 0.05$.
+There is not enough statistical evidence to conclude that the population variance $\sigma^2$ is different from 100.
+
+Conclusion: We do not have any evidence against the statement that the pop variance is 100.
+
+---
+
+## **Formula Sheet**
+
+1.  **Distributions:**
+    | Distribution       | pdf or pmf                    | mean       | variance                  | MGF                        |
+    | :----------------- | :---------------------------- | :--------- | :------------------------ | :------------------------- |
+    | Bernoulli($\theta$)  | $\theta^{x}(1-\theta)^{1-x}$  | $\theta$   | $\theta(1-\theta)$        | $(1-\theta)+\theta e^t$    |
+    | Binomial($n, \theta$) | $\binom{n}{x}\theta^x(1-\theta)^{n-x}$ | $n\theta$  | $n\theta(1-\theta)$       | $(1-\theta+\theta e^t)^n$  |
+    | Poisson($\lambda$)   | $\frac{\lambda^x e^{-\lambda}}{x!}$     | $\lambda$  | $\lambda$                 | $e^{\lambda(e^t-1)}$       |
+    | Uniform$[a, b]$    | $\frac{1}{b-a}$               | $\frac{a+b}{2}$ | $\frac{(b-a)^2}{12}$      | $\frac{e^{tb}-e^{ta}}{t(b-a)}, t \neq 0$ |
+    | Normal($\mu, \sigma^2$) | $\frac{1}{\sigma\sqrt{2\pi}} e^{-\frac{(x-\mu)^2}{2\sigma^2}}$ | $\mu$      | $\sigma^2$                | $e^{\mu t + \sigma^2 t^2 / 2}$ |
+    | Exponential($\beta$) | $\beta e^{-\beta x}$          | $1/\beta$  | $1/\beta^2$               | $1/(1-\beta t)$            |
+    | Gamma($\alpha, \beta$) | $\frac{\beta^\alpha}{\Gamma(\alpha)} x^{\alpha-1} e^{-\beta x}$ | $\alpha/\beta$ | $\alpha/\beta^2$          | $(1-t/\beta)^{-\alpha}$    |
+    | Beta($a, b$)       | $\frac{1}{B(a,b)} x^{a-1}(1-x)^{b-1}$ | $\frac{a}{a+b}$ | $\frac{ab}{(a+b)^2(a+b+1)}$ | $1 + \sum_{k=1}^\infty \frac{\Gamma(a+b)}{\Gamma(a)} \frac{\Gamma(a+k)}{\Gamma(a+b+k)} \frac{t^k}{k!}$ |
+
+2.  **LLN:** $\frac{1}{n}\sum X_i \xrightarrow{P} E[X]$; **CLT:** $\frac{\sum X_i - n\mu}{\sigma\sqrt{n}} \xrightarrow{D} N(0,1)$; $\frac{\sum X_i}{n} \xrightarrow{D} N(\mu, \sigma^2/n)$
+3.  **Method of Moments:** $\frac{1}{n}\sum X_i^k$ is an estimator of $E[X^k]$
+4.  **Maximum Likelihood Estimation:**
+    *   Log-likelihood, $l(\theta) = \sum_i \log f(x_i; \theta)$
+    *   Score, $l'(\theta) = \frac{\partial l}{\partial \theta}$
+    *   At mle $(\hat{\theta})$, $l'(\hat{\theta}) = 0$
+    *   Fisher Info for single obs, $I(\theta) = E\left[\left(\frac{\partial}{\partial\theta}\log f(X; \theta)\right)^2\right] = -E\left[\frac{\partial^2}{\partial\theta^2}\log f(X; \theta)\right]$
+    *   Fisher info for $n$ obs, $nI(\theta) = E\left[\left(\frac{\partial}{\partial\theta}\log f(X_1,...,X_n; \theta)\right)^2\right]$
+    *   $\sqrt{n I(\theta_0)}(\hat{\theta} - \theta_0) \xrightarrow{D} N(0,1)$
+
+5.  **Bias** $[T] = E[T] - \theta$; **MSE**$[T] = V[T] + (Bias[T])^2$; eff $[T_1, T_2] = V[T_2]/V[T_1]$; C-R Inequality: $V[T] \ge \frac{1}{nI(\theta)}$
+
+6.  **Consistency in probability**, $T_n \xrightarrow{P} \theta$ as $n \to \infty$
+
+7.  **Factorization theorem:** $T(X_1, ..., X_n)$ is said to be sufficient for $\theta$ if the joint probability function factors in the form, $f(x_1, ..., x_n; \theta) = g(T(x_1, ..., x_n); \theta) h(x_1, ..., x_n)$
+
+8.  **Formula related to confidence intervals:**
+    *   For mean: $\bar{X} \pm t_{\alpha/2, n-1} \frac{s}{\sqrt{n}}$
+    *   For variance: $\left( \frac{(n-1)s^2}{\chi^2_{\alpha/2, n-1}}, \frac{(n-1)s^2}{\chi^2_{1-\alpha/2, n-1}} \right)$
+    *   For proportion: $\hat{p} \pm z_{\alpha/2} \sqrt{\frac{\hat{p}(1-\hat{p})}{n}}$
+
+9.  **Margin of Error**, $ME = z_{\alpha/2} \sqrt{\frac{\hat{p}(1-\hat{p})}{n}}$; width = $2 \times ME$; for proportion, $ME = z_{\alpha/2} \sqrt{\frac{p(1-p)}{n}}$
+
+10. **Some quantiles from z, t and $\chi^2$ table:**
+    |             | $z_{0.95}=1.644854$ | $z_{0.975}=1.959964$ | $z_{0.99}=2.326348$ | $z_{0.995}=2.575829$ |
+    | :---------- | :------------------ | :------------------- | :------------------ | :------------------- |
+    | $\chi^2_{0.05}(29)$ | $17.70837$          | $16.04707$           | $42.55697$          | $45.72229$           |
+    | $t_{0.95}(28)$      | $1.701131$          | $2.048407$           |                     |                      |
+    | $t_{0.95}(29)$      | $1.699127$          | $2.04523$            |                     |                      |

@@ -1,0 +1,140 @@
+# Stat 305 lec 17 print.pdf
+
+## Figure 1: Scatterplots of Y vs X1 (left) and Y vs. X2 (right) for randomly generated data from Y = 10 + 3X1 – 2X2 with no errors and correlation of 0.9 between X1 and X2.
+
+[Figure: Scatterplot showing Y vs X1 and Y vs X2 with regression lines.]
+
+* (Most books I teach from use "p" to represent the number of variables, and I am sure I will slip up at some time and do this, too...)
+* The data can be thought of as a spreadsheet with a column for Y and q additional columns for X1, X2, . . ., Xq
+* When I need to say something that could apply to any variable in the list, I will refer to it as Xⱼ, the jth column of this part of the spreadsheet, much the same as I use yᵢ to refer to the observation in the ith row of the spreadsheet
+* If you want to know which variables relate to Y, it might be natural to run q separate simple linear regressions
+  * This is sort of like looking at probabilities one at a time, and can cover over important features of the data
+
+## EXAMPLE: Simulated data with no errors
+
+To show the problem with looking at each variable separately, I simulated some data. The model I used was Y = 10 + 3X₁ – 2X₂, with no added error! If I know x₁ and x₂, then I can compute Y exactly. The sample correlation between X₁ and X₂ is r = 0.9, so these two variables are pretty highly correlated.
+
+Some very strange things happen here:
+
+1.  The two simple linear regressions look like there IS added variability!
+    *   Look at the plots and estimated simple linear regression lines shown in Figure 1, and at the lot of x₂ vs. x₁ in Figure 2.
+        *   The data were generated as perfect means with no added variability from errors, but the Figure 1 plots both show noisy relationships!
+        *   The apparent "noise" in each plot is created by the effects of the other variable on Y
+
+## Figure 2: Scatterplot of X₂ vs. X₁ for randomly generated data from Y = 10 + 3 X₁ ≠ 2X₂ with no errors and correlation of 0.9 between X₁ and X₂.
+
+[Figure: Scatterplot showing X2 vs X1 with a regression line.]
+
+*   For example, when X₁ is close to 0, X₂ takes a variety of values between about ≠0.4 to 0.3. The effect of X₂ is not controlled for in the plot of Y vs. X₁, so this shows up as random-looking noise in the Y vs. X₁ relationship.
+*   The same thing happens in the Y vs. X₂ plot,
+
+2.  The slopes of the two linear regressions are *completely wrong*!
+    *   The true slope parameter for X₁ is 3, but the simple linear regression has an estimate of 1.13 with a 95% confidence interval (0.94,1.31), which excludes the true value of 3!
+    *   The true slope parameter for X₂ is -2, but the simple linear regression has an estimate of 0.56 with a 95% confidence interval (0.30,1.82), which excludes the true value of -2!
+        *   Not only that, but the entire interval is positive, when the true parameter is negative!
+    *   Both of these happen because of the correlation between X₁ and x₂.
+        *   When x₁ increases by 1 unit, Y should increase by 3 units
+            *   But when x₁ increases by 1 unit, x₂ also increases by almost 1 unit (see Figure 2)
+        *   When x₂ increases by 1 unit, Y decreases by 2 units
+        *   The combination of increasing by 3 and decreasing by close to 2 results in an overall slope of about 1.
+*   The same thing happens to the apparent x₂ slope in Figure 1.
+
+## Multiple Regression
+
+Instead, we use the other definition as the proportion of total variability in Y that is explained by the regression on X₁, ..., X<0xE1><0xB5><0xA1>.
+
+*   The total sum of squares (TSS) is still Σⁿᵢ<0xE2><0x82><0x8A>₁ (yᵢ ≠ ȳ)², the sum of squares around the sample mean
+*   The sum of squared errors (SSE) is still Σⁿᵢ<0xE2><0x82><0x8A>₁ (yᵢ ≠ ŷᵢ)², the sum of squared residuals between observed and model-predicted values.
+*   The sum of squares for regression (SSR) is the difference, TSS ≠ SSE, the amount of variability that is explained by the regression
+*   So R² = SSR/TSS = 1 ≠ (SSE/TSS)
+
+### EXAMPLE: Prostate Data: Multiple regression for 1psa (Lecture 17 scripts.R)
+
+We return to the prostate data, but now we consider a multiple regression model for the log-PSA. There were 8 possible explanatory variables in the data set, including lcavol. Not knowing which ones are more likely or less likely to be related to lpsa, we use them all. So our model is fit to q = 8 variables.
+
+Multiple regression is fit in lm() exactly the same way as simple linear regression. The only difference is that the "X" portion of the formula after the ~" needs to include all variables in the regression, separated by + signs. After that, all of the follow-up helper functions—summary(), confint(), predict()—operate in exactly the same way with exactly the same structure to the output. So first we fit the model and look at the summary output:
+
+```R
+> mod.all = lm(lpsa ~ lcavol + lweight + age + lbph + svi + lcp + gleason + pgg45, data=pro)
+> summary(mod.all)
+```
+
+**Call:**
+lm(formula = lpsa ~ lcavol + lweight + age + lbph + svi + lcp +
+    gleason + pgg45, data = pro)
+
+**Residuals:**
+     Min       1Q   Median       3Q      Max
+-1.76644 -0.35510 -0.00328  0.38087  1.55770
+
+**Coefficients:**
+            Estimate Std. Error t value Pr(>|t|)
+(Intercept)  0.181561   1.320568  0.137    0.89096
+lcavol       0.564341   0.087833  6.425 6.55e-09 ***
+lweight      0.622020   0.200897  3.096    0.00263 **
+age         -0.021248   0.011084 -1.917    0.05848 .
+lbph         0.096713   0.057913  1.670    0.09848 .
+svi          0.761673   0.241176  3.158    0.00218 **
+lcp         -0.106051   0.089868 -1.180    0.24115
+gleason      0.049228   0.155341  0.317    0.75207
+pgg45        0.004458   0.004365  1.021    0.31000
+
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+    Residual standard error: 0.6995 on 88 degrees of freedom
+    Multiple R-squared:  0.6634, Adjusted R-squared:  0.6328
+    F-statistic: 21.68 on 8 and 88 DF,  p-value: < 2.2e-16
+
+The estimated regression model is
+
+lpsa = 0.18 + 0.56lcavol + 0.62lweight – 0.021age + 0.097lbph + 0.76svi - 0.111cp + 0.049gleason + 0.0044pgg45.
+
+The t statistics and p-values for each test of significance (H₀: βⱼ = 0 vs. H<0xE2><0x82><0x90>: βⱼ ≠ 0) for each slope parameter are shown in the last two columns of the Coefficients table. The extra "*" annotations help to identify those variables whose relation ship with Y in this model is significant, assuming other variables are held constant. We see that lcavol (t = 6.4, p-value = 5.6 × 10⁻⁹) is highly significant. Also, lweight (t = 3.1, p-value = 0.003) and svi (t = 3.2, p-value = 0.002) are significant at the = 0.05 level. No other variables have p-values < .
+
+From this output we can also see that the residuals have minimum and maximum values that are similarly distant from 0. Also, R² = 0.66. So about 66% of the total variability in log-PSA values is accounted for by the regression on these 8 variables. This is larger than from the simple linear regression model with just lcavol, where R² = 0.54. However, adding 7 additional variables got us only 12% more of the TSS explained by the model. it is a legitimate question as to whether making the model so much more complicated really gave us much improvement. We leave that question for later.
+
+Next we show the confidence intervals for each parameter. I've rounded them to 3 digits because it gives me a headache to look at so many useless numbers...
+
+```R
+> round(confint(mod.all), digits=3)
+              2.5% 97.5%
+(Intercept) -2.443  2.806
+lcavol       0.390  0.739
+lweight      0.223  1.021
+age         -0.043  0.001
+lbph        -0.018  0.212
+svi          0.282  1.241
+lcp         -0.285  0.073
+gleason     -0.259  0.358
+pgg45       -0.004  0.013
+```
+
+[Note: The confidence interval for `lcavol` doesn't include 0.]
+
+Each of these confidence intervals has a 95% chance of covering the corresponding regression parameter value, assuming that the model is correct. Notice that the intervals for lcavol, lweight, and svi do not cover 1, as expected based on the test results. Also, be aware that the 95% coverage probability applies to each CI separately. This means that each of the CIs has a 5% chance of missing its corresponding parameter. The more intervals I make, the greater the chance that at least one of the CIs misses its parameter.
+
+Finally, I use predict() to calculate the fitted means and find confidence intervals for each of these means.
+
+```R
+> means = predict(mod.all, interval="confidence ")
+> preds = data.frame(pro, means)
+> round(head(preds), digits=3)
+  lcavol lweight age lbph svi lcp gleason pgg45  lpsa    fit   lwr  upr
+1 -0.580   2.769  50 -1.386   0 -1.386       6     0 -0.431 0.823 0.427 1.219
+2 -0.994   3.320  58 -1.386   0 -1.386       6     0 -0.163 0.761 0.398 1.124
+3 -0.511   2.691  74 -1.386   0 -1.386       7    20 -0.163 0.442 -0.088 0.972
+4 -1.204   3.283  58 -1.386   0 -1.386       6     0 -0.163 0.620 0.232 1.008
+5  0.751   3.432  62 -1.386   0 -1.386       6     0  0.372 1.732 1.472 1.991
+6 -1.050   3.229  50 -1.386   0 -1.386       6     0  0.765 0.843 0.441 1.246
+
+> round(tail(preds), digits=3)
+  lcavol lweight age lbph svi lcp gleason pgg45  lpsa    fit   lwr  upr
+92  2.533   3.678  61 1.348   1 -1.386       7    15  4.130 4.053 3.417 4.689
+93  2.830   3.876  68 -1.386   1  1.322       7    60  4.385 3.845 3.453 4.236
+94  3.821   3.897  44 -1.386   1  2.169       7    40  4.684 4.747 4.148 5.347
+95  2.907   3.396  52 -1.386   1  2.464       7    10  5.143 3.585 3.062 4.109
+96  2.883   3.774  68  1.558   1  1.558       7    80  5.478 4.159 3.680 4.638
+97  3.472   3.975  68  0.438   1  2.904       7    20  5.583 4.098 3.623 4.574
+```
+
+I can't say that this wall of numbers means anything to me, but this is how they are found. One can change the `interval=` argument value to `prediction` to get prediction intervals.

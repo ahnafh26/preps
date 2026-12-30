@@ -1,0 +1,49 @@
+```markdown
+install.packages("haven")
+library(haven)
+install.packages("Imtest")
+library(Imtest)
+install.packages("sandwich")
+library(sandwich)
+install.packages("estimatr")
+library(estimatr)
+
+# RCODE FOR QUESTION 1 ASSIGNMENT 3
+#
+# READ IN DATA
+#
+smoking_data <- read_dta("Desktop/smoking.dta")
+
+# ASSIGN VARIABLE NAMES
+birthweight<-smoking_data$birthweight
+smoker <- smoking_data$smoker
+alcohol <- smoking_data$alcohol
+nprevist <- smoking_data$nprevist
+tripre0 <- smoking_data$tripre0
+tripre1 <- smoking_data$tripre1
+tripre2 <- smoking_data$tripre2
+tripre3 <- smoking_data$tripre3
+
+# AVERAGE BIRTHWEIGHT
+mean(birthweight)
+
+# OBTAIN AVERAGE BIRTHWEIGHT FOR NONSMOKERS
+smoking_data_NonSmokers <- subset(smoking_data,smoker != 1)
+mean(smoking_data_NonSmokers$birthweight)
+
+# OBTAIN AVERAGE BIRTHWEIGHT FOR SMOKERS
+smoking_data_Smokers <- subset(smoking_data,smoker != 0)
+mean(smoking_data_Smokers$birthweight)
+
+# REGRESSION OF birthweight on smoker
+model_1 <- Im_robust(birthweight ~ smoker)
+summary(model_1)
+
+# REGRESSION OF birthweight on smoker, alcohol, nprevist
+model_2 <- Im_robust(birthweight ~ smoker+alcohol+nprevist)
+summary(model_2)
+
+# REGRESSION USING DUMMY VARIABLES
+model_3 <- Im_robust(birthweight ~ smoker+alcohol+tripre0+tripre2+tripre3)
+summary(model_3)
+```

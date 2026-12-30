@@ -1,0 +1,116 @@
+# Determining Friday the 13th
+
+## Java Calendar Classes and Solutions
+
+**Question**: Investigate the abstract class `Calendar` and its sub-class `GregorianCalendar` which are
+both in `java.util` so a program which exploits these classes might begin:
+
+```java
+import java.util.Calendar;
+import java.util.GregorianCalendar;
+```
+
+Given these import directives, a variable `cal` may be set to a `GregorianCalendar`
+initialised to 13 January 1900 thus:
+
+```java
+GregorianCalendar cal = new GregorianCalendar(1900,0,13);
+```
+
+Note that the months January to December are numbered 0 to 11. Exploit the
+facilities
+of the classes `Calendar` and `GregorianCalendar` to determine on which day of the week
+13 January 1900 fell and then advance one month at a time for four centuries to
+produce
+an improved solution to the Friday 13th Problem.
+(10 Marks)
+
+## Solution:
+
+```java
+import java.util.Calendar;
+import java.util.GregorianCalendar;
+
+public class Friday13thProblem {
+    public static void main(String[] args) {
+        // Initialize a GregorianCalendar object for 13 January 1900
+        GregorianCalendar cal = new GregorianCalendar(1900, 0, 13);
+
+        // Get the day of the week for 13 January 1900
+        int dayOfWeek = cal.get(Calendar.DAY_OF_WEEK);
+
+        // Print the day of the week
+        System.out.println("13 January 1900 was a " + getDayOfWeek(dayOfWeek));
+
+        // Advance the calendar one month at a time for four centuries
+        for (int i = 0; i < 1200; i++) {
+            cal.add(Calendar.MONTH, 1);
+
+            // Get the day of the week for the current month
+            dayOfWeek = cal.get(Calendar.DAY_OF_WEEK);
+
+            // If the day of the week is Friday and the day is 13, print the month and year
+            if (dayOfWeek == Calendar.FRIDAY && cal.get(Calendar.DAY_OF_MONTH) == 13) {
+                System.out.println("There was a Friday 13th in " +
+                        getMonth(cal.get(Calendar.MONTH)) +
+                        " " +
+                        cal.get(Calendar.YEAR));
+            }
+        }
+    }
+
+    // Method to convert the day of the week integer to a string
+    public static String getDayOfWeek(int dayOfWeek) {
+        switch (dayOfWeek) {
+            case Calendar.SUNDAY:
+                return "Sunday";
+            case Calendar.MONDAY:
+                return "Monday";
+            case Calendar.TUESDAY:
+                return "Tuesday";
+            case Calendar.WEDNESDAY:
+                return "Wednesday";
+            case Calendar.THURSDAY:
+                return "Thursday";
+            case Calendar.FRIDAY:
+                return "Friday";
+            case Calendar.SATURDAY:
+                return "Saturday";
+            default:
+                return "Invalid Day";
+        }
+    }
+
+    // Method to convert the month integer to a string
+    public static String getMonth(int month) {
+        switch (month) {
+            case Calendar.JANUARY:
+                return "January";
+            case Calendar.FEBRUARY:
+                return "February";
+            case Calendar.MARCH:
+                return "March";
+            case Calendar.APRIL:
+                return "April";
+            case Calendar.MAY:
+                return "May";
+            case Calendar.JUNE:
+                return "June";
+            case Calendar.JULY:
+                return "July";
+            case Calendar.AUGUST:
+                return "August";
+            case Calendar.SEPTEMBER:
+                return "September";
+            case Calendar.OCTOBER:
+                return "October";
+            case Calendar.NOVEMBER:
+                return "November";
+            case Calendar.DECEMBER:
+                return "December";
+            default:
+                return "Invalid Month";
+        }
+    }
+}
+```

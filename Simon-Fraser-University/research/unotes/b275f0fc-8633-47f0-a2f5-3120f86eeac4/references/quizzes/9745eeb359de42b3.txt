@@ -1,0 +1,185 @@
+# Simon Fraser University
+## Computing Science 125
+### Summer 2022
+### Quiz 1 - SOLUTION
+
+Time: 45 minutes
+
+Last/Family Name (please, print): _________________________
+
+First Name (please, print): _________________________
+
+[redacted]
+
+Signature: _________________________
+
+Instructor: Anne Lavergne
+
+This examination has 6 pages.
+
+Read each question completely and carefully before answering it.
+
+*   No textbooks, cheat sheets, calculators, computers, cell phones or other materials may be used.
+*   All C code given in this exam compiles and executes on our target machine, unless otherwise stated.
+*   All C code you write in this exam must compile and execute on our target machine.
+*   The marks for each question are given in [ ]. Use this to manage your time.
+*   List any assumptions you make when answering a question.
+*   When writing code, always comment your code.
+
+Good luck!
+
+| E - Q #     | Marks |
+| :---------- | :---- |
+| Part 1      | /7    |
+| Part 2 Q. 1 | /14   |
+| Part 2 Q. 2 | /4    |
+| **Total**   | **/25** |
+
+---
+
+## Part 1
+
+Answer the following multiple-choice questions by selecting (circling) only one (1) answer per question.
+
+Questions 1 to 7 - [Each question is 1 mark] - There are no part marks given!
+
+1.  What makes our C programs easier for us, human beings, to read and understand?
+    a. Compiling our C programs.
+    b. Using scanf (...) function.
+    c. Checking for user input validity.
+    d. Using descriptive names for our variables, constants and functions.
+    e. None of the above
+
+2.  What are the steps (in order) of the compilation process on our target machine?
+    a. Preprocessing, compiling, assembling and loading
+    b. Compiling, assembling, loading and linking
+    c. Preprocessing, assembling, compiling and linking
+    d. Loading, assembling, compiling, linking and preprocessing
+    e. None of the above
+
+3.  Imagine we have implemented a C program on our target machine and saved it into a file called hello.c.Which command will compile our source file and create an executable called hello?
+    a. gcc -o hello.c -Wall
+    b. gcc -o hello hello.c -Wall
+    c. gcc hello.c -Wall
+    d. gcc main.c -Wall
+    e. None of the above
+
+4.  Consider the following declaration: `unsigned char someCharVariable;` which range of values could be stored in this variable?
+    a. [-128 .. 127]
+    b. [-2⁸ .. 2⁸ -1]
+    c. [0 .. 255]
+    d. [-2⁸⁻¹ .. 2⁸⁻¹ - 1]
+    e. None of the above
+
+5.  Select the list of C data types that is in decreasing order of memory size (in bits):
+    a. int, long, float
+    b. int, short, unsigned char
+    c. char, unsigned int, double
+    d. short, double, float
+    e. None of the above
+
+6.  Which Linux command would you type at the Terminal command line on our target machine if you wanted to print (display) the name of the current working directory (or folder):
+    a. pwd
+    b. cd
+    c. ls
+    d. rm
+    e. None of the above
+
+7.  As software developers, what do we do during Step 4 of the software development process?
+    a. We analyze the problem we have been asked to solve and we design its solution.
+    b. We implement a program (we write code).
+    c. We compile and test our program.
+    d. We negotiate our fees with our customers.
+    e. None of the above
+
+---
+
+## Part 2
+
+The weight of each question is indicated in [ ].
+
+1.  [14 marks] Consider the code below. It has five (5) problems (five "things" that are wrong or not quite as they should be). Describe these five (5) problems as specifically as possible. Use the line numbers if needed. Also, for each of the problems you describe, indicate whether the compiler would report this problem (either as a warning or an error) when compiling the program. Note that the compiler will only complain about some of these five (5) problems, not all of them.
+
+    ```c
+    #include <stdio.h>
+
+    void fillArray(int intArray, unsigned int arraySize) {
+
+    // Initialize the array using user input
+    printf( "Please, enter %0.2f integers then press ENTER: ", arraySize );
+    for (unsigned int index = 0; index < 8; index++) {
+    scanf("%d", intArray[index] );
+    }
+    return;
+    }
+
+    int main(void) {
+    const unsigned int SIZE = 8;
+    int arrayOfInt[SIZE];
+
+    // Filling the array with integers entered by the user
+    fillArray(arrayOfInt, SIZE );
+    printf("Content of array: ");
+    for (unsigned int index = 0; index < SIZE; index ) {
+    printf("%d ", arrayOfInt[index]);
+    }
+    printf( "\n");
+
+    return 0;
+    }
+    ```
+
+    **Problem 1:**
+    *   At Line 3, the first parameter is missing "[]":
+        ```c
+        void fillArray( int intArray, unsigned int arraySize ) {
+        ```
+    *   The compiler will report this problem (either as a warning or an error) when compiling the program.
+
+    **Problem 2:**
+    *   At Line 6, the format specifier does not match the data type of the variable:
+        ```c
+        printf( "Please, enter %0.2f integers then press ENTER: ", arraySize );
+        ```
+        `%0.2f` should be replaced with `%d` because `arraySize` is an unsigned int.
+    *   The compiler will report this problem (either as a warning or an error) when compiling the program.
+
+    **Problem 3:**
+    *   At Line 7, there is a hardcoded literal value, namely '8':
+        ```c
+        for ( unsigned int index = 0; index < 8; index++ ) {
+        ```
+    *   The compiler will NOT report this problem (either as a warning or an error) when compiling the program.
+
+    **Problem 4:**
+    *   At Line 8, the "address of" symbol "&" is missing:
+        ```c
+        scanf("%d", intArray[index]);
+        ```
+    *   The compiler will report this problem (either as a warning or an error) when compiling the program.
+
+    **Problem 5:**
+    *   At Line 22, the iterating variable `index` is not being modified (i.e., incremented using `index++`):
+        ```c
+        for ( unsigned int index = 0; index < SIZE; index ) {
+        ```
+    *   The compiler will report this problem (either as a warning or an error) when compiling the program.
+
+2.  [4 marks] As you may have noticed, the program on the previous page is missing its header comment block. Below, write the missing header comment block (as defined in the GPS web page on our course web site). By the way, "missing the header comment block" is not one of the five (5) problems you need to discover in Question 1 above.
+
+    Example of a suitable header comment block:
+    ```c
+    /*
+    * Filename: fillArrays.c
+    *
+    * Description: Fills an array (size 8) with user input
+    *              then prints the content of the array.
+    *
+    * Author: AL
+    * Date: June 2022
+    */
+    ```
+
+---
+
+Blank Page - Use this blank page as you wish.

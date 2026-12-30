@@ -1,0 +1,269 @@
+# **Python Program to Split and Concatenate String Elements - CMPT.pdf**
+
+## **Assignment 3 - Solution**
+
+### **Modules, Slicing, Indexing and Branching**
+
+**Date Due:** Monday, May 23, 11:59pm
+**Total Marks:** 18
+
+### General Instructions
+
+*   This assignment is individual work. You may discuss questions and problems with anyone, but the work you hand in for this assignment must be your own work.
+[redacted]
+*   Programs must be written in Python, and the file format must be text-only, with the file extension `.py`.
+*   Documents submitted for discussion questions should make use of common file formats, such as plain text (.txt), Rich Text (.rtf), and PDF (.pdf). We permit only these formats to ensure that our markers can open your files conveniently.
+*   Assignments must be submitted electronically to Canvas. If you find an error in your submission, you can always revise and resubmit it as many times as you like before the deadline; only your most recent submission will be graded.
+*   Canvas will not let you submit work after the assignment deadline. It is advisable to hand in each answer that you are happy with as you go.
+*   Questions are annotated using descriptors like "easy", "moderate" and "tricky". All students should be able to obtain perfect grades on "easy" problems. Most students should obtain perfect grades on "moderate" problems. The problems marked "tricky" may require significantly more time, and only the top students should expect to get perfect grades on these. We use these annotations to help students be aware of the differences, and also to help students allocate their time wisely.
+
+Partial credit will be given as appropriate, so hand in anything you've done, even if it's not perfect.
+
+---
+
+## **Question 1 (4 points):**
+
+**Purpose:** To practice slicing
+**Degree of Difficulty:** Easy
+
+For this question, you'll write a simple program that splits a string into two parts: the odd elements in the string, and the even elements in the string. Then your program will concatenate those two parts together separated by a comma.
+
+First, your program should let users input an arbitrary string.
+
+Second, your program would select out the elements with odd indices of the input string, with the same order as the input string (for example, the first character, the third character, the fifth character,...). Your program would then select out the elements with even indices of the input string, also with the same order as the input string (for example, the second character, the fourth character, the sixth character,...).
+
+Finally, your program needs to concatenate those two substrings together separated by a comma. And the program should print this result out to the console.
+
+### Sample Run
+
+Sample input and output (input typed by the user is shown in green text, output value of a variable is shown in blue text):
+
+```
+r
+Please input a string : abcdefg
+The result by splitting the odd and even part of the input string is: aceg, bdf
+```
+
+### What to Hand In
+
+*   A file called `a3q1.py` containing your finished program, as described above.
+
+### Evaluation
+
+*   1 mark: The substring of elements with odd indices is selected out correctly.
+*   1 mark: The substring of elements with even indices is selected out correctly.
+*   1 mark: The result string is correct (by concatenation).
+*   1 mark: The input and output of the console are correct.
+[redacted]
+
+### Solution
+
+A model solution is as follows:
+
+```python
+# encode_string.py
+# written by Xiaoyan Li 2020 -09 -21
+# for CMPT 141, University of Saskatchewan
+def split_string ( s):
+    """
+    Given a string s and return a string including three parts : the odd element of s, the even
+    : param s: an arbitrary string
+    :return : a string consist of the odd elements of s, a comma , and the even elements of s
+    """
+    s_even = s[:: 2]
+    s_odd = s[1::2]
+    s_split = s_even + "," + s_odd
+    return s_split
+
+s = input (" Please input a string :")
+s_split = split_string ( s)
+print (" The result by splitting the odd and even part of the input \
+string is:", s_split )
+```
+
+---
+
+## **Question 2 (4 points):**
+
+**Purpose:** To practice module and simple conditionals
+**Degree of Difficulty:** Easy
+
+For this question, you'll write a simple program that checks whether a randomly generated integer is a positive number, a negative number, or a zero.
+
+First, your program should call a random integer function `randint()` in the module of `random` and generate a random number between -100 and 100, and print out the value of this random number to console.
+
+Your program should then determine whether this random integer is greater than 0, equal to zero or less than zero. If it is greater than 0, it is a positive number; if it is less than 0, it is a negative number; otherwise, it is a zero.
+
+Finally, your program should print out which kind this random integer is - a positive number, a negative number, or a zero.
+
+### Sample Run
+
+Sample output (output value of a variable is shown in blue text):
+
+```
+r
+andom integer generated is: 38 The random number 38 is positive !
+```
+
+### What to Hand In
+
+*   A file called `a3q2.py` containing your finished program, as described above.
+
+### Evaluation
+
+*   1 mark: The random module is correctly used to generate a random number.
+*   2 marks: Branching is used to determine whether the random number is positive, negative or zero.
+*   1 mark: The category of the random number is successfully output to console.
+[redacted]
+
+### Solution
+
+A model solution is as follows (con [continues]):
+
+```python
+# random_numbers.py
+# written by Xiaoyan Li, 2020 -09 -18
+# for CMPT 141, University of Saskatchewan
+import random as r
+
+random_number = r.randint ( -100, 100)
+print (" The random integer generated is:", random_number )
+
+if random_number > 0:
+    print (" The random number ", random_number, " is positive !")
+elif random_number == 0:
+    print (" The random number ", random_number, " is zero !")
+else :
+    print("The random number ", random_number, " is negative !")
+```
+
+---
+
+## **Question 3 (10 points):**
+
+**Purpose:** To practice a more complex slicing and indexing operations in string
+**Degree of Difficulty:** Moderate
+
+Encoding is the process of converting data from one form to another. The technique of encoding is normally used in the area of message communication, information safety, etc. In this question, you'll write a program decoding an encoded string, given the encoded string and the encoding rule. Then your program also needs to return the key character of the decoded string.
+
+### Problem
+
+An agency has received a huge amount of important data recently. To save space and be safe, those data have been encoded. The format of the encoded data and the encoding rule are known. The agency needs you to write a program:
+
+*   To decode the messages, and
+*   To identify the key character located in each decoded message.
+
+The encoded strings (messages) consist of alphabetic characters and 1 (only one) integer number (K). K can appear anywhere in the encoded string and is a digit between 0 and 9. Examples of encoded strings include "abc2df", "aH3R" and "a0b". In general, the format of the encoded strings can be described as `"string_beforeKstring_after"`. If the encoded message was "abc2df", `string_before` would be "abc", `K` would be "2" and `string_after` would be "df".
+
+In the decoding, K signifies the number of times that `string_before` should be duplicated.
+
+Messages are decoded as follows. The encoded string "abc2df" is used as an example.
+
+1.  The `string_before` portion of the encoded message is duplicated K times. In our example, the `string_before` portion of the encoded message is ("abc") and K is 2. The result of the duplication is "abcabc".
+2.  The `string_after` portion of the encoded message ("df") is concatenated to the duplicated string from step 1. In our example, the `string_after` portion of the encoded message ("df") is concatenated to "abcabc" resulting in the string "abcabcdf".
+3.  Lastly, the string created in step 2 is reversed to become the decoded string (message). In our example, the decoded string would be "fdcbacba".
+
+The key character of a decoded string is defined as the character located in the middle position of that string. If the length of the decoded string is odd, the key character is simply the character in the middle position. However, if the length of the string is even, there are two middle positions; then, the key character is defined as the element (character) in the second middle position.
+
+The location (n) of the key character in a decoded string (s) can be determined using the expression `len(s)//2 + 1`. For example, if the decoded string was 5 characters (odd number) long, the middle position would in location 3 (`5//2 + 1`); if the decoded string had 16 characters (even number), the middle position would be in location 9 (`16//2 + 1`).
+
+In the example above, the key character of the decoded message ("fdcbacba") is located in position 5. This determined as follows: `len("fdcbacba")//2 + 1`. The key character is "a".
+
+### How to complete this question
+
+Your program should:
+
+*   input the encoded string and display it on the console.
+*   input the location of K within the encoded string. For example, if the encoded string was "abc3", then the location of the K is 4; for the encoded string "1abert", the location of the K is 1.
+*   Decode the encoded string using the rules outlined in the previous section.
+
+You can use indexing to get the value of K. Remember that K is a character in the encoded string; therefore, you will need to convert it to integer before using it for indexing, slicing or in an expression.
+
+You can use slicing to select the substring of the input that comes before K. This substring needs to be repeated (duplicated) K times; you may consider using the operator `*` to duplicate strings.
+
+You can also use slicing to find the substring of the input that comes after K. The operator `+` can be used to concatenate strings.
+
+Remember, strings have a method that reverses the order of the characters in the string.
+
+While the decoding can be done without defining a Python function, students who define and use a function to perform the decoding will receive 2 marks for doing so. This function should be called from the main program and should accept two arguments: the encoded string and the location of the letter K (as an integer value). The function should return the decoded string. All input and output should be done in the main program.
+
+Some students may find it simpler to first develop their solution with the decoding being done in the main program. Once that is working, they can then use that code to define the function. In this way, they will still get the majority of the marks for their solution in case they are unable to create the outlined function.
+
+*   Display the decoded string on the console.
+*   Determine and print the key character on the console.
+
+Remember to make your prompts to the user for input clear and user-friendly (not cryptic). Likewise output to the console needs meaningful and easy to understand (not cryptic).
+
+Finally, you need to test your program by inputting three valid encoded strings in three test cases where:
+
+*   K is the first character of the input encoded string.
+*   K is the last character of the input encoded string.
+*   K locates in any place of the string except the first and the last characters.
+
+Then, you need to copy the console output from the three test cases into a text file and hand that text file in (see "What to Hand In", below).
+
+You may assume that users will always provide a valid input string. Furthermore, you may assume that there will be one and only one integer value in the range from 0 to 9 in the encoded string.
+
+### Sample Run
+
+Sample input and output (input typed by the user is shown in green text, output value of a variable is shown in blue text):
+
+```
+r
+Input the encoded string : abcd3fgsc
+_nput the location of the number in the encoded string :5 The decoded string is: csgfdcbadcbadcba
+Character of the decoded string is: d
+```
+
+### What to Hand In
+
+*   A file called `a3q3.py` containing your finished program, as described above.
+*   Console output of your three examples in a text file called `a3q3_testing`. Allowed file formats are plain text (.txt), Rich Text (.rtf), and PDF (.pdf).
+
+### Evaluation
+
+*   1 mark: Have correct inputs.
+*   3 marks: Get the correct decoded string without reverse.
+*   1 mark: Get the correct decoded string.
+*   1 mark: Get the correct key character.
+*   2 marks: The console outputs from running your program on your three test cases in the document are correct.
+*   2 marks: The decoding is via a function (as defined above) and by calling that function from the main program. All input and output should be done in the main program.
+[redacted]
+
+### Grading Guidelines:
+
+The `a3q3_testing` file should include three test cases:
+
+*   The integer number is the first character of the input encoded string.
+*   The integer number is the last character of the input encoded string.
+*   The integer number locates in any place of the string except the first and the last characters.
+
+A sample solution follows below and on the next page.
+
+```python
+# decode_string.py
+# written by Xiaoyan Li, 2020 -09 -21
+# for CMPT 141, University of Saskatchewan
+def decode_string ( s, l):
+    """
+    Given an encoded string s and an the location of where the integer number in
+    s, return the decoded string.
+    : param s: an encoded string, with one and only one
+    : param l: an integer integer value as the location where the only
+    : return : the decoded string
+    """
+    n = int ( s[ l - 1])
+    string_before = s[ : l - 1]
+    string_after = s[ l:]
+    repeat_parts = string_before * n
+    reverse_repeat_s = (repeat_parts + string_after)[ :: -1]
+    return reverse_repeat_s
+
+s_encode = input (" Please input the encoded string :")
+number_location = int ( input (" Please input the locati\
+on of the number in the encoded string :"))
+s_decode = decode_string ( s_encode, number_location )
+print (" The decoded string is:", s_decode )
+print (" key character of the \
+decoded string is:", s_decode [ len ( s_decode ) // 2])
+```

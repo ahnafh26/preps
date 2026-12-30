@@ -1,0 +1,114 @@
+# Exception Handling in Python: Building a Basic and Advanced Calculator
+
+**Name:** Preyom Choudhury
+[redacted]
+**Program:** Lab 7 - Exception Handling
+
+```python
+class BasicCalculator:
+    def __init__(self):
+        self.value = 0
+        self.operation = []
+
+    def Addition(self, num):
+        tempval = self.value
+        self.value = tempval + num
+        self.operation.append("{} + {} = {}".format(tempval, num, self.value))
+        print("{} + {} = {}".format(tempval, num, self.value))
+
+    def Subtraction(self, num):
+        tempval = self.value
+        self.value = tempval - num
+        self.operation.append("{} - {} = {}".format(tempval, num, self.value))
+        print("{} - {} = {}".format(tempval, num, self.value))
+
+    def Multiplication(self, num):
+        tempval = self.value
+        self.value = tempval * num
+        self.operation.append("{} * {} = {}".format(tempval, num, self.value))
+        print("{} * {} = {}".format(tempval, num, self.value))
+
+    def Division(self, num):
+        tempval = self.value
+        self.value = tempval / num
+        self.operation.append("{} / {} = {}".format(tempval, num, self.value))
+        print("{} / {} = {}".format(tempval, num, self.value))
+
+    def Calculations(self):
+        for operation in self.operation:
+            print(operation)
+
+class AdvancedCalculator(BasicCalculator):
+    def __init__(self):
+        super().__init__()
+
+    def Addition(self, num):
+        try:
+            num = int(num)
+            super().Addition(num)
+        except ValueError:
+            print("Error! Input must be a number!")
+        except:
+            print("Something went wrong during addition!")
+
+    def Subtraction(self, num):
+        try:
+            num = int(num)
+            super().Subtraction(num)
+        except ValueError:
+            print("Error! Input must be a number!")
+        except:
+            print("Something went wrong during subtraction!")
+
+    def Multiplication(self, num):
+        try:
+            num = int(num)
+            super().Multiplication(num)
+        except ValueError:
+            print("Error! Input must be a number!")
+        except:
+            print("Something went wrong during multiplication!")
+
+    def Division(self, num):
+        try:
+            num = int(num)
+            super().Division(num)
+        except ZeroDivisionError:
+            print("Error! Cannot divide by 0")
+        except ValueError:
+            print("Error! Input must be a number!")
+        except:
+            print("Something went wrong during division!")
+
+if __name__ == '__main__':
+    print("Advanced Calculator Starting - type 'stop' to exit the program at anytime")
+    cc = AdvancedCalculator()
+
+    while True:
+        type = input("\nWhat operation would you like to complete: ")
+        if type.upper() == "ADDITION" or type == "+" or type.upper() == "SUBTRACTION" \
+            or type == "-" or type.upper() == "MULTIPLICATION" or type == "*" \
+            or type.upper() == "DIVISION" or type == "/":
+            break
+        else:
+            print("Enter a valid operation! this includes addition, +, subtraction, -, multiplication, *, division, /)")
+
+        newnum = input("Enter the number: ")
+        if type.upper() == "ADDITION" or type == "+":
+            cc.Addition(newnum)
+        if type.upper() == "SUBTRACTION" or type == "-":
+            cc.Subtraction(newnum)
+        if type.upper() == "MULTIPLICATION" or type == "*":
+            cc.Multiplication(newnum)
+        if type.upper() == "DIVISION" or type == "/":
+            cc.Division(newnum)
+
+        again = input("\nWould you like to preform another operation? (yes/no): ")
+        if again.upper() == "NO" or again.upper() == "STOP":
+            print("\nList of all operations completed:\n")
+            cc.Calculations()
+            break
+
+    print("\nCalculator is complete")
+
+```

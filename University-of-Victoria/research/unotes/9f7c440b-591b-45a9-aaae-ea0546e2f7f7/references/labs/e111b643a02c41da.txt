@@ -1,0 +1,86 @@
+```markdown
+import doctest
+from student import Student
+
+SID = 0
+GRADE = 1
+
+def get_students(filename: str) -> list[Student]:
+'''returns a list of Students in filename
+[redacted]
+[redacted]
+>>> get_students('empty.csv')
+[]
+>>> get_students('onestdnt.csv')
+[Student('V00123456', 89)]
+>>> get_students('student_data.csv')
+[Student('V00123456', 89), Student('V00123457', 99), \
+Student('V00123458', 30), Student('V00123459', 78)]
+...
+'''
+    file_handle = open(filename, 'r')
+    stdnt_lst = []
+    for line in file_handle:
+        line = line.strip()
+        line = line.split(',')
+        stdnt = Student(line[SID], int(line[GRADE]))
+        stdnt_lst.append(stdnt)
+    file_handle.close()
+    return stdnt_lst
+
+def get_classlist(stdnt_lst: list[Student]) -> list[float]:
+[redacted]
+[redacted]
+>>> get_classlist([])
+[]
+>>> stdnt_lst = [Student('V00123456', 89), Student('V00123457', 99), \
+Student('V00123458', 30), Student('V00123459', 78)]
+>>> get_classlist(stdnt_lst)
+['V00123456', 'V00123457', 'V00123458', 'V00123459']
+'''
+    classlist = []
+    for student in stdnt_lst:
+        sid = student.get_sid()
+        classlist.append(sid)
+    return classlist
+
+def count_above(stdnt_lst: list[Student], threshold_grade: int) -> int:
+'''returns the number of students that have a grade above threshold_grade
+>>> stdnt_lst = [Student('V00123456', 89), Student('V00123457', 99), \
+Student('V00123458', 30), Student('V00123459', 78)]
+>>> count_above([], 45)
+0
+>>> count_above(stdnt_lst, 80)
+2
+>>> count_above(stdnt_lst, 90)
+1
+>>> count_above(stdnt_lst, 30)
+3
+'''
+    result = 0
+    for student in stdnt_lst:
+        grade = student.get_grade()
+        if grade > threshold_grade:
+            result += 1
+    return result
+
+def get_average_grade(stdnt_lst: list[Student]) -> float:
+'''returns the average grade of students in stdnt_lst
+Precondition: stdnt_lst is not empty
+>>> stdnt_lst = [Student('V00123456', 89), Student('V00123457', 99), \
+Student('V00123458', 30), Student('V00123459', 78)]
+>>> get_average_grade(stdnt_lst)
+74.0
+>>> get_average_grade([Student('V00123456', 89)])
+89.0
+>>> get_average_grade([Student('V00123456', 89), Student('V00123457', 99)])
+94.0
+'''
+    total_grades = 0
+    for student in stdnt_lst:
+        grade = student.get_grade()
+        total_grades += grade
+    num_students = len(stdnt_lst)
+    average = total_grades/num_students
+    return average
+```

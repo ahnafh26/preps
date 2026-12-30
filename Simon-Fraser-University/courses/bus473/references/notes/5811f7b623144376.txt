@@ -1,0 +1,177 @@
+# Chapter 7: Managing Flow Variability: Safety Inventory
+
+## 7.1 Demand Forecasts and Forecast Errors
+
+*   **Subjective methods** based on judgement and experience and include customer surveys and expert judgement
+*   **Objective methods** based on data analysis.
+    *   **Causal model:** Forecasting methods that assume that in addition to the data, other factors influence demand.
+    *   **Time-series analyses** forecasting methods that rely solely on past data
+        *   Forecasts are usually wrong
+        *   Forecasts should, therefore, be accompanied by a measure of forecast error
+        *   Aggregate forecasts are more accurate than individual forecasts
+        *   Long-range forecasts are less accurate than short-range forecasts
+
+## 7.2 Safety inventory and service level:
+
+*   **Stockouts** occur whenever demand exceeds supply
+*   **backlogged:** customers willing to wait and have their needs satisfied later, in which case their demand is said to be backlogged.
+
+**Safety inventory or safety stock:** inventory in excess of the average or in excess of forecast demand
+
+1.  **Service level measures:**
+    *   **Cycle service level:** either the probability that there will be no stockout within a time interval or, equivalently, the proportion of time intervals without a stockout, where the time interval of interest will depend on the type of inventory control policy
+    *   **Fill rate:** the fraction of total demand satisfied from inventory on hand.
+        $$ \text{Fill Rate} = \frac{\text{Expected Sales}}{\text{Expected Demand}} = 1 - \frac{\text{Expected Stockout}}{\text{Expected Demand}} $$
+
+2.  **Continuous review, reorder point system:**
+    *   $X$: variable that takes uncertain values
+    *   $\sigma_X$: its standard deviation
+    *   $R$: uncertain demand per unit of time
+    *   $\bar{R}$: average demand rate
+    *   $L$: uncertain replenishment lead time
+    *   $\bar{L}$: average value
+
+    **Leadtime demand:** LTD: the total flow unit requirement during replenishment leadtime
+    The additional amount that we carry in excess of the average requirements is the safety inventory
+
+    $$ I_{\text{safety}} = \text{ROP} - \text{LTD} $$
+
+Thus, we have reorder point level expressed as follows:
+
+**(Equation 7.1)**
+$$ \text{ROP} = \text{Average leadtime demand} + \text{safety stock} = \overline{\text{LTD}} + I_{\text{safety}} $$
+$$ I = I_{\text{cycle}} + I_{\text{safety}} = \frac{Q}{2} + I_{\text{safety}} $$
+
+Because the average flow rate is $\bar{R}$, the average flow time is expressed by Little's law as follows:
+$$ T = \frac{I}{\bar{R}} = \frac{Q/2 + I_{\text{safety}}}{\bar{R}} $$
+
+3.  **Service level given safety inventory:**
+
+[Diagram: A bell curve representing a normal distribution. The x-axis is labeled "LTD" and "ROP". The area under the curve to the left of ROP is shaded, with "LTD" marked to the left of "ROP". A vertical line is drawn at the peak of the curve. The shaded area is labeled "SL = Prob(LTD ≤ ROP)".]
+
+Formally, this area can be written as
+
+**(Equation 7.3)**
+$$ SL = \text{prob}(\text{LTD} \leq \text{ROP}) $$
+
+$$ SL = \text{Prob}(\text{LTD} \leq \text{ROP}) = \text{Prob}(Z \leq z) $$
+where $Z$ is a standard normal random variable with mean 0 and standard deviation 1 and $z$ measures the safety inventory $I_{\text{safety}}$ relative to the standard deviation of leadtime demand $\sigma_{\text{LTD}}$. That is,
+
+**(Equation 7.4)**
+$$ I_{\text{safety}} = z \times \sigma_{\text{LTD}} $$
+or
+$$ z = \frac{I_{\text{safety}}}{\sigma_{\text{LTD}}} $$
+
+4.  **Safety inventory given service level:**
+
+## 7.3 Optimal service level: the newsvendor problem:
+
+*   **In-season sales:** The number of parkas sold during the season will depend on the realized demand and will be given by the lesser of the demand and the quantity stocked and is equal to $\min(Q, R)$. Each of these parkas generate a revenue of $p$, giving a total revenue $p \times \min(Q, R)$.
+*   **Markdown sales:** Parkas not sold during the regular season will be salvaged at the end of the season. The number of parkas left over at the end of the season is given by $\max(Q-R, 0)$, each earning a revenue of $v$. The total revenues earned from markdown sales is then $v \times \max(Q-R, 0)$.
+*   **Purchase cost:** Finally, the retailer purchases $Q$ parkas at a unit cost of $c$ per unit, resulting in a total purchase cost of $cQ$.
+
+$$ \text{Expected profit} = \text{Expected in-season sales} + \text{Expected markdown sales} - \text{Purchase cost} $$
+*   **Marginal analysis:** comparing expected costs and benefits of purchasing each incremental unit.
+
+*   **Net marginal benefit** is the difference between the unit price of the product and unit marginal cost of procurement. The net marginal benefit from each additional unit, denoted by MB, is its contribution margin. If the unit retail price is $p$ and the unit purchase cost is $c$, then
+    $$ MB = p - c $$
+    In practice, it may also include the opportunity cost of lost goodwill had the unit not been stocked but were demanded.
+
+*   **Net marginal cost** is the difference between unit marginal cost of procurement and its salvage value. The net marginal cost of stocking an additional unit, denoted by MC, is the effective cost if the unit remains unsold under conditions of low demand. If the unit salvage value is $v$ and the purchase cost is $c$, then
+    $$ MC = c - v $$
+
+We receive the net marginal benefit only when the additional unit sells, which will occur whenever demand exceeds $Q$. At any order quantity, $Q$, the expected marginal benefit from ordering an additional unit is
+
+$$ MB \times \text{Prob}(R > Q) $$
+
+At the same time, we suffer the net marginal cost only when the additional unit does not sell, which will occur whenever demand is no more than $Q$. The expected marginal cost of having a unit left over is
+
+$$ MC \times \text{Prob}(R \leq Q) $$
+
+Note that while the expected marginal benefit from purchasing an additional unit is decreasing, expected marginal cost is increasing in the order quantity $Q$. As long as expected benefit is greater than expected cost, $Q$ should be increased until the reverse is true. Thus, the optimal $Q$ is the first value $Q^*$ for which the expected cost of ordering an additional unit exceeds the expected benefit; that is,
+
+$$ MC \times \text{Prob}(R \leq Q^*) \geq MB \times \text{Prob}(R > Q^*) $$
+
+Since
+$$ \text{Prob}(R > Q) = 1 - \text{Prob}(R \leq Q) $$
+the condition for optimality of $Q^*$ can be rewritten as follows:
+$$ MC \times \text{Prob}(R \leq Q^*) \geq MB \times [1 - \text{Prob}(R \leq Q^*)] $$
+Rearranging terms, we arrive at an optimal order quantity as the smallest value $Q^*$ such that
+$$ \text{Prob}(R) \leq Q^* \geq \frac{MB}{MB + MC} $$
+Thus, computing optimal order quantity is a two-step procedure:
+1.  Compute the ratio
+    $$ \frac{MB}{MB + MC} $$
+2.  Determine optimal order quantity, $Q^*$, from the cumulative distribution of demand $R$.
+
+Newsvendor formula: $SL^* = \text{Prob}(R \leq Q^*) = \frac{MB}{MB + MC}$
+
+## 7.4 Leadtime demand variability:
+
+1.  **Fixed replenishment lead time:**
+
+First, let $R_t$ denote (uncertain) demand in period $t$. For a supply lead time of $L$ number of periods, total leadtime demand will be
+$$ \text{LTD} = R_1 + R_2 + \dots + R_L $$
+
+**Average leadtime demand:** $\overline{\text{LTD}} = \bar{L} \times \bar{R}$
+where $L$ is lead time in number of periods and $\bar{R}$ is average demand per period. Since $L$ is constant, variability in the leadtime demand arises from variability in the periodic demand. As noted, the statistical measure of variability is its standard deviation. Let $\sigma_R$ be the standard deviation of demand (flow rate) per period (day, week, or month). Statistically, to compute the standard deviation $\sigma_{\text{LTD}}$ of the leadtime demand, it is convenient to first estimate the variance of the leadtime demand given by $\sigma^2_{\text{LTD}}$ as
+$$ \sigma^2_{\text{LTD}} = \sigma^2_{R_1} + \sigma^2_{R_2} + \dots + \sigma^2_{R_L} = L \times \sigma_R^2 $$
+This follows from the fact that the variance of the sum of $L$ independent random variables equals the sum of their variances. Thus, standard deviation of leadtime demand is
+
+**(Equation 7.7)**
+$$ \sigma_{\text{LTD}} = \sqrt{L} \times \sigma_R $$
+
+2.  **Variability in Replenishment lead time**
+
+demand rate $R$ is fixed and known, lead time is a random variable, $L$, with mean $\bar{L}$ and standard deviation $\sigma_L$. In this case, uncertain lead-time demand is expressed as
+$$ \text{LTD} = R \times L $$
+It has mean
+$$ \overline{\text{LTD}} = R \times \bar{L} $$
+and variance
+$$ \sigma_{\text{LTD}}^2 = R^2 \times \sigma_L^2 $$
+Total variability in the leadtime demand is then the sum of the two individual effects:
+$$ \sigma_{\text{LTD}}^2 = \bar{L}\sigma_R^2 + R^2\sigma_L^2 $$
+The standard deviation of the leadtime demand is then computed by taking the square root of the variance of the leadtime demand and is given by the following formula:
+
+**(Equation 7.8)**
+$$ \sigma_{\text{LTD}} = \sqrt{\bar{L}\sigma_R^2 + R^2\sigma_L^2} $$
+
+## 7.5 Pooling Efficiency through aggregation:
+
+1.  **Physical centralization:**
+    a.  **Independent demands:**
+        $$ \text{LTD} = \text{LTD}_1 + \text{LTD}_2 $$
+        Recall that the mean and the variance of a sum of independent random variables are, respectively, equal to the sum of their means and variances. The mean of total leadtime demand faced by the central warehouse is thus
+        $$ \overline{\text{LTD}} + \overline{\text{LTD}} = 2 \overline{\text{LTD}} $$
+        Its variance is
+        $$ \sigma_{\text{LTD}}^2 + \sigma_{\text{LTD}}^2 = 2\sigma_{\text{LTD}}^2 $$
+        centralization of $N$ locations. The safety inventory needed when $N$ locations are centralized is given by
+
+        **(Equation 7.9)**
+        $$ I_{\text{safety}} = Z \times \sqrt{N}\sigma_{\text{LTD}} $$
+    b.  **Correlated demands:**
+        Its variance is
+        $$ \sigma_{\text{LTD}}^2 + \sigma_{\text{LTD}}^2 + 2\rho\sigma_{\text{LTD}}^2 = 2(1+\rho)\sigma_{\text{LTD}}^2 $$
+        Therefore, the total safety inventory in the centralized system is
+
+        **(Equation 7.10)**
+        $$ I_{\text{safety}} = Z \times \sqrt{2(1+\rho)}\sigma_{\text{LTD}} $$
+        The total safety inventory required in the decentralized system is
+        $$ I_{\text{safety}} = 2 \times Z \times \sigma_{\text{LTD}} $$
+        Therefore, the safety inventory in the two-location decentralized system is larger than in the centralized system by a factor of
+        $$ \frac{2}{\sqrt{2(1+\rho)}} = \sqrt{\frac{2}{1+\rho}} $$
+
+## 7.7 Periodic Review policy
+
+*   Standard deviation of demand during a review period and lead time
+
+$$ \sigma_{\text{RLTD}} = \sqrt{T_r + L} \times \sigma_R $$
+Safety inventory to achieve a given service level $SL$ can then be articulated as a multiple $z$ of the standard deviation during review period and leadtime demand. That is,
+
+**(Equation 7.12)**
+$$ I_{\text{safety}} = z \times \sigma_{\text{RLTD}} $$
+Finally, the order upto level is given by
+
+$$ \text{OUL} = \text{Average demand during} (T_r + L) + \text{Safety Inventory} $$
+
+**(Equation 7.13)**
+$$ = \bar{R} \times (T_r + L) + I_{\text{safety}} $$

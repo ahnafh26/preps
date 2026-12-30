@@ -1,0 +1,283 @@
+# Introduction to regression analysis
+## Lecture 6a - 2021-06-16
+
+MAT A35 - Summer 2021 - UTSC
+Prof. Yun William Yu
+
+---
+
+## Height of the CN tower
+
+* On June 15, you measure that the CN tower is 21,785 inches tall.
+* How tall will the CN tower be on July 15?
+
+```
+A: 10892.5 inches
+B: 21785 inches
+C: 43570 inches
+D: ???
+E: None of the above
+```
+
+[Image: A picture of the CN tower in Toronto]
+
+---
+
+## Growth of a willow tree
+
+* On June 15, you measure that a weeping willow measures 424 inches tall.
+* How tall will the tree be on July 15?
+
+```
+A: 212 inches
+B: 424 inches
+C: 848 inches
+D: ???
+E: None of the above
+```
+
+[Image: A picture of a weeping willow tree]
+
+---
+
+## Two data points
+
+* On May 15, you measured that a weeping willow measures 420 inches tall.
+* On June 15, you measured that the same weeping willow is 424 inches tall.
+* How tall is the weeping willow on July 15?
+
+```
+A: 420 inches
+B: 424 inches
+C: 428 inches
+D: ???
+E: None of the above
+```
+
+[Image: A picture of a weeping willow tree]
+
+---
+
+## Two data points
+
+* On May 15, you measure that the CN tower is 21,786 inches tall.
+* On June 15, you measure that the CN tower is 2,1785 inches tall.
+* How tall will the CN tower be on July 15?
+
+```
+A: 21,784 inches
+B: 21,785 inches
+C: 21,786 inches
+D: ???
+E: None of the above
+```
+
+[Image: A picture of the CN tower in Toronto]
+
+---
+
+## Model assumptions
+
+* Model assumption: the CN tower should stay a roughly constant height, subject to experimental errors.
+[Image: A picture of the CN tower in Toronto]
+* Model assumption: a willow tree grows roughly linearly, subject to experimental errors.
+[Image: A picture of a weeping willow tree]
+
+---
+
+## One-parameter model
+
+* Model assumption: the CN tower should stay a constant height, subject to experimental errors.
+* $h(\text{?}) = b$, where $b$ is a constant.
+
+[Image: A picture of the CN tower in Toronto]
+
+---
+
+## Two-parameter model
+
+* Model assumption: a willow tree grows roughly linearly, subject to experimental errors.
+* $h(\text{?}) = \text{??} + b$, where ? and $b$ are constants, and ? is time in months.
+
+[Image: A picture of a weeping willow tree]
+
+---
+
+## Three data points
+
+* On April 15, you measured a height of 417 inches tall.
+* On May 15, you measured a a height of 420 inches tall.
+* On June 15, you measured that the same weeping willow is 424 inches tall.
+* How tall is the weeping willow on July 15?
+
+```
+A: 424 inches
+B: 427 inches
+C: 428 inches
+D: ???
+E: None of the above
+```
+
+[Image: A picture of a weeping willow tree]
+
+---
+
+## The "best"-fit model
+
+* A model is good if it predicts future data accurately.
+* Since the model cannot see into the future, the model is built to accurately explain ("fit" to) existing data.
+
+| Date      | Height of CN tower |
+| :-------- | :----------------- |
+| January   | 21,779             |
+| February  | 21,787             |
+| March     | 21,788             |
+| April     | 21,786             |
+| May       | 21,786             |
+| June      | 21,785             |
+| July      | ???                |
+
+[Image: A picture of the CN tower in Toronto]
+
+---
+
+## Errors in both directions matter
+
+* We want to minimize average errors, but pos/neg errors are both bad.
+* Can use either absolute value or squaring before summing errors.
+
+| Error from mean estimator $h(t) = \text{?????}$ | Error from median estimator $h(t) = \text{?????}$ |
+| :-------------------------------------------- | :------------------------------------------- |
+| -6                                            | -7                                           |
+| 2                                             | 1                                            |
+| 3                                             | 2                                            |
+| 1                                             | 0                                            |
+| 1                                             | 0                                            |
+| 0                                             | 1                                            |
+
+---
+
+## "Best" estimators depend on error metric
+
+* **Mean absolute error**
+    * Given data points $h_1, h_2, \dots, h_?$ and a guessed height $b$,
+    $$ MAE(b) = \frac{1}{?} \sum_{i=1}^{?} |h_i - b| $$
+    * Optimal guess is the median (the middle element if odd, or the sum of the two middle elements divided by two if even)
+
+* **Mean squared error**
+    * Given data points $h_1, h_2, \dots, h_?$ and a guessed height $b$,
+    $$ MSE(b) = \frac{1}{?} \sum_{i=1}^{?} (h_i - b)^2 $$
+    * Optimal guess is the mean = $\frac{1}{n} \sum_{i=1}^{n} h_i$
+
+---
+
+## Two-parameter model fitting
+
+* $h(\text{?}) = \text{??} + b$, where ? and $b$ are constants, and ? is time in months
+* What are the optimal values of ? and $b$?
+
+| Month   | Height of willow tree |
+| :------ | :-------------------- |
+| 1 January | 404                   |
+| 2 February| 407                   |
+| 3 March | 412                   |
+| 4 April | 417                   |
+| 5 May   | 420                   |
+| 6 June  | 424                   |
+| 7 July  | ???                   |
+
+[Image: A picture of a weeping willow tree]
+
+---
+
+## Error of linear model: $f(\text{?}) = \text{??} + b$
+
+* Given data points $h_1, h_2, \dots, h_?$ at times $?_1, \dots, ?_?$ and parameters $(?, b)$
+    * **Mean absolute error**
+        $$ MAE(?, b) = \frac{1}{?} \sum_{i=1}^{?} |h_i - f(?_i)| = \frac{1}{?} \sum_{i=1}^{?} |h_i - (\text{??}_i + b)| $$
+        * Computing mean absolute error is hard because absolute value is not differentiable. (See Linear Programming)
+    * **Mean squared error**
+        $$ MSE(?, b) = \frac{1}{?} \sum_{i=1}^{?} (h_i - f(?_i))^2 = \frac{1}{?} \sum_{i=1}^{?} (h_i - (\text{??}_i + b))^2 $$
+        * We can find the minimum of this function using tools from calculus.
+
+---
+
+## Best-fit line for willow tree
+
+* $f(\text{?}) = 4.11? + 399.6$
+
+[Image: A scatter plot showing data points and a best-fit line for the willow tree's height over time]
+
+[Image: A picture of a weeping willow tree]
+
+---
+
+## Derivation for simple example
+
+$$ S(?, b) = \frac{1}{?} \sum_{i=1}^{?} (h_i - (\text{??}_i + b))^2 $$
+
+[Image: A picture of a weeping willow tree]
+
+| Month      | Height of willow tree |
+| :--------- | :-------------------- |
+| 1 - January| 404                   |
+| 2 - February| 407                   |
+| 3 - March | 412                   |
+| 4 - April | 417                   |
+| 5 - May   | 420                   |
+| 6 - June  | 424                   |
+
+---
+
+## Find critical points & check the Hessian
+
+* Set $\frac{\partial S}{\partial ?} = 0$ and $\frac{\partial S}{\partial b} = 0$.
+* End up with $? \approx 4.11$ and $b = 399.6$
+
+* Then need to check that the eigenvalues of the Hessian are both positive:
+
+$$
+\begin{bmatrix}
+\frac{\partial^2 S}{\partial ?^2} & \frac{\partial^2 S}{\partial b \partial ?} \\
+\frac{\partial^2 S}{\partial ? \partial b} & \frac{\partial^2 S}{\partial b^2}
+\end{bmatrix}
+$$
+has positive eigenvalues at (4.11, 399.6)
+
+[Image: A scatter plot showing data points and a best-fit line for the willow tree's height over time]
+```
+425
+420
+415
+410
+405
+1 2 3 4 5 6
+```
+
+* Therefore, the model $f(\text{?}) = 4.11? + 399.6$ is the best-fit line
+
+---
+
+## Linear model error
+
+* Given measurements $?_1, ?_2, \dots, ?_?$ at values $?_1, \dots, ?_?$, a linear model is a function $f(\text{?}) = \text{??} + b$, with parameters ? and $b$ where $?_i \approx f(?_i)$ with some error.
+* Ex: the x-axis coordinates might be time, and the y-axis might be height of a tree as a function of time.
+
+* The Mean Squared Error of the model is given by
+$$ MSE(?, b) = \frac{1}{?} \sum_{i=1}^{?} (?_i - f(?_i))^2 = \frac{1}{?} \sum_{i=1}^{?} (?_i - (\text{??}_i + b))^2 $$
+
+* We want to find the model parameters that give the minimum mean squared error, so consider the function $S(?, b ) =$ $MSE(?,b)$
+$S(?, b)$
+* We want to find the minimum of the function
+
+---
+
+## Theorem (linear models)
+
+* Suppose we are given measurements $?_1, ?_2, \dots, ?_?$ at values $?_1, \dots, ?_?$. Let $\bar{?} = \frac{1}{?} \sum_{i=1}^{?} ?_i$ and $\bar{?} = \frac{1}{?} \sum_{i=1}^{?} ?_i$ be the respective averages.
+
+* Then the linear model $f(\text{?}) = ?? + b$ that minimizes the mean squared error is given by:
+$$ ? = \frac{\sum_{i=1}^{?} ?_i (?_i - \bar{?})}{\sum_{i=1}^{?} ?_i (?_i - \bar{?})} $$
+$$ b = \bar{?} - ? \bar{?} $$
+
+* Proof involves using the partial derivatives to find the minimum of the function $S(?,?) = \frac{1}{?} \sum_{i=1}^{?} (?_i - (??_i + b))^2$.

@@ -1,0 +1,201 @@
+# Understanding Electrical Circuits: A Comprehensive Study
+
+## Recall some properties of the Laplace transform
+
+### ① Linearity:
+$$
+\mathcal{L}\{c_1 y_1 + c_2 y_2\} = c_1 \mathcal{L}\{y_1\} + c_2 \mathcal{L}\{y_2\}
+$$
+(this is because integration is linear :)
+$$
+\mathcal{L}\{c_1 y_1 + c_2 y_2\} = \int_0^\infty e^{-st} (c_1 y_1(t) + c_2 y_2(t)) dt = c_1 \int_0^\infty e^{-st} y_1(t) dt + c_2 \int_0^\infty e^{-st} y_2(t) dt
+$$
+$$
+= c_1 \mathcal{L}\{y_1\} + c_2 \mathcal{L}\{y_2\}
+$$
+
+### ② Multiplication by $e^{at}$ $\rightarrow$ translation by $a$
+$$
+\mathcal{F}\{e^{at} f(t)\} = \mathcal{L}\{e^{at} f(t)\} = \int_0^\infty e^{-st} e^{at} f(t) dt = \int_0^\infty e^{-(s-a)t} f(t) dt = F(s-a)
+$$
+
+### ③ Piecewise continuous functions $\rightarrow$ continuous functions
+"repairs" discontinuities
+
+Ex:
+$$
+f(t) = \begin{cases} 0 & 0 \le t < 1 \\ t & 1 \le t \le 7 \\ 3 & 7 < t \le 10 \\ 0 & 10 < t < \infty \end{cases}
+$$
+$$
+\mathcal{L}\{f(t)\} = \int_0^\infty e^{-st} f(t) dt = \int_0^1 e^{-st} \cdot 0 dt + \int_1^7 e^{-st} t dt + \int_7^{10} e^{-st} \cdot 3 dt + \int_{10}^\infty e^{-st} \cdot 0 dt
+$$
+$$
+= \frac{(s+1)e^{-s} - (7s+1)e^{-7s}}{s^2} + \frac{3e^{-7s} - 3e^{-10s}}{s}
+$$
+
+### ④ (Theorem 6.2.1)
+$$
+\mathcal{L}\{f'(t)\} = s\mathcal{L}\{f(t)\} - f(0)
+$$
+i.e., converts differentiation to multiplication by $S$ (roughly)
+Notice how $f(0)$ shows up: we will put this to use in solving initial value problems!
+
+---
+
+### ⑤ We can "nest" the last theorem inside itself
+(think computer programming - recursion) to get higher derivatives:
+$$
+\mathcal{L}\{f''(t)\} = s\mathcal{L}\{f'(t)\} - f'(0)
+$$
+$$
+= s(s\mathcal{L}\{f(t)\} - f(0)) - f'(0)
+$$
+$$
+= s^2\mathcal{L}\{f(t)\} - sf(0) - f'(0)
+$$
+(we could keep going, but no need)
+
+**Proof of theorem:** (integration by parts)
+$$
+\mathcal{L}\{f'(t)\} = \int_0^\infty e^{-st} f'(t) dt
+$$
+Let $u = e^{-st}$, $du = -se^{-st} dt$
+Let $dv = f'(t) dt$, $v = f(t)$
+$$
+= \left. f(t)e^{-st} \right|_0^\infty + \int_0^\infty s e^{-st} f(t) dt
+$$
+$$
+= -f(0) + s \mathcal{L}\{f(t)\}
+$$
+
+### ④ & ⑤ will allow us to easily take the Laplace transform of the ODE $ay''+by'+cy = g(t)$ and write it as an expression involving only $s$ and $\mathcal{L}\{y\}$, as long as we know the values $f(0)$ and $f'(0)$.
+
+Ex: $y'' - y' - 2y = 0$, $y(0) = 1$, $y'(0) = 0$
+
+**First solve the way we know how:**
+$$
+y(t) = c_1 e^{-t} + c_2 e^{2t}
+$$
+IVP $\implies$
+$$
+1 = c_1 + c_2
+$$
+$$
+0 = -c_1 + 2c_2
+$$
+$\implies c_2 = \frac{1}{3}$, $c_1 = \frac{2}{3}$
+$$
+y(t) = \frac{2}{3} e^{-t} + \frac{1}{3} e^{2t}
+$$
+
+**New method:**
+$$
+\mathcal{L}\{y'' - y' - 2y\} = \mathcal{L}\{0\} \leftarrow \text{take Laplace xform of both sides of ODE}
+$$
+linear!
+$$
+\mathcal{L}\{y''\} - \mathcal{L}\{y'\} - 2\mathcal{L}\{y\} = 0
+$$
+Thm 6.2.1
+$$
+s^2 \mathcal{L}\{y\} - sy(0) - y'(0) - (s\mathcal{L}\{y\} - y(0)) - 2\mathcal{L}\{y\} = 0
+$$
+initial
+values
+2 collect
+$$
+(s^2 - s - 2)\mathcal{L}\{y\} = s - 1
+$$
+solve
+for $\mathcal{L}\{y\}$
+$$
+\mathcal{L}\{y\} = \frac{s-1}{s^2 - s - 2}
+$$
+
+**PARTIAL FRACTIONS:**
+how do we find a function $y$ that has this Laplace xform?
+Idea: simplify the left hand side by using partial fractions, then maybe it will look like one we know already.
+$$
+\frac{s-1}{(s-2)(s+1)} = \frac{A}{s-2} + \frac{B}{s+1}
+$$
+$s-1 = A(s+1) + B(s-2)$
+$s=2 \implies A = \frac{1}{3}$
+$s=-1 \implies B = \frac{-2}{3}$
+$$
+\mathcal{L}\{y\} = \frac{1/3}{s-2} + \frac{-2/3}{s+1}
+$$
+We worked out yesterday that $\mathcal{L}\{e^{at}\} = \frac{1}{s-a}$, so
+$$
+\mathcal{L}\{y\} = \frac{1}{3}\mathcal{L}\{e^{2t}\} - \frac{2}{3}\mathcal{L}\{e^{-t}\} \quad \text{by linearity,}
+$$
+$$
+\mathcal{L}\{y\} = \mathcal{L}\{\frac{1}{3}e^{2t} - \frac{2}{3}e^{-t}\}
+$$
+we can invert!
+$$
+y = \frac{1}{3}e^{2t} - \frac{2}{3}e^{-t}
+$$
+
+**Note:** This depends on the fact that $\mathcal{L}\{\cdot\}$ is an "injective" operator, which is not 100% true, but the objection is very technical and part of Math 426. The main takeaway we will need is this: If $\mathcal{L}\{y_1\} = \mathcal{L}\{y_2\}$, then $y_1$ and $y_2$ are "essentially" the same function. In particular if both $y_1$ and $y_2$ are continuous functions, then $y_1 = y_2$ for our purposes since our functions are continuous, $\mathcal{L}$ is invertible.
+
+---
+
+**To recap: Laplace transform solving method:**
+1. Take transform of both sides.
+2. Use rules for $\mathcal{L}\{y\}$ and $\mathcal{L}\{y'\}$ and solve for $\mathcal{L}\{y\}$.
+3. Partial fractions.
+4. Use known values of $\mathcal{L}\{e^{at}\}$ or table and invert.
+
+**Ex 2:** $y'' - 4y' + 4y = 0$, $y(0) = 1$, $y'(0) = 1$
+$$
+\mathcal{L}\{y'' - 4y' + 4y\} = \mathcal{L}\{0\}
+$$
+$$
+s^2\mathcal{L}\{y\} - sy(0) - y'(0) - 4(s\mathcal{L}\{y\} - y(0)) + 4\mathcal{L}\{y\} = 0
+$$
+$$
+(s^2 - 4s + 4)\mathcal{L}\{y\} = s - 3
+$$
+$$
+\mathcal{L}\{y\} = \frac{s-3}{s^2 - 4s + 4} = \frac{s-3}{(s-2)^2}
+$$
+$$
+\frac{s-3}{(s-2)^2} = \frac{A}{s-2} + \frac{B}{(s-2)^2}
+$$
+$$
+\implies s-3 = A(s-2) + B
+$$
+$s=2 \implies B = -1$
+$s=3 \implies 0 = A - 1 \implies A = 1$
+$$
+\mathcal{L}\{y\} = \mathcal{L}\{\frac{1}{s-2}\} - \mathcal{L}\{\frac{1}{(s-2)^2}\}
+$$
+$$
+y = e^{2t} - te^{2t}
+$$
+
+**Ex.3** $y'' + 4y = 8$, $y(0) = 0$, $y'(0) = 3$
+$$
+s^2\mathcal{L}\{y\} - sy(0) - y'(0) + 4\mathcal{L}\{y\} = \mathcal{L}\{8\}
+$$
+$$
+(s^2 + 4)\mathcal{L}\{y\} - 3 = \frac{8}{s}
+$$
+$$
+\mathcal{L}\{y\} = \frac{8}{s(s^2+4)} + \frac{3}{s^2+4}
+$$
+$$
+\frac{8}{s(s^2+4)} = \frac{A}{s} + \frac{Bs+C}{s^2+4}
+$$
+$8 = A(s^2+4) + (Bs+C)s$
+$s=0 \implies A=2$
+$s^2 \implies 0 = A+B \implies B = -2$
+$s \implies 0 = C \implies C = 0$
+
+$$
+\mathcal{L}\{y\} = \frac{2}{s} - \frac{2s}{s^2+4} + \frac{3}{s^2+4}
+$$
+$$
+y = 2 - 2\cos(2t) + \frac{3}{2}\sin(2t)
+$$
+[Image: Irreducible quadratic]

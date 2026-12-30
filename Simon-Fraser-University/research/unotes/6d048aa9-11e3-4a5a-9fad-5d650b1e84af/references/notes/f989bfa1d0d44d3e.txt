@@ -1,0 +1,121 @@
+# Lec 16
+**March 10, 2023**
+
+[21]: `data<-read.csv("BF.csv")`
+[22]: `data`
+
+|        | Triceps <dbl> | Thigh <dbl> | Midarm <dbl> | BodyFat <dbl> |
+| :----- | :------------ | :---------- | :----------- | :------------ |
+|        | 19.5          | 43.1        | 29.1         | 11.9          |
+|        | 24.7          | 49.8        | 28.2         | 22.8          |
+|        | 30.7          | 51.9        | 37.0         | 18.7          |
+|        | 29.8          | 54.3        | 31.1         | 20.1          |
+|        | 19.1          | 42.2        | 30.9         | 12.9          |
+|        | 25.6          | 53.9        | 23.7         | 21.7          |
+|        | 31.4          | 58.5        | 27.6         | 27.1          |
+|        | 27.9          | 52.1        | 30.6         | 25.4          |
+|        | 22.1          | 49.9        | 23.2         | 21.3          |
+| A data.frame: 20 × 4 | 25.5          | 53.5        | 24.8         | 19.3          |
+|        | 31.1          | 56.6        | 30.0         | 25.4          |
+|        | 30.4          | 56.7        | 28.3         | 27.2          |
+|        | 18.7          | 46.5        | 23.0         | 11.7          |
+|        | 19.7          | 44.2        | 28.6         | 17.8          |
+|        | 14.6          | 42.7        | 21.3         | 12.8          |
+|        | 29.5          | 54.4        | 30.1         | 23.9          |
+|        | 27.7          | 55.3        | 25.7         | 22.6          |
+|        | 30.2          | 58.6        | 24.6         | 25.4          |
+|        | 22.7          | 48.2        | 27.1         | 14.8          |
+|        | 25.2          | 51.0        | 27.5         | 21.1          |
+
+[23]: `mod1=lm(BodyFat~Thigh,data=data)`
+[24]: `summary(mod1)`
+
+Call:
+`lm(formula = BodyFat ~ Thigh, data = data)`
+
+Residuals:
+   Min      1Q    Median      3Q     Max
+-4.4949 -1.5671  0.1241  1.3362  4.4084
+
+### Coefficients:
+
+|                    | Estimate | Std. Error | t value | Pr(>\|t\|) |
+| :----------------- | :------- | :--------- | :------ | :--------- |
+| (Intercept)        | -23.6345 | 5.6574     | -4.178  | 0.000566 *** |
+| Thigh              | 0.8565   | 0.1100     | 7.786   | 3.6e-07 *** |
+| Signif. codes: 0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1 |          |            |         |            |
+
+Residual standard error: 2.51 on 18 degrees of freedom
+Multiple R-squared: 0.771, Adjusted R-squared: 0.7583
+F-statistic: 60.62 on 1 and 18 DF, p-value: 3.6e-07
+
+[25]: `par(mfrow=c(2,2))`
+[26]: `plot(mod1, main="Residual plots for BodyFat ~ Thigh")`
+
+[Figure: Plot titled "Residual plots for BodyFat - Thigh" with subplots "Residuals vs Fitted", "Normal Q-Q", "Scale-Location", and "Residuals vs Leverage". The "Residuals vs Fitted" plot shows residuals on the y-axis and fitted values on the x-axis, with a red line indicating the trend. The "Normal Q-Q" plot shows standardized residuals against theoretical quantiles. The "Scale-Location" plot shows standardized residuals multiplied by the square root of inverse of leverage against fitted values. The "Residuals vs Leverage" plot shows standardized residuals against leverage, with Cook's distance contours.]
+
+[27]:
+#2a: no there is not evidence of non-linearlity.
+#We asses this by looking the residual vs. fitted plot.
+#We know that this shows linearity as it is a fairly straigtht line.
+#There are some small curvature present this could be due to small sample size.
+#but overall, the line is failry straight.
+#the data is fairly spread out evenly at every x level.
+#we find equally spread residuals across the horizontal line.
+#thus, we conclude that there is not evidence of non-linearlity.
+
+[28]:
+#2b: There is no strong evidence of outliers.
+#the points seem failry close to one another and the line.
+#we can make this assumtion by looking at the residual us fitted plot.
+#point 13 and 8 are the only ones that could be considered outliers.
+#however, because they are still fairly close to their neighbouring points,
+they would not be considered outliers.
+
+[29]:
+#2c: there is evidence of non-constant variance.
+#we can check this by looking at the scale location plot and we can confirm our
+→assumption by looked at the residual us fitted plot.
+#by looking at the scale location plot, we can see that variability decreases
+as x increases.
+#the data points become closer to one another.
+#we can see that more variability is present at the lower tail as the data
+points are further away from one another.
+#less variability is present at the higher as teh data points are further away
+→from one another.
+#a good scale location plot is one with a straight line and data points that
+resemble a big cloud.
+#the line is broken and is not a staight line and the data points are all over.
+#This can be reconfimed by the residual us fitted line.
+#on this plot, we can see that the date points are more variable at the lower
+tail and they become less variable at the higher tail.
+
+[30]:
+#2d: We can check non-normality by looking at the normal Q-Q plot.
+#We can tell that this data is failry normal as the data points are mostly
+→fitted on the line.
+#the exception is near the end where the data seems to digress from the line
+slightly.
+#this indicates that our data is normal but heavy tailed.
+
+[31]:
+#3a: There is evidence of non-linearity. This is evident based on the residula
+vs fitted plot.
+#We know this because the line is curved. The ideal plot would have a linear
+line.
+#thus, this is evident that there is non-linearlity.
+
+[32]:
+#3b: a good scale locaation has a straight red line and data points that
+resemble a big cloud.
+#this plot follows that criteria and thus, there is no problem with it.
+#the line is straight and the data points are clouded around the line.
+
+[33]:
+#3c: since we have a non-linearity problem. It makes this plot useless.
+#normality is the least of our worries. based on this plot we can see that it
+is normal.
+#we need to understand and fix any other violation before checking for
+normality.
+#however this model does seem very normal. but the violation of non-linearity
+➡is a much bigger issuee than normaltiy.

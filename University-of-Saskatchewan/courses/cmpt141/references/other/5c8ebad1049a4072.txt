@@ -1,0 +1,171 @@
+# **University of Saskatchewan**
+**Department of Computer Science**
+176 Thorvaldson Building
+110 Science Place, Saskatoon, SK, S7N 5C9, Canada
+[redacted]
+
+CMPT 141
+Spring 2022
+Introduction to Computer Science
+
+**Assignment 2 - Solutions**
+**Functions**
+
+Date Due: May 16, 2022, 11:59pm
+Total Marks: 22
+
+## General Instructions
+
+*   This assignment is individual work. You may discuss questions and problems with anyone, but the work you hand in for this assignment must be your own work.
+[redacted]
+*   Programs must be written in Python, and the file format must be text-only, with the file extension `.py`.
+*   Documents submitted for discussion questions should make use of common file formats, such as plain text (.txt), Rich Text (.rtf), and PDF (.pdf). We permit only these formats to ensure that our markers can open your files conveniently.
+*   Assignments must be submitted electronically to Canvas.
+*   Canvas will not let you submit work after the assignment deadline. It is advisable to hand in each answer that you are happy with as you go. You can always revise and resubmit as many times as you like before the deadline; only your most recent submission will be graded.
+*   Questions are annotated using descriptors like "easy" "moderate" and "tricky". All students should be able to obtain perfect grades on "easy" problems. Most students should obtain perfect grades on "moderate" problems. The problems marked "tricky" may require significantly more time, and only the top students should expect to get perfect grades on these. We use these annotations to help students be aware of the differences, and also to help students allocate their time wisely. Partial credit will be given as appropriate, so hand in anything you've done, even if it's not perfect.
+
+---
+
+## Question 1 (9 points):
+
+**Purpose:** To distinguish between the different parts of functions and function calls.
+**Degree of Difficulty:** Easy
+
+Below is a program that uses functions to compute the total cost of purchasing coffees. It includes the ability to calculate tax and subtract a discount from the purchase.
+
+```python
+1 def calculate_coffee (num_coffee, price_coffee, discount):
+2
+3     Computes the total amount due for the purchase of num_coffee
+4
+5     num_coffee: An Integer for the number of coffees purchased
+6     price_coffee: A Float for the price per coffee
+7     discount: A Float for a discount off the purchase price
+8
+9     returns: the total amount due from the customer
+10
+11    total_before_tax = num_coffee * price_coffee
+12    total_after_tax = add_tax (total_before_tax)
+13    total_after_discount = total_after_tax - discount
+14    return total_after_discount
+15
+16 def add_tax (cost):
+17
+18    Adds 7% tax to the cost
+19
+20    returns total the amount including tax
+21
+22    total = cost * 1.07
+23    return total
+24
+25 #compute the total for 1 coffee at $2.00 per coffee, no discount
+26 customer1 = calculate_coffee (1, 2.00, 0)
+27
+28 # compute the total for 3 coffees at $3.25 per coffee, $2.00 discount
+29 customer2 = calculate_coffee (3, 3.25, 2.00)
+30
+31 # compute the total for 7 coffees at $2.75 per coffee, $5.00 discount
+32 customer3 = calculate_coffee (7, 2.75, 5.00)
+```
+
+Answer the following questions. Refer to line numbers if you find it helpful in your answers.
+
+(a) List all of the function parameters in this program.
+(b) List all of the function arguments in this program.
+(c) List all of the variables that are not arguments or parameters.
+(d) What is the scope of the following variables:
+    i. total_after_tax
+    ii. cost
+    iii. customer2
+(e) How many function definitions are in this program?
+(f) How many function calls are in this program?
+(g) What is the value of customer1 when the program ends?
+
+---
+
+## What to Hand In
+
+Hand in your answers in a file called `a2q1`. Allowed file formats are plain text (.txt), Rich Text (.rtf), and PDF (.pdf).
+
+### Evaluation
+
+*   1 mark for each of parts (a) through (c). Full marks if completely correct, 0.5 marks if partially correct, 0 marks if nothing correct;
+*   3 marks for part (d), one for each scope correctly identified;
+*   1 mark each for parts (e) and (f);
+*   1 mark for part (g) for variable value correctly identified.
+
+### Solution:
+
+(a) Parameters: line 1: `num_coffee`, `price_coffee`, `discount` and line 15: `cost`
+(b) Arguments: line 25: 1, 2.00, 0 and line 28: 3, 3.25, 2.00 and line 31: 7, 2.75, 5.00 and line 11: `total_before_tax`
+(c) Variables: `total_before_tax`, `total_after_tax`, `total_after_discount`, `total`, `customer1`, `customer2`, `customer3`
+(d) The scope of:
+    i. `total_after_tax` is local to the function `calculate_coffee`
+    ii. `cost` is local the function `add_tax`
+    iii. `customer2` is global - its value is accessible anywhere in the program - including the functions.
+    *This was not explained in class - students will get full marks regardless of their answer.*
+(e) There are 2 function definitions: `calculate_coffee` and `add_tax`.
+(f) There are 4 function calls: line 11 to `add_tax` and lines 27, 30, and 33 to `calculate_coffee`.
+(g) `customer1` refers to the value 2.14.
+
+---
+
+## Question 2 (13 points):
+
+**Purpose:** Solve a problem by writing multiple functions that perform different subtasks, and combining their use to solve a larger problem. Also to practice documenting functions.
+**Degree of Difficulty:** Moderate
+
+Your task is to compute the cost of renovating the flooring in a rectangular room. This includes replacing the carpet and and the baseboards.
+
+Your task is to write a Python program that calculates and the cost of the renovation. To accomplish this, you will need to write three Python functions: `cost`, `carpet`, and `baseboard`.
+
+The `baseboard` function should take parameters `width` (the width of the room in feet) and `length` (length of the room in feet). The function will need to obtain the cost of baseboard per linear foot from console input. It will return the total cost of the baseboard. The perimeter of the room is:
+
+`perimeter = 2 × width + 2 × length`.
+
+and the total cost of the baseboard is `perimeter × cost of baseboard per foot`
+
+The `carpet` function should take parameters `width` (the width of the room in feet) and `length` (length of the room in feet). The function will need to obtain the cost of carpet per square foot from console input. It will return the total cost of the carpet. The area of the room is:
+
+`area = width × length`.
+
+and the total cost of the carpet is `area × cost of carpet per square foot`
+
+The `cost` function determines the total cost of the project. It should:
+*   call `baseboard` and `carpet` and use their return values to compute the total cost.
+*   The total cost will be the cost of materials plus $500 labor.
+
+The parameters of the `cost` function should be chosen so that they provide the necessary information required to call the `baseboard` and `carpet` functions.
+
+Remember to write appropriate docstrings for each function which states their purpose, parameter(s), and return value(s).
+
+You must now test your program by preparing three examples (width, length, cost of baseboard, and cost of carpet) in advance so that you can judge whether your program is correct. Write code ask for the dimensions of the room inputs, then display the total cost of each prepared example to the console. Copy the console output from each of your three testing examples into a text file and hand that text file in (see "What to Hand In", below).
+
+You may assume that the user supplies valid input from the console. See the sample run on the next page.
+
+---
+
+## Sample Run
+
+Here is an example of how your program's console output might look. Green text was entered by the user; blue text came from data returned by the function.
+
+```
+What is the width of the room (ft) 10
+What is the length of the room (ft) 20
+Input the cost of a linear foot of baseboard ($)2
+Input the cost of a square foot of carpet ($)10
+For a room of width 10.0 and length 20.0 the cost of the reno is $ 2620.0
+```
+
+### What to Hand In
+
+*   Your Python functions in a file called `a2q2.py`.
+*   Console output of your three examples in a text file called `a2q2_testing`. Allowed file formats are plain text (.txt), Rich Text (.rtf), and PDF (.pdf).
+
+### Evaluation
+
+*   1 mark for reading inputs from the console.
+*   9 marks for the functions each having an accurate header, a reasonable docstring, and correct return value (3 marks per function).
+*   3 marks for the document containing the console outputs from running your program on your three test cases.
+
+**Solution:** This code can be found in `a2q2.py`, available on the course website.

@@ -1,0 +1,38 @@
+```markdown
+u = ones(1,1600);
+ytr = [u 2*u 3*u 4*u 5*u 6*u 7*u 8*u 9*u 10*u];
+Dtr = [X1600; ytr];
+Dte = [Te28; 1+Lte28(:)'];
+
+H = zeros(576,16000);
+for i = 1:16000
+    xi = X1600(:,i);
+    mi = reshape(xi,28,28);
+    hi = hog20(mi,7,9);
+    H = [H hi];
+end
+Dhtr = [H; ytr];
+
+Hte = zeros(576,10000);
+for i = 1:length(Lte28)
+    xi = Te28(:,i);
+    mi = reshape(xi,28,28);
+    hi = hog20(mi,7,9);
+    Hte = [Hte hi];
+end
+Dhte = [Hte; 1+Lte28(:)'];
+
+K = 10;
+ytest = 1 + Lte28(:)';
+C = zeros(K,K);
+for j = 1:K
+    ind_j = find(ytest == j);
+    for i = 1:K
+        ind_pre_i = find(ind_pre == i);
+        C(i,j) = length(intersect(ind_j,ind_pre_i));
+    end
+end
+
+tic
+time= toc
+```

@@ -1,0 +1,125 @@
+# Homework 3
+
+## Question 1
+
+| Q(s)                                | All roots in open LHP? |
+| :---------------------------------- | :--------------------- |
+| 3s + 5                              | Yes / No               |
+| -2s² - 5s - 100                     | Yes / No               |
+| 523s² - 57s + 189                   | Yes / No               |
+| (s² + s - 1)(s² + s + 1)            | Yes / No               |
+| s³ + 5s² + 10s - 3                  | Yes / No               |
+
+Yes
+Yes
+No
+No
+No
+
+## Question 2
+
+Find out if the unity-feedback system below is closed-loop stable.
+
+[Diagram of a unity feedback system with G(s) = 584 / ((s+2)(s+3)(s+4)(s+5))]
+
+The characteristic equation is:
+
+$1 + \frac{584}{(s+2)(s+3)(s+4)(s+5)} = 0$
+
+Or
+
+$s^4 + 14s^3 + 71s^2 + 154s + 1540 = 704 + ?$
+
+|       | 1      | 71      | 704 |
+| :---- | :----- | :------ | :-- |
+| $s^4$ | 1      | 71      | 704 |
+| $s^3$ | 14     | 154     | 0   |
+| $s^2$ | 60     | 704     | 0   |
+| $s^1$ | 10.27  | 0       | 0   |
+| $s^0$ | 704    | 0       | 0   |
+
+The system has two closed loop poles in the rhp, so it is closed-loop unstable.
+
+## Question 3
+
+Find out how many of the closed-loop poles of the system below are in the right half-plane.
+
+[Diagram of a unity feedback system with G(s) = 64 / (s^4 + s^3 + 64s) and a feed-forward path of 1/s]
+
+The characteristic equation is $1 + \frac{64}{s(s^4+s^3+64s)} = 0$ or
+
+$s^5 + s^4 + 64s + 64 = 0$
+
+|       | 1 | 0  | 64 |
+| :---- | :-: | :-: | :-: |
+| $s^5$ | 1 | 0  | 64 |
+| $s^4$ | 1 | 0  | 64 |
+| $s^3$ | 4 | 0  | 0  |
+| $s^2$ | 64 | 0 | 0  |
+| $s^1$ | 256 | 0 | 0  |
+| $s^0$ | 64 | 0 | 0  |
+
+2 rhp
+
+## Questions 4
+
+Use the Routh-Hurwitz criterion to find the range of K for which the system is stable.
+
+[Diagram of a unity feedback system with G(s) = K(s+1) / (s(s+2)(s+3)) and a feed-forward path of (s+5) / (s+7)]
+
+The characteristic equation is:
+
+$1 + \frac{K(s+1)}{(s+7)} \frac{(s+5)}{s(s+2)(s+3)} = 0$
+
+which can be expressed as a polynomial as:
+
+$s(s+7)(s+2)(s+3) + K(s+1)(s+5) = 0$
+
+$s^4 + 12s^3 + (41 + K)s^2 + (42 + 6K)s + 5K = 0$
+
+The Routh array is:
+
+|       | 1                                        | 41 + K   | 5K  |
+| :---- | :--------------------------------------- | :------- | :-- |
+| $s^4$ | 1                                        | 41 + K   | 5K  |
+| $s^3$ | 12                                       | 42 + 6K  | 0   |
+| $s^2$ | $\frac{450 + 6K}{12}$                    | 5K       | 0   |
+| $s^1$ | $\frac{36(10.12 + K)(51.88 + K)}{450 + 6K}$ | 0        | 0   |
+| $s^0$ | 5K                                       | 0        | 0   |
+
+To make all the entries of the first column >0, the dominant requirement is the one in the fifth row.
+Thus for closed loop stability $0 < K < \infty$
+
+## Questions 5
+
+For the system shown below, what steady-state error can be expected for the following test inputs: $10u(t)$, $10 tu(t)$, $10 t^2u(t)$
+
+[Diagram of a feedback system with multiple summing junctions and transfer functions]
+
+Reduce the system to an equivalent unit feedback system by first moving 1/s to the left past the summing junction. This move creates a forward path consisting of a parallel pair($\frac{1}{2}$ + 1) in cascade with a feedback loop consisting of $\frac{3}{s+4}$ and $2$.
+
+Thus, $G(s) = \frac{1}{s} (\frac{1}{2} + 1) \frac{3}{s+4} / (1 + 2 \frac{3}{s+4})$
+
+$G(s) = (\frac{3}{2s}) (\frac{3}{s+4}) / (\frac{s+4+6}{s+4})$
+
+$G(s) = \frac{9}{2s(s+4)} / \frac{s+10}{s+4} = \frac{9}{2s(s+10)}$
+
+The characteristic equation is $1 + G(s) = 1 + \frac{9}{2s(s+10)} = 0$
+
+$2s(s+10) + 9 = 0$
+
+$2s^2 + 20s + 9 = 0$
+
+Hence the system is Type 1, and the steady-state errors are as follows:
+
+Steady state error for $10u(t)$ (step input) is:
+$e_{ss} = \frac{10}{1 + K_p}$ where $K_p = \lim_{s \to 0} G(s) = \lim_{s \to 0} \frac{9}{2s(s+10)} = \infty$
+$e_{ss} = \frac{10}{1+\infty} = 0$
+
+Steady state error for $10 tu(t)$ (ramp input) is:
+$e_{ss} = \frac{10}{K_v}$ where $K_v = \lim_{s \to 0} sG(s) = \lim_{s \to 0} s \frac{9}{2s(s+10)} = \frac{9}{2(10)} = \frac{9}{20}$
+$e_{ss} = \frac{10}{9/20} = \frac{200}{9} \approx 22.22$
+
+Steady state error for $10 t^2u(t)$ (parabolic input) is:
+$e_{ss} = \frac{10}{K_a}$ where $K_a = \lim_{s \to 0} s^2G(s) = \lim_{s \to 0} s^2 \frac{9}{2s(s+10)} = \lim_{s \to 0} \frac{9s}{2(s+10)} = 0$
+$e_{ss} = \frac{10}{0} = \infty$

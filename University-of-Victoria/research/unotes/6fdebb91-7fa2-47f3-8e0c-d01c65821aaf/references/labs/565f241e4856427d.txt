@@ -1,0 +1,148 @@
+# Understanding Multiple Linear Regression in R: A Step-by-Step
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, results = 'hide', fig.keep = 'none')
+```
+
+## ECON 345: Lab 5
+
+You will learn to use R for econometric analysis during labs in ECON345.
+We will be using the freely available textbook "Using R for Introductory
+Econometrics" (Heiss, 2016) which can be accessed online at: http://www.urfie.net/.
+Most of the code used below is taken from the examples available in Heiss, 2016.
+These provide additional practise to work on outside of lab times.
+
+The main aim of today's lab is to introduce you multiple linear regression
+modelling in R.
+
+### Regression syntax
+
+Recall that to run a regression of $y$ on $x$ in R, we use the following syntax:
+
+```R
+est <- lm(y ~ x, data=data.name)
+```
+
+Here, `est` is an object where the regression coefficients (and other information
+about the model) is stored. `lm()` stands for "linear model" and is the function
+that you call to tell R to compute the OLS coefficients. `y` and `x`are variables
+names from whatever `dataframe` you've stored your data in.
+
+It is straight-forward to extend our simply model to a model that includes multiple
+independent variables. For example, if we had three variables called `x1`, `x2`,
+and `x3` the syntax for a regression model is:
+
+```R
+est <- lm(y ~ x1 + x2 + x3, data=data.name)
+```
+
+## The Determinants of College GPA
+
+We will start by modelling a students' college GPAs (`colGPA`) as a function of
+their high school GPA (`hsGPA`). Later we will also add additional explanatory
+variable.
+
+```{r, warning=FALSE}
+#If using a lab computer, first install the wooldridge package
+#If using your own personal computer you can skip this step.
+install.packages("wooldridge", repos='http://cran.us.r-project.org')
+#Load the package, has to be done each time the script is run
+library(wooldridge)
+#Load the data from the package
+data(gpa1, package='wooldridge')
+#Run the desired regression, and save the output to an object called GPAres
+GPAres <- lm(colGPA ~ hsGPA, data=gpa1)
+```
+
+To view the output of the regression in a friendly format, type
+
+```{r results='show'}
+summary(GPAres)
+```
+
+### Standard Errors
+
+In the lectures we derived the standard errors of beta, now let's compute the
+standard errors and compare our calculation to what is reported automatically by R.
+We first need an estimate of the error variance.
+
+```{r}
+yhat <- fitted(GPAres)
+uhat <- gpa1$colGPA - yhat
+uhat_sq <- uhat^2
+SSR <- sum(uhat_sq)
+n <- NROW(gpa1)
+sigma_sq <- 1/(n-2)*SSR
+sigma_sq
+```
+
+Now we can compute the standard error of the coefficient on `hsGPA`.
+
+```{r}
+xbar <- mean(gpa1$hsGPA)
+xdev <- gpa1$hsGPA - xbar
+xdev_sq <- xdev^2
+ssx <- sum(xdev_sq)
+beta1_se <- sqrt(sigma_sq)/sqrt(ssx)
+beta1_se
+```
+
+Compare our calculation of the standard error to one that is automatically reported
+by R's `summary` command.
+
+### Multiple Independent Variables
+
+It is likely that a student's high school GPA isn't the only factor influencing
+their college GPA. To control for other variables, let's start by including the
+number of times a student skipped lectures `skipped` in our regression model:
+
+````{r}
+GPAres2 <- lm(colGPA ~ hsGPA + skipped, data=gpa1)
+summary(GPAres2)
+````
+
+Compare the coefficients on `hsGPA`in this model to the simple model above. What
+has changed?
+
+### Partialling-Out Interpretation to Multiple Regression
+
+In the above example we saw that the coefficient on an indpendent variable may
+change when including other independent variables.
+Here we will explore how multiple linear regression identifies 'partial' effects.
+Let's consider all the variation in `hsGPA` that can be explained by the number of
+times a student skipped lectures:
+
+```{r}
+m1 <- lm(hsGPA ~ skipped, data=gpa1)
+summary(m1)
+res1 <- residuals(m1)
+```
+
+Now we have 'partialled-out' the variation in `hsGPA`. We can now consider the
+simple linear regression using the residual from this 'partialling-out' regression:
+
+```{r}
+GPAres3 <- lm(colGPA ~ res1, data=gpa1)
+summary(GPAres3)
+```
+
+Compare the estimated coefficient in this model to the one from the multiple
+regression with both independent variables included.
+
+## Exercise
+
+Submit this exercise as a pdf on our course page (including your name and V-number)
+answering the following four questions using the dataset `wage1`` modelling
+log(wage) as a function of experience (`exper`) only, and then including both
+experience and experience squared:
+
+1.  What is the estimated coefficient on experience in a simple model including just
+    experience? Interpret this coefficient.
+2.  What are the estimated coefficient on experience and experience squared in your
+    extended model? Interpret these coefficients.
+3.  What is the marginal effect on log(wages) of a one-year increase in experience?
+    How do you interpret these results?
+4.  How do your results change when education is included in the model? What
+    argument is there for including education in your model?
+5.  Can these results be interpreted as causal? (Hint: Does the zero conditional
+    mean assumption hold? Discuss)

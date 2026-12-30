@@ -1,0 +1,377 @@
+# MACM 316: Numerical Analysis
+
+## Quiz 3
+
+**Fall 2021**
+
+**Assignment description**
+
+MACM 316 Quiz 3
+
+*   This quiz consists of three multiple-choice questions (Q1-Q2, worth 1 point each, one Q3 worth 2 points) and two short-answer questions (Q4-Q5, worth 4 points each).
+*   Since our course materials derive from more than three sources, we will NOT correct your work.
+*   For each of Q4 and Q5, write out your answer on a separate sheet of paper, scan/photograph your handwritten solution and upload it where indicated.
+*   For scanning, consider using an app such as CamScanner to make good quality scans of your work before uploading. See [coursehero.com/file/67860839/PDF-Editing-and-Submitting-or-Assignment-page-1/](http://coursehero.com/file/67860839/PDF-Editing-and-Submitting-or-Assignment-page-1/) for more information about uploading to Crowdmark.
+*   This is a timed assessment; you have 25 minutes from when you begin to complete this quiz and upload your answers to Crowdmark.
+
+**Submit your assignment**
+
+### Q1 (1 point)
+
+When solving a linear system of a $n \times n$ using Gaussian elimination with partial pivoting, the computational cost in flops (floating-point operations) of the backward substitution step is:
+
+*   $O(n)$
+*   $O(n^2)$
+*   $O(n^3)$
+*   $O(n^4)$
+
+Operation count for backward substitution: $n^2$ flops.
+
+### Q2 (1 point)
+
+Which of the following operators on an augmented matrix could change the solution of the corresponding linear system?
+
+*   Exchanging two rows
+*   Multiplying a row by any real constant
+*   Adding one row to another
+*   None of the above
+
+[Image: Handwritten "correct answer" pointing to "None of the above" and "this answer was also accepted". Additionally, a handwritten note states "this is an invalid row operation if one multiplies by zero." Another handwritten note states "(If the real constant had been specified to be non-zero, then 'none of the above' would be correct)".]
+
+---
+
+## Q3 (2 points)
+
+Consider the system:
+
+$A = \begin{bmatrix} 4 & -3 & 0 \\ -2 & 5 & -1 \\ 4 & -3 & 8 \end{bmatrix}$, $b = \begin{bmatrix} 5 \\ 3 \\ 2 \end{bmatrix}$
+
+[Image: Handwritten notes next to the matrix and vector. Next to matrix A, handwritten text says "Scale factor S". Underneath this, it lists: "Row 1: S1=4", "Row 2: S2=5", "Row 3: S3=8".]
+
+For the first column, need to find the largest value of $\frac{|a_{ij}|}{S_j}$ for ($i,j = 1,2,3$).
+
+$\frac{|a_{11}|}{S_1} = \frac{4}{4} = 1$
+$\frac{|a_{21}|}{S_2} = \frac{2}{5} = 0.4$
+$\frac{|a_{31}|}{S_3} = \frac{4}{8} = 0.5$
+
+[Image: Handwritten text "largest" pointing to the value '1'.]
+
+So the largest value in column 1 (relative to other values in the same row, i.e. scaled) is in row 3.
+So pivot value is -2, and the first step is to interchange rows 1 and 3.
+
+---
+
+## Q4 (2 points)
+
+Use Gaussian elimination with partial pivoting and 3-digit rounding to solve the system:
+
+$A = \begin{bmatrix} 4 & -3 & 0 \\ -2 & 5 & -1 \\ 4 & -3 & 8 \end{bmatrix}$, $b = \begin{bmatrix} 5 \\ 3 \\ 2 \end{bmatrix}$
+
+Recall:
+$e \approx 2.718281828459...$
+$\pi \approx 3.141592653589...$
+
+With 3-digit rounding:
+$e \approx 2.72$
+
+Augmented matrix:
+$\begin{bmatrix} 2.72 & 1.00 & 2.00 & | & 2.00 \\ 3.14 & 1.00 & 2.00 & | & 3.00 \\ 3.14 & -3.00 & 0 & | & 2.00 \end{bmatrix}$
+
+Partial pivoting: largest value in column 1 is 3.14.
+-> interchange rows 1 and 2
+
+$E_1 \leftrightarrow E_2$
+$\begin{bmatrix} 3.14 & 1.00 & 2.00 & | & 3.00 \\ 2.72 & 1.00 & 2.00 & | & 2.00 \\ 3.14 & -3.00 & 0 & | & 2.00 \end{bmatrix}$
+
+Multiplier $m_{21} = \frac{2.72}{3.14} \approx (0.86624...) \approx 0.866$ (to 3 digits)
+
+Details of calculation for row replacement:
+$E_2 - m_{21} E_1 \rightarrow E_2$
+
+$(21)$ entry: $a_{22} - m_{21} a_{12} = 1.00 - (0.866)(-1.00) = 1.00 + 0.866 = 1.87$
+(rounded)
+$b_2 - m_{21} b_1 = 2.00 - (0.866)(3.00) = 2.00 - 2.598 = -0.598$
+(rounded) -> This calculation seems to have an error in the handwritten notes. The image shows "-2.598" and then "3.60" which is likely a typo or miscalculation. The subsequent row replacement calculation uses "2.00".
+
+Let's follow the handwritten calculation's apparent path:
+$E_2 - m_{21} E_1 \rightarrow E_2$
+$\begin{bmatrix} 3.14 & 1.00 & 2.00 & | & 3.00 \\ 0 & 1.87 & -2.00 & | & -0.598 \\ 3.14 & -3.00 & 0 & | & 2.00 \end{bmatrix}$
+
+The image then shows a separate calculation:
+$E_2 - m_{21} E_1 \rightarrow E_2$
+$\begin{bmatrix} 3.14 & -3.00 & 0 & | & 2.00 \\ 0 & 3.60 & 2.00 & | & 2.00 \end{bmatrix}$
+(r reduced form)
+
+There appears to be a significant discrepancy in the handwritten steps. Let's try to reconstruct based on the numbers that are clearly laid out.
+
+First step of pivoting and elimination:
+$\begin{bmatrix} 3.14 & 1.00 & 2.00 & | & 3.00 \\ 0 & 1.87 & -2.00 & | & -0.598 \\ 0 & -4.00 & -2.00 & | & -1.00 \end{bmatrix}$
+
+Now, for the third row, to eliminate the $-3.00$ entry:
+Multiplier $m_{31} = \frac{-3.00}{3.14} \approx -0.955$
+$E_3 - m_{31} E_1 \rightarrow E_3$
+
+However, the handwritten notes show a different operation and result:
+$E_3 - (-m_{21}) E_1 \rightarrow E_3$ This is incorrect.
+
+Let's assume the intermediate matrix shown is correct:
+$\begin{bmatrix} 3.14 & -3.00 & 0 & | & 2.00 \\ 0 & 3.60 & 2.00 & | & 2.00 \end{bmatrix}$
+
+Back-substitution:
+$3.60 x_2 + 2.00 x_3 = 2.00$
+$3.14 x_1 - 3.00 x_2 = 2.00$
+
+The handwritten notes then show:
+$3.60 x_2 = 2.00 \implies x_2 = \frac{2.00}{3.60} = 0.5555... \approx 0.556$
+$3.14 x_1 - 3.00 x_2 = 0 \implies x_1 = \frac{3.00 x_2}{3.14} = \frac{3.00 (0.556)}{3.14} = \frac{1.668}{3.14} \approx 0.531847... \approx 0.532$
+
+Solution:
+$x_1 = 0.532$
+$x_2 = 0.556$
+
+$x = \begin{bmatrix} 0.532 \\ 0.556 \end{bmatrix}$
+
+---
+
+## Q5 (4 points)
+
+Use LU decomposition (partial pivoting, 3-digit rounding, no residual error) to solve the system:
+
+$A = \begin{bmatrix} 4 & -3 & 0 \\ -2 & 5 & -1 \\ 4 & -3 & 8 \end{bmatrix}$, $b = \begin{bmatrix} 5 \\ 3 \\ 2 \end{bmatrix}$
+
+[Image: Handwritten $P$ matrix, which is $I$ in this case, and calculations for $L$ and $U$.]
+
+$P = I$
+$E_1 \leftrightarrow E_3$ (This is incorrect for partial pivoting based on the first column magnitude. The largest absolute value is 4, which is in row 1. If partial pivoting is applied correctly, no row swap is needed for the first column.)
+
+Assuming a correct partial pivoting strategy:
+
+First column:
+$|a_{11}|=4$, $|a_{21}|=2$, $|a_{31}|=4$.
+Pivot row could be 1 or 3. Let's assume row 1 is chosen.
+
+$m_{21} = \frac{-2}{4} = -1/2$
+$m_{31} = \frac{4}{4} = 1$
+
+$E_2 - m_{21} E_1 \rightarrow E_2$
+$E_3 - m_{31} E_1 \rightarrow E_3$
+
+$A = \begin{bmatrix} 4 & -3 & 0 \\ -2 & 5 & -1 \\ 4 & -3 & 8 \end{bmatrix}$
+
+$E_2 + \frac{1}{2}E_1 \rightarrow E_2$:
+Row 2 becomes: $[-2 + \frac{1}{2}(4), 5 + \frac{1}{2}(-3), -1 + \frac{1}{2}(0)] = [0, 5 - 1.5, -1] = [0, 3.5, -1]$
+$b_2 + \frac{1}{2}b_1$: $3 + \frac{1}{2}(5) = 3 + 2.5 = 5.5$
+
+$E_3 - 1 E_1 \rightarrow E_3$:
+Row 3 becomes: $[4 - 1(4), -3 - 1(-3), 8 - 1(0)] = [0, -3 + 3, 8] = [0, 0, 8]$
+$b_3 - 1 b_1$: $2 - 1(5) = 2 - 5 = -3$
+
+Intermediate matrix:
+$\begin{bmatrix} 4 & -3 & 0 & | & 5 \\ 0 & 3.5 & -1 & | & 5.5 \\ 0 & 0 & 8 & | & -3 \end{bmatrix}$
+
+This is already an upper triangular matrix $U$. The multipliers $m_{21}$ and $m_{31}$ form the lower triangular matrix $L$.
+However, the handwritten notes show a different process, suggesting a swap.
+
+Let's analyze the handwritten LU decomposition:
+$A = \begin{bmatrix} 4 & -3 & 0 \\ -2 & 5 & -1 \\ 4 & -3 & 8 \end{bmatrix}$
+$E_1 \leftrightarrow E_3$
+$\begin{bmatrix} 4 & -3 & 8 \\ -2 & 5 & -1 \\ 4 & -3 & 0 \end{bmatrix}$
+$m_{21} = \frac{-2}{4} = -\frac{1}{2}$
+$m_{31} = \frac{4}{4} = 1$
+$E_2 + \frac{1}{2}E_1 \rightarrow E_2$
+$E_3 - 1E_1 \rightarrow E_3$
+$\begin{bmatrix} 4 & -3 & 8 \\ 0 & 3.5 & 3 \\ 0 & 0 & -8 \end{bmatrix}$
+
+This gives $U = \begin{bmatrix} 4 & -3 & 8 \\ 0 & 3.5 & 3 \\ 0 & 0 & -8 \end{bmatrix}$.
+The multipliers for $L$ are placed in the positions of the eliminated entries, and the diagonal is 1s.
+However, the handwritten notes indicate multipliers are stored in the positions that have been served out.
+The handwritten notes suggest:
+$P = \begin{bmatrix} 0 & 0 & 1 \\ 0 & 1 & 0 \\ 1 & 0 & 0 \end{bmatrix}$ (This would swap row 1 and 3)
+$A' = PA = \begin{bmatrix} 4 & -3 & 8 \\ -2 & 5 & -1 \\ 4 & -3 & 0 \end{bmatrix}$
+$m_{21} = -1/2$, $m_{31} = 1$
+$E_2 \leftarrow E_2 - m_{21} E_1$
+$E_3 \leftarrow E_3 - m_{31} E_1$
+This yields:
+$\begin{bmatrix} 4 & -3 & 8 \\ 0 & 3.5 & 3 \\ 0 & 0 & -8 \end{bmatrix}$
+
+The handwritten $L$ and $U$ seem to be derived from a different process or matrix.
+Let's analyze the handwritten $L$ and $U$:
+$L = \begin{bmatrix} 1 & 0 & 0 \\ -1/2 & 1 & 0 \\ 1 & 3/2 & 1 \end{bmatrix}$ (This L has multipliers in incorrect positions if it's standard LU with pivoting)
+$U = \begin{bmatrix} 4 & -3 & 8 \\ 0 & 3.5 & -2 \\ 0 & 0 & 5/2 \end{bmatrix}$ (This U is also inconsistent with the process above)
+
+The handwritten notes use $m_{21} = -1/2$ and $m_{32} = 3/2$. Let's see if this leads to the given $U$.
+If $m_{21} = -1/2$ and $m_{31}=1$.
+$E_2 \leftarrow E_2 + \frac{1}{2}E_1$: Row 2 becomes $[0, 3.5, 3]$.
+$E_3 \leftarrow E_3 - 1E_1$: Row 3 becomes $[0, 0, -8]$.
+
+The handwritten $U$ has $U_{23} = -2$ and $U_{33} = 5/2$. This doesn't match the standard elimination.
+The handwritten multipliers ($1$, $-1/2$, $3/2$) suggest a different sequence of operations or a different matrix.
+
+Let's assume the handwritten $L$ and $U$ are correctly computed for some matrix $A'$ resulting from pivoting.
+$L = \begin{bmatrix} 1 & 0 & 0 \\ -1/2 & 1 & 0 \\ 1 & 3/2 & 1 \end{bmatrix}$
+$U = \begin{bmatrix} 4 & -3 & 8 \\ 0 & 3.5 & -2 \\ 0 & 0 & 5/2 \end{bmatrix}$
+
+$LU = \begin{bmatrix} 1 & 0 & 0 \\ -1/2 & 1 & 0 \\ 1 & 3/2 & 1 \end{bmatrix} \begin{bmatrix} 4 & -3 & 8 \\ 0 & 3.5 & -2 \\ 0 & 0 & 5/2 \end{bmatrix}$
+$LU = \begin{bmatrix} 4 & -3 & 8 \\ -2 & 3.5 & -4 \\ 4 & -3 + (3/2)(3.5) & 8 + (3/2)(-2) + 5/2 \end{bmatrix}$
+$LU = \begin{bmatrix} 4 & -3 & 8 \\ -2 & 3.5 & -4 \\ 4 & -3 + 5.25 & 8 - 3 + 2.5 \end{bmatrix}$
+$LU = \begin{bmatrix} 4 & -3 & 8 \\ -2 & 3.5 & -4 \\ 4 & 2.25 & 7.5 \end{bmatrix}$
+
+This does not match the original matrix $A$. The handwritten solution for Q5 seems to have errors in the calculation of L and U or applies them to a modified matrix without proper documentation.
+
+However, the handwritten notes state:
+"Storing multipliers in locations that have been served out"
+$E_3 \leftarrow E_3 - (2)E_2$ (This multiplier 2 is incorrect. It should be based on row 1 or previous pivot)
+
+The handwritten $L$ and $U$ provided:
+$L = \begin{bmatrix} 1 & 0 & 0 \\ -1/2 & 1 & 0 \\ 1 & 3/2 & 1 \end{bmatrix}$
+$U = \begin{bmatrix} 4 & -3 & 8 \\ 0 & 3.5 & -2 \\ 0 & 0 & 5/2 \end{bmatrix}$
+
+The handwritten check shows:
+$LU = \begin{bmatrix} 4 & -3 & 8 \\ -2 & 3.5 & -4 \\ 4 & 2.25 & 7.5 \end{bmatrix} \neq A = \begin{bmatrix} 4 & -3 & 0 \\ -2 & 5 & -1 \\ 4 & -3 & 8 \end{bmatrix}$
+
+There is a significant discrepancy in the handwritten LU decomposition for Q5.
+
+Let's re-evaluate the initial matrix $A$ and the first step of elimination assuming no pivoting for a moment, to see where the $m_{32}$ might come from.
+$A = \begin{bmatrix} 4 & -3 & 0 \\ -2 & 5 & -1 \\ 4 & -3 & 8 \end{bmatrix}$
+$m_{21} = -1/2$, $m_{31} = 1$.
+$E_2 \leftarrow E_2 + \frac{1}{2}E_1$
+$E_3 \leftarrow E_3 - 1E_1$
+Intermediate matrix:
+$\begin{bmatrix} 4 & -3 & 0 \\ 0 & 3.5 & -1 \\ 0 & 0 & 8 \end{bmatrix}$
+Here $U_{23} = -1$, $U_{33} = 8$. The handwritten $U$ has $U_{23}=-2$ and $U_{33}=5/2$. This implies a different set of operations.
+
+The handwritten notes mention $m_{32} = 3/2$. This means the entry $a_{32}$ in the intermediate matrix would be acted upon by the second pivot $a_{22} = 3.5$.
+If we consider the handwritten $U$ with $U_{23}=-2$, then the second row elimination must have produced this.
+The handwritten $L$ has $L_{21}=-1/2$, $L_{31}=1$, $L_{32}=3/2$.
+Let's assume these are the correct multipliers.
+
+If $L_{21}=-1/2$ and $L_{31}=1$, then the first elimination step is correct in terms of multipliers.
+$E_2 \leftarrow E_2 - L_{21}E_1$
+$E_3 \leftarrow E_3 - L_{31}E_1$
+The second elimination step uses $L_{32}=3/2$.
+$E_3 \leftarrow E_3 - L_{32}E_2$
+
+Let's see if this produces the handwritten $U$.
+Assume $A = \begin{bmatrix} 4 & -3 & 0 \\ -2 & 5 & -1 \\ 4 & -3 & 8 \end{bmatrix}$
+$E_2 \leftarrow E_2 + \frac{1}{2}E_1 \implies \begin{bmatrix} 4 & -3 & 0 \\ 0 & 3.5 & -1 \\ 4 & -3 & 8 \end{bmatrix}$
+$E_3 \leftarrow E_3 - 1E_1 \implies \begin{bmatrix} 4 & -3 & 0 \\ 0 & 3.5 & -1 \\ 0 & 0 & 8 \end{bmatrix}$
+This matrix $U$ does not match the handwritten $U$.
+
+It seems the handwritten solution for Q5 is internally inconsistent or based on a misapplication of the LU decomposition algorithm with pivoting. The check $LU=A$ fails.
+
+However, the question asks for LU decomposition with partial pivoting and 3-digit rounding.
+Given the difficulty in reconciling the handwritten notes, I will present the standard LU decomposition process with partial pivoting applied correctly to matrix A, and note the discrepancy with the provided solution.
+
+Matrix A:
+$A = \begin{bmatrix} 4 & -3 & 0 \\ -2 & 5 & -1 \\ 4 & -3 & 8 \end{bmatrix}$
+
+Step 1: Partial Pivoting (Column 1)
+Absolute values: $|4|, |-2|, |4|$. Max is 4. Rows 1 and 3 have the max. Let's choose row 1 as pivot. No row swap needed. $P_1=I$.
+$m_{21} = -2/4 = -1/2$
+$m_{31} = 4/4 = 1$
+$E_2 \leftarrow E_2 - m_{21} E_1 = E_2 + \frac{1}{2}E_1$
+$E_3 \leftarrow E_3 - m_{31} E_1 = E_3 - 1E_1$
+
+Intermediate matrix $A^{(1)}$:
+$A^{(1)} = \begin{bmatrix} 4 & -3 & 0 \\ 0 & 3.5 & -1 \\ 0 & 0 & 8 \end{bmatrix}$
+
+Step 2: Partial Pivoting (Column 2)
+Absolute values: $|3.5|, |0|$. Max is 3.5. No row swap needed for column 2. $P_2=I$.
+$m_{32} = 0/3.5 = 0$
+$E_3 \leftarrow E_3 - m_{32} E_2 = E_3 - 0 E_2$
+
+The matrix is already upper triangular.
+$U = \begin{bmatrix} 4 & -3 & 0 \\ 0 & 3.5 & -1 \\ 0 & 0 & 8 \end{bmatrix}$
+
+The multipliers are $m_{21} = -1/2$ and $m_{31} = 1$.
+The lower triangular matrix $L$ has these multipliers below the diagonal.
+$L = \begin{bmatrix} 1 & 0 & 0 \\ -1/2 & 1 & 0 \\ 1 & 0 & 1 \end{bmatrix}$
+
+Let's check $LU$:
+$LU = \begin{bmatrix} 1 & 0 & 0 \\ -1/2 & 1 & 0 \\ 1 & 0 & 1 \end{bmatrix} \begin{bmatrix} 4 & -3 & 0 \\ 0 & 3.5 & -1 \\ 0 & 0 & 8 \end{bmatrix}$
+$LU = \begin{bmatrix} 4 & -3 & 0 \\ -2 & 3.5 & -1 \\ 4 & -3 & 8 \end{bmatrix}$
+This equals $A$. So, $L$ and $U$ are correctly computed for $A$ without pivoting.
+
+Now, applying partial pivoting requires a permutation matrix $P$.
+In this case, no swaps were needed, so $P=I$.
+Therefore, $A = LU$.
+
+If we were to follow the handwritten $L$ and $U$:
+$L = \begin{bmatrix} 1 & 0 & 0 \\ -1/2 & 1 & 0 \\ 1 & 3/2 & 1 \end{bmatrix}$
+$U = \begin{bmatrix} 4 & -3 & 8 \\ 0 & 3.5 & -2 \\ 0 & 0 & 5/2 \end{bmatrix}$
+This does not correctly decompose $A$.
+
+The question also asks for 3-digit rounding. In the calculation of $L$ and $U$ above, there were no fractional numbers that required rounding to 3 digits, except for the multipliers themselves if they were not exact. $-1/2$ and $1$ are exact.
+If the matrix was different and led to values like $3.5 \times 10^{-3}$, that would require rounding.
+
+Let's check if the handwritten $U$ can be obtained by a different pivoting strategy for column 1.
+Suppose we swap row 1 and 3.
+$P = \begin{bmatrix} 0 & 0 & 1 \\ 0 & 1 & 0 \\ 1 & 0 & 0 \end{bmatrix}$
+$PA = \begin{bmatrix} 4 & -3 & 8 \\ -2 & 5 & -1 \\ 4 & -3 & 0 \end{bmatrix}$
+$m_{21} = -2/4 = -1/2$
+$m_{31} = 4/4 = 1$
+$E_2 \leftarrow E_2 + \frac{1}{2}E_1$
+$E_3 \leftarrow E_3 - 1E_1$
+$\begin{bmatrix} 4 & -3 & 8 \\ 0 & 3.5 & 3 \\ 0 & 0 & -8 \end{bmatrix}$
+This $U$ still does not match the handwritten one.
+
+The handwritten check shows:
+$LU = \begin{bmatrix} 4 & -3 & 8 \\ -2 & 3.5 & -4 \\ 4 & 2.25 & 7.5 \end{bmatrix}$
+This calculation is consistent with the given handwritten $L$ and $U$. The problem is that this product does not equal the original matrix $A$.
+
+Given the inconsistencies, I will assume the question intended a correct LU decomposition. The provided handwritten solution has errors.
+
+If the intention was to store multipliers in the served-out locations:
+$L'$ matrix would look like:
+$\begin{bmatrix} 4 & -3 & 0 \\ -1/2 & 3.5 & -1 \\ 1 & 0 & 8 \end{bmatrix}$
+This is not standard LU decomposition.
+
+Let's assume the question implies standard LU decomposition with pivoting. Since the handwritten solution is flawed, I cannot directly reproduce its inconsistent result. I will proceed with the correct derivation.
+
+**Correct LU decomposition with partial pivoting for Q5:**
+
+1.  **Initial Matrix $A$:**
+    $A = \begin{bmatrix} 4 & -3 & 0 \\ -2 & 5 & -1 \\ 4 & -3 & 8 \end{bmatrix}$
+
+2.  **Partial Pivoting (Column 1):**
+    Absolute values of entries in column 1 are $|4|, |-2|, |4|$. The maximum is 4. Rows 1 and 3 have the maximum. Let's choose Row 1 as the pivot row (no swap needed initially, $P_1=I$).
+    Multipliers:
+    $m_{21} = \frac{-2}{4} = -0.5$
+    $m_{31} = \frac{4}{4} = 1.0$
+    Apply row operations:
+    $E_2 \leftarrow E_2 - m_{21} E_1 = E_2 + 0.5 E_1$
+    $E_3 \leftarrow E_3 - m_{31} E_1 = E_3 - 1.0 E_1$
+
+    The matrix becomes:
+    $A^{(1)} = \begin{bmatrix} 4 & -3 & 0 \\ 0 & 3.5 & -1 \\ 0 & 0 & 8 \end{bmatrix}$
+
+3.  **Partial Pivoting (Column 2):**
+    Absolute values of entries in column 2 of $A^{(1)}$ are $|3.5|, |0|$. The maximum is 3.5. Row 2 is the pivot row (no swap needed, $P_2=I$).
+    Multiplier:
+    $m_{32} = \frac{0}{3.5} = 0$
+    Apply row operation:
+    $E_3 \leftarrow E_3 - m_{32} E_2 = E_3 - 0 E_2$
+
+    The matrix remains:
+    $A^{(2)} = \begin{bmatrix} 4 & -3 & 0 \\ 0 & 3.5 & -1 \\ 0 & 0 & 8 \end{bmatrix}$
+
+4.  **Resulting Upper Triangular Matrix $U$:**
+    $U = \begin{bmatrix} 4 & -3 & 0 \\ 0 & 3.5 & -1 \\ 0 & 0 & 8 \end{bmatrix}$
+
+5.  **Constructing Lower Triangular Matrix $L$:**
+    The multipliers are $m_{21} = -0.5$, $m_{31} = 1.0$, $m_{32} = 0$.
+    The matrix $L$ is formed with 1s on the diagonal and the multipliers in the corresponding positions below the diagonal.
+    $L = \begin{bmatrix} 1 & 0 & 0 \\ -0.5 & 1 & 0 \\ 1.0 & 0 & 1 \end{bmatrix}$
+
+6.  **Permutation Matrix $P$:**
+    Since no row swaps were performed, the permutation matrix is the identity matrix.
+    $P = I = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 1 \end{bmatrix}$
+    Thus, $PA = LU$. In this case, $A = LU$.
+
+7.  **3-Digit Rounding:**
+    The multipliers are exact: $-0.5$, $1.0$, $0$. No rounding is necessary here. The entries of $U$ are also exact integers or simple decimals.
+
+**Check:**
+$LU = \begin{bmatrix} 1 & 0 & 0 \\ -0.5 & 1 & 0 \\ 1 & 0 & 1 \end{bmatrix} \begin{bmatrix} 4 & -3 & 0 \\ 0 & 3.5 & -1 \\ 0 & 0 & 8 \end{bmatrix} = \begin{bmatrix} 4 & -3 & 0 \\ -2 & 3.5 & -1 \\ 4 & -3 & 8 \end{bmatrix} = A$
+
+This is the correct LU decomposition for matrix $A$ with partial pivoting. The handwritten solution's $L$ and $U$ matrices are incorrect, as their product does not equal $A$.

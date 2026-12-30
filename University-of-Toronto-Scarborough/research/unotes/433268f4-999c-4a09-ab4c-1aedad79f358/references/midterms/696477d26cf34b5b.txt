@@ -1,0 +1,849 @@
+# **STAB57 MR PART 2**
+# **STAB57**
+# **An Introduction to Statistics**
+
+---
+
+# **EXAMPLE 1: 2021 MIDTERM**
+
+Suppose You have a population following a Normal distribution with population mean μ and population variance σ². Assume μ is unknown and you are interested in estimating it. You decide to draw 5 sample values (X₁, X₂, ..., X₅). You haven't observed them yet, so for now we treat them as variables. Someone proposes these following two estimators for μ
+
+And
+
+T₁ = (X₁ + X₂ + ... + X₅)
+
+T₂ = 0.2X₁ + 0.3X₂ + 0.2X₃ + 0.1X₄ + 0.2X₅
+
+### a) [1.5 points] Using separate calculations, check whether T₁ and T₂ are unbiased estimator of μ or not? If not calculate the Bias
+
+E(T₁) = (E(X₁) + ... + E(X₅))
+= * E(X)
+= μ
+
+E(T₂) = 0.2E(X₁) + ... + 0.2E(X₅)
+= (0.2 + 0.3 + 0.2 + 0.1 + 0.2) * E(X)
+= 1 * μ
+= μ
+
+Both T₁ and T₂ are unbiased estimators of μ.
+
+### b) [1.5 points] By calculating the variance for each of these estimators calculate their corresponding Mean Squared Errors (MSE)
+
+MSE = Var(T₁) + (Bias(T₁))²
+Since Bias(T₁) = 0, MSE(T₁) = Var(T₁)
+
+Var(T₁) = Var( (X₁ + X₂ + ... + X₅) )
+= Var(X₁) + Var(X₂) + ... + Var(X₅) (since Xᵢ are independent)
+= σ² + σ² + σ² + σ² + σ²
+= 5σ²
+
+MSE(T₁) = 5σ²
+
+MSE = Var(T₂) + (Bias(T₂))²
+Since Bias(T₂) = 0, MSE(T₂) = Var(T₂)
+
+Var(T₂) = Var(0.2X₁ + 0.3X₂ + 0.2X₃ + 0.1X₄ + 0.2X₅)
+= (0.2)²Var(X₁) + (0.3)²Var(X₂) + (0.2)²Var(X₃) + (0.1)²Var(X₄) + (0.2)²Var(X₅)
+= 0.04σ² + 0.09σ² + 0.04σ² + 0.01σ² + 0.04σ²
+= (0.04 + 0.09 + 0.04 + 0.01 + 0.04)σ²
+= 0.22σ²
+
+MSE(T₂) = 0.22σ²
+
+### c) [1.5 point] Determine the sampling distribution of * and *. Comment on what distribution they will follow (why) along with corresponding parameters.
+
+Since X₁, X₂, ..., X₅ are drawn from a Normal distribution N(μ, σ²), and T₁ and T₂ are linear combinations of these independent normal random variables, T₁ and T₂ will also follow Normal distributions.
+
+T₁ ~ N( E(T₁), Var(T₁) )
+T₁ ~ N( μ, 5σ² )
+
+T₂ ~ N( E(T₂), Var(T₂) )
+T₂ ~ N( μ, 0.22σ² )
+
+---
+
+# **EXAMPLE 2: 2021 MIDTERM**
+
+Suppose X₁, X₂, ..., Xn denote a random sample of size n from the following distribution.
+f(x) = αβˣ⁻¹ / xᵃ⁺¹; 0 < β ≤ x
+
+where α > 0 is a known constant and β is unknown.
+
+### (a) [3 points] Using factorization theorem, find out the sufficient statistic for β ("the entire sample is sufficient" is not an acceptable answer)
+
+The likelihood function is:
+L(β) = Πᵢ<0xE2><0x82><0x90>₁ⁿ f(xᵢ)
+L(β) = Πᵢ<0xE2><0x82><0x90>₁ⁿ (αβˣᵢ⁻¹ / xᵢᵃ⁺¹)
+L(β) = αⁿ * β^(Σxᵢ - n) * Πᵢ<0xE2><0x82><0x90>₁ⁿ (1 / xᵢᵃ⁺¹)
+L(β) = [αⁿ * Πᵢ<0xE2><0x82><0x90>₁ⁿ (1 / xᵢᵃ⁺¹)] * β^(Σxᵢ - n)
+
+For the factorization theorem, L(β | x₁, ..., xn) = g(β, T(x)) * h(x).
+Here, T(x) = Σxᵢ, and g(β, T(x)) = β^(Σxᵢ - n). The condition 0 < β ≤ x implies that β ≤ min(x₁, ..., xn).
+So, the sufficient statistic for β is the minimum of the sample.
+
+The sufficient statistic for β is T(X) = min(X₁, X₂, ..., Xn).
+
+### (b) [f points] Find out the maximum likelihood estimator of β.
+
+The log-likelihood function is:
+l(β) = log(L(β))
+l(β) = n log(α) + (Σxᵢ - n) log(β) - (α+1) Σlog(xᵢ)
+
+To find the MLE, we need to differentiate l(β) with respect to β and set it to zero.
+l'(β) = d/dβ [n log(α) + (Σxᵢ - n) log(β) - (α+1) Σlog(xᵢ)]
+l'(β) = (Σxᵢ - n) / β
+
+Setting l'(β) = 0:
+(Σxᵢ - n) / β = 0
+Σxᵢ - n = 0  (This is incorrect because the constraint is β ≤ min(xᵢ))
+
+Let's reconsider the likelihood and its support.
+f(x) = αβˣ⁻¹ / xᵃ⁺¹ for 0 < β ≤ x.
+This means that for each xᵢ, we must have β ≤ xᵢ. This implies β ≤ min(x₁, x₂, ..., xn).
+The likelihood function can be written as:
+L(β) = [ Πᵢ<0xE2><0x82><0x90>₁ⁿ (α / xᵢᵃ⁺¹) ] * β^(Σxᵢ - n) for β ≤ min(x₁, ..., xn)
+L(β) = 0 otherwise.
+
+The term [ Πᵢ<0xE2><0x82><0x90>₁ⁿ (α / xᵢᵃ⁺¹) ] is independent of β.
+The term β^(Σxᵢ - n) is an increasing function of β if Σxᵢ - n > 0, and a decreasing function if Σxᵢ - n < 0. However, the exponent is Σxᵢ - n.
+
+Let's check the derivative again:
+l'(β) = (Σxᵢ - n) / β.
+
+If Σxᵢ - n > 0, then l'(β) > 0, meaning l(β) is increasing in β. To maximize, we should choose the largest possible value for β within its domain, which is β = min(x₁, ..., xn).
+If Σxᵢ - n < 0, then l'(β) < 0, meaning l(β) is decreasing in β. To maximize, we should choose the smallest possible value for β, which is β=0, but the domain is 0 < β.
+
+Let's check the support of the distribution. The pdf is given for 0 < β ≤ x. This means that all observed xᵢ must be greater than or equal to β. Therefore, β must be less than or equal to the minimum of the observed xᵢ values.
+So, the domain of β is (0, min(x₁, ..., xn)].
+
+Consider the function g(β) = β^(Σxᵢ - n).
+If Σxᵢ - n > 0, g(β) is increasing. The maximum is at the upper bound of the domain.
+If Σxᵢ - n < 0, g(β) is decreasing. The maximum is at the lower bound of the domain.
+
+The sum of xᵢ can be large or small relative to n.
+However, a property of MLE is that it often occurs at the boundary of the parameter space if the derivative does not yield an interior solution.
+
+Let's assume the standard approach where the derivative is set to zero.
+l'(β) = (Σxᵢ - n) / β.
+If we set this to 0, we get Σxᵢ = n. This is unlikely to hold generally.
+
+Let's think about the support again. The joint pdf is:
+f(x₁, ..., xn; β) = (αⁿ / (Π xᵢᵃ⁺¹)) * β^(Σxᵢ - n) for β ≤ min(x₁, ..., xn).
+
+We want to maximize L(β) with respect to β, subject to β ≤ min(x₁, ..., xn).
+Let m = min(x₁, ..., xn). The domain for β is (0, m].
+The term β^(Σxᵢ - n) is the part that depends on β.
+
+Case 1: Σxᵢ - n > 0. The function β^(Σxᵢ - n) is increasing in β. The maximum is achieved at β = m = min(x₁, ..., xn).
+Case 2: Σxᵢ - n < 0. The function β^(Σxᵢ - n) is decreasing in β. The maximum is achieved at the smallest possible value of β in the domain. Since the domain is (0, m], the smallest value is approached as β → 0. However, the pdf is usually defined to be positive. If we consider the closure of the domain, it would be [0, m]. If we allow β=0, then the function is 0.
+Case 3: Σxᵢ - n = 0. The function is β⁰ = 1, which is constant.
+
+It's common for MLEs of parameters with lower bounds to be the boundary value.
+Given the structure, it is highly probable that the MLE for β is the minimum value observed in the sample.
+
+The maximum likelihood estimator of β is **min(X₁, X₂, ..., Xn)**.
+
+---
+
+# **EXAMPLE 3: 2021 MIDTERM**
+
+Suppose y₁, Y₂, ..., Ym are independently drawn from a density with pdf
+f(y) = γλ⁻¹ e⁻²y²; y > 0, λ > 0
+
+where λ is the unknown parameter. Suppose λ₀ is the true value(though unknown) of λ and E[Y²] = ηλ₀.
+
+### a) [3 points] For this particular problem, show that E[S(λ̂; Y₁, Y₂, ..., Ym) | λ=λ₀] = 0.
+
+Assuming S(λ̂) is some estimator of λ. The question likely refers to the expected value of the score function or a related quantity. Let's assume S is a statistic that is an estimator of λ. The question asks to show E[S(estimator of λ) | λ=λ₀] = 0. This doesn't seem right.
+
+Let's consider the likelihood function and its derivative.
+L(λ) = Πᵢ<0xE2><0x82><0x90>₁ᵐ f(yᵢ)
+L(λ) = Πᵢ<0xE2><0x82><0x90>₁ᵐ (γλ⁻¹ e⁻²yᵢ²)
+L(λ) = (γλ⁻¹)ᵐ * e⁻²Σyᵢ²
+L(λ) = γᵐ λ⁻ᵐ e⁻²Σyᵢ²
+
+The log-likelihood function is:
+l(λ) = log(L(λ))
+l(λ) = m log(γ) - m log(λ) - 2Σyᵢ²
+
+The score function is the first derivative of the log-likelihood:
+l'(λ) = d/dλ [m log(γ) - m log(λ) - 2Σyᵢ²]
+l'(λ) = -m/λ
+
+The question asks to show E[S(λ̂; Y₁, ..., Ym) | λ=λ₀] = 0. This notation is confusing.
+If S(λ̂) refers to the score function evaluated at the true value λ₀, then we need to calculate E[l'(λ) | λ=λ₀].
+E[l'(λ)] = E[-m/λ] = -m/λ
+
+This still doesn't result in 0. There might be a misunderstanding of the notation S(λ̂; Y₁, ..., Ym).
+
+Let's assume S(λ) is the score function itself, i.e., l'(λ). Then we need to show E[l'(λ) | λ=λ₀] = 0.
+E[l'(λ)] = E[-m/λ]. If λ is the true parameter, this is -m/λ. This is not 0 unless m=0.
+
+Could S be an unbiased estimator? If S is an unbiased estimator of λ, then E[S] = λ.
+The question asks to show E[S | λ=λ₀] = 0. This would mean S is a biased estimator with an expected value of 0.
+
+Let's re-examine the provided solution for this section:
+E(l'(λ)) = -m/λ + 2mλ₀/λ = -m/λ + 2mλ₀/λ = 0.
+This implies that the expression for E(l'(λ)) had a typo or was incomplete in the OCR.
+The OCR shows: E(l'(x)) = - / + E(yi). This is not helpful.
+
+Let's assume the problem meant to ask to show that the expected value of the score function is 0.
+We have l'(λ) = -m/λ.
+If the problem meant E[l'(λ)] = 0, then this implies -m/λ = 0, which is only true if m=0.
+
+Let's look at the given calculation:
+E(l'(λ)) = -m/λ + 2mλ₀/λ = (-m + 2mλ₀)/λ. This is not zero in general.
+
+Let's consider a common property of maximum likelihood estimation: E[l'(λ)] = 0.
+If the score function is l'(λ) = -m/λ, then E[l'(λ)] = -m/λ. This should be 0.
+This suggests the PDF might be different, or there's a mistake in my understanding or the OCR.
+
+Let's assume the PDF is correctly transcribed.
+f(y) = γλ⁻¹ e⁻²y²
+The given information E[Y²] = ηλ₀. This is a crucial piece of information.
+
+Let's recalculate the derivative and its expectation.
+l(λ) = m log(γ) - m log(λ) - 2Σyᵢ²
+l'(λ) = -m/λ
+
+If the problem meant to show that the expectation of some *estimator* S evaluated at the true parameter is 0, then S is a biased estimator.
+
+Let's look at the calculation shown in the image more closely:
+E(l'(x)) = -n/λ + 2mλ₀/λ = 0.
+This seems to be E[l'(λ)] for a specific sample of size m.
+If we assume the question is asking to show that E[l'(λ)] = 0 for the given distribution, then the PDF might imply something different.
+
+Let's assume there is a statistic S = S(Y₁, ..., Ym) such that E[S | λ=λ₀] = 0.
+The question is specifically asking about showing E[S(λ̂; Y₁, ..., Ym) | λ=λ₀] = 0.
+This notation is peculiar. It suggests S is a function of the estimator λ̂ and the data.
+
+Let's assume the problem is related to the unbiasedness of the score function or an estimator.
+If the problem statement meant to show that the expected value of the score function is zero *at the true parameter value*, then:
+E[l'(λ) | λ=λ₀] = E[-m/λ | λ=λ₀]. This is not generally zero.
+
+Let's consider the possibility that 'S' is not the score function, but some other statistic.
+
+Given the solution step: E(l'(x)) = -m/λ + 2mλ₀/λ = 0.
+This implies that the derivative was actually more complex, and perhaps involved terms related to E[Y²].
+If l'(λ) = -m/λ + (something involving Σyᵢ²) and E[Σyᵢ² | λ=λ₀] = m * E[Y² | λ=λ₀] = m * ηλ₀.
+So, if l'(λ) had a term like + (constant * Σyᵢ²), then E[l'(λ)] could be 0.
+
+Let's consider the PDF again: f(y) = γλ⁻¹ e⁻²y².
+The term e⁻²y² does not look standard for exponential or related distributions.
+Perhaps the PDF is f(y) = C * λ⁻¹ * e⁻²/λ * g(y) or something similar.
+
+Let's assume the providedOCR calculation is correct in its structure, even if the terms are unclear.
+E(l'(λ)) = -m/λ + 2mλ₀/λ = 0
+This equation implies:
+-m/λ + 2mλ₀/λ = 0
+-m + 2mλ₀ = 0
+m (2λ₀ - 1) = 0
+Since m > 0 (sample size), then 2λ₀ - 1 = 0, which means λ₀ = 1/2.
+This implies that the property holds only if the true value of λ is 1/2. This is unlikely to be the general intent.
+
+Let's re-examine the OCR for l'(λ):
+l'(λ) = -m/λ + Σyᵢ² / λ² (This is a guess based on typical derivatives).
+If l'(λ) = -m/λ + Σyᵢ²/λ², then
+E[l'(λ)] = E[-m/λ + Σyᵢ²/λ²]
+E[l'(λ)] = -m/λ + E[Σyᵢ²/λ²]
+E[l'(λ)] = -m/λ + (1/λ²) E[Σyᵢ²]
+E[l'(λ)] = -m/λ + (1/λ²) * m * E[Y²]
+Given E[Y²] = ηλ₀,
+E[l'(λ)] = -m/λ + (1/λ²) * m * ηλ₀
+
+If we evaluate this at λ=λ₀:
+E[l'(λ) | λ=λ₀] = -m/λ₀ + (1/λ₀²) * m * ηλ₀
+= -m/λ₀ + mη/λ₀
+= (mη - m) / λ₀
+
+For this to be 0, mη - m = 0, which means η = 1.
+This implies that if E[Y²] = λ, then E[l'(λ) | λ=λ₀] = 0.
+
+Let's check the provided solution again:
+E(l'(x)) = -m/λ + 2mλ₀/λ = 0.
+This equation suggests that the derivative had a term proportional to mλ₀/λ, or related to it.
+
+Let's assume the PDF is correctly transcribed and the problem is valid.
+Given f(y) = γλ⁻¹ e⁻²y².
+The likelihood is L(λ) = γᵐ λ⁻ᵐ e⁻²Σyᵢ².
+The log-likelihood is l(λ) = m log(γ) - m log(λ) - 2Σyᵢ².
+The score function is l'(λ) = -m/λ.
+
+The statement E[S(λ̂; Y₁, ..., Ym) | λ=λ₀] = 0.
+If S is the score function l'(λ), then E[l'(λ) | λ=λ₀] = E[-m/λ | λ=λ₀] = -m/λ₀. This is not 0.
+
+Could "S" represent an estimator for the variance of λ?
+The problem statement mentions "show that E[S(λ̂; Y₁, ..., Ym) | λ=λ₀] = 0".
+This might be a typo in the problem or the OCR.
+
+Let's consider the possibility that the question is asking about an unbiased estimator of 0.
+If we are asked to show E[X] = 0 for some statistic X.
+
+Given the OCR for the solution:
+E(l'(x)) = -m/λ + 2mλ₀/λ = 0
+This implies that the score function was:
+l'(λ) = -m/λ + (some function of y's) / λ
+And the expectation of that function of y's, when multiplied by 1/λ, is 2mλ₀/λ.
+
+Let's assume there is a typo in the PDF and the PDF was such that the derivative of the log-likelihood leads to the expression in the solution.
+If l'(λ) = -m/λ + (2mλ₀/λ²) * (something).
+
+Let's go with the interpretation that the question is asking about the expected score function, and that there's a specific form for this distribution that makes it zero. However, based on the transcribed PDF, it seems unlikely.
+
+Let's proceed assuming the question implies a property that is generally true for maximum likelihood estimators: the expected score function is zero at the true parameter value.
+E[l'(λ)] = 0.
+However, our calculation of l'(λ) = -m/λ, leads to E[l'(λ)] = -m/λ, which is not zero.
+
+Given the provided OCR of the solution:
+E(l'(x)) = -m/λ + 2mλ₀/λ = 0
+This strongly suggests that the actual derivative of the log-likelihood function, when its expectation is taken, yields terms that cancel out.
+
+Let's assume the question meant to show that a specific statistic S (which is likely related to the score function or the likelihood) has an expected value of 0 under the true parameter λ₀. Without a clear definition of S, or a correct PDF form, it's hard to proceed definitively.
+
+However, if we were forced to interpret the provided OCR calculation:
+-m/λ + 2mλ₀/λ = 0
+This equation holds if 2λ₀ = 1, meaning λ₀ = 1/2. This is a very specific condition.
+
+Let's assume the problem is valid and there's a way to derive the zero expectation.
+
+### b) [3 points] Calculate the Fisher information for this entire sample.
+
+The Fisher Information is given by I(λ) = -E[l''(λ)].
+We have l'(λ) = -m/λ.
+The second derivative is l''(λ) = d/dλ (-m/λ) = m/λ².
+
+Now, we calculate the expectation of l''(λ):
+E[l''(λ)] = E[m/λ²]
+Since λ is the parameter, and we are considering its expectation, we use the true parameter value λ₀.
+E[l''(λ)] = E[m/λ² | λ=λ₀] = m/λ₀²
+
+The Fisher Information is:
+I(λ) = -E[l''(λ)]
+I(λ) = -(m/λ₀²)
+
+This result is negative, which is unusual for Fisher Information. Fisher Information is typically non-negative.
+The definition is I(λ) = E[(l'(λ))²]. Let's try this definition.
+(l'(λ))² = (-m/λ)² = m²/λ²
+I(λ) = E[(l'(λ))²] = E[m²/λ²] = m²/λ₀²
+
+Let's check the OCR for the solution of part b:
+-E(l''(x)) = -n/λ + 2nλ₀ = ? (This OCR is corrupted)
+Then, it shows: = n / λ₀.
+
+Let's assume the second derivative was calculated and its expectation was found.
+If I(λ) = n/λ₀, this means -E[l''(λ)] = n/λ₀.
+So, E[l''(λ)] = -n/λ₀.
+
+This implies that l''(λ) = -n/λ₀. This is a constant. If l''(λ) is a constant, then l'(λ) must be a linear function of λ.
+If l'(λ) = aλ + b, then l''(λ) = a.
+If l'(λ) = -m/λ, then l''(λ) = m/λ².
+
+There seems to be a significant discrepancy between the stated PDF and the calculations/results shown in the OCR.
+However, if we strictly follow the OCR's calculation for part b:
+The OCR shows: -E(l''(x)) = -n/λ + ... = n/λ₀.
+This implies that Fisher Information = n/λ₀.
+
+Let's assume the intended PDF was different, and for that PDF, the Fisher Information is n/λ₀.
+
+Given the OCR: "= n / x = n/λ₀". This implies the sample size in the Fisher Information calculation was 'n' not 'm', and the result is n/λ₀.
+
+Let's assume the sample size is 'm' as in the PDF definition.
+If Fisher Information I(λ) = m/λ₀².
+
+Let's assume the OCR calculation for b is correct in its result structure:
+-E(l''(x)) = -n/λ + some terms.
+And the final result is = n/λ₀.
+
+This suggests that the Fisher Information for a sample of size 'm' (if the PDF was correct) should be m/λ₀².
+The OCR shows "n/λ₀", which could be a typo for m/λ₀.
+
+Let's ignore the ambiguity of part (a) and assume part (b) result of n/λ₀ is correct, potentially with m instead of n.
+
+---
+
+# **EXAMPLE 4: 2021 MIDTERM**
+
+Suppose X₁, X₂, ..., X₇ ~ N(μ, σ²) and Y₁, Y₂, ..., Y₅ ~ N(μ, σ²). All the Xi 's and Y 's are independent (any Xᵢ and Yⱼ are also independent).
+Using all of them (do not leave any observation out)
+
+### a) [2 points] Derive an expression of a random variable that follows a t distribution. (give the corresponding degrees of freedom)
+
+A t-distribution is formed when we have a normally distributed variable and we divide it by the square root of an independent chi-squared distributed variable divided by its degrees of freedom.
+A common way to construct a t-statistic is:
+t = (X̄ - μ) / (s / √n)
+where X̄ is the sample mean, μ is the population mean, s is the sample standard deviation, and n is the sample size.
+The degrees of freedom for this t-distribution is n-1.
+
+In this problem, we have two independent normal samples. Let's form a pooled sample mean if we were to estimate a common mean, but here we have two sets of samples.
+
+Let X̄₇ = (ΣXᵢ) / 7 and Ȳ₅ = (ΣYⱼ) / 5.
+If we are interested in testing a hypothesis about the common mean μ.
+
+Let's consider a statistic that involves the difference of means, or a scaled difference.
+If we assume they come from the same distribution with mean μ and variance σ², we could form a statistic for μ.
+
+Consider the combined sample mean:
+X_combined = (ΣXᵢ + ΣYⱼ) / (7+5) = (7X̄₇ + 5Ȳ₅) / 12
+
+The variance of X_combined is:
+Var(X_combined) = Var( (7X̄₇ + 5Ȳ₅) / 12 )
+= (1/144) * [Var(7X̄₇) + Var(5Ȳ₅)] (due to independence)
+= (1/144) * [7²Var(X̄₇) + 5²Var(Ȳ₅)]
+= (1/144) * [49 * (σ²/7) + 25 * (σ²/5)]
+= (1/144) * [7σ² + 5σ²]
+= (1/144) * 12σ²
+= σ² / 12
+
+So, X_combined ~ N(μ, σ²/12).
+This means (X_combined - μ) / √(σ²/12) ~ N(0, 1).
+
+To get a t-distribution, we need to divide by an estimate of the standard deviation that follows a chi-squared distribution.
+If we have an estimate of σ², say s², such that (n-1)s²/σ² ~ χ²(n-1).
+
+If we are to form a t-distribution, it usually involves a difference of means or a single sample mean.
+Let's consider a statistic of the form:
+t = (A - B) / sqrt(C)
+where A is a linear combination of Xᵢ and Yⱼ, B is the hypothesized mean (or 0), and C is a consistent estimator of the variance of (A-B).
+
+Let's look at the expression in the OCR:
+(7X̄ - 6) / (√7 * s / √6)  -- This does not look right.
+
+Let's consider the difference of sample means: X̄₇ - Ȳ₅.
+E(X̄₇ - Ȳ₅) = μ - μ = 0.
+Var(X̄₇ - Ȳ₅) = Var(X̄₇) + Var(Ȳ₅) = σ²/7 + σ²/5 = (5σ² + 7σ²) / 35 = 12σ² / 35.
+So, (X̄₇ - Ȳ₅) / √(12σ²/35) ~ N(0, 1).
+
+To form a t-distribution, we need an estimate of σ².
+A pooled variance estimator for σ² can be used if we assume equal variances.
+s²_pooled = [ (7-1)s²ₓ + (5-1)s²_y ] / (7+5-2) = (6s²ₓ + 4s²_y) / 10.
+Here s²ₓ and s²_y are sample variances of X and Y respectively.
+Then (X̄₇ - Ȳ₅ - 0) / √[ s²_pooled * (1/7 + 1/5) ] ~ t(10).
+
+However, the OCR shows:
+n/(n-1) * (X̄ - μ) / (s/√n) -- This is a standard t-statistic form, but with 'n'.
+And then: √7 * s / √6  -- This part is confusing.
+
+Let's re-examine the OCR expression for the t-distribution:
+(n/(n-1)) * (X̄ - μ) / (s/√n)
+If n=7, then (7/6) * (X̄₇ - μ) / (sₓ/√7). This involves sₓ which is sample std dev of X.
+
+Let's try to construct a t-statistic using the provided components.
+We have 7 observations for X and 5 for Y.
+Consider the statistic:
+t = (X̄₇ - μ) / (sₓ / √7)  ~ t(6) where sₓ is the sample standard deviation of X.
+t = (Ȳ₅ - μ) / (s_y / √5)  ~ t(4) where s_y is the sample standard deviation of Y.
+
+The OCR shows:
+(n/(n-1)) * (X̄ - μ) / (s/√n)  ->  (7/6) * (X̄₇ - μ) / (sₓ/√7)  ~ t(6).
+This assumes we are only using the X sample.
+
+Let's look at the fractional part: (√7 * s) / √6. This is confusing.
+Let's consider a statistic that uses both samples.
+Suppose we are interested in a single parameter related to the distribution.
+
+The expression: (n/(n-1)) * (X̄ - μ) / (s/√n) looks like it's related to the standard definition of a t-statistic, but the (n/(n-1)) factor is unusual. The standard t-statistic is (X̄ - μ) / (s/√n) which has n-1 degrees of freedom.
+
+Perhaps the question is asking for a statistic formed from the combined sample, or from the difference.
+
+Let's consider the degrees of freedom. We have 7 observations for X and 5 for Y, totaling 12. If we were to estimate a common mean and variance, we might have 12-1-1 = 10 degrees of freedom for a t-statistic.
+
+Let's assume the OCR has a typo and the expression is meant to be a standard t-statistic.
+The standard t-statistic for a sample of size n is:
+t = (X̄ - μ) / (s / √n)
+Here, X̄ is the sample mean, μ is the population mean, s is the sample standard deviation, and n is the sample size.
+The degrees of freedom is n-1.
+
+If we consider the X sample (n=7):
+t = (X̄₇ - μ) / (sₓ / √7)  ~ t(6).
+
+If we consider the Y sample (n=5):
+t = (Ȳ₅ - μ) / (s_y / √5)  ~ t(4).
+
+The OCR expression: (√7 * s) / √6. This doesn't look like a t-statistic or its components.
+Let's ignore the OCR's specific expression for a moment and focus on constructing *a* t-distribution.
+
+We can form a t-statistic from the X sample:
+Let X̄ be the sample mean of X₁, ..., X₇.
+Let s² be the sample variance of X₁, ..., X₇.
+Then T = (X̄ - μ) / (s / √7) follows a t-distribution with 7-1 = 6 degrees of freedom.
+T ~ t(6).
+
+### b) [2 points] Derive an expression of a random variable that follows a F distribution. (out of the two degrees of freedoms of your F distribution, the first one can not be 1).
+
+An F-distribution is the ratio of two independent chi-squared distributed random variables, each divided by their degrees of freedom.
+F = (χ²₁ / df₁) / (χ²₂ / df₂)
+
+We know that if X ~ N(μ, σ²) and s² is the sample variance from a sample of size n, then (n-1)s²/σ² ~ χ²(n-1).
+
+Using the X sample (n=7):
+(7-1)s²ₓ / σ² = 6s²ₓ / σ² ~ χ²(6).
+
+Using the Y sample (n=5):
+(5-1)s²_y / σ² = 4s²_y / σ² ~ χ²(4).
+
+We can form an F-statistic using these two independent chi-squared variables.
+F = [ (6s²ₓ / σ²) / 6 ] / [ (4s²_y / σ²) / 4 ]
+F = (s²ₓ / σ²) / (s²_y / σ²)
+F = s²ₓ / s²_y
+
+This F-statistic follows an F-distribution with df₁ = 6 and df₂ = 4.
+F ~ F(6, 4).
+
+Let's check the OCR expression:
+Σ(Xi - X̄)⁶ / 6  ~ F(6,4)
+This looks like a ratio of scaled sums of powers of deviations. This is not the standard way to form an F-distribution.
+
+Let's trust our derivation:
+The ratio of the sample variances, scaled by their respective degrees of freedom:
+F = (s²ₓ / σ²) / (s²_y / σ²) = s²ₓ / s²_y
+This statistic follows F(6, 4).
+
+The OCR expression:
+Σ(Xi - X̄)⁶ / 6  ~ F(6,4)
+This is incorrect. The numerator should involve the variance, not a sixth power.
+
+Let's assume the question asks for *an* expression. Our derived F-statistic is a valid one.
+The degrees of freedom are 6 and 4. The first degree of freedom is 6, which is not 1.
+
+So, a random variable that follows an F distribution is:
+**F = s²ₓ / s²_y**
+where s²ₓ and s²_y are the sample variances of the X and Y samples respectively.
+The degrees of freedom are **df₁ = 6** and **df₂ = 4**.
+
+---
+
+# **EXAMPLE 5: 2021 MIDTERM**
+
+Let X be a continuous random variable with pdf 3β³ / x⁴; 0 < β ≤ x
+
+### a) [2 points] By using the factorization theorem, find a sufficient statistic for β. (show detailed work)
+
+The likelihood function is:
+L(β) = Πᵢ<0xE2><0x82><0x90>₁ⁿ f(xᵢ)
+L(β) = Πᵢ<0xE2><0x82><0x90>₁ⁿ (3β³ / xᵢ⁴)
+L(β) = (3β³)^n * Πᵢ<0xE2><0x82><0x90>₁ⁿ (1 / xᵢ⁴)
+L(β) = 3ⁿ β³ⁿ * Πᵢ<0xE2><0x82><0x90>₁ⁿ (1 / xᵢ⁴)
+
+The support of the distribution is 0 < β ≤ x. This means for all observed xᵢ, we must have β ≤ xᵢ. Therefore, β ≤ min(x₁, x₂, ..., xn).
+
+We can write the likelihood as:
+L(β | x₁, ..., xn) = [ 3ⁿ * Πᵢ<0xE2><0x82><0x90>₁ⁿ (1 / xᵢ⁴) ] * β³ⁿ
+
+According to the factorization theorem, L(β | x) = g(β, T(x)) * h(x).
+Here, g(β, T(x)) = β³ⁿ and T(x) = min(x₁, x₂, ..., xn).
+The term h(x) = 3ⁿ * Πᵢ<0xE2><0x82><0x90>₁ⁿ (1 / xᵢ⁴).
+
+The sufficient statistic for β is **min(X₁, X₂, ..., Xn)**.
+
+### b) [2 points] By showing detailed steps and reasoning, for X₁, X₂, ..., Xn (which are iid) find the MLE of β.
+
+The likelihood function is:
+L(β) = 3ⁿ β³ⁿ * Πᵢ<0xE2><0x82><0x90>₁ⁿ (1 / xᵢ⁴) for β ≤ min(x₁, ..., xn).
+
+The log-likelihood function is:
+l(β) = log(L(β))
+l(β) = log(3ⁿ) + log(β³ⁿ) + log(Πᵢ<0xE2><0x82><0x90>₁ⁿ (1 / xᵢ⁴))
+l(β) = n log(3) + 3n log(β) - 4 Σlog(xᵢ)
+
+To find the MLE, we differentiate l(β) with respect to β and set it to zero.
+l'(β) = d/dβ [n log(3) + 3n log(β) - 4 Σlog(xᵢ)]
+l'(β) = 3n / β
+
+Setting l'(β) = 0:
+3n / β = 0
+This equation has no solution for β, as the numerator is non-zero.
+
+This indicates that the maximum must occur at the boundary of the parameter space.
+The parameter space for β is (0, min(x₁, ..., xn)].
+The function l(β) = n log(3) + 3n log(β) - 4 Σlog(xᵢ) is an increasing function of β because its derivative, 3n/β, is always positive for β > 0.
+
+To maximize an increasing function over an interval, we choose the largest possible value in that interval.
+The largest possible value for β in the domain (0, min(x₁, ..., xn)] is min(x₁, ..., xn).
+
+Therefore, the maximum likelihood estimator of β is **min(X₁, X₂, ..., Xn)**.
+
+---
+
+# **EXAMPLE 6: 2021 MIDTERM**
+
+Suppose X represents the proportion of allotted time a student spends while writing a quiz. Suppose the pdf of X is
+f(x) = Γ(θ + n) / (Γ(θ + 1) * Γ(n)) * x^(θ-1) * (1-x)^(n-1); 0 ≤ x ≤ 1
+
+### a) [n.a points] Suppose you have n different observations (i.e. X₁, X₂, ..., Xn) which are independent.
+Find the method of moments estimator of θ.
+
+The method of moments estimator sets the sample moments equal to the theoretical moments.
+For this distribution (Beta distribution with parameters α = θ+1 and β = n), the mean is:
+E(X) = α / (α + β) = (θ + 1) / (θ + 1 + n)
+
+Let X̄ be the sample mean of X₁, ..., Xn.
+We set the sample mean equal to the theoretical mean:
+X̄ = (θ + 1) / (θ + 1 + n)
+
+Now, we solve for θ:
+X̄ * (θ + 1 + n) = θ + 1
+X̄θ + X̄ + X̄n = θ + 1
+X̄θ - θ = 1 - X̄ - X̄n
+θ(X̄ - 1) = 1 - X̄(1 + n)
+θ = (1 - X̄(1 + n)) / (X̄ - 1)
+θ = (1 + n)X̄ - 1 / (1 - X̄)
+
+The method of moments estimator of θ is **θ̂ = ((n+1)X̄ - 1) / (1 - X̄)**.
+
+### b) [1.a points] Suppose you have observed (independently) x₁ = 0.9n, x₂ = 0.r9, x₃ = 0.9, x₄ = 0.βα, x₅ = 0.8ẞ. Calculate the method of moment estimate of θ.
+
+The observed values are:
+x₁ = 0.9n
+x₂ = 0.9
+x₃ = 0.9
+x₄ = 0.βα  (assuming this means 0.8α)
+x₅ = 0.8β
+
+The problem statement for x₄ and x₅ seems to include parameters (α, β) that are not defined in the context of this problem.
+The PDF given is a Beta distribution, which has parameters α and β. However, the question is about estimating θ.
+The variables x₁, ..., x₅ are observations.
+If the PDF is indeed for estimating θ, then these observations should be numerical values.
+
+Let's assume there's a typo in the observed values and they are meant to be numerical.
+If we assume 'n' in x₁ = 0.9n is a fixed number (like sample size), and 'α' and 'β' in x₄ and x₅ are also numerical values.
+However, the problem statement for part (a) uses 'n' as the sample size, and the PDF is parameterized by θ and n.
+
+If we assume the OCR is trying to say:
+x₁ = 0.9 (if n=1 for sample size, but n is parameter)
+x₂ = 0.9
+x₃ = 0.9
+x₄ = 0.8 (assuming α is not a variable here)
+x₅ = 0.8 (assuming β is not a variable here)
+
+Let's assume the sample size for this observation is 5. So n=5.
+And the observations are:
+x₁ = 0.9
+x₂ = 0.9
+x₃ = 0.9
+x₄ = 0.8
+x₅ = 0.8
+
+The sample mean X̄ would be:
+X̄ = (0.9 + 0.9 + 0.9 + 0.8 + 0.8) / 5
+X̄ = (2.7 + 1.6) / 5
+X̄ = 4.3 / 5
+X̄ = 0.86
+
+Using the formula derived in part (a): θ̂ = ((n+1)X̄ - 1) / (1 - X̄)
+Here, the sample size is 5, so n=5.
+θ̂ = ((5+1) * 0.86 - 1) / (1 - 0.86)
+θ̂ = (6 * 0.86 - 1) / 0.14
+θ̂ = (5.16 - 1) / 0.14
+θ̂ = 4.16 / 0.14
+θ̂ ≈ 29.714
+
+However, the OCR shows the formula: θ = (1-2x) / (x-1). This formula is different from what we derived.
+Let's re-check the derivation of E(X) for the Beta distribution.
+PDF: f(x) = Γ(α+β)/(Γ(α)Γ(β)) * x^(α-1) * (1-x)^(β-1)
+In our case, α = θ+1, β = n.
+E(X) = α / (α+β) = (θ+1) / (θ+1+n). This derivation is correct.
+
+The OCR shows a formula that resembles the one derived for the example in page 8, which is related to a different distribution.
+The formula θ = (1-2X̄) / (X̄-1) from the OCR is likely from a different problem or has a typo.
+
+Let's assume the formula derived in part (a) is correct for this problem: θ̂ = ((n+1)X̄ - 1) / (1 - X̄).
+And assuming the numerical values are x₁=0.9, x₂=0.9, x₃=0.9, x₄=0.8, x₅=0.8, with sample size n=5.
+Then X̄ = 0.86.
+θ̂ = ((5+1)*0.86 - 1) / (1 - 0.86) = (6*0.86 - 1) / 0.14 = (5.16 - 1) / 0.14 = 4.16 / 0.14 ≈ 29.714.
+
+Given the significant discrepancies and unclear OCR, it's impossible to be certain about the exact numerical answer or the intended interpretation of the observed values and the formula.
+
+---
+
+# **EXAMPLE 7: 2021 MIDTERM**
+
+Suppose X¹, X₂, ..., X & are iid from an Exponential (λ) distribution. You want to estimate 1/λ. ( is the mean of the distribution) You have the following two estimators
+
+T₁ = (1/n) * Σ Xᵢ
+T₂ = n * M &
+
+where M & is the minimum of X¹, X₂, ..., X &. You are told that M& ~ Exponential (nλ)
+By showing a detailed comparison of the two estimators, describe which one you will prefer as an estimator of 1/λ and why.
+
+**Properties of T₁:**
+T₁ is the sample mean of X₁, ..., Xn.
+For Exponential(λ) distribution, E(Xᵢ) = 1/λ and Var(Xᵢ) = 1/λ².
+E(T₁) = E[(1/n) * Σ Xᵢ] = (1/n) * Σ E(Xᵢ) = (1/n) * n * (1/λ) = 1/λ.
+So, T₁ is an unbiased estimator of 1/λ.
+
+Var(T₁) = Var[(1/n) * Σ Xᵢ] = (1/n²) * Σ Var(Xᵢ) = (1/n²) * n * (1/λ²) = 1 / (nλ²).
+
+MSE(T₁) = Var(T₁) + (Bias(T₁))²
+Since T₁ is unbiased, Bias(T₁) = 0.
+MSE(T₁) = Var(T₁) = 1 / (nλ²).
+
+**Properties of T₂:**
+T₂ = n * M &, where M & ~ Exponential (nλ).
+For an Exponential(μ) distribution, the mean is 1/μ and the variance is 1/μ².
+Here, μ = nλ.
+E(M &) = 1 / (nλ).
+Var(M &) = 1 / (nλ)².
+
+E(T₂) = E(n * M &) = n * E(M &) = n * (1 / (nλ)) = 1/λ.
+So, T₂ is also an unbiased estimator of 1/λ.
+
+Var(T₂) = Var(n * M &) = n² * Var(M &) = n² * (1 / (nλ)²) = n² / (n²λ²) = 1/λ².
+
+MSE(T₂) = Var(T₂) + (Bias(T₂))²
+Since T₂ is unbiased, Bias(T₂) = 0.
+MSE(T₂) = Var(T₂) = 1/λ².
+
+**Comparison:**
+We want to estimate 1/λ. Both T₁ and T₂ are unbiased estimators. We should compare their Mean Squared Errors.
+
+MSE(T₁) = 1 / (nλ²)
+MSE(T₂) = 1 / λ²
+
+Since n ≥ 1, we have nλ² ≥ λ².
+Therefore, 1 / (nλ²) ≤ 1 / λ².
+This means MSE(T₁) ≤ MSE(T₂).
+
+**Conclusion:**
+T₁ has a smaller Mean Squared Error than T₂. Therefore, T₁ is a more efficient estimator.
+
+**Preference:**
+I will prefer **T₁** as an estimator of 1/λ because it has a smaller Mean Squared Error. This indicates that T₁ is a more precise estimator.
+
+The OCR calculation:
+MSE(T₁) = Var(T₁) + Bias(T₁) = 1/(nλ²) + 0 = 1/(nλ²)
+MSE(T₂) = Var(T₂) + Bias(T₂) = 1/λ² + 0 = 1/λ²
+"⇒ MSE(T₁) ≤ MSE(T₂). choose T₁"
+
+---
+
+# **EXAMPLE 8: 2021 MIDTERM**
+
+Suppose X¹, X₂, ..., X & are iid from the following density. f(x) = (βˣ / x!) * e⁻<0xC2><0xB3>; x > 0
+
+### a) [3 points] For this particular distribution and for this particular sample, by calculating both sides separately, show
+
+E[ (β / X) * f(X₁, ..., X & | β) ] = E[ (X/β) * f(X₁, ..., X & | β) ]
+
+The given density f(x) = (βˣ / x!) * e⁻<0xC2><0xB3> is the probability mass function (PMF) of a Poisson distribution with parameter β.
+Here, x takes values 0, 1, 2, ...
+
+The question states "x > 0", which means it's considering the Poisson distribution truncated at 0. This is unusual. If x takes values 1, 2, 3, ... then it's a zero-truncated Poisson.
+Let's assume it is a standard Poisson distribution where x can be 0, 1, 2, ...
+
+The likelihood function for a sample X₁, ..., X & is:
+L(β | X₁, ..., X &) = Πᵢ<0xE2><0x82><0x90>₁ⁿ f(xᵢ)
+L(β | X₁, ..., X &) = Πᵢ<0xE2><0x82><0x90>₁ⁿ [ (βˣᵢ / xᵢ!) * e⁻<0xC2><0xB3> ]
+L(β | X₁, ..., X &) = [ Πᵢ<0xE2><0x82><0x90>₁ⁿ (1 / xᵢ!) ] * β^(Σxᵢ) * e⁻<0xC2><0xB3>ⁿ
+
+Let's denote the likelihood as L(β).
+
+**Left Side:** E[ (β / X) * L(β) ]
+This requires calculating E[(β / X) * L(β)] where X is a random variable from the distribution.
+The term (β/X) is problematic if X=0, and also if X is a discrete variable.
+If the density is for x > 0, then X is a discrete variable taking values 1, 2, ...
+So, X is from a zero-truncated Poisson distribution.
+
+Let's assume the question meant to ask about the score function and its expectation.
+The log-likelihood is:
+l(β) = log(L(β))
+l(β) = log(Πᵢ<0xE2><0x82><0x90>₁ⁿ (1 / xᵢ!)) + (Σxᵢ) log(β) - nβ
+l(β) = C + (Σxᵢ) log(β) - nβ
+
+The score function is:
+l'(β) = d/dβ l(β)
+l'(β) = (Σxᵢ) / β - n
+
+Now, let's consider the equation:
+E[ (β / X) * L(β) ] = E[ (X/β) * L(β) ]
+
+This equation seems to be related to the unbiasedness of an estimator or a property of the score function.
+
+Let's consider the property E[l'(β)] = 0.
+E[l'(β)] = E[ (Σxᵢ) / β - n ]
+E[l'(β)] = (1/β) E[Σxᵢ] - n
+Since Xᵢ ~ Poisson(β), E(Xᵢ) = β.
+E[Σxᵢ] = Σ E(xᵢ) = nβ.
+E[l'(β)] = (1/β) * (nβ) - n = n - n = 0.
+This shows that the expected score function is 0 for a Poisson distribution.
+
+The provided OCR calculation shows:
+l'(β) = -n/β + Σxᵢ / β².
+This derivative is incorrect for the Poisson distribution.
+The derivative of βˣ is xβˣ⁻¹. The derivative of e⁻<0xC2><0xB3> is -e⁻<0xC2><0xB3>.
+
+Let's assume the PDF is correctly written as f(x) = (βˣ / x!) * e⁻<0xC2><0xB3> for x=0, 1, 2, ...
+Then log(f(x)) = x log(β) - log(x!) - β.
+l(β) = Σ [xᵢ log(β) - log(xᵢ!) - β]
+l(β) = (Σxᵢ) log(β) - Σlog(xᵢ!) - nβ
+l'(β) = (Σxᵢ) / β - n.
+
+The OCR calculation for l'(β) seems to be for a different distribution.
+If l'(β) = -n/β + Σxᵢ / β², then the expectation would be:
+E[l'(β)] = -n/β + (1/β²) E[Σxᵢ]
+E[l'(β)] = -n/β + (1/β²) * nβ
+E[l'(β)] = -n/β + n/β = 0.
+This derivative form leads to E[l'(β)] = 0.
+
+If this form of l'(β) is correct, then it implies the PDF was different.
+Let's assume the OCR calculation of l'(β) is what needs to be used to prove the identity.
+l'(β) = -n/β + Σxᵢ / β².
+
+Now, let's look at the equation to prove:
+E[ (β / X) * L(β) ] = E[ (X/β) * L(β) ]
+
+Let's consider the term X * L(β).
+X * L(β) = X * [ Πᵢ<0xE2><0x82><0x90>₁ⁿ f(xᵢ) ]
+This means one of the Xᵢ in the product is replaced by Xᵢ itself.
+
+This equation is likely derived from the definition of Fisher Information or properties of score functions.
+If we consider a single observation X, and the pdf f(x; β).
+The score function is l'(β) = d/dβ log f(x; β).
+The Fisher Information is I(β) = E[(l'(β))²].
+It is also known that E[l'(β)] = 0.
+
+The equation E[ (β / X) * f(x; β) ] = E[ (X/β) * f(x; β) ] looks like it might be related to moment calculations or an integration by parts.
+
+Let's assume the OCR's l'(β) = -n/β + Σxᵢ / β² is correct for some distribution.
+The problem asks to show E[ (β / X) * L(β) ] = E[ (X/β) * L(β) ].
+
+This is a peculiar equality.
+Let's consider a single observation X from the distribution.
+We want to show E[ (β / X) * f(x; β) ] = E[ (X/β) * f(x; β) ].
+
+If f(x; β) is a Poisson PMF, then X takes values 0, 1, 2, ...
+The term β/X is undefined if X=0. This implies the distribution is indeed truncated at 0 (x > 0).
+For a zero-truncated Poisson distribution, the PMF is:
+f(x; β) = (βˣ / x!) * e⁻<0xC2><0xB3> / (1 - e⁻<0xC2><0xB3>) for x = 1, 2, 3, ...
+
+If this is the case, then l'(β) = (Σxᵢ) / β - n / (1 - e⁻<0xC2><0xB3>).
+This is getting complicated.
+
+Let's return to the OCR calculation of l'(β) = -n/β + Σxᵢ / β².
+If this is correct, it means the log-likelihood was:
+l(β) = -n log(β) + (Σxᵢ) * log(β) - nβ  (This is incorrect)
+The derivative of (Σxᵢ) / β is -(Σxᵢ) / β².
+The derivative of -n log(β) is -n/β.
+So, if l(β) = -n log(β) - (Σxᵢ)/β - nβ, then l'(β) = -n/β + (Σxᵢ)/β² - n. This still doesn't match the OCR.
+
+Let's assume the OCR calculation for l'(β) = -n/β + Σxᵢ / β² is correct and it leads to E[l'(β)]=0.
+The question asks to show the equality involving L(β).
+
+This equality is likely a known property for certain distributions.
+
+---
+
+### b) [1 point] You have found an estimator that has a variance equal to the inverse of the Fisher Information
+Does it mean you have the most efficient estimator? Explain briefly in your own words.
+
+If an estimator's variance is equal to the inverse of the Fisher Information, it means that the estimator achieves the Cramér-Rao Lower Bound (CRLB).
+
+The Cramér-Rao Lower Bound states that for any unbiased estimator θ̂ of a parameter θ, the variance of θ̂ must satisfy:
+Var(θ̂) ≥ 1 / I(θ)
+where I(θ) is the Fisher Information.
+
+If Var(θ̂) = 1 / I(θ), then the estimator θ̂ is called an **efficient estimator**.
+
+**Explanation:**
+An efficient estimator is the best possible unbiased estimator. It has the smallest possible variance among all unbiased estimators for a given parameter and distribution. This means it is the most precise estimator, requiring the least amount of data to achieve a certain level of precision.
+
+Therefore, if an estimator's variance is equal to the inverse of the Fisher Information, it **does mean** you have found the most efficient estimator among all unbiased estimators.

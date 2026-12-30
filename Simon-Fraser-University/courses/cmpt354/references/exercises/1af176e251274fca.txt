@@ -1,0 +1,112 @@
+# CMPT 354 Fall 2023
+## Database Systems I
+## Martin Ester
+## TAs: Brij Bhatia, Midhun Manoj, Shahrzad Mirzaei
+
+## Solution Assignment 2
+
+Maximum marks: 100 (5% of the total marks)
+Due date: October 3, 2023
+
+**Notes.**
+1) If we have evidence of academic dishonesty, in particular use of ChatGPT, in any of the six queries, you will get 0 marks for the entire assignment.
+
+Consider the following schema of a Company database:
+
+Employees(eid: integer, ename: string, address: string, supereid: integer, salary: integer)
+Departments(did: integer, dname: string)
+Projects(pid: integer, pname: string, did: integer, budget: integer)
+Works_on(eid: integer, pid: integer, hours: integer)
+
+Primary keys are underlined. Each Employee has a supervisor (another Employee) referenced by their supereid. Projects are uniquely assigned to a Department. The Works_on relation records which Employee works on which Project for how many hours a week. The primary key of a relation consists of all its underlined attributes. There are foreign key constraints between Employees.supereid and Employees.eid, between Works_on.eid and Employees.eid, between Works_on.pid and Projects.pid and between Projects.did and Departments.did.
+
+Formulate each of the following queries in SQL.
+
+---
+
+### Assignment 1.1 (15 marks)
+
+For the "Sales" Department and the "IT" Department, return the eid and the ename of all Employees who work for at least one Project of that Department.
+
+```sql
+SELECT E.eid, E.ename
+FROM Employees E, Works_on W, Projects P, Departments D
+WHERE E.eid = W.eid AND W.pid = P.pid AND P.did = D.did AND
+(D.dname = "Sales" OR D.dname = "IT");
+```
+
+### Assignment 1.2 (15 marks)
+
+For each Employee, return their name and the name of their supervisees (the Employees supervised by that Employee).
+
+```sql
+SELECT E1.ename, E2.ename
+FROM Employees E1, Employees E2
+WHERE E1.eid = E2.supereid;
+```
+
+---
+
+### Assignment 1.3 (15 marks)
+
+Return the eids of Employees who work on a project of every Department, i.e. return the eids of Employees who work for at least one project of every Department.
+
+```sql
+SELECT W.eid
+FROM Employees E
+WHERE NOT EXISTS
+(SELECT D.did
+FROM Departments D
+WHERE NOT EXISTS
+(SELECT *
+FROM Works_on W, Projects P
+WHERE E.eid = W.eid AND W.pid = P.pid AND P.did = D.did
+)
+);
+```
+
+### Assignment 1.4 (15 marks)
+
+Return the eid of the Employees who are working for the maximum number of Projects.
+
+```sql
+SELECT E.eid
+FROM Employees E,
+(SELECT W.eid, COUNT (W.pid) AS Num_Projects
+FROM Works on W
+GROUP BY W.eid) AS Grouped_Works
+WHERE E.eid = Grouped_Works.eid AND Grouped_Works.Num_Projects =
+(SELECT MAX (Num_Projects)
+FROM Grouped_Works)
+;
+```
+
+### Assignment 1.5 (20 marks)
+
+Return the did of the Departments with a Project that has the maximum budget.
+
+```sql
+SELECT D.did
+FROM Departments D, Projects P1
+WHERE D.did = P1.did AND P1.budget =
+(SELECT MAX(P2.budget)
+FROM Projects P2
+)
+;
+```
+
+### Assignment 1.6 (20 marks)
+
+Return the pids of the Projects for which at least two different Employees are working.
+
+```sql
+SELECT W1.pid
+FROM Works on W1, Works on W2
+WHERE W1.pid = W2.pid AND W1.eid <> W2.eid
+```
+
+---
+
+## Submission
+
+Submit your solution in pdf-format as assignment1.pdf in CourSys.

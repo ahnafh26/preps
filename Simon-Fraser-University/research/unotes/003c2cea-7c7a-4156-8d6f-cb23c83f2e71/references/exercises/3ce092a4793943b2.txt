@@ -1,0 +1,112 @@
+# **Improving Normal Distribution Consistency**
+
+## a)
+covariance matrix
+```
+6.5060685 0.1396387 5.721409
+0.1396387 0.1430522 2.260312
+5.7214091 2.2603116 86.059523
+```
+mean vector
+```
+2.9991066
+0.3671605
+23.7533421
+```
+
+## b)
+matrix scatter plot with histogram diagonal plots
+
+[Figure: Matrix scatter plot showing pairwise relationships between V1, V2, and V3 with histograms on the diagonal.]
+
+## Column1 Q-Q plot
+[Figure: Normal Q-Q plot for Column 1, showing sample quantiles versus theoretical quantiles.]
+
+## Column2 Q-Q plot
+[Figure: Normal Q-Q plot for Column 2, showing sample quantiles versus theoretical quantiles.]
+
+## Column3 Q-Q plot
+[Figure: Normal Q-Q plot for Column 3, showing sample quantiles versus theoretical quantiles.]
+
+The degree to the first column of the data is approximately consistent with normal distribution because the QQ plot plotted data lies along a straight line but other columns are not. The histogram for the last two columns is not symmetry and the distribution of all scatter plots is not an elliptical shape.
+
+## c)
+column1 Box-Cox transformation and lambda is 1.272727
+[Figure: Box-Cox transformation plot for column 1, showing log-likelihood against kappa.]
+
+Column2 Box-Cox transformation and lambda is 0.2222222
+[Figure: Box-Cox transformation plot for column 2, showing log-likelihood against kappa.]
+
+Column2 Box-Cox transformation and lambda is 0.4242424
+[Figure: Box-Cox transformation plot for column 2, showing log-likelihood against kappa.]
+
+## d)
+matrix scatter plot with histogram diagonal plots
+
+[Figure: Matrix scatter plot showing pairwise relationships between new1, new2, and new3 with histograms on the diagonal.]
+
+## Column1 Q-Q plot
+[Figure: Normal Q-Q plot for Column 1, showing sample quantiles versus theoretical quantiles.]
+
+## Column2 Q-Q plot
+[Figure: Normal Q-Q plot for Column 2, showing sample quantiles versus theoretical quantiles.]
+
+## Column3 Q-Q plot
+[Figure: Normal Q-Q plot for Column 3, showing sample quantiles versus theoretical quantiles.]
+
+It improved the degree to which the data is consistent with normal distribution, we can see on all the QQ plots plotted most of the data lies along a straight line and the histogram became symmetry and the distribution of the scatter plot is an approximately elliptical shape.
+
+## e)
+covariance matrix
+```
+0.8978559 0.4259438 1.2594896
+0.4259438 0.5830306 0.7915807
+1.2594896 0.7915807 2.2332365
+```
+mean vector
+```
+2.425555
+-1.173183
+6.513141
+```
+Transforming the data results in fewer values for the mean vector and covariance matrix.
+
+## f)
+```R
+library("readxl")
+library("dplyr")
+x<- read.table("/Users/yangjian/Downloads/sfu/STAT
+445/project4/assignment4_data2_2023.txt")
+cov(x)
+cbind(colMeans(x))
+library(mStats)
+library(psych)
+pairs.panels(x, ellipses = FALSE)
+qqnorm(x$V1)
+qqline(x$V1,col="red",lwd=2)
+qqnorm(x$V2)
+qqline(x$V2,col="red",lwd=2)
+qqnorm(x$V3)
+qqline(x$V3,col="red",lwd=2)
+library(MASS)
+library(forecast)
+b1=boxcox(1m(x$V1~1))
+b2=boxcox(1m(x$V2~1))
+b3=boxcox(1m(x$V3~1))
+lambda1 <- b1$x[which.max(b1$y)]
+lambda2 <- b2$x[which.max(b2$y)]
+lambda3 <- b3$x[which.max(b3$y)]
+lambda1
+lambda2
+lambda3
+new1=((x$V1)^lambda1-1)/lambda1
+new2=((x$V2)^lambda2-1)/lambda2
+new3=((x$V3)^lambda3-1)/lambda3
+pairs.panels(cbind(new1,new2,new3), ellipses = FALSE)
+qqnorm(new1)
+qqline(new1,col="red",lwd=2)
+qqnorm(new2)
+qqline(new2,col="red",lwd=2)
+qqnorm(new3)
+qqline(new3,col="red",lwd=2)
+```

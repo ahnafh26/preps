@@ -1,0 +1,471 @@
+## Understanding Keys and Relationships in the Relational Model
+
+### The Relational Model
+
+**NoSQL & Beyond**
+
+*   **NoSQL**
+*   **Key-Value Stores**
+*   **Document Databases**
+*   **Column-Family Stores**
+*   **Graph Databases**
+
+**NoSQL vs. Relational Database**
+
+| NoSQL                                  | Relational Database                         |
+| :------------------------------------- | :------------------------------------------ |
+| Flexible schema                        | Strict schema                               |
+| Scales out (horizontal scaling)        | Scales up (vertical scaling)                |
+| No strict ACID compliance (often)      | ACID compliance                             |
+| Can be faster for simple lookups       | Can be faster for complex queries           |
+| Easier to develop for simple apps      | Easier to develop for complex apps          |
+| Less mature                           | Mature                                      |
+
+---
+
+**SQL**
+
+Find names of suppliers that supplies at least two parts and average cost of it
+```sql
+SELECT Pame, AVG(P.cost)
+FROM Part P
+GROUP BY Pame
+```
+
+Find names of suppliers who supply at least 5 parts with price > 1000
+```sql
+SELECT name
+FROM Part Supplier Parupp PS
+GROUP BY name
+HAVING COUNT DISTINCTPpartkey>4
+```
+
+Find Dept no where the ang salary of emp in that dept is the avg emp
+```sql
+SELECT Edept no
+GROUP BY dept_no
+HAVING AVGalary) (SELECT AVG(TL salary) FROM Employee T1)
+```
+
+Find names of required courses for CS curriculum that Smith did not take
+```sql
+SELECTC course name
+FROM Couse C. Required R
+WHERE curriculum = CS AND RCID=CCID
+AND CCID NOT IN SELECT TCID
+FROM Student S, Take T
+[redacted]
+```
+
+Find identifier of all students who never took the course 21 offered by Dept 11
+```sql
+SELECT SSID
+FROM Student S
+WHERE NOT EXISTS (SELECT
+FROM Transcript T, Section SE
+WHERE SE.dept id =11 AND SE course no = 201
+AND SSID = TSID AND T.secid = SE.secid)
+```
+
+Find course number and deptid of all course where no student ever got an 'A'
+```sql
+SELECT C.course_no, D.dept id
+FROM Course C
+WHERE NOT EXISTS (SELECT
+FROM Transcript T, Section S
+WHERE T.Grade='A' AND T.SID = S.SID)
+```
+
+Find names of all students who are enrolled two classes at the same timing
+```sql
+SELECT S.name
+FROM Student S
+WHERE S.num IN (SELECT T.enum
+WHERE T.enum = E1.enum AND T1.cname = T2.cname
+AND T1.meets_at = T2.meets_at)
+```
+
+---
+
+**TRC/DRC**
+
+Find the names of pizzas that come in a 10 inch or a 12 inch size
+TRC: `(∃P.Pizza ((P.size = 10 ∨ P.size = 12) ∧ T.name = P.name))`
+DRC: `¬(∃C.S.N.S.Pizza (S.size ≤ 10 ∨ S.size ≤ 12))`
+
+Find codes of the most expensive pizzas
+`{T3}.Pizza ⋐ {P1}.Pizza(P1.price ≥ P2.price ∧ P1.code = P2.code)`
+`{<C1>[P1<C2.P2](<CL.PL>))`
+
+Find sids of Suppliers who supply some red part
+`{<X>.X.Y.Z ∈ Catalog ∧ A.B.C ∈ Parts(C.red = X.color) ∧ A.P = X}`
+
+Find the pids of parts supplied by at least two different suppliers
+`{<X,Y,Z > ∈ Catalog | B.A.R, C.A.R.C ∈ Catalog ∧ A.X ∧ X = Y}`
+
+Find sids of Suppliers who supply every red part
+`{Catalog} ⋐ {Parts}`
+
+Find sids of Suppliers who supply some red part
+`{Catalog ⋐ Parts}`
+
+`T1.Part`
+`T2.Part`
+
+List names of suppliers who supply All complex parts whose labor costis >100
+`{T_name(ComplexPart)}`
+
+Find the employment numbers of pilots who can fly ALL MD planes
+`{p(R.num,R.flyer_num)(M.plane_num ∈ M.all_planes) ∧ (R.plane_num = M.plane_num)}`
+
+---
+
+**Relational Algebra**
+
+*   **Selection:** Select tuples that satisfy a condition
+*   **Projection:** Select columns from a relation
+*   **Union:** Combine tuples from two relations
+*   **Set Difference:** Tuples in one relation but not the other
+*   **Cartesian Product:** Combine all possible pairs of tuples
+*   **Join:** Combine tuples based on a condition
+
+---
+
+**Structured Query Language**
+
+**DQL - Data Definition Language**
+
+```sql
+CREATE TABLE table_name (
+    column1 datatype,
+    column2 datatype,
+    column3 datatype,
+    PRIMARY KEY (one or more columns)
+);
+```
+
+Creates table
+
+**DDL - Data Manipulation Language**
+
+```sql
+INSERT INTO table_name (column1, column2, column3, ...)
+VALUES (value1, value2, value3, ...);
+
+UPDATE table_name
+SET column1 = value1, column2 = value2, ...
+WHERE condition;
+
+DELETE FROM table_name
+WHERE condition;
+```
+
+**DCL - Data Control Language**
+
+```sql
+GRANT privilege ON object TO user;
+REVOKE privilege ON object FROM user;
+```
+
+**DML - Data Manipulation Language**
+
+```sql
+SELECT column1, column2, ...
+FROM table_name
+WHERE condition
+ORDER BY column1, column2, ... ASC|DESC
+GROUP BY column1, column2, ...
+HAVING condition
+LIMIT number;
+```
+
+---
+
+### **Entity-Relationship Model**
+
+**Weak Entities**
+
+*   Relationship must exist and be unique for each entity in the weak entity set.
+*   Weak entities can only be defined by a participation constraint (by) a cardinality.
+
+**Hierarchies:**
+
+*   Subclass and Superclass (e.g., Person → Student, Teacher)
+*   Subclasses inherit attributes of Superclass
+*   Specialization subdivides own attributes
+
+**Recursive Relationship Sets and Roles in Relationship**
+
+*   **Staff**
+    *   Manager
+    *   Subordinate
+*   **Supplier**
+    *   Part
+
+---
+
+**The Relational Model**
+
+*   **No. of columns = Degree**
+*   **No. of rows = Cardinality**
+*   A subset of attributes relation A is a foreign key if the primary key relation B
+*   Option 1: delete all tuples in A to be deleted
+*   Option 2: delete all tuples in A. Cascade delete to referrals to T
+*   Delete all rows in Enrolls that refer to ' '
+*   For each row in Enrolls that refer to ' ' replace old value with NULL.
+*   For each row in Enrolls that refer to ' ' replace old value with NULL, provided ' ' is not a primary key attribute in Enrolls.
+
+---
+
+**Normal Forms**
+
+*   **1NF:** Non-Atomic values in attribute
+*   **2NF:** Non-Prime attribute not fully functionally dependent on prime key.
+*   **3NF:** Transitive dependency on prime key.
+*   **BCNF:** Prime attribute (guarantees timeless)
+*   **Decompose into**
+    *   If A, B, C, D, E are FD's, and we have {A, B → C, D, E}. Then we get {A, B, C} and {A, B, D, E}
+    *   If we replaced {A, B → C, D, E} with {A, B → C, D} then we get {A, B, C, D} and {A, B, E}
+    *   If we replaced {A, B → C, D, E} with {A, B → C} then we get {A, B, C} and {A, B, D, E}
+    *   If we have {A→B, B→C} then {A→C}. If we removed {A→B}, we are left with {A→C, B→C}.
+
+---
+
+**Relational Algebra**
+
+Select topics of relations that satisfy condition C
+`R ⋐ S`
+List attributes of relation R
+`R(A,B,C)`
+List attributes and do relation with R
+`R U S`
+`R ∩ S`
+`R-S`
+List attributes R contains all B tuples in S there is a B in R.
+`R/S`
+
+---
+
+**Armstrong Axioms**
+
+*   **Reflexivity:** `If X ⊇ Y, then X → Y`
+*   **Augmentation:** `If X → Y, then XZ → YZ`
+*   **Transitivity:** `If X → Y and Y → Z, then X → Z`
+*   **Decomposition:** `If X → YZ, then X → Y and X → Z`
+
+---
+
+**Functional Dependency**
+
+*   Trivial FD: `sid, sname → sid`
+    *   Completely non-trivial: totally do not share attributes
+*   Non-trivial:
+    *   Completely non-trivial: share SOME attributes
+
+**Minimal Cover**
+
+A given relation R(A, B, C, D, E). The following set of FDs hold for this table:
+`F = {A → C, C → D, D → E, B → C}`
+**Step 1: Eliminate redundant FDs**
+*   Find the minimal cover of `F`
+    *   `F = {A → C, C → D, D → E, B → C}`
+    *   `X → Y` is redundant if `X → Z` and `Z` is a subset of `Y`
+    *   `A → C`, `C → D`, `D → E`, `B → C`
+    *   Test redundancy:
+        *   `A → C`. Is `C` implied by other FDs? No.
+        *   `C → D`. Is `D` implied by other FDs? No.
+        *   `D → E`. Is `E` implied by other FDs? No.
+        *   `B → C`. Is `C` implied by other FDs? Yes, `A → C`. So, `B → C` is redundant.
+    *   Minimal cover: `{A → C, C → D, D → E}`
+
+**Step 2: Eliminate redundant attributes from LHS**
+*   `X → Y` is redundant if `X = ZU` and `Z → Y` is in the minimal cover.
+    *   Consider `A → C`. Can we remove `A`? No.
+    *   Consider `C → D`. Can we remove `C`? No.
+    *   Consider `D → E`. Can we remove `D`? No.
+*   Minimal Cover: `{A → C, C → D, D → E}`
+
+**Step 3: Eliminate redundant FDs (If we have removed any attribute from LHS)**
+*   Not applicable in this case.
+
+**Decompositions**
+
+*   When you break the original's relationship between two relations, it must be functionally dependent on the one of the two relations.
+*   Dependency Preserving `(R, A, C, B → C)`
+
+*   **Compute Schema:**
+    *   `Compute S = {X, Y}`
+    *   `Compute S = {X, Y, Z}`
+    *   `xyz_xs` is the common attribute of the schema
+
+*   **Compute Schema:**
+    *   `Compute Schema`: `(R, A, C)` and `(R, C, B)`
+    *   This decomposition is **lossless** because `(R, A, C) ⋈ (R, C, B) = R`.
+    *   This decomposition is **dependency preserving** because the FDs `A → C`, `C → B` are preserved.
+
+---
+
+**Relational Algebra**
+
+Select topics of relations that satisfy condition C
+`R ⋐ S`
+
+List attributes of relation R
+`R(A,B,C)`
+
+List attributes and do relation with R
+`R U S`
+`R ∩ S`
+`R-S`
+
+List attributes R contains all B tuples in S there is a B in R.
+`R/S`
+
+---
+
+**DQL - Data Definition Language**
+
+```sql
+CREATE TABLE table_name (
+    column1 datatype,
+    column2 datatype,
+    column3 datatype,
+    PRIMARY KEY (one or more columns)
+);
+```
+
+Creates table
+
+**DDL - Data Manipulation Language**
+
+```sql
+INSERT INTO table_name (column1, column2, column3, ...)
+VALUES (value1, value2, value3, ...);
+
+UPDATE table_name
+SET column1 = value1, column2 = value2, ...
+WHERE condition;
+
+DELETE FROM table_name
+WHERE condition;
+```
+
+**DCL - Data Control Language**
+
+```sql
+GRANT privilege ON object TO user;
+REVOKE privilege ON object FROM user;
+```
+
+**DML - Data Manipulation Language**
+
+```sql
+SELECT column1, column2, ...
+FROM table_name
+WHERE condition
+ORDER BY column1, column2, ... ASC|DESC
+GROUP BY column1, column2, ...
+HAVING condition
+LIMIT number;
+```
+
+---
+
+**Structured Query Language**
+
+**DQL - Data Definition Language**
+
+```sql
+CREATE TABLE table_name (
+    column1 datatype,
+    column2 datatype,
+    column3 datatype,
+    PRIMARY KEY (one or more columns)
+);
+```
+
+Creates table
+
+**DDL - Data Manipulation Language**
+
+```sql
+INSERT INTO table_name (column1, column2, column3, ...)
+VALUES (value1, value2, value3, ...);
+
+UPDATE table_name
+SET column1 = value1, column2 = value2, ...
+WHERE condition;
+
+DELETE FROM table_name
+WHERE condition;
+```
+
+**DCL - Data Control Language**
+
+```sql
+GRANT privilege ON object TO user;
+REVOKE privilege ON object FROM user;
+```
+
+**DML - Data Manipulation Language**
+
+```sql
+SELECT column1, column2, ...
+FROM table_name
+WHERE condition
+ORDER BY column1, column2, ... ASC|DESC
+GROUP BY column1, column2, ...
+HAVING condition
+LIMIT number;
+```
+
+---
+
+**Relational Algebra**
+
+Select topics of relations that satisfy condition C
+`R ⋐ S`
+
+List attributes of relation R
+`R(A,B,C)`
+
+List attributes and do relation with R
+`R U S`
+`R ∩ S`
+`R-S`
+
+List attributes R contains all B tuples in S there is a B in R.
+`R/S`
+
+---
+
+**Armstrong Axioms**
+
+*   **Reflexivity:** If X ⊇ Y, then X → Y
+*   **Augmentation:** If X → Y, then XZ → YZ
+*   **Transitivity:** If X → Y and Y → Z, then X → Z
+*   **Decomposition:** If X → YZ, then X → Y and X → Z
+
+---
+
+**Normal Forms**
+
+*   **1NF:** Non-Atomic values in attribute
+*   **2NF:** Non-Prime attribute not fully functionally dependent on prime key.
+*   **3NF:** Transitive dependency on prime key.
+*   **BCNF:** Prime attribute (guarantees timeless)
+
+**Decompositions**
+
+*   When you break the original's relationship between two relations, it must be functionally dependent on the one of the two relations.
+*   Dependency Preserving `(R, A, C, B → C)`
+
+*   **Compute Schema:**
+    *   `Compute S = {X, Y}`
+    *   `Compute S = {X, Y, Z}`
+    *   `xyz_xs` is the common attribute of the schema
+
+*   **Compute Schema:**
+    *   `Compute Schema`: `(R, A, C)` and `(R, C, B)`
+    *   This decomposition is **lossless** because `(R, A, C) ⋈ (R, C, B) = R`.
+    *   This decomposition is **dependency preserving** because the FDs `A → C`, `C → B` are preserved.

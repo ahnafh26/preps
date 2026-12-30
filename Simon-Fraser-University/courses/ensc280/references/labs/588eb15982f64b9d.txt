@@ -1,0 +1,129 @@
+# Assignment 5
+
+**Name:** Duc Minh Quang Nguyen - 301435997
+**5.1**
+
+[ER Diagram]
+
+## 5.2
+
+a)
+
+**Entities:**
+
+*   Departments(did, eid)
+*   Project(pid, eid, budget)
+*   Employee(eid, pid, salary, name, status, did, supervisor_id)
+*   Dependent_Dependence(eid, name, relationship, sex)
+
+**Relationships:**
+
+*   Supervision(supervisor_id, eid)
+*   Employed(eid, did, start_date)
+*   Works(eid, pid, start_date, hours)
+*   Assigned(did, pid)
+
+```sql
+CREATE TABLE Employee(
+eid INTEGER PRIMARY KEY,
+salary INTEGER,
+name VARCHAR(20),
+status VARCHAR(20),
+supervisor_eid INTEGER NOT NULL
+);
+CREATE TABLE Project(
+pid INTEGER PRIMARY KEY,
+budget INTEGER,
+);
+CREATE TABLE Department(
+did INTEGER PRIMARY KEY
+);
+CREATE TABLE Employed(
+eid INTEGER NOT NULL,
+did INTEGER NOT NULL,
+start_date INTEGER,
+PRIMARY KEY(eid, did),
+CONSTRAINT FK_employed_eid FOREIGN KEY (eid)
+REFERENCES Employee (eid)
+ON DELETE CASCADE,
+CONSTRAINT FK_employed_did FOREIGN KEY (did)
+REFERENCES Department (did)
+ON DELETE CASCADE
+);
+ALTER TABLE Employee
+ADD did INTEGER NOT NULL,
+CONSTRAINT FK_employee_employed FOREIGN KEY (did, eid)
+REFERENCES Employed(did, eid)
+ON DELETE NO ACTION;
+ALTER TABLE Department
+ADD eid INTEGER NOT NULL,
+CONSTRAINT FK_depart_employed FOREIGN KEY (did, eid)
+REFERENCES Employed(did, eid)
+ON DELETE NO ACTION;
+CREATE TABLE Works(
+eid INTEGER NOT NULL,
+pid INTEGER NOT NULL,
+hours INTEGER
+start_date VARCHAR20),
+PRIMARY KEY(eid, pid),
+CONSTRAINT FK_works_eid FOREIGN KEY (eid)
+REFERENCES Employee (eid)
+ON DELETE CASCADE,
+CONSTRAINT FK_works_pid FOREIGN KEY (pid)
+REFERENCES Project (pid)
+ON DELETE CASCADE
+);
+ALTER TABLE Employee
+ADD pid INTEGER NOT NULL,
+CONSTRAINT FK_employee_works FOREIGN KEY (eid, pid)
+REFERENCES Works(eid, pid)
+ON DELETE NO ACTION;
+ALTER TABLE Project
+ADD eid INTEGER NOT NULL,
+CONSTRAINT FK_project_employed FOREIGN KEY (eid, pid)
+REFERENCES Works(eid, pid)
+ON DELETE NO ACTION;
+CREATE TABLE Assigned(
+pid INTEGER NOT NULL,
+did INTEGER NOT NULL,
+PRIMARY KEY(pid, did),
+CONSTRAINT FK_assigned_pid FOREIGN KEY (pid)
+REFERENCES Project (pid)
+ON DELETE CASCADE,
+CONSTRAINT FK_assigned_did FOREIGN KEY (did)
+REFERENCES Department (did)
+ON DELETE CASCADE
+);
+ALTER TABLE Project
+ADD did INTEGER NOT NULL,
+CONSTRAINT FK_project_assigned FOREIGN KEY (did, pid)
+REFERENCES Assigned(did, pid)
+ON DELETE NO ACTION;
+CREATE TABLE Supervision(
+eid INTEGER NOT NULL,
+supervise_id INTEGER NOT NULL,
+PRIMARY KEY (eid, supervise_id),
+CONSTRAINT FK_super_eid FOREIGN KEY (eid)
+REFERENCES Employee (eid)
+ON DELETE NO ACTION,
+CONSTRAINT FK_super_superid FOREIGN KEY (supervise_id)
+REFERENCES Employee (supervisor_eid)
+);
+ON DELETE NO ACTION
+ALTER TABLE Employee
+ADD CONSTRAINT FK_mployee_supervision FOREIGN KEY (eid, supervisor_eid)
+REFERENCES Supervision (eid, supervisor_eid)
+ON DELETE NO ACTION;
+CREATE TABLE Dependent_Dependence(
+name VARCHAR20),
+sex VARCHAR20),
+relationship VARCHAR20),
+eid INTEGER NOT NULL,
+PRIMARY KEY (eid, name),
+CONSTRAINT FK_dependent_eid FOREIGN KEY (eid)
+REFERENCES Employee(eid)
+ON DELETE CASCADE
+);
+```
+
+b) I can express all integrity constraints in my relational database schema.

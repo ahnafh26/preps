@@ -1,0 +1,329 @@
+# ASSIGNMENT 5
+
+## STAT 305/605 D100/G100: Intro to Biostatistics
+## Fall 2022
+## Simon Fraser University
+
+This assignment is based on a continuation of the "Linear Models" section of the course.
+The topics here are covered in Lectures 16-19 (Weeks X and XI). Any references to the
+"textbook" refer to Principles of Biostatistics (2nd or 3rd ed.) by Pagano & Gauvreau.¹
+
+Due date: Sunday, Nov. 27th at 11:59 pm (end of day) (Pacific Time).
+Marks: 15.
+
+Please include your R code and outputs for each of the below questions wherever
+needed. Some ideas for how you can most easily do this:
+* If working in Jupyter: Make a Jupyter notebook document for each separate
+  question below, and intersperse text with code as needed.
+* If working in R/RStudio: Copy-paste your code/outputs into a Word document along
+  with your responses to the questions, and save as a PDF.
+* Alternatively, if you know how to work with RMarkdown: Save your code and
+  responses together in an RMarkdown document and save as PDF.
+
+Other important policies on assignment submissions:
+* Please write each question on a separate page!
+* Please show all your code and work, in order to get full marks.
+* Upload your complete answers as PDF files. Unfortunately, Crowdmark does not
+  accept Word files.
+
+¹Pagano, M., & Gauvreau, K. (2018). Principles of Biostatistics (2nd ed.). Chapman and Hall/CRC.
+
+Assignment 5, STAT 305/605 D100/G100 Fall 2022, SFU
+
+---
+
+## 1. (6 marks)
+
+The heart disease dataset heart.csv can be found under "Assignment 5
+Questions" in the Week 10 module on Canvas, or on Crowdmark itself. This
+dataset contains 1,018 observations of 12 variables. We will consider only some of
+these vari ables here.
+
+(a) (Not marked.) Save this dataset in the same directory as your R code. Read
+the dataset into R, using the code:
+
+```R
+heart.data <- read.table('heart.csv', header=TRUE, sep=',')
+```
+Use the `str()` function to look at the structure of this dataset.
+
+```R
+> heart.data <- read.table('heart.csv', header=TRUE, sep=',')
+> str (heart.data)
+'data.frame':   1018 obs. of  12 variables:
+ $ age               : int  40 49 37 48 54 39 45 54 37 48 ...
+ $ sex               : int  1 0 1 0 1 1 0 1 0 1 ...
+ $ chest.pain.type : int  2 3 2 4 3 3 2 2 4 2 ...
+ $ resting.bp.s      : int  140 160 130 138 150 120 130 110 140 120 ...
+ $ cholesterol       : int  289 180 283 214 195 339 237 208 207 284 ...
+ $ fasting.blood.sugar: int  0 0 0 0 0 0 0 0 0 0 ...
+ $ resting.ecg       : int  0 0 1 0 0 0 0 0 0 0 ...
+ $ max.heart.rate    : int  172 156 98 108 122 170 170 142 130 120 ...
+ $ exercise.angina   : int  0 0 0 1 0 0 0 0 1 0 ...
+ $ oldpeak           : num  0 1.0 0 1.5 0 0 0 0 1.5 0 ...
+ $ ST.Slope          : int  1 2 1 2 1 1 1 1 2 1 ...
+ $ target            : int  0 1 0 1 0 0 0 0 1 0 ...
+```
+
+(b) (Not marked.) If you wish, you can plot cholesterol vs. age and cholesterol vs.
+resting.bp.s, to get a better understanding of the relationships between these
+variables.
+
+[Figure: Scatter plot matrix showing relationships between cholesterol, age, and resting.bp.s. Cholesterol is plotted against age, and cholesterol is plotted against resting.bp.s. Age is plotted against resting.bp.s.]
+
+(c) Fit a multiple linear regression, with cholesterol as the response variable (in
+mg/dL), and age (in years) and resting.bp.s (resting blood pressure, in
+mmHg) as the explanatory variables. (For now, do not include any of the other
+variables in your model.) Print the results.
+
+```R
+Call:
+lm(formula = cholesterol ~ age + resting.bp.s, data = heart.data)
+
+Residuals:
+    Min      1Q  Median      3Q     Max
+-158.27  -35.46   -4.91   29.13  357.56
+
+Coefficients:
+                Estimate Std. Error t value Pr(>|t|)
+(Intercept)    181.1075   15.2434   11.881  < 2e-16 ***
+age              0.4517    0.1958    2.307   0.02128 *
+resting.bp.s     0.3072    0.1057    2.907   0.00373 **
+---
+Signif. codes:  0 '****' 0.001 '***' 0.01 '**' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 56.79 on 1015 degrees of freedom
+Multiple R-squared:  0.01791, Adjusted R-squared:  0.01597
+F-statistic: 9.253 on 2 and 1015 DF,  p-value: 0.0001042
+```
+
+(d) Write out the equation for the fitted regression line, using your results from part
+(c) Your equation should use numbers for the coefficient estimates (instead of
+just "β^0", "β^1" and 'β^2"), and names of all the original variables (instead of
+just "X1", "X2" and "Y").
+
+$\hat{\beta}^0 = 181.1075$
+$\hat{\beta}^1 = 0.4517$
+$\hat{\beta}^2 = 0.3072$
+
+$X_1 =$ age
+$X_2 =$ resting bp
+$Y =$ cholesterol
+
+The equation is:
+$\hat{Y} = 181.1075 + 0.4517 \cdot \text{age} + 0.3072 \cdot \text{resting bp.s}$
+
+(e) Interpret the estimate of $\beta_1$, in terms of the original variables (i.e. not just in
+terms of "X1", "X2" and "Y"). Include units where necessary.
+
+The estimate of $\beta_1$ is 0.4517. This means that for a one-year increase in age, the predicted cholesterol level increases by 0.4517 mg/dL, holding resting blood pressure constant.
+
+(f) Interpret the estimate of $\beta_0$, in terms of the original variables (i.e. not just in
+terms of "X1", "X2" and "Y"). Include units where necessary. Why is this value
+not as interesting to us as the other coefficients?
+
+The estimate of $\beta_0$ is 181.1075. This is the predicted cholesterol level when both age and resting blood pressure are zero. This value is not as interesting because it is not realistic for age or resting blood pressure to be zero in this dataset. It represents the y-intercept of the regression plane, which may fall outside the range of observed data.
+
+(g) Next, fit a multiple linear regression with cholesterol as the response variable,
+age and resting.bp.s as the explanatory variables, and an interaction term
+between age and resting.bp.s. Does it appear that the effect of resting blood
+pressure on an individual's cholesterol changes across different ages?
+
+```R
+Call:
+lm(formula = cholesterol ~ age + resting.bp.s + age:resting.bp.s,
+    data = heart.data)
+
+Residuals:
+    Min      1Q  Median      3Q     Max
+-158.99  -34.87   -4.84   29.68  357.05
+
+Coefficients:
+                      Estimate Std. Error t value Pr(>|t|)
+(Intercept)          89.78239   80.86242   1.110  0.267
+age                   2.13573    1.47737   1.446  0.149
+resting.bp.s          1.00925    0.61957   1.629  0.104
+age:resting.bp.s     -0.01287    0.01119  -1.150  0.250
+
+Residual standard error: 56.78 on 1014 degrees of freedom
+Multiple R-squared:  0.01919, Adjusted R-squared:  0.01628
+F-statistic: 6.611 on 3 and 1014 DF,  p-value: 0.0002003
+```
+
+The p-value for the interaction term (`age:resting.bp.s`) is 0.250, which is greater than the typical significance level of 0.05. This suggests that there is not statistically significant evidence to conclude that the effect of resting blood pressure on cholesterol changes across different ages.
+
+---
+
+## 2. (2 marks)
+
+Consider the same dataset we have been working with in Question 1.
+We will continue to use cholesterol as the response variable.
+
+(a) Consider all of the following as possible explanatory variables: age,
+max.heart.rate, resting.bp.s and oldpeak. Run all subsets selection to determine
+which of these explanatory variables should be kept in the model. (Do not
+consider any of the other explanatory variables, or any interaction terms.) Print
+your results using plot().
+
+[Figure: A heatmap plot showing "All Subsets Results on heart.data Data". The y-axis represents BIC values (2.4, 6.7, 8.6, 10, 11, 14, 16). The x-axis represents combinations of explanatory variables: (Intercept), age, max.heart.rate, resting.bp.s, oldpeak. Darker shades indicate lower BIC values, suggesting better models.]
+
+(b) From the above plot, which explanatory variables are recommended,
+according to the "best" model?
+
+Based on the plot, models with lower BIC values (darker shades) are preferred. The plot suggests that models including `age`, `resting.bp.s`, and `max.heart.rate` have relatively low BIC values. The model with `age` and `resting.bp.s` seems to be a strong contender. The darkest regions (lowest BIC) appear for models that include `age` and `resting.bp.s`.
+
+---
+
+## 3. (4 marks)
+
+We will continue to use the heart dataset in this question. Now, we begin
+to look at a categorical variable.
+
+(a) (Not marked) The resting.ecg variable is a categorical variable, and it records
+the results of the individual's electrocardiogram (ECG) results as: Normal
+(coded as "0"); having ST-T wave abnormality (coded as "1"); or having left
+ventricular hypertrophy (coded as "2"). It is assumed that an individual must
+fall into exactly one of these categories (not two).
+
+We need to convert this variable to a factor, so that R doesn't accidentally
+treat it as a numerical variable. While doing so, we will also re-name the
+categories so that they make more sense to us. Use the following code:
+
+```R
+heart.data$resting.ecg.as.fact <- factor(heart.data$resting.ecg,
+                                         levels=c('0','1','2'),
+                                         labels=c('Normal',
+                                                  'ST-T Wave Abn',
+                                                  'L Vent Hypertroph'))
+```
+
+(b) (Not marked.) If you wish, you can create side-by-side boxplots of cholesterol
+for the three ECG categories, using the code:
+
+```R
+plot(heart.data$resting.ecg.as.fact, heart.data$cholesterol,
+     xlab='Resting ECG Result', ylab='Cholesterol (mg/dL)')
+```
+We have not practiced reading these plots, but they show the approximate
+distribution of response values across the three categories.
+
+[Figure: Boxplot showing the distribution of cholesterol levels for three categories of Resting ECG Result: Normal, ST-T Wave Abn, and L Vent Hypertroph. The boxplots show variability in cholesterol levels for each category.]
+
+(c) Fit a linear regression with cholesterol (in mg/dL) as the response variable,
+and only one explanatory variable: resting.ecg. (Do not include any of the
+other variables in this analysis.) Print the results.
+
+```R
+Call:
+lm(formula = cholesterol ~ resting.ecg.as.fact, data = heart.data)
+
+Residuals:
+    Min      1Q  Median      3Q     Max
+-158.99  -34.87   -4.84   29.68  357.05
+
+Coefficients:
+                                Estimate Std. Error t value Pr(>|t|)
+(Intercept)                   241.9151    11.5999   20.855  < 2e-16 ***
+resting.ecg.as.factST-T Wave Abn   -0.0197     7.751   -0.003  0.998
+resting.ecg.as.factL Vent Hypertroph -13.3565     5.948   -2.245  0.025 *
+---
+Signif. codes:  0 '****' 0.001 '***' 0.01 '**' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 56.78 on 1015 degrees of freedom
+Multiple R-squared:  0.01021, Adjusted R-squared:  0.008285
+F-statistic: 5.235 on 2 and 1015 DF,  p-value: 0.005402
+```
+
+(d) Interpret the estimate of the slope coefficient corresponding to the "ST-T wave
+abnormality" term. The interpretation should be in terms of the original
+variables (i.e. not just in terms of "X1", "X2", "Y ", etc.). Include units where
+necessary.
+
+The estimated coefficient for "ST-T Wave Abn" is -0.0197. This means that, compared to individuals with 'Normal' ECG results, individuals with 'ST-T Wave Abn' have a predicted cholesterol level that is approximately 0.0197 mg/dL lower, holding other factors constant (though in this model, there are no other factors considered besides the base group 'Normal').
+
+(e) Use R to conduct a 2-sample t-test comparing mean cholesterol levels
+between the "Normal" ECG group and the "ST-T Wave Abnormality" group.
+Do not include the other categories in this analysis. Print the results.
+(Note: In the function t.test(), you can include the options conf.level=0.95 and
+var.equal=TRUE.)
+
+```R
+t.test(heart.data$cholesterol[heart.data$resting.ecg.as.fact=="Normal"],
+       heart.data$cholesterol[heart.data$resting.ecg.as.fact=="ST-T Wave Abn"],
+       conf.level=0.95, var.equal=TRUE)
+
+        Two Sample t-test
+
+data:  heart.data$cholesterol[heart.data$resting.ecg.as.fact == "Normal"] and heart.data$cholesterol[heart.data$resting.ecg.as.fact == "ST-T Wave Abn"]
+t = 0.0027236, df = 703, p-value = 0.998
+alternative hypothesis: true difference in means is not equal to 0
+95 percent confidence interval:
+ -14.36183  14.40014
+sample estimates:
+mean of x mean of y
+ 241.9151  241.9348
+```
+
+(f) Give the p-value arising from the 2-sample t-test in part (e). State the conclusion of
+this hypothesis test, in terms of the original variables.
+
+The p-value from the 2-sample t-test is 0.998. Since this p-value (0.998) is much larger than the significance level of 0.05, we fail to reject the null hypothesis. We conclude that there is no statistically significant difference in mean cholesterol levels between individuals with 'Normal' ECG results and those with 'ST-T Wave Abnormality'.
+
+---
+
+## 4. (3 marks)
+
+Now, we will address the categorical variable in Question 3 using ANOVA.
+
+(a) (Not marked) Convert the resting.ecg variable to a factor, as you did in
+Question 3.
+
+(b) Using R, conduct an ANOVA F-test to determine whether mean cholesterol is
+equal between all three ECG result groups.
+
+```R
+Anova(lm(cholesterol ~ resting.ecg.as.fact, data=heart.data), type="II")
+
+Anova Table (Type II tests)
+Response: cholesterol
+                          Sum Sq Df F value    Pr(>F)
+resting.ecg.as.fact     39725    2  6.1224 0.002275 **
+Residuals               3292927 1015
+---
+Signif. codes:  0 '****' 0.001 '***' 0.01 '**' 0.05 '.' 0.1 ' ' 1
+```
+
+(c) State the conclusion of the ANOVA hypothesis test, in terms of the original
+variables. (Use a significance level of $\alpha = 0.05$.)
+
+The p-value for the ANOVA F-test is 0.002275. Since this p-value is smaller than the significance level of 0.05, we reject the null hypothesis. We conclude that there is a statistically significant difference in mean cholesterol levels among the three ECG result groups ('Normal', 'ST-T Wave Abn', and 'L Vent Hypertroph').
+
+(d) Using R, conduct all pairwise comparisons of mean cholesterol for each pair of
+ECG result groups, with a Tukey adjustment. Print the results.
+
+```R
+# Fit the model again to get the Tukey HSD results
+model_anova <- lm(cholesterol ~ resting.ecg.as.fact, data=heart.data)
+TukeyHSD(model_anova)
+
+  Tukey multiple comparisons of means
+    95% family-wise confidence level
+
+Fit: lm(formula = cholesterol ~ resting.ecg.as.fact, data = heart.data)
+
+$resting.ecg.as.fact
+                                 diff       lwr.ci      upr.ci     p adj
+ST-T Wave Abn-Normal       -0.01971964   -14.3618300  14.3224010 0.9986330
+L Vent Hypertroph-Normal  -13.35651648   -24.5690974  -2.1439356 0.0195009
+L Vent Hypertroph-ST-T Wave Abn
+                          -13.33679684   -24.7039931  -2.9696006 0.0134617
+```
+
+(e) (Not marked, but good to practice.) Based on your results in part (d), which
+pairs of groups (if any) had significantly different mean cholesterol levels?
+
+Based on the adjusted p-values from the Tukey HSD test:
+* The difference between 'L Vent Hypertroph' and 'Normal' is statistically significant (p adj = 0.0195).
+* The difference between 'L Vent Hypertroph' and 'ST-T Wave Abn' is statistically significant (p adj = 0.0134617).
+
+The difference between 'ST-T Wave Abn' and 'Normal' is not statistically significant (p adj = 0.998).

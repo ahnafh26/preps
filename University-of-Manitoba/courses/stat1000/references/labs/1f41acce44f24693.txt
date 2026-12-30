@@ -1,0 +1,252 @@
+# **STAT 1000 - Assignment 1**
+**Khoi Nguyen Cu (7960916)**
+**2023-02-08**
+
+# **Instructions**
+
+To properly view the assignment questions, knit this file to .PDF and view the output.
+
+To enter your answers, add code as needed into the R code chunks given below, and, where applicable, replace the "Delete me; " and add in your own text response. Be sure when adding in text responses to never copy-paste symbols from outside of the document. Only use the symbols on your keyboard. Do not delete the question text, or modify any other part of the code except for the "author" in Line 3. All numerical and graphical answers must be done using R, unless stated otherwise.
+
+[redacted]
+
+After you knit your assignment to PDF, check your code chunks. If your code at any point runs off the page, find the nearest comma, click to the right of it, and press Enter (or Return if you are on a Mac). This will force a break in the code so that it goes onto the next line. All of your code must be readable in the final submission.
+
+All calculations and output must be visible in the final document, and all text responses should be in complete English sentences. Your work should be done using the same formatting, functions, and packages as in your labs and course notes, unless otherwise specified. You may speak to your class mates about ideas and what functions/optional arguments you may need to use but you may not directly show your code/output to your classmates.
+
+Your full submission is due by 11:59 p.m. on Friday, February 10. Crowdmark may allow you to submit late, but you will be given an automatic grade of zero if you do. If you have an issue that you can't resolve without someone looking at your work (e.g. you get an error when knitting your document), please see the Help Centre in 311 Machray Hall.
+
+1
+
+---
+
+## **Setup [3 marks]**
+
+[redacted]
+
+0. Import the FullCourse dataset, available on the UMLearn page. Make sure you have "Heading" set to "Yes" when you import the data, and make sure you name the object FullCourse. [2 marks]
+
+```R
+FullCourse <- read.csv("~/Desktop/STAT 1000/Assignment 1/FullCourse.csv")
+```
+
+This dataset contains Midterm and Final Exam grades for an entire course of 500 students (including two sections of 250 students each). The Midterm and Final Exam grades are each marked out of 100.
+
+Suppose that you are the instructor for one of the sections of this course. The block of code below will isolate the grades of the students in your section only, and save them as a dataframe named MyClass. Also, it will assign letter grades based on their weighted total grade (the midterm is worth 40% of the total grade, while the final is worth 60%). This is the dataset you will use to answer the assignment questions.
+
+[redacted]
+
+```R
+set.seed(7960916)
+MyClass = FullCourse [sample(1:NROW(FullCourse), 250),]
+MyClass$Letters = cut(0.4*MyClass$Midterm + 0.6*MyClass$Final,
+c(0, 50, 60, 65, 70, 75, 80, 90, 100),
+c("F", "D", "C", "C+", "B", "B+", "A", "A+"))
+rm(FullCourse)
+```
+
+Make sure you complete the setup steps before beginning your assignment!
+
+---
+
+## **Questions [22 marks]**
+
+For the following questions, use the MyClass dataset that you created in the setup stage.
+
+1.  For each of the three variables in the MyClass dataset - Midterm Grades, Final Exam Grades, and Letter Grades - what is the data type? (I.e., categorical and nominal, categorical and ordinal, or quantitative?) [2 marks]
+    Categorical and ordinal
+
+2.  Create a histogram of the Midterm grades and a histogram of the Final Exam grades. Set the breaks to 10. Determine an appropriate title for each graph, and an appropriate label for the x-axes. Make sure the two histograms are different colours. [3 marks]
+
+    *Note: when making a graph, it is okay for the main title and the axis labels to be named the same thing, as long as the names are appropriate.*
+
+    ```R
+    hist(MyClass$Midterms,
+         breaks = 10,
+         main = "Midterm Grades",
+         xlab = "Grades",
+         ylab = "Students Number",
+         col = "blue")
+    ```
+
+[Figure: Histogram of Midterm Grades]
+
+```R
+hist(MyClass$Finals,
+     breaks = 10,
+     main = "Final Exam Grades",
+     xlab= "Grades",
+     ylab = "Students Number",
+     col = "Yellow")
+```
+
+[Figure: Histogram of Final Exam Grades]
+
+3.  Describe the shape of the distributions you see (in particular, the direction of the skewness). [1 mark]
+    With midterm grades, a distribution is skewed to the left when the distribution extends much farther out toward smaller date values.
+    With final grades, same with midterm grades, a distribution is skewed to the left when the distribution extends much farther out toward smaller date values.
+
+4.  Based on your previous answer, do you expect the mean of each variable to be greater than, less than, or approximately equal to the median? Why? [1 mark]
+    In a distribution that is skewed to the left, the mean is less than the median. This is because the mean is affected by outliers and tends to pull in the direction of the extreme values.
+
+5.  Calculate the means of the Midterm grades and the Final Exam grades. [1 mark]
+
+    ```R
+    mean (MyClass$Midterms)
+    ```
+
+    ```
+    ## [1] 71.392
+    ```
+
+    ```R
+    mean (MyClass$Finals)
+    ```
+
+    ```
+    ## [1] 65.196
+    ```
+
+6.  Calculate the medians of the Midterm grades and the Final Exam grades. [1 mark]
+
+    ```R
+    median(MyClass$Midterms)
+    ```
+
+    ```
+    ## [1] 76
+    ```
+
+    ```R
+    median(MyClass$Finals)
+    ```
+
+    ```
+    ## [1] 68
+    ```
+
+7.  Do your results in Question 5 and Question 6 match your remarks in Question 4? [1 mark]
+    Yes, it does. Mean of midterm is 71.016 less than median midterm with 75 and mean of final is 65.608 less than median final with 68
+
+8.  Calculate the five number summaries of the Midterm grades and the Final Exam grades. [1 mark]
+
+    ```R
+    fivenum(MyClass$Midterms)
+    ```
+
+    ```
+    ## [1] 0 59 76 87 100
+    ```
+
+    ```R
+    fivenum(MyClass$Finals)
+    ```
+
+    ```
+    ## [1] 2 53 68 83 99
+    ```
+
+9.  Calculate the standard deviations of the Midterm grades and the Final Exam grades. [1 mark]
+
+    ```R
+    sd(MyClass$Midterms)
+    ```
+
+    ```
+    ## [1] 20.21348
+    ```
+
+    ```R
+    sd(MyClass$Finals)
+    ```
+
+    ```
+    ## [1] 21.6416
+    ```
+
+10. Based on the shape of the each histogram, would it be better to describe these distributions with the mean and standard deviation, or with the five number summary? Why? [1 mark]
+    The five number summary is better for skewed distribution or those containing outliers.
+    Use the mean and standard deviation for relatively symmetric distribution.
+
+11. Create a horizontal outlier boxplot of the Midterm grades. Determine an appropriate title for the graph, and an appropriate label for the x-axis. [2 marks]
+
+    ```R
+    boxplot (MyClass$Midterms,
+             horizontal = TRUE,
+             main = "Midterm Exam",
+             xlab = "Grades",
+             col = "green")
+    ```
+
+    [Figure: Horizontal outlier boxplot of Midterm Grades]
+
+12. Create a horizontal quantile boxplot of the Midterm grades. Determine an appropriate title for the graph, and an appropriate label for the x-axis. [1 mark]
+
+    ```R
+    boxplot (MyClass$Midterms,
+             quantile = TRUE,
+             main = "Midterm Exam",
+             ylab = "Grades",
+             xlab = "Grades",
+             col = "orange")
+    ```
+
+    [Figure: Horizontal quantile boxplot of Midterm Grades]
+
+13. Create a side-by-side vertical outlier boxplot comparing the Midterm and Final Exam grades. Determine an appropriate title for the graph, and an appropriate label for the y-axis. Use the names argument to set the names of the individual boxplots. [2 marks]
+
+    ```R
+    boxplot(MyClass$Midterms, MyClass$Finals,
+            names = c("Midterm Grades", "Final Grades" ),
+            col = c( "purple" , "pink"),
+            ylab = "grades" )
+    ```
+
+    [Figure: Side-by-side vertical outlier boxplots of Midterm and Final Exam Grades]
+
+To answer the following two questions, just use R as a calculator. You don't need to use any functions.*
+
+14. Using the five number summary calculated in Question 8, calculate and print out the upper and lower fences used in the construction of the outlier boxplot in the previous question. [2 marks]
+
+    ```R
+    #Outlier calculation of midterm grades
+    quantile (MyClass$Midterms, 0.25) - 1.5 * IQR(MyClass$Midterms)
+    ```
+
+    ```
+    ## 25%
+    ## 17
+    ```
+
+    ```R
+    #Outlier calculation of midterm grades
+    quantile (MyClass Finals, 0.75) - 1.5 * IQR(MyClass Finals)
+    ```
+
+    ```
+    ## 75%
+    ## 38
+    ```
+
+15. Below is a frequency table of the letter grades in this class (knit the file to view):
+
+    ```
+    ## F D C C+ B B+ A A+
+    ## 44 33 23 14 30 28 57 21
+    ```
+
+What is the average number of grade points received by students in this class?
+Note: the table below displays the letter grade to grade point conversion. Knit this file to PDF and view the output to see it.
+
+| Letter Grade | A+  | A   | B+  | B   | C+  | C   | D   | F   |
+| :----------- | :-- | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
+| Grade Point  | 4.5 | 4.0 | 3.5 | 3.0 | 2.5 | 2.0 | 1.0 | 0.0 |
+
+```R
+totalGradeof250 <- c(44*0 + 33*1 + 23*2 + 14*2.5 + 30*3 + 28*3.5 + 57*4 + 21*4.5)
+print(totalGradeof250/250)
+```
+
+```
+## [1] 2.498
+```

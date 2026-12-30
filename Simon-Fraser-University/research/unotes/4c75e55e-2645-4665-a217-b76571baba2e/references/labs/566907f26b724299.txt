@@ -1,0 +1,90 @@
+```markdown
+/* Reading a tab delimited text file into SAS with column headings and missing values */
+
+/* STOPOVER */
+data dates_dtl;
+infile '/folders/myfolders/tutorials/dates_data.txt' dlm='09'x dsd firstobs=2 stopover;
+input @1 Customer_No $ 4. +1 DOB ddmmyy10. +1 Joined_Day 2. +1 Joined_Month $ 3. +1 Joined_Year 4. +1 Monthly_Subscription dollar6.2;
+informat DOB ddmmyy10. Monthly_Subscription dollar6.2;
+format DOB ddmmyy10. Monthly_Subscription dollar6.2;
+run;
+
+proc print data=dates_dtl noobs;
+title 'Customer Subscription Information - "stopover"';
+run;
+
+/* MISSOVER */
+data dates_dt2;
+infile '/folders/myfolders/tutorials/dates_data.txt' dlm='09'x dsd firstobs=2 missover;
+input @1 Customer_No $ 4. +1 DOB ddmmyy10. +1 Joined_Day 2. +1 Joined_Month $ 3. +1 Joined_Year 4. +1 Monthly_Subscription dollar6.2;
+informat DOB ddmmyy10. Monthly_Subscription dollar6.2;
+format DOB ddmmyy10. Monthly_Subscription dollar6.2;
+run;
+
+proc print data=dates_dt2 noobs;
+title 'Customer Subscription Information "missover"';
+run;
+
+/*IMPUTE missin values */
+data dates_dt_miss;
+infile '/folders/myfolders/tutorials/dates_data_miss.txt' dlm='09'x dsd firstobs=2;
+input @1 Customer_No $ 4. +1 DOB ddmmyy10. +1 Joined_Day 2. +1 Joined_Month 2. +1 Joined_Year 4. +1 Monthly_Subscription dollar6.2;
+informat DOB ddmmyy10. Monthly_Subscription dollar6.2;
+format DOB ddmmyy10. Monthly_Subscription dollar6.2;
+Joined_Date = mdy (Joined_Month, Joined_Day, Joined_Year);
+format Joined_Date mmddyy10.;
+run;
+
+proc print data=dates_dt_miss noobs;
+title 'Customer Subscription Information';
+run;
+
+/* IMPUTE missing day*/
+data dates_dt_impute;
+set dates_dt_miss;
+if missing(Joined_Day) then Joined_Date = mdy (Joined_Month, 01, Joined_Year);
+else Joined_Date = mdy (Joined_Month, Joined_Day, Joined_Year);
+format Joined_Date worddate.;
+run;
+
+proc print data = dates_dt_impute;
+run;
+
+/* Computed number of months of subscription */
+data dates_dt_count;
+set dates_dt_impute;
+Num_months = intck('month', Joined_Date, today(), 'continuous');
+/* Num_years = intck('year', Joined_Date, today(), 'continuous');
+Num_days = intck('day', Joined_Date, today(), 'continuous'); */
+Total_Amount = Num_months * Monthly_Subscription;
+format Total_Amount dollar10.2;
+run;
+
+proc print data = dates_dt_count;
+var Customer_No Num_months Total_Amount;
+run;
+
+/* Use of PUT function with dates */
+data four_dates;
+input @1 Subject $3.
+@5 DOB mmddyy10.
+@16 VisitDate mmddyy8.
+@25 TwoDigit mmddyy8.
+@34 LastDate date9. ;
+format DOB VisitDate date9.
+TwoDigit LastDate mmddyy10.;
+datalines;
+001 10/21/1950 05122003 08/10/65 23Dec2005
+002 01/01/1960 11122009 09/13/02 02Jan1960
+;
+run;
+
+data extract;
+set four_dates;
+put_lastdate = put (LastDate, worddate.);
+run;
+
+proc print data=extract;
+var Subject -- put_lastdate;
+run;
+```

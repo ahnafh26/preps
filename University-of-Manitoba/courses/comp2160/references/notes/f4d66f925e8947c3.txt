@@ -1,0 +1,667 @@
+# **COMP 2160 Lecture 1-7**
+## Programming Practices (University of Manitoba)
+
+### Basic Commands
+
+Single dot (.) is the current directory
+Double dots (..) is the previous directory
+
+*   `ls` - list
+*   `rm` - remove
+*   `rmdir` - remove directory
+*   `mkdir` - make directory
+*   `mv` - move directory
+*   `cd` - change directory
+*   `cp` - copy directory
+    *   e.g. `cp ../Teaching/cs216/Labs/words.txt .` (copies word.txt to current directory, )
+    *   e.g. `cp ../Teaching/cs216/Labs/words.txt ./kermit.txt` (copies word.txt and kermit.txt to current directory)
+*   `/` - search command ---> e.g. `/cat` (highlights everything with 'cat' in it)
+*   `more` and `less` - list contents of a file ---> e.g. `less word.txt`
+*   `Ctrl D` - EOF (end of file)
+*   `<` - used to apply a program to a file ---> e.g. `java tolower < words.txt` (applies tolower.java to word.txt)
+*   `>` - used to send the output to a file ----> e.g. `java tolower < word.txt > lower.txt` (send output to lower.txt)
+*   `clang` - compile file ----> e.g. `clang tolower.c -Wall -o tolower` (-Wall shows any warnings, -o changes output name)
+*   `./` - run file ---> e.g. `./tolower`
+*   `ssh` - secure remote login e.g. ---> `ssh [redacted]` (prompts you to enter password)
+
+### Java and C are syntactically very similar
+
+*   Variables
+*   Operators & precedencies
+*   Control structures
+*   Routine calls
+*   Main
+
+### C is softly typed
+
+*   Variables are just bytes
+*   You're in charge, not the language
+*   Allows for more control over our machine operations
+*   This results in very little error checking by the language
+    *   you have to do it
+
+### Philosophy
+
+*   Avoid putting barriers in your way and give you the responsibility of not abusing the freedom
+
+### Differences
+
+*   **Data types**
+    *   precision is not guaranteed
+    *   `int` - architecture (h/w) dependent
+        *   usually 32 bits
+    *   `short` - 16 bit integer
+    *   `long` - 64 bit integer
+    *   `float` - 32 bit, architecture dependant
+    *   `double` - 64 bit
+    *   `char` - 1 byte
+    *   can also have unsigned data
+    *   greater precision
+    *   clean rollover ----> to zero
+    *   provides documentations
+*   **Logical statements**
+    *   there is no Boolean type
+    *   comparisons are:
+        *   `0` = false
+        *   `!0` = true
+    *   we can have any expression for a control structure
+
+### Examples
+
+```c
+int i = 10;
+while(i) == while(i != 0)
+```
+
+*   `i--;`
+    *   useful for pointer checking
+    *   (Java) `Object x = new .....;`
+    *   :
+    *   (in C) `if (x) == if (x != null)`
+    *   :
+        *   in Java you can't use "=" unless it's for a Boolean (in an expression)
+        *   in C it doesn't matter
+    *   performs the argument & tests the results
+    *   as a rule always use "==" & avoids arguments in an if/while/....
+
+### Examples
+
+```c
+if (x = y) ---> assign y to x and check if non-zero
+a = b + c;
+
+if (1 = x)
+- fails: assigning to a constant
+these are called "Yoda Conditionals"
+```
+
+*   **Arrays**
+    *   declarations
+        ```c
+        float abc[50];
+        int xyz[10][20]; -----> no new
+        ```
+    *   initialize
+        ```c
+        float x[3] = {3.14, 0.24e-12, 10};
+        int y[2][2] = {{1, 0}, {0, 1}};
+        ```
+    *   common styles
+        ```c
+        #define MAXSIZE 50; (constant)
+        int vals[MAXSIZE]; = {0};
+        :
+        for (int i = 0; i < MAXSIZE; i++) -----> no length!
+        vals[i] = i * 2;
+        ```
+    *   no subscript checking
+        *   we can access;
+            *   `vals[50];`
+            *   `vals[-1];`
+
+### Printing Output
+
+*   there no built-in I/O statements
+*   allows for machine specific I/O
+    *   include `stdio.h`
+*   Unix I/O routines
+    *   compiler automatically brings in C I/O library
+    *   generates all output with `printf()`
+    *   requires format codes
+    *   no concatenation of strings
+    *   must specify all newlines...
+
+### Strings & Characters
+
+*   single characters have single quotes
+*   string constants use double quotes
+    *   `'a'` is not the same as `"a"`
+*   strings are implemented as arrays
+    *   each element of the arrays is a single char
+*   strings don't have a `length()`
+*   the last element contains a zero/null character -----> `'\0'`
+*   we (string routines) will look for the `'\0'` to stop processing
+    *   if there's no `'\0'`, we keep going
+*   constants strings have an implicit zero char
+    *   `'a'` ---> `{'a', '\0'}`
+*   LOOK AT `stringsandbounds.c` in sample code on website
+
+### Objects and Pointers
+
+*   Everything is an object
+    *   something that can be pointed at
+*   Example
+    ```c
+    int x;
+    // defines an integer
+    int y;
+
+    int *xPtr; // defines a pointer to an integer
+
+    memory
+    x ---------> address 42
+    y
+    xPtr
+    ```
+    ```c
+    xPtr = &x; // address operator
+    // gives the address (in memory) of x
+
+    x = 3;
+    *xPtr = 5; // dereference the pointer
+    y = *xPtr; // means y = x
+    ```
+
+### Functions
+
+*   like Java, all parameters are passed by value
+    *   changes made to parameters are not reflected in the args
+*   we can pass by reference by using pointers
+
+### Example
+
+```c
+void swap(int *xPtr, int *yPtr)
+{
+    int temp;
+    temp = *xPtr;
+    *xPtr = *yPtr;
+    *yPtr = temp;
+}
+:
+:
+int x, y;
+swap(&x, &y); ---> a value parameter
+```
+
+### Functions
+
+```c
+void swap(int *x, int *y)
+{
+    Int temp;
+    temp = *x;
+    *x = *y;
+    *y = temp;
+}
+:
+Int a, b;
+a = 5;
+b = 25;
+Swap(&a, &b);
+a contains 25 and b contains 5
+```
+
+### Array Passing
+
+*   is just "like" java
+    *   that means a routine can manipulate contents
+    ```c
+    void stuff(int data[]) = (int *data)
+    {
+        data[1] = 5;
+    }
+    :
+    we're actually passing a pointer to the array
+    Int thing1[5];
+    :
+    stuff(thing1);
+    // we're passing a pointer to the array
+    // actually passing a pointer to the 1st element
+    ```
+    [Image: A hand-drawn diagram illustrating an array named "thing 1" with boxes labeled "thing[0]" and "thing[4]". The diagram shows arrows indicating memory addresses.]
+
+```c
+We can also call stuff with
+stuff(&thing1[0]);
+the same as
+
+This means we can do:
+swap(&thing1[2], &thing1[4]);
+```
+
+### - gotcha: never return a declared array
+
+```c
+char *narf(.......)
+{
+    char x[20];
+    what happens?
+    :
+    - x is within narf's scope
+    return x;
+}
+:
+:
+char j[20]; or char *j
+j = narf();
+j[2] = '\0'
+when narf returns, x goes away
+--> indexing into the result causes a crash!
+----> accessing memory that's invalid
+```
+
+### - solution: pre-define the array & pass it
+
+```c
+void narf(char x[ ])
+{
+:
+}
+:
+:
+char y[20];
+narf(y);
+y[2] = '\0';
+```
+
+### - 2 details:
+
+*   minor - all functions must return a value
+    *   `void` indicates no value
+    *   Unix expects an int from `main`
+        *   `EXIT_SUCCESS`
+        *   `EXIT_FAILURE`
+*   major - all functions must be declared before use
+    *   we need to have "prototypes"
+*   e.g.
+    ```c
+    double fun1(double x, int y);
+    ---> this declares our function
+    // any function after our prototype can use it.
+    ```
+    ```c
+    int main(......)
+    {
+        y = func1(5.6, 3);
+    }
+    double func1(double x, int y);
+    {
+    ---> defines func1
+    ```
+
+### Input in C (text...)
+
+*   `scanf()`
+    *   opposite of `printf()`
+    *   use format codes to road in data from std input
+    *   uses pointers to populate variables
+    *   uses whitespace to divide input into fields
+    *   2 types of parameters
+        *   "basic" types (int, ....)
+            *   require an `&` before the name
+        *   strings don't need an `&`
+    *   e.g.
+        ```c
+        int age;
+        double assets;
+        char pets[30];
+
+        scanf("%d %f", &age, &assets);
+        scanf("%s", pets);
+        ```
+    *   no try/catch functionality
+        *   must check return values
+    *   need end-of-file processing
+    *   `scanf` returns an int
+    ```c
+    status = scanf("%d", &val);
+    ```
+    *   a) it can return the number of items read
+        *   on success
+    *   b) return 0 for a formatting error
+    *   c) `EOF` on end-of-file
+        *   in stdio.h (usually -1)
+*   `scanf()` is evil
+    *   unsafe & insecure
+    *   this can result in "buffer overruns"
+    *   e.g.
+        ```c
+        char str[26];
+        :
+        scanf("%s", str)
+        ```
+        *   if we get a line with 80 characters, we write over 80 bytes starting @ str[0]
+*   **Proper Input Processing**
+    *   Instead of `scanf()`, we will read a fixed length of characters into a buffer
+    *   we control the size
+    *   after reading, we parse the string
+    *   note: a) `scanf( )` does both in "1 step"
+    *   b) a fixed length of 1 is nice, if we can use that
+        *   use `getchar()`
+    *   c) we often use `scanf()` only if we're only reading numbers
+
+### Input Processing
+
+*   avoid `scanf()` unless we're reading numbers only
+    *   instead, we want to implement 2 phrases
+    *   a) reading
+        *   `fgets(str, size, stdin);`
+            *   max. number of characters is size-1
+            *   stop @ `'\n'` or at size-1
+            *   always includes the `'\n'`
+            *   always adds `'\0'`
+            *   it returns a pointer to the string
+            *   NULL if it is @ EOF or error
+    *   b) parsing the string
+        *   reading character-by-character, iterating through the array
+        *   note: see if you can use `getchar()` instead
+        *   there's `sscanf(str, ".....", .......);`
+            *   good for numbers
+            *   prone to buffer overruns
+        *   we can convert our string onto an int (or...)
+            ```c
+            int i;
+            char str[10] = "256";
+            i = atoi(str); // must be a pointer, no literals
+            ---> also atol, atof,
+            ```
+        *   we can build split, using the string tokenizer
+            *   we use `strtok()` (via string.h)
+                *   takes 2 parameters
+                    *   string to parse
+                    *   string containing delimiters
+                *   notes: - passing NULL for first parameter says "keep processing the current string"
+                    *   we can change the second parameter on each call
+                *   it returns a pointer to the next token
+                    *   returns a NULL if it's done
+            *   caveat: the string gets destroyed and the tokens are in the original string array
+                *   we always copy the tokens for future use
+            *   - lab 2 has the array declared for you
+                ```c
+                char tokens [10][80];
+                // --> array of 10, 80 char strings
+                ```
+        *   LOOK AT `token.c` ON COURSE WEBSITE
+
+### Files
+
+*   in out code we can name `stdin`, `stdout` (& `stderr`)
+    *   these are actually file pointers
+*   we can also process file directly
+*   e.g.
+
+```c
+FILE *f; // file pointer
+f = fopen("fred.txt", "r"); // access mode
+---> filename, relative to current directory
+
+modes
+r --> reading
+w --> writing, overwriting file
+a ---> appending
+---> appending is writing but at the end of the file
+r+, w+, a+ --> reading and [writing, appending]
+
+- fopen() returns NULL on error
+---> always have to check
+
+on success we can:
+fgets(str, 80, f);
+also do:
+fscanf(f, .....)
+fprintf(f,.....)
+fgets(f)
+fputsc(f, ch)
+```
+
+### file processing traps
+
+*   a) always `fclose()` when done
+*   b) OS optimizes output
+    *   printing to a file doesn't actually mean that data is in the file (on disk)
+    *   we have to force the data to the disk:
+        *   `fclose()` ---> write & release the file
+        *   `fflush()` ---> write buffered data now
+    *   note: this apples to stdout
+*   have normal routines for rename, remove etc.
+    *   `rewind()` ----> goes to beginning of a file
+    *   `seek()` ---> goes to a specific location
+
+### Files (Continued)
+
+*   sometimes we pass files as command line arguments
+    *   e.g. `Clang ..... X.C`
+        *   no redirection
+    *   our command line arguments are in `argv`
+        *   `argc` is the size (count) of `argv`
+        *   `argv` is an array of strings
+    *   E.g. For our `clang` call above
+        ```
+        argc == 2
+        argv[0] --> "clang"
+        argv[1] --> "x.c" (file name)
+        ```
+    *   note: always check `argc` first
+    *   E.g.
+        ```c
+        if (argc == 1)
+            // use stdin
+        else
+            fopen(argv[1], .....)
+        ```
+
+### The C Preprocessor
+
+*   it performs text substitutions and does it before compiling
+*   uses:
+    *   including library definitions
+    *   conditional compilations
+    *   constants & macros
+*   `#include <stdio.h>` --> standard I/O library, header file (see it in `/usr/include`)
+    *   performs text inclusion
+    *   drops the contents of `stdio.h` into our file at that location
+*   `#define` ---> gives us text substitution
+    ```c
+    #define FALSE 0
+    #define TRUE 1
+    // these are "constants"
+    // everywhere the string "TRUE" is found, replace it with 1
+    ```
+*   gotchas:
+    *   no semicolons!
+    *   e.g. `#define FALSE 0;` --> replaces `FALSE` with `"0;"`
+    *   `flag = FALSE; // flag = 0;;`
+    *   but -
+    *   `if (flag == FALSE) // if (flag == 0;)`
+    *   don't use `"="`
+    *   `#define FALSE=0 // NO SPACES`
+    *   replaces `"FALSE=0"` with nothing
+*   can define expressions (macros)
+    ```c
+    #define square(a) (a * a) ---> always include brackets
+    :
+    square(5) ---> replaces with (5 * 5)
+
+    #define max(a, b) (a > b ? a : b) (see math.h for more)
+    ```
+*   can choose to eliminate code without comments or deletions
+    ```c
+    #ifdef USE_THIS
+    :
+        1
+    #else
+    :
+        2
+    #endif
+    // if USE_THIS was previously defined include 1, otherwise include 2
+    // extremely useful for debugging
+    // compiler has a -D flag
+    // clang -DUSE_THIS to get 1 for this compile
+    ```
+
+### Design by Contract (DBC)
+
+*   When we define a class and its interface (public routines) we are implicitly defining a contract
+    *   "this is what we will provide you"
+    *   other developers
+    *   every object has a state
+    *   our routines change the state
+*   a contract guarantees that we always leave an object in a valid state
+    *   to support this we use "defensive" programming, by defining pre & post conditions
+    *   pre: - validate state at the beginning of a routine
+        *   also, we can validate our arguments
+        *   these will combine to make sure that everything's Ok before we start
+    *   post: - we validate state at the end of a routine --> can also validate return variables
+        *   make sure we didn't break anything
+*   we use these conditions to detect "strange" things happening at run time
+    *   how do we know that "strange" things are happening?
+    *   testing!!!
+*   LOOK AT `password.java` ON COURSE WEBSITE
+
+### Assertions evaluate an expression
+
+*   if that expression is false, it will terminate our program and tell us what and where
+*   DBC isn't just about assertions
+    *   it's about making sure things are safe
+*   `Assert()` is a development only tool and it used to give us information about problems
+    *   we still need to be good without them
+*   `assert()` is turned off by default in JVM
+    *   we can turn off at compile time with `-DNDEBUG` ---> this is used for out release code
+*   We have pre & post conditions
+*   One more thing is invariant
+    *   an invariant is a property that makes the state of our object well defined
+    *   we will create a routine that will test our invariant
+    *   we will call it when appropriate in our code ---> e.g. Post condition
+    *   don't call this when we know when it's invalid ---> in the middle of state changes
+
+### So...
+
+*   We are going to use pre-conditions to validate our arguments
+*   We will also define an invariant to ensure our contract is met ---> used for both pre & post conditions
+*   We will add code so that we can protect when our assertions/debugging is turned off
+*   Our goal is to make coding easier
+*   Caveat: - we need error detection and recovery code for production ---> this has to be tested!
+    *   we have to re-run tests in "production mode"
+    *   processing time isn't an issue with debug code ---> not the case with release code
+
+### Data Structures
+
+*   much like we have classes in Java
+    *   we can group related data items
+    *   define routines to manipulate --> we can't put routines in our objects (yet..)
+*   E.g.
+    ```c
+    struct FRACTION
+    {
+        int numerator;        // member ---> Always public, but no keyword
+        int denominator;      // member ---> you can't make them private
+    };
+    // this gives us a new type
+
+    struct FRACTION a;
+    :
+    // access members
+    a.numerator = 1;
+    a.denomintor = 5;
+
+    structures & pointers
+    struct FRACTION *fptr;
+    :
+    fptr = &a;
+    ```
+
+### // dereferencing
+
+*   `*fptr.numerator++;` ---> this is ugly
+*   clean way: `fptr->numerator++;` // dereferences pointer & access the member
+
+### Structs & Functions
+
+```c
+struct FRACTION makefrac(int x, int y)
+{
+    struct FRACTION fract;
+    fract.numerator = x;
+    fract.denominator = y;
+    return fract;
+}
+:
+Struct FRACTION f1;
+f1.makefrac(1, 2); // struct assignment, copy contents of the returned struct into f1, known as a
+// shallow copy
+// also holds for arguments
+```
+
+*   structs can contain
+    *   arrays --> arrays can hold structs
+    *   structs
+    *   pointers to structs
+*   E.g.
+    ```c
+    struct DECK
+    {
+        int numCards;
+        struct CARD cards[52];
+    };
+    ```
+*   structs can't contain themselves
+*   E.g.
+    ```c
+    struct CARD
+    {
+        struct CARD // WRONG
+    }
+    ```
+*   structs can contain pointers to themselves
+*   e.g.
+    ```c
+    {
+        struct NODE
+        int val;
+    ```
+
+### Type Definition
+
+*   "typedef", let you create our own for a type
+*   E.g.
+    ```c
+    typedef float real;
+    :
+    real x;
+    real z[100];
+
+    typedef char *String;
+    :
+    void fred(String george)
+
+    typedef short Int16;
+    typedef long Int32;
+    ```
+*   with structs;
+    ```c
+    typedef struct NODE Node;
+
+    struct NODE
+    {
+        int i;
+        Node *next;
+    }
+
+    Node *a;
+    Node b;
+    :
+    a = &b;
+    b.val = 5
+    a->val = 5;
+    ```

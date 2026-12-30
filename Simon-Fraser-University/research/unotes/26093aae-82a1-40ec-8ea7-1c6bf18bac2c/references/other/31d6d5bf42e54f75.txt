@@ -1,0 +1,263 @@
+# Assignment: Understanding Classification Error
+
+## Goal
+In this activity you will practice calculating the ROC curve and computing the confusion matrix.
+
+## I. Evaluate an AI-based COVID-19 Diagnosis System
+
+Note: The information provided here is based on real research, however, given the seriousness of COVID19, please assume the information here is hypothetical and may contain errors and should be not be used for any purpose beyond this assignment.
+
+The current gold-standard for diagnosis of COVID-19 is real-time polymerase chain reaction (RT-PCR) lab test [Bai 2020]. However, lab resources are expensive, limited and time consuming. A quick, cheaper and non-invasive alternative may be to perform CT imaging and use the features such as peripheral distribution, ground-glass opacity and vascular thickening of the CT images for diagnosis [Bai 2020].
+
+Assume the scientists designed an alternative AI system, which takes in a CT image, recognizes the ground-glass opacity (GGO) feature, and performs the diagnosis in a few seconds. However, there is a trade-off between efficiency and accuracy, so we have to evaluate how much we can trust the system.
+
+(Simulated) Dataset: 100 patients were both tested by RT-PCR and the CT-based AI system: 51 patients were diagnosed by RT-PCR (the gold-standard) as positive (True) while 49 tested negative (False). The raw GGO values were collected from the AI system before making any thresholding. The data is saved in GGO_value.mat and diagnosis.mat respectively.
+
+### Question 1
+
+Assume the probability of positive and negative patients follow Gaussian distributions (see the two schematic plots below). Notice there is overlap between the two distributions (which means if we take different thresholds, we'll obtain different prediction results).
+
+![Gaussian distributions of positive and negative COVID-19 cases](https://i.imgur.com/example.png)
+
+(a) Using MATLAB, load the data and find the mean and standard deviation (std) of the Gaussian that models the positive distribution for 51 subjects.
+
+(b) Find the mean and std of the Gaussian that models the negative distribution for 49 subjects by MATLAB.
+
+(c) Plot the two distributions in MATLAB (using the mean and std values found in parts (a) and (b)). Label your axes to obtain a figure similar to the schematic plot shown above. Hint: use MATLAB's `normpdf` function.
+
+#### Question 1. Your Answers:
+
+a) Mean of positive subjects: 72.5686
+Std of positive subjects: 12.5686
+
+b) Mean of negative subjects: 29.7959
+Std of negative subjects: 10.4323
+
+c) Paste plot here:
+
+```
+Paste Code Here:
+Loading data:
+
+Calculating mean and std:
+
+Choose the threshold range and step
+Build the distribution function
+Plot your figures
+```
+
+**Answer key.**
+```matlab
+load GGO_value.mat
+load diagnosis.mat
+positive_ind = diagnosis == 1;
+negative_ind = diagnosis == 0;
+positive_values = GGO_values(Positive_ind);
+negative_values = GGO_values(Negative_ind);
+mean(Positive_values)
+std(Positive_values)
+mean(negative_values)
+std(negative_values)
+
+x = 1:150;
+positive_dist = normpdf(x, pm, pstd);
+negative_dist = normpdf(x, nm, nstd);
+h1 = plot(positive_dist, 'g', 'linewidth', 3)
+hold on
+h2 = plot(negative_dist, 'r', 'linewidth', 3)
+legend([h1, h2], 'COVID19-pos', 'COVID19-neg')
+xlabel('GGO value')
+ylabel('probability')
+```
+
+![Two Gaussian distributions](https://i.imgur.com/example.png)
+
+### Question 2
+
+Given the 2 Gaussian distributions in Question 1, the goal is to construct the corresponding ROC curve.
+
+a) Choose your threshold values to construct the ROC curve. Make sure your choice contains at least 10 different values.
+
+b) Plot the ROC curve with true positive rate (TPR) in percentage along the vertical axis, vs. false positive (FPR) along the horizontal, using both the erf table and the normcdf function. Therefore, you are expected to produce 2 plots.
+
+Note:
+*   The ROC should show the operating points for equally separated thresholds.
+*   Do not use the raw data to calculate the operating points, instead use the Gaussian distributions.
+*   To calculate needed integrals (i.e., CDF), refer to the lecture slides and make use of the values given in the provided file: `erf_tables.pdf`. Note: for x < 0, erf is negative and is equal to -erf(-x) as read from the table.
+*   Use MATLAB to plot and make sure that the operating points are clearly visible. Double check your answers using MATLAB's built-in function `normcdf` to calculate the integrals over a Gaussian distribution. You can use a finer threshold grid so the ROC curve will look smoother.
+
+#### Question 2. Your Answers:
+
+a) Choose threshold Values of the ROC Operating points:
+
+b) Explain how you used erf table for three example thresholds values:
+
+```
+Paste MATLAB Code for plotting the ROC curve (use scattered points instead of line segments)
+Here:
+
+Paste ROC Figure here:
+```
+
+**Answer key**
+
+We denote the CDF for the positive distribution as ??F 1, while the CDF for the negative distribution as ??F 2.
+From Q1, we see the two distributions range from 0 to 150. To plot the ROC curve, we roughly need 10 values to cover this range, so we compute operating points (TPR, FPR) for ∀x ∈ {1,11,21,31,41,51,61,71,81,91, 101, 111,121,131,141}.
+
+By referring to the error function table, we have the following:
+
+For every = 1:10: 150, we calculate:
+$\frac{x - \mu_{\text{positive}}}{\sigma_{\text{positive}} \sqrt{2}}$ = {-4.03, -3.46, -2.9, -2.34,-1.78, -1.21, -0.65, -0.09,0.47,1.04, 1.60, 2.16, 2.72,3.29,3.84}
+
+Then, from the table, we find:
+erf($\frac{x - \mu_{\text{positive}}}{\sigma_{\text{positive}} \sqrt{2}}$) = [-1.0, -1.0,-1.0, -1.0, -0.99, -0.91, -0.64,-0.10,0.49,0.86, 0.98, 1.0, 1.0, 1.0, 1.0]
+
+For a threshold T, if GGO<T, we assign COVID19-pos.
+TPR = "Integral of Gaussian of +ve cases, from T to inf" = 1 - normcdf(T, m_pos., std_pos.)
+FPR = "Integral of Gaussian of -ve cases, from T to inf" = 1 - normcdf(T, m_neg., std_neg.)
+
+From the lecture notes:
+normcdf(x, µ, σ) = $\int_{-\infty}^{x} \frac{1}{\sqrt{2\pi\sigma^2}} e^{-\frac{(t-\mu)^2}{2\sigma^2}} dt = \frac{1}{2} [1 + erf(\frac{x-\mu}{\sigma\sqrt{2}})]$
+
+TPR(x) = 1 - ??F₁ (x) = 0.5 - 0.5 erf($\frac{x - \mu_{\text{positive}}}{\sigma_{\text{positive}} \sqrt{2}}$) = [1.0,1.0, 1.0, 1.0,1.0,0.96,0.82, 0.55, 0.26, 0.07,0.01,0, 0, 0, 0]
+
+Similarly,
+$\frac{x - \mu_{\text{negative}}}{\sigma_{\text{negative}} \sqrt{2}}$ = {-1.95,-1.27, -0.60, 0.08, 0.86,1.44,2.12, 2.79,3.47, 4.15,4.83,5.50, 6.18, 6.86, 7.54}
+
+and
+erf($\frac{x - \mu_{\text{negative}}}{\sigma_{\text{negative}} \sqrt{2}}$) = [-0.99,-0.93, -0.60,0.09, 0.78,0.96,1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+
+![ROC curve returned by erf](https://i.imgur.com/example.png)
+
+FPR(x) = 1 - ??F_2(x) = 0.5 - 0.5 erf($\frac{x - \mu_{\text{negative}}}{\sigma_{\text{negative}} \sqrt{2}}$) = [1.0, 0.97, 0.80, 0.46, 0.11, 0.02, 0., 0, 0, 0, 0, 0, 0, 0, 0]
+
+**Alternative approach:**
+Use MATLAB built-in function `normcdf` to calculate TPR and FPR, double check the result
+```matlab
+for kk=1:150 % note we use a finer grid here for better
+visualization
+    threshold = kk;
+    TPR(kk) = 1 - normcdf(threshold, pm, pstd);
+    FPR(kk) = 1 - normcdf(threshold, nm, nstd);
+end
+[FPR, ind] = sort(FPR, 'ascend');
+TPR = TPR(ind);
+plot(FPR, TPR, 'r', 'linewidth', 3)
+```
+
+![ROC curve](https://i.imgur.com/example.png)
+
+### Question 3
+
+Now we look at a dataset collected by a deployed beta-version of the AI system, which resulted in the following ROC curve:
+
+![ROC curve from beta-version AI system](https://i.imgur.com/example.png)
+
+Your task is to control the misdiagnosis ratio, by reaching a trade-off between TPR and FPR.
+
+1.  In particular, you need to tune certain hyper-parameters (e.g., the threshold T) for the decision system so that such that: FNR ≤ 20% with the lowest possible FPR. Among the 9 possible operating points (green dots 'a' through 'i' ) in the plot above, which one would you choose to satisfy the requirement? Please explain.
+
+2.  Assume 20 AI-diagnosed patients had GGO values:
+    V = [70,60,30, 80, 40,20, 50, 90,85, 45, 75,65, 55, 15,35, 45, 45,65, 65, 75]
+    Then these 20 patients underwent the more reliable RT-PCR test, which returned, 72 hours later, the following diagnoses, which we regard as "truth":
+    C = [P, P, N, P, N, N, N, P, P, N, P, P, P, N, N, N, N, P, P, N].
+    where (P: positive, i.e., COVID19; N: negative, i.e., non-COVID19)
+    Choose the threshold so that the AI-classification results would have FNR ≤ 10% and FPR ≤ 40% ? Justify your choice. Note: Calculate FNR using the data points and not a fitted, Gaussian, or any other distribution.
+
+3.  Using the threshold, you chose in question 2. Answer the following questions:
+    a. How many were misdiagnosed?
+    b. How many sick patients were diagnosed as healthy?
+    c. How many healthy patients were diagnosed as sick?
+    d. What is the false negative ratio?
+
+4.  Calculate entries of 2x2 confusion matrix for the 20 patients using the threshold in question 2, use the number of patients in the entries, e.g., number of patients that are N but were misdiagnosed as P, etc.
+
+#### Question 3. Your Answers:
+
+1.  Choose operating point.
+
+2.
+    a. List and sort the positive and negative GGO values (you can use MATLAB command `sort` here)
+    b. How to choose a threshold so that FNR<=10%?
+    c. How to choose a threshold so that FPR<=40%?
+    d. What's your choice of the final threshold?
+
+3.
+    a. Misdiagnosed number
+    b. Sick diagnosed as healthy
+    c. Healthy diagnosed as sick
+    d. FNR
+
+4.
+    a. Confusion matrix in number
+
+**Answer key:**
+
+1.  To ensure FN ≤20%, TPR should be above 80%. To guarantee the lowest FPR, threshold at point c should be selected.
+
+2.  Given that we require FNR<=10% (i.e. P cases diagnosed incorrectly as N) and the number of P patients is 10, so there should be at most 1 P case diagnosed as N.
+
+```
+>> sort(V(C==0))  15 20 30 35 40 45 45 45 50 75
+>> sort(V(C==1))  55 60 65 65 65 70 75 80 85 90
+```
+
+![Confusion matrix breakdown](https://i.imgur.com/example.png)
+
+GGO values of all P cases: [70, 60, 80, 90, 85, 75, 65, 55, 65, 65]. The smallest of which is 55. If we only care about properly classifying P as P, then we can set a very small threshold, e.g., 30. But this will mean we would mis-classify more N cases as P (i.e., higher FP cases). The second smallest value is 60, so the threshold should be less than 60. Any value higher than 60 will mean 2 P cases will be diagnosed as N, which violates FNR<=10%.
+
+We have 10 N cases: [30,40,20,50,45,15,35,45,45,75]. The largest value of which is 75, and the second largest is 50.
+
+To reach FPR ≤ 40%, this means that at most 40% of the N cases can be misclassified as P, i.e., at most 4 out of the 10. If we choose threshold 70, one N case (the one with value 75) will be misclassified as P. If we choose 51, also one N will be misclassified as P.
+
+Choose 49, 2 cases will be misclassified (the ones with values 50 and 75). If we choose 44, 5 N cases will be misclassified as P. So, we need to choose a value above 45, so that we do not misclassify the 3 N cases with value 45.
+
+So, we need a value less than 60 to satisfy FN<=10%, and we need a threshold above 45 to satisfy FP<=40%. So, the range of acceptable threshold is (45,60), but an even better range is (50,55) where we ensure 0 P classified as N, and only 1 N classified as P.
+
+3.  As we decided above that the best interval to choose the threshold is (50, 55), let us choose the value at the middle of this interval, so the threshold is 52.
+    a.  All positives are diagnosed correctly, there is one FN case of value 75. So, in total 1 case was misdiagnosed.
+    b.  No sick patient was diagnosed as healthy.
+    c.  1 healthy patient was diagnosed as sick.
+    d.  FNR = $\frac{FN}{P} = \frac{1}{10} = 10\%$
+
+4.
+
+<table>
+  <tr>
+    <td></td>
+    <td colspan="2">AI Model</td>
+  </tr>
+  <tr>
+    <td>RT-PCR result</td>
+    <td>TP 10</td>
+    <td>FN 0</td>
+  </tr>
+  <tr>
+    <td></td>
+    <td>FP 1</td>
+    <td>TN 9</td>
+  </tr>
+</table>
+
+<table>
+  <tr>
+    <td></td>
+    <td colspan="2">AI Model</td>
+  </tr>
+  <tr>
+    <td>RT-PCR result</td>
+    <td>TP 100%</td>
+    <td>FN 0</td>
+  </tr>
+  <tr>
+    <td></td>
+    <td>FP 10%</td>
+    <td>TN 90%</td>
+  </tr>
+</table>
+
+b. Confusion matrix in percentage
+
+## References
+
+[Bai 2020] H. X. Bai et al., "Performance of radiologists in differentiating COVID-19 from viral pneumonia on chest CT", Radiology, 2020. DOI: https://doi.org/10.1148/radiol.2020200823
