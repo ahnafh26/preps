@@ -1,0 +1,166 @@
+# **ECE 3610 Microprocessing Systems**
+## **Mid-Term Test**
+
+**Name:** _________________________
+[redacted]
+
+**Instructions:**
+- This test is closed book.
+- A calculators may not be used.
+- An ARM programming reference sheet is provided.
+- Answer all questions in the space provided.
+
+**10 March 2020**
+**Duration: 2 hours**
+
+1.  The program below is intended to implement a simple substitution cypher on an arbitrary sequence of
+    characters stored in memory, such that each letter (A through Z) is replaced by the letter 13 positions
+    further on in the alphabet with wraparound. This results in the substitutions:
+
+    A→N, B→O, C→P, ..., M→Z, N→A, O→B, P→C, ..., Y→L, Z→M
+
+    Any other character values which might appear in the sequence, but which are not letters
+    (i.e. numbers, punctuation, etc.), are not substituted and are thus left unchanged.
+
+    Each character is stored in memory using standard ASCII character codes where the letters A through
+    Z have the following code values:
+
+    A = 0x41, B = 0x42, C = 0x43, ..., X = 0x58, Y = 0x59, Z = 0x5A
+
+    (The code values for other characters are not shown.)
+
+    The program below contains four errors.
+
+    ```arm
+    1     LDR   R0, =0x00001000
+    2     LDRB  R1, [R0]
+    3     MOVS  R1, R1
+    4     BNE   THE_END
+    5     ENCODE:
+    6     LDR   R2, [R0, #1]!
+    7     CMP   R2, #0x41
+    8     BMI   SKIP
+    9     CMP   R2, #0x5A
+    10    BGT   SKIP
+    11    CMP   R2, #0x4E
+    12    ADDMI R2, #0x0D, R2
+    13    SUBPL R2, R2, #0x0D
+    14    STRB  R2, RO
+    15    SKIP:
+    16    SUBS  R1, R1, #1
+    17    BNE   ENCODE
+    18    THE_END:
+    19    B     THE_END
+    ```
+    (Line numbers are indicated at the left of each line above.)
+
+---
+
+[2] **a) What is the purpose of the value loaded into register R1 at the beginning of the program?**
+
+[8] **b) The program on the previous page contains errors on four different lines. Circle each error and in the space provided below briefly explain what the error is, and how you would correct it.**
+
+    **Error 1:**
+
+    **Error 2:**
+
+    **Error 3:**
+
+    **Error 4:**
+
+---
+
+[2] **2. a) What is the meaning of the v-bit in the CPSR and under what conditions is it set?**
+
+[2] **b) If register r0 initially holds the value r0 = 0x0000001F and the instruction RSB r1,r0,#0x0F is executed, what are the resulting values of the four status bits N, Z, C, V?**
+
+[1] **c) The ARM architecture includes the program counter as one of the directly accessible registers (i.e. as register r15). Give one reason why this is important/necessary.**
+
+[1] **d) In the ARM instruction LDRSH r1, [r0], what is the meaning of the 'S'?**
+
+[2] **e) Briefly explain what is meant by an instruction using a register indirect addressing mode, and give an example.**
+
+[2] **f) What is the difference between the two instructions LSR and ASR, and why is it necessary to have both instructions?**
+
+---
+
+[10] **3. The diagram to the right shows the simplified structure of a microprocessing system. If the next program instruction which this processor is to execute is**
+
+    ```arm
+    ORR r1, r0, #0x0000FF00
+    ```
+
+    **and this instruction is stored in memory at location 0x00000108, show the detailed (step-by-step) actions performed by the processor to fetch and execute the ORR instruction by completing the table below.**
+    **(The first row of the table gives the state of the processor's registers and program counter as they exist immediately after execution of the last instruction before the ORR.)**
+
+    **Assume that when assembled, the ORR instruction above is encoded as:**
+    ```
+    0xE3801CFF
+    ```
+
+    [Diagram: Simplified structure of a microprocessing system showing Program Counter, Memory Address Register, Main Memory, Instruction Register, Memory Buffer Register, Control Unit, Register r0, Register r1, Register r2, ALU, and connections between them.]
+
+    | Program Counter | Instruction Register | Memory Address Register | Memory Buffer Register | Register r0 | Register r1 |
+    | :-------------- | :------------------- | :---------------------- | :--------------------- | :---------- | :---------- |
+    | 0x00000108      | 0xE59F108C           | 0x0000050C              | 0x0A716AF0             | 0x0A716AF0  | 0x00000000  |
+    |                 |                      |                         |                        |             |             |
+    |                 |                      |                         |                        |             |             |
+    |                 |                      |                         |                        |             |             |
+    |                 |                      |                         |                        |             |             |
+    |                 |                      |                         |                        |             |             |
+    |                 |                      |                         |                        |             |             |
+    |                 |                      |                         |                        |             |             |
+    |                 |                      |                         |                        |             |             |
+    |                 |                      |                         |                        |             |             |
+    |                 |                      |                         |                        |             |             |
+
+---
+
+[10] **4. You have been asked to write an ARM assembly language program to locate the largest absolute**
+    **value in a list of signed 32-bit numbers. The list is stored in memory beginning at address**
+    **0x00002000 and contains 64 entries. At the conclusion of the program, register R0 should hold the**
+    **memory address of the entry with the largest absolute value.**
+    **(If the list happens to contain two or more entries with the same largest absolute value, then R0**
+    **should return the address of the first one found located.)**
+
+---
+
+[2] **5. In Laboratory 3, the operation of the stack was demonstrated as the**
+    **means of passing parameters and the return address to a subroutine or**
+    **function. If the base address of the stack is set to memory address**
+    **0x30000000, and the stack is empty-ascending, sketch the contents of**
+    **the stack after each of the following operations is performed (in**
+    **sequence). The initial contents of the registers r0- r15 are shown in the**
+    **table to the right.**
+
+    **Clearly indicate the memory address of each item on the stack next to that**
+    **item in your sketch, as well as the value of the stack pointer following**
+    **completion of each instruction, and the contents of any affected registers**
+    **after a load instruction completes.**
+
+    | Register | Contents   |
+    | :------- | :--------- |
+    | r0       | 0x00000000 |
+    | r1       | 0x0000001A |
+    | r2       | 0x7FFFFFFF |
+    | r3       | 0xFFFFFFF0 |
+    | r4       | 0x00000003 |
+    | r5       | 0x000001A0 |
+    | r6       | 0x11110000 |
+    | r7       | 0x3FFFFFFF |
+    | r8       | 0xFF200000 |
+    | r9       | 0xFF200040 |
+    | r10      | 0xFF200050 |
+    | r11      | 0x0000007F |
+    | r12      | 0x01010101 |
+    | r13      | 0x30000000 |
+    | r14      | 0x00000110 |
+    | r15      | 0x0000010C |
+
+    [2] **a) STMEA R13!,{R14, R2-R4, R6}**
+
+    [2] **b) LDMEA R13!,{R15}**
+
+    [2] **c) LDMEA R13!,{R8,R7}**
+
+    [2] **d) LDMEA R13!,{R0}**

@@ -1,0 +1,985 @@
+# Simon Fraser University
+# Computing Science 295
+# Midterm Examination 2
+# Time: 45 minutes
+
+Note: This is a long practice Midterm 2. Our Midterm 2 will not be as long.
+
+Read each question carefully before answering it.
+
+*   No textbooks, cheat sheets, calculators, cell phones, computers, or other material may be used.
+*   All assembly code must be x86-64 assembly code.
+*   Always comment your code.
+*   Feel free to unstaple your scrap sheet from your examination paper as well as unstaple your examination paper itself.
+*   Hand in your scrap sheet(s) along with your examination paper.
+*   The marks for each question are given in [ ]. Use this to manage your time:
+    *   1 mark corresponds to 1 minute of work.
+    *   Do not spend more time on a question than the number of marks assigned to it.
+
+Good luck!
+
+---
+
+[redacted]
+
+**Part 1 - [2 marks each - no part marks]** Answer each question in its right column.
+
+1.  Name all the implicit operand register(s) of the x86-64 `ret` instruction.
+    %rip, %rsp ✓
+
+2.  If the four bytes `0x12, 0x34, 0x56` and `0x78`, saved in memory on a computer in CSIL in this order, are interpreted as a 4-byte integer, what value would this integer have?
+    a.  `0x12345678`
+    b.  `0x21436587`
+    c.  `0x87654321`
+    d.  `0x78563412`
+    e.  None of the above
+    X
+    d. (CSIL computers are little endian)
+
+3.  Consider the following C statements:
+    ```c
+    int data[3] = {10, 12, 14};
+    int *dataPtr = data;
+    ```
+    Once they are executed on a computer in CSIL, which of the following C expressions are true? Select all that are true.
+    a.  `data + 0 == dataPtr`
+    b.  `dataPtr + 2 == &(data[2])`
+    c.  `*(dataPtr + 1) == 12`
+    d.  `sizeof(data) == 3 * sizeof(dataPtr)`
+    e.  None of the above are true
+    ✓
+    ✓
+
+4.  What would be the impact on the `popq` instruction (i.e., what would the `popq`'s new meaning or description be) if we were to modify the `pushq` instruction such that this new `pushq` would leave the `%rsp` pointing to the next empty location on the stack as opposed to pointing to the current location (containing the pushed value) as it does now in x86-64?
+    segfault X
+    New popq % some-register would have
+    new meaning:
+    addq $8, %rsp
+    movq (%rsp), % some-register
+    to match the new meaning:
+    pushq $ some-value
+    movq (%rsp), $ some-value
+    subq $8, %rsp
+    [Diagram of a stack]
+
+---
+
+[redacted]
+
+5.  In which memory segment are local variables most likely to be placed during the execution of a C program?
+    a.  Shared libraries segment
+    b.  Heap segment
+    c.  Stack segment ✓
+    d.  Text segment
+    e.  None of the above
+
+6.  Considering the x86-64 `call` instruction, name all the register(s) that is/are written to (i.e., modified) when this instruction is executed?
+    %rip ✓
+    %rsp ✓
+    %rax X
+
+7.  What is the value of `%rax` after running the following code? You may assume this x86-64 assembly code does not produce a segmentation fault or otherwise crash.
+    ```assembly
+    movq %rsp, %rax
+    pushq %rax
+    subq %rsp, %rax
+    leaq (%rax, %rax, 2), %rax
+    ```
+    ```
+    rax = rsp
+    rsp = rsp - 8
+    rax = rsp - rax = rsp - rsp(original)
+    rax = 3 * (rsp(original) - rsp)
+    ```
+    [Diagram showing register values and their relationships]
+    val of rax
+
+---
+
+[redacted]
+
+8.  Consider an instruction set architecture that has the following characteristics:
+    *   It uses 16 registers.
+    *   The word size is 14 bits.
+    *   One of its assembly instructions is the `COPY` instruction defined as followed: `COPY rA, rC` (meaning `rC <- rA`) where `rA` and `rC` are registers.
+    When this assembly instruction is compiled into a machine code instruction (i.e., transformed into a series of 0's and 1's), this machine code instruction is 1 word wide and requires no padding bits.
+
+    Based on these characteristics, what is the maximum number of instructions the instruction set of this instruction set architecture can have?
+    64
+
+---
+
+[redacted]
+
+**Part 2** Answer the following questions in the space provided.
+
+1.  **[14 marks]** Below, on the left hand side, is the stack diagram produced by the execution of the function `mystery`, up until (and including) the execution of its call to another function called `func` (but excluding the execution of the function `func` itself). Using this diagram, your task is to reproduce, on the right hand side, the x86-64 assembly code of the function `mystery` as much as you can. Of course, you will not be able to reproduce all of its instructions, so only write the instructions that produce this stack diagram, the instruction that calls the function `func` and the instructions that restore the stack to its original state before the `ret` instruction of the function `mystery` is reached.
+
+    Hint: The function `mystery` has no parameters, but it has local variables. The function `func` has 7 parameters. You do not have to write the function `func`.
+
+    **Stack**
+    `%rsp` ->
+    *   value in `%rbx`
+    *   value in `%rbp`
+    *   unused
+    *   `7`
+    *   `6`
+    *   `5`
+    *   `3` `2` `1` `0`
+    *   unused
+    *   unused
+    *   value in `%rax`
+    *   `9`
+    *   return address in `mystery`
+
+    **mystery:**
+    ```assembly
+    pushq %rbx
+    pushq %rbp
+    subq $32, %rsp
+    movb $3, (%rsp)
+    movb $2, 1(%rsp)
+    movl $1, 2(%rsp)
+    movl $0, 3(%rsp)
+    movq $6, 8(%rsp)
+    movq $5, 12(%rsp)
+    movq $7, 16(%rsp)
+    subq $16, %rsp
+    pushq %rax
+    subq $8, %rsp
+    movq $9, (%rsp)
+    ret
+    ```
+
+---
+
+[redacted]
+
+2.  In linear algebra, the trace of an N by N square matrix A is defined to be the sum of the elements of its main diagonal (the diagonal from the upper left to the lower right). For example, consider the following N by N square matrix A:
+    ```
+       1  -2   3  -4
+    A = -5   6  -7   8
+       -1   2  -3   4
+        5  -6   7  -8
+    ```
+    The trace of matrix A is 1 + 6 + (-3) + (-8) = -4
+
+    Write an x86-64 assembly function called `trace` that computes the trace of an N by N square matrix A. The prototype of this function is:
+    ```c
+    char trace(void *A, int N);
+    ```
+    where A is an N x N array of `char` elements. In this version of trace, we do not concern ourselves with addition overflow.
+
+    a.  **[3 marks]** First, write down your algorithm:
+    ```c
+    int sum = 0;
+    for (int i = 0; i < N *N; i += N+1) {
+        sum += A[i];
+    }
+    ```
+    ```c
+    int sum = 0;
+    int displacement = N+1
+    from i = 0 to i = N-1:
+        sum += *(A)
+        A += displacement
+    ```
+    [Diagram of a grid being traversed diagonally]
+
+---
+
+[redacted]
+
+b.  **[12 marks]** Now, write down your x86-64 assembly function:
+    ```assembly
+    # %rdi = A, %rsi = N
+    Trace:
+        xorq %rax, %rax       # result = 0
+        xorq %rcx, %rcx       # i=0
+        imulq %rsi, %rsi      # N = N * N
+        jmp cond
+
+    loop:
+        leaq 1 (%rsi,), %esi     # i = N + 1
+        leaq (rdi, 4, %rcx), %rax # A + L * i (assuming L=4 for char)
+        jmp cond
+
+    cond:
+        cmpl %esi, %ecx       # i < N*N
+        jge done
+        jmp loop
+
+    done:
+        ret
+    ```
+
+---
+
+[redacted]
+
+b.  **[12 marks]** Now, write down your x86-64 assembly function:
+    ```assembly
+    # %rdi = A, %rsi = N
+    Trace:
+        pushq %rbx
+        pushq %rbp
+        xorq %rax, %rax       # int sum = 0
+        xorl %ebx, %ebx       # int i=0
+        movl $1, %ebp         # displacement = 1
+        addl %esi, %ebp       # displacement = N+1
+    loop:
+        cmpl %edi, %ebx       # i < N
+        jge done
+        addb (%rdi), %al      # sum += * (A)
+        addl (%rbp), %edi     # A += displacement
+        jmp loop
+        incl %ebx
+    done:
+        popq %rbp
+        popq %rbx
+        ret
+    ```
+
+---
+
+CMPT 295 - Spring 2023
+
+**Assignment 6 - SOLUTION**
+
+**Assignment 6 - Objectives:**
+
+*   Manipulating 2D arrays (matrices) in x86-64 assembly code
+*   Function call convention in x86-64 assembly code
+
+For each of our team-based assignments, you can either:
+
+*   Create a group with the same partner,
+*   Change your group (select a different partner), or
+*   Decide to work on you own.
+
+**Group of two (2):**
+
+*   You can do Assignment 6 in a group of two (2) or you can work on your own.
+*   If you choose to work in a group of two (2):
+    *   Crowdmark will allow you to select your teammate (1). Both of you will only need to submit one assignment and when the TAs mark this one assignment, the marks will be distributed to both of you automatically (just like on CourSys).
+    *   You can always work with a student from the other section, but both of you will need to submit your assignment separately, i.e., Crowdmark will not consider the both of you as a group.
+    *   You will need to form the same group of 2 on CourSys.
+*   If you choose to work on your own:
+    *   You will need to form a group of 1 on CourSys. (This is the way CourSys works.)
+
+**Marking scheme:**
+
+*   This assignment will be marked for correctness.
+*   A solution will be posted on Monday after the due date.
+
+**Deadline:**
+
+*   Friday March 10 at 23:59:59 on Crowdmark and CourSys.
+*   Late assignments will receive a grade of 0, but they will be marked (if they are submitted before the solutions are posted on Monday) in order to provide feedback to the student.
+
+Enjoy!
+
+---
+
+CMPT 295 - Spring 2023
+
+**Q1 (20 points)**
+
+In linear algebra, a matrix is a rectangular grid of numbers. Its dimensions are specified by its number of rows and of columns. This question focuses on the representation and manipulation of square matrices, i.e., where the number of rows and the number of columns both equal N.
+
+[Click here for an example of a square matrix where N = 4.]
+
+Here is an example of a square matrix where n = 4:
+```
+   1  -2   3  -4
+A = -5   6  -7   8
+   -1   2  -3   4
+    5  -6   7  -8
+```
+```
+A00 A01 A02 A03
+A10 A11 A12 A13
+A20 A21 A22 A23
+A30 A31 A32 A33
+```
+
+Note the notation $A_{ij}$ refers to the matrix entry at the $i^{th}$ row and the $j^{th}$ column of A. Each of the N rows of the matrix A resembles a one dimensional array in the programming language C, with the value of j increasing for each element.
+
+Because of this resemblance, matrices can be represented (modeled) in our C programs using two dimensional arrays. One dimensional arrays are stored in contiguous memory space, where their element 0 is followed by their element 1 which is followed by their element 2, etc... Two-dimensional arrays follow a similar pattern when stored in memory: the one row following the other. In other words, the elements from row 0 are followed by the elements from row 1, which are followed by elements of row 2, and so on. Thus, a two dimensional array, representing a N x N matrix, has N² elements, and the base pointer A, contains the address of the (first byte of the) first element of the array, i.e., the 0th element of row 0.
+
+Because of this regular pattern, accessing a two dimensional array element can be done in a random fashion, where the address of $A_{ij} = A + L(i * N + j)$, where L is the size (in bytes) of each array element. For example, when L = 1, as it is for this assignment, then the element $A_{32}$ can be found at address $A + 1(3 * 4 + 2) = A + 14$.
+
+---
+
+CMPT 295- Spring 2023
+
+In this question, you are asked to rotate a matrix 90 degrees clockwise. One way to do this is to first transpose the matrix then to reverse its columns.
+
+Wikipedia says that, in linear algebra, the transpose of a matrix is an operator which flips a matrix over its diagonal, i.e., it switches the row and column indices of the matrix by producing another matrix denoted as $A^T$. Thank you, Wikipedia.
+
+[Click here to see an example where $A^T$ is the transpose of matrix A (using the diagonal "1, 6, -3, -8").]
+
+Here is an example where $A^T$ is the transpose of matrix A (using the diagonal "1, 6, -3, -8"):
+```
+   1  -2   3  -4
+A = -5   6  -7   8
+   -1   2  -3   4
+    5  -6   7  -8
+```
+```
+   1  -5  -1   5
+A^T = -2   6   2  -6
+      3  -7  -3   7
+     -4   8   4  -8
+```
+
+We reverse the columns of the transpose matrix $A^T$, by swapping the last column with the first column, the penultimate column with the second column, etc...
+
+Using the same example as above, [click here to see what $A^T$ looks like once it has been reversed.] We call this final matrix $A'$.
+
+Using the same example as above, here is what $A^T$ looks like once it has been reversed. We call this final matrix $A'$:
+```
+   1  -5  -1   5
+A' = -6   2   6  -2
+      7  -3  -7   3
+     -8   4   8  -4
+```
+
+As you can see, $A'$ is the rotated version of A (A has been rotated by 90 degrees clockwise).
+
+Your task is to implement these two functions in x86-64 assembly code:
+
+*   `void transpose(void *, int);`
+*   `void reverseColumns(void *, int n);`
+
+When they are called in this order, using a two dimensional array as their first argument, the effect will be to rotate this array by 90 degrees clockwise.
+
+---
+
+CMPT 295- Spring 2023
+
+Download Assn6_Files.zip, expand it and open the files (makefile, main.c and an incomplete matrix.s). Have a look at main.c and notice its content. Have a look at matrix.s. It contains functions manipulating matrices such as copy, transpose and reverseColumns. You need to complete the implementation of the functions transpose and reverseColumns. The function copy has already been implemented for you. You may find hand tracing its code useful. During our next lecture, we shall be looking into both versions of the copy function found in copy_Version_1.s and in copy_Version_2.s posted on our course web site.
+
+Finally, you may want to build the provided code using the makefile and see what it does.
+
+**Requirements:**
+
+*   Your code must be commented such that others (i.e., TA's) can read your code and understand what each instruction does.
+    *   About comments:
+        *   Comment of Type 1: Here is an example of a useful comment:
+            ```assembly
+            cmpl %edx, %r8d     # loop while j < N
+            ```
+        *   Comment of Type 2: Here is an example of a not so useful comment:
+            ```assembly
+            cmpl %edx, %r8d     # compare %r8d to %edx
+            ```
+        *   Make sure you write comments of Type 1. :)
+*   You cannot modify the prototype of any of the functions nor can you modify the code of the function `copy` provided in `matrix.s`. The reason is that these functions may be tested using a test driver built based on these function prototypes.
+[redacted]
+
+---
+
+CMPT 295- Spring 2023
+
+*   You are free to name your label(s) as you wish, however, make sure they are descriptive.
+*   You must follow the x86-64 function call and register saving conventions described in class and in the textbook.
+*   Do not push/pop registers unless you need them and make use of them in your function and their content needs to be preserved. Memory accesses are expensive!
+*   You must use the makefile provided when compiling your code. This makefile cannot be modified.
+*   Your code must compile and execute on our target machine and solve the problem, i.e., rotate an array (of size N by N) by 90 degrees clockwise.
+*   You cannot hard-code the value of N in your functions as we will test your code with different values of N.
+
+Lastly, once your code compiles, executes and solves the problem on our target machine, submit your `matrix.s` on CourSys and write the word Done! in the answer space below so that Crowdmark does not think you haven't completed this question of Assignment 6. Do not upload your file in the answer space below.
+
+**Solution:**
+```assembly
+.globl copy
+# ***** Version 2 *****
+copy:
+# A in rdi, C in rsi, N in edx
+
+# This function is not a "caller" i.e., it does not call functions
+# (it is a leaf function),
+# hence it does not have the responsibility of saving "caller-
+# saved" registers
+# such as rax, rdi, rsi, rdx, rcx, r8 and r9.
+# This signifies that it can use these registers without first
+# saving their content.
+
+# Set up registers
+xorl %eax, %eax     # set eax to 0
+xorl %ecx, %ecx     # i = 0 (row index i is in ecx)
+
+# For each row
+rowLoop:
+    xorl %r8d, %r8d     # j = 0 (column index j in r8d)
+    cmpl %edx, %ecx     # while i < N (i - N < 0)
+    jge doneWithRows
+
+    # For each cell of this row
+    colLoop:
+        cmpl %edx, %r8d     # while j < N (j - N < 0)
+        jge doneWithCells
+
+        # Copy the element A points to to C (in same cell location)
+        movb (%rdi), %r9b   # temp = element A points to
+        movb %r9b, (%rsi)   # cell location C points to = temp
+
+        # Update A and C so they point to their next element/cell location
+        incq %rdi
+        incq %rsi
+        incl %r8d           # j++ (column index in r8d)
+        jmp colLoop         # go to next cell
+
+    # Go to next row
+    doneWithCells:
+    incl %ecx           # i++ (row index in ecx)
+    jmp rowLoop         # go to next row
+
+doneWithRows:
+    ret                 # bye! bye!
+#####################
+# ***** Version 1 - Original version *****
+#
+#.globl copy
+# # copy:
+# # A in rdi, C in rsi, N in edx
+# xorl %eax, %eax
+# # set eax to 0
+# # since this function is a leaf function, no need to save caller-
+# saved registers rcx and r8
+# xorl %ecx, %ecx
+# # row number i is in ecx -> i = 0
+# # For each row
+# rowLoop:
+# movl $0, %r8d
+# # column number j in r8d -> j = 0
+# cmpl %edx, %ecx     # loop as long as i N < 0
+```
+
+---
+
+CMPT 295- Spring 2023
+
+#
+jge doneWithRows
+## For each cell of this row
+# colLoop:
+#
+cmpl %edx, %r8d
+#
+jge doneWithCells
+# loop as long as j N < 0
+# # Compute the address of current cell that is copied from A to C
+# # since this function is a leaf function, no need to save caller-
+saved registers r10 and r11
+# movl %edx, %r10d
+#
+imull %ecx, %r10d
+# r10d = N
+# r10d = i*N
+#
+addl %r8d, %r10d
+#
+imull $1, %r10d
+# j + i*N
+#r10 = L
+*
+(j + i*N) -> L is char
+(1Byte)
+# movq %r10, %r11
+# r11 = L
+*
+(j + i*N)
+#
+addq %rdi, %r10
+#
+r10 = A
++
+L
+*
+(j + i*N)
+#
+addq %rsi, %r11
+#
+r11 = C
++
+L
+*
+(j + i*N)
+*
+# # Copy A[L (j + i*N)] to C[L * (j + i*N)]
+#
+movb (%r10), %r9b
+# temp = A[L * (j + i*N)]
+#
+movb %r9b, (%r11)
+# C [L
+*
+(j + i*N)]
+=
+temp
+#
+incl %r8d
+#
+jmp colLoop
+# column number j++ (in r8d)
+# go to next cell
+## Go to next row
+# doneWithCells:
+#
+incl %ecx
+# row number i++ (in ecx)
+#
+jmp rowLoop
+# Play it again, Sam!
+# doneWithRows:
+#
+ret
+# bye! bye!
+#####################
+.globl transpose
+transpose:
+# void transpose(void *, int ); transpose(C, N);
+# C in rdi, N in esi
+# This function is not a "caller" i.e., it does not call functions
+(it is a leaf function),
+# hence it does not have the responsibility of saving "caller-
+saved" registers
+# such as rax, rdi, rsi, rdx, rcx, r8, r9, r10 and r11.
+
+---
+
+CMPT 295- Spring 2023
+
+# This signifies that it can use these registers without first
+saving their content.
+# This function is a "callee" hence it does have the responsibility
+of saving callee-saved" registers
+# such as r12 before using it and the responsibility of restoring
+it before returning to "caller" (main).
+pushq %r12
+# Set up registers
+xorl %eax, %eax
+xorl %ecx, %ecx
+movl %esi, %edx
+decl %edx
+# For each row
+rowLoopT:
+cmpl %edx, %ecx
+jge doneWithRowsT
+leal 1(%ecx), %r8d
+# For each cell of this row
+colLoopT:
+cmpl %esi, %r8d
+jge doneWithCellsT
+# set eax to 0
+# i = 0 (row index i is in ecx)
+# save N (into %edx)
+# N-1 now in %edx
+# while i < N-1 (i - N-1 < 0)
+# j = i+1 (column index j in r8d)
+# while j < N (j - N < 0)
+# Transpose (swap) cell C + L(j + i*N) with C + L(i + j*N)
+# Compute the address of cell 1 -> C + L(j + i*N)
+#
+movl %esi, %r9d
+imull %ecx, %r9d
+addl %r8d, %r9d
+imull $1, %r9d
+do this since L=1 (char=1B)
+addq %rdi, %r9
+# Save cell 1 to temp (r10b)
+movb (%r9), %r10b
+# temp (r9d) = N
+# temp (r9d) = i*N
+# temp (r9d) = j + i*N
+# temp (r9d) = L(j + i*N) - no need to
+# temp (r9) = C + L(j + i*N)
+# Compute the address of cell 2 (the transpose) -> C + L(i + j*N)
+#
+movl %esi, %r11d
+imull %r8d, %r11d
+addl %ecx, %r11d
+imull $1, %r1ld
+to do this since L=1 -> char = 1B
+# temp (r11d) = N
+#temp (r11d) = j*N
+# temp (r11d) = i + j*N
+# temp (r11d) = L(i + j*N) - no need
+---
+
+CMPT 295- Spring 2023
+
+addq %rdi, %r11
+# temp (r11)
+=
+C + L(i + j*N)
+# Save cell 2 to temp (r12b)
+movb (%r11), %r12b
+# Copy temp (r10b) to cell 2 (the transpose) -> C + L(i + j*N)
+movb %r10b, (%r11)
+# Copy temp (r12b) to cell 1 -> C + L(j + i*N)
+movb %r12b, (%r9)
+incl %r8d
+jmp colLoopT
+# Go to next row
+doneWithCellsT:
+incl %ecx
+jmp rowLoopT
+doneWithRowsT:
+# Stack clean up
+popq %r12
+# j++ (column index in r8d)
+# go to next cell
+# i++ (row index in ecx)
+# go to next row
+# restore "callee-saved" register
+before returning to "caller" (main)
+ret
+#####################
+.globl reverseColumns
+# ***** Version 2 *****
+reverseColumns:
+*****
+# void reverseColumns(void *, int n); reverseColumns(C, N);
+# C in rdi, N in esi
+# This function is not a "caller" i.e., it does not call functions
+(it is a leaf function),
+# hence it does not have the responsibility of saving "caller-saved"
+registers
+# such as rax, rdi, rsi, rdx, rcx, r8, r9, r10 and r11.
+# This signifies that it can use these registers without first
+saving their content.
+# This function is a "callee" hence it does have the responsibility
+of saving callee-saved" registers
+# such as r12 and r13 before using it and the responsibility of
+restoring it before returning to "caller" (main).
+pushq %r12
+---
+
+CMPT 295- Spring 2023
+
+pushq %r13
+# Set up registers
+xorl %eax, %eax
+movl %esi, %edx
+decl %edx
+movl %esi, %r13d
+shrl $1, %r13d
+xorl %r8d, %r8d
+# For each column
+nextColumnPairLoop:
+cmpl %r13d, %r8d
+jge doneReversing
+# Set up loop variable i
+xorl %ecx, %ecx
+# Reverse the cells of this row
+# Compute the address of cell 1 -> C + j
+movl %r8d, %r9d
+addq %rdi, %r9
+and i=0
+# temp
+# temp
+(r9d) = j
+(r9)
+=
+C + L(j + i*N), but L=1
+# Compute the address of cell 2 (the
+movl %edx, %r11d
+subl %r8d, %r11d
+# temp
+# temp
+=
+=
+reverse) -> C + (N-1-j)
+(r11d)
+N-1
+(r11d)
+N-1-j
+addq %rdi, %r11
+# temp (r11)
+=
+C + L((i*N) + (N-
+1-j)), but L=1 and i=0
+# Swap each cell in these 2 columns
+nextElementPairLoop:
+cmpl %esi, %ecx
+jge doneWithColumnPair
+# Save cell 1 to temp (r10b)
+movb (%r9), %r10b
+# Save cell 2 to temp (r12b)
+movb (%r11), %r12b
+# Copy temp (r10b) to C+ L((i*N) + (N-1-j))
+movb %r10b, (%r11)
+# Copy temp (r12b) to C + L(j + i*N)
+movb %r12b, (%r9)
+# set eax to 0
+# save N into %edx
+# N-1 now in %edx
+# save N into %r13d
+# N/2 now in %r13d
+#j
+=
+0 (column index j in r8d)
+# while j < floor(N/2) (i floor(N/2)
+#i
+0 (row index i is in ecx)
+# while i < N (i - N < 0)
+---
+
+CMPT 295- Spring 2023
+
+# Go to next element in both columns ...
+leaq (%rsi, %r9), %r9
+element of column
+# ... by adding N to address of current
+leaq (%rsi, %r11), %r11 # ... by adding N to address of current
+element of column
+incl %ecx
+# i++
+jmp nextElementPairLoop
+# go to next element
+# Go to next row
+doneWithColumnPair:
+incl %r8d
+jmp nextColumnPairLoop
+doneReversing:
+# Stack clean up - reverse order
+popq %r13
+before returning to "caller" (main)
+# j++
+# go to next row
+# restore "callee-saved" register
+#
+popq %r12
+ret
+#
+.globl reverseColumns
+# ***** Version 1 *****
+#reverseColumns:
+# # void reverseColumns(void *, int n); reverseColumns(C, N);
+# # C in rdi, N in esi
+## This function is not a "caller" i.e., it does not call functions
+(it is a leaf function),
+# # hence it does not have the responsibility of saving "caller-
+saved" registers
+## such as rax, rdi, rsi, rdx, rcx, r8, r9, r10 and r11.
+# # This signifies that it can use these registers without first
+saving their content.
+## This function is a "callee" hence it does have the
+responsibility of saving callee-saved" registers
+# # such as r12 and r13 before using it and the responsibility of
+restoring it before returning to "caller" (main).
+pushq %r12
+#
+#
+pushq %r13
+## Set up registers
+#
+xorl %eax, %eax
+# set eax to 0
+---
+
+CMPT 295- Spring 2023
+
+#
+xorl %ecx, %ecx
+#
+movl %esi, %edx
+# save N into %edx
+#
+decl %edx
+#N-1 now in %edx
+#
+movl %esi, %r13d
+# save N into %r13d
+#
+shrl $1, %r13d
+# N/2 now in %r13d
+## For each row
+# rowLoopR:
+#
+cmpl %esi, %ecx
+#
+jge doneWithRowsR
+#
+xorl %r8d, %r8d
+# while i < N (i - N < 0)
+# j = 0 (column index j in r8d)
+## For each cell of this row
+# colLoopR:
+#
+cmpl %r13d, %r8d
+# while j < floor(N/2) (i - floor(N/2)
+< 0)
+#
+jge doneWithCellsR
+## Reverse the cells of this row
+## Compute the address of cell 1 -> C + L(j + i*N)
+#
+movl %esi, %r9d
+#
+imull %ecx, %r9d
+#
+addl %r8d, %r9d
+##
+imull $1, %r9d
+do this since L=1 (char=1B)
+#
+addq %rdi, %r9
+## Save cell 1 to temp (r10b)
+#
+movb (%r9), %r10b
+# temp (r9d) = N
+# temp (r9d) = i*N
+# temp (r9d) = j + i*N
+# temp (r9d) = L(j + i*N) - no need to
+# temp (r9) = C + L(j + i*N)
+# # Compute the address of cell 2 (the reverse) -> C + L((i*N) + (N-
+1-j))
+#
+movl %esi, %r11d
+# temp (r11d) = N
+#
+imull %ecx, %r11d
+# temp (r11d) = i*N
+#
+movl %edx, %r12d
+# temp (r12d) = N-1
+#
+subl %r8d, %r12d
+# temp (r12d) = N-1-j
+#
+addl %r12d, %r11d
+# temp (r11d) = (i*N) + (N-1-j)
+##
+imull $1, %rlld
+do this since L=1 -> char = 1B
+#
+addq %rdi, %r11
+1-j))
+# temp (r11d) = L(i + j*N) - no need to
+# temp (r11) = C + L((i*N) + (N-
+## Save cell 2 to temp (r12b)
+#
+movb (%r11), %r12b
+# i = 0 (row index i is in ecx)
+---
+
+CMPT 295- Spring 2023
+
+#
+#
+incl %r8d
+#
+jmp colLoopR
+# # Copy temp (r10b) to C+ L((i*N) + (N-1-j))
+#
+movb %r10b, (%r11)
+# # Copy temp (r12b) to C + L(j + i*N)
+movb %r12b, (%r9)
+# j++ (column index in r8d)
+# go to next cell
+## Go to next row
+# doneWithCellsR:
+#
+incl %ecx
+# i++ (row index in ecx)
+#
+jmp rowLoopR
+# go to next row
+# doneWithRowsR:
+## Stack clean up reverse order
+#
+popq %r13
+before returning to "caller" (main)
+# restore "callee-saved" register
+#
+popq %r12
+#
+ret
+
+---
+
+[redacted]
+
+**Table of x86-64 Jumps**
+
+| Instruction | Condition                   | Description                          |
+| :---------- | :-------------------------- | :----------------------------------- |
+| `jmp`       | always                      | Unconditional jump                   |
+| `je`/`jz`   | `ZF`                        | Jump if equal / zero                 |
+| `jne`/`jnz` | `~ZF`                       | Jump if not equal / not zero         |
+| `js`        | `SF`                        | Jump if negative                     |
+| `jns`       | `~SF`                       | Jump if nonnegative                  |
+| `jo`        | `OF`                        | Jump if overflow                     |
+| `jno`       | `~OF`                       | Jump if not overflow                 |
+| `jg`/`jnle` | `~(SF ^ OF) & ~ZF`          | Jump if greater (signed >)           |
+| `jge`/`jnl` | `~(SF ^ OF)`                | Jump if greater or equal (signed ≥) |
+| `jl`/`jnge` | `SF ^ OF`                   | Jump if less (signed <)              |
+| `jle`/`jng` | `(SF ^ OF) \| ZF`           | Jump if less or equal (signed ≤)    |
+| `ja`/`jnbe` | `~CF & ~ZF`                 | Jump if greater (unsigned >)         |
+| `jae`/`jnb` | `~CF`                       | Jump if greater or equal (unsigned ≥) |
+| `jb`/`jnae`/`jc` | `CF`                      | Jump if less (unsigned <)            |
+| `jbe`/`jna`/`jnc` | `CF \| ZF`                | Jump if less or equal (unsigned ≤)   |
+
+Page 8 of 10
+
+---
+
+[redacted]
+
+**Table of x86-64 Registers**
+
+|             | 64-bit (quad) | 32-bit (double) | 16-bit (word) | 8-bit (byte) |         |
+| :---------- | :------------ | :-------------- | :------------ | :----------- | :------ |
+|             | `63..0`       | `31..0`         | `15..0`       | `15..8` `7..0` |         |
+| `rax`       | `rax`         | `eax`           | `ax`          | `ah` `al`    | Return value |
+| `rbx`       | `rbx`         | `ebx`           | `bx`          | `bh` `bl`    | Callee saved |
+| `rcx`       | `rcx`         | `ecx`           | `cx`          | `ch` `cl`    | 4th arg |
+| `rdx`       | `rdx`         | `edx`           | `dx`          | `dh` `dl`    | 3rd arg |
+| `rsi`       | `rsi`         | `esi`           | `si`          | `sil`        | 2nd arg |
+| `rdi`       | `rdi`         | `edi`           | `di`          | `dil`        | 1st arg |
+| `rbp`       | `rbp`         | `ebp`           | `bp`          | `bpl`        | Callee saved |
+| `rsp`       | `rsp`         | `esp`           | `sp`          | `spl`        | Stack pointer |
+| `r8`        | `r8`          | `r8d`           | `r8w`         | `r8b`        | 5th arg |
+| `r9`        | `r9`          | `r9d`           | `r9w`         | `r9b`        | 6th arg |
+| `r10`       | `r10`         | `r10d`          | `r10w`        | `r10b`       | Caller saved |
+| `r11`       | `r11`         | `r11d`          | `r11w`        | `r11b`       | Caller saved |
+| `r12`       | `r12`         | `r12d`          | `r12w`        | `r12b`       | Callee saved |
+| `r13`       | `r13`         | `r13d`          | `r13w`        | `r13b`       | Callee saved |
+| `r14`       | `r14`         | `r14d`          | `r14w`        | `r14b`       | Callee saved |
+| `r15`       | `r15`         | `r15d`          | `r15w`        | `r15b`       | Callee saved |
+
+Page 9 of 10
+
+---
+
+[redacted]
+
+**Table of Powers of 2**
+
+| Power of $2^x$ | Value | Power of $2^x$ | Value | Value      |
+| :------------- | :---- | :------------- | :---- | :--------- |
+| 0              | 1     | -1             | 1/2   | 0.5        |
+| 1              | 2     | -2             | 1/4   | 0.25       |
+| 2              | 4     | -3             | 1/8   | 0.125      |
+| 3              | 8     | -4             | 1/16  | 0.0625     |
+| 4              | 16    | -5             | 1/32  | 0.03125    |
+| 5              | 32    | -6             | 1/64  | 0.015625   |
+| 6              | 64    | -7             | 1/128 | 0.0078125  |
+| 7              | 128   | -8             | 1/256 | 0.00390625 |
+| 8              | 256   | -9             | 1/512 | 0.001953125|
+| 9              | 512   | -10            | 1/1024| 0.0009765625|
+| 10             | 1024  |                |       |            |
+| 11             | 2048  |                |       |            |
+| 12             | 4096  |                |       |            |
+| 13             | 8192  |                |       |            |
+| 14             | 16384 |                |       |            |
+| 15             | 32768 |                |       |            |
+| 16             | 65536 |                |       |            |
+
+Page 10 of 10
+
+---

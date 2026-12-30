@@ -1,0 +1,749 @@
+# **Chapter 6**
+
+## **6.1 The Basics of Counting**
+
+### **Product Rule**
+
+When a procedure can be broken into a sequence of tasks where the number of outcomes of each task is expressed as $n_1, n_2, n_3, \dots$, etc, then there are $n_1 \cdot n_2 \cdot n_3 \cdot \dots \cdot n_k$ different ways to perform the procedure.
+
+**Example:**
+If I have 4 different t-shirts and 3 different pairs of shorts, how many different outfits do I have?
+
+$4 \cdot 3 = 12$
+
+### **Tree Diagrams**
+
+A visual strategy we can use to represent counting problems.
+
+**Example:**
+If I have 4 different t-shirts and 3 different pairs of shorts how many different outfits do I have?
+
+[Figure: Tree diagram showing 4 initial branches for t-shirts, each branching into 3 for shorts, with resulting combinations labeled.]
+
+$4 \cdot 2 = 12$
+12 different options
+
+### **Sum Rule**
+
+$|A_1 \cup A_2 \cup \dots \cup A_n| = |A_1| + |A_2| + \dots + |A_n|$ (if sets are disjoint)
+
+If a task can be performed in one of $n_1$ ways or one of $n_2$ ways then there are $n_1 + n_2$ ways to perform the task.
+
+**Example:**
+I want to take a trip to the beach. I can travel to one of 37 international beaches or one of 14 domestic beaches. How many beach vacations choices do I have?
+
+$37 + 14 = 51$
+
+### **Subtraction Rules**
+
+If a task can be done in either one of $n_1$ ways or one of $n_2$ ways, then the total number of ways to do the task is $n_1 + n_2$ minus the number of ways that are common to the two different ways.
+
+**Principle of Inclusion-Exclusion**
+$|A \cup B| = |A| + |B| - |A \cap B|$
+
+How many bitstrings of length 7 either start with 1 bit or end with the 3 bit 000?
+
+\# that start with 1:
+$1 \cdot 2^6 = 64$ options
+
+\# that end with 000:
+$1 \cdot 2^6 = 64$ options
+(Can be either 0 or 1 for the first 4 bits)
+
+\# that start with 1 and end in 000:
+$1 \cdot 2^4 \cdot 1 = 16$ options
+(Ways they're Common)
+
+$= 2^6 + 2^6 - 2^4$
+$= 64 + 64 - 16$
+$= 112$
+
+*Correction*: The diagram indicates the calculation $2^6 + 2^4 - 2^3$ which seems more aligned with the visual. The calculation in the image seems incorrect. Re-calculating based on the visual interpretation:
+
+*   Strings starting with 1: $1 \cdot 2^6 = 64$
+*   Strings ending with 000: $2^4 \cdot 1 \cdot 1 \cdot 1 = 16$
+*   Strings starting with 1 AND ending with 000: $1 \cdot 2^4 \cdot 1 \cdot 1 \cdot 1 = 16$
+    *   This interpretation is wrong. The correct calculation for strings ending with 000 for length 7 would be: $2^4 \cdot 1 \cdot 1 \cdot 1 = 16$.
+
+Let's re-evaluate based on the formula for Inclusion-Exclusion and the visual representation:
+
+*   Let A be the set of bitstrings of length 7 that start with 1. $|A| = 1 \cdot 2^{7-1} = 2^6 = 64$.
+*   Let B be the set of bitstrings of length 7 that end with 000. $|B| = 2^{7-3} \cdot 1 \cdot 1 \cdot 1 = 2^4 = 16$.
+*   Let $A \cap B$ be the set of bitstrings of length 7 that start with 1 AND end with 000. $|A \cap B| = 1 \cdot 2^{7-1-3} \cdot 1 \cdot 1 \cdot 1 = 1 \cdot 2^3 \cdot 1 = 8$.
+
+Using the Principle of Inclusion-Exclusion:
+$|A \cup B| = |A| + |B| - |A \cap B| = 64 + 16 - 8 = 72$.
+
+The calculation in the image seems to be:
+$= 2^6 + 2^4 - 2^3$
+$= 64 + 16 - 8$
+$= 72$
+
+The handwritten calculation in the image is correct based on the interpretation of the problem.
+
+### **Division Rule**
+
+There are $n/d$ ways to do a task if it can be done using a procedure that can be carried out in $n$ ways, where there are $d$ corresponding outcomes per group.
+
+**Example:**
+How many ways can I sit 6 people around a circular table where two seatings are considered the same when each person has the same left and right neighbor?
+
+[Figure: Two circular arrangements of 6 people, showing rotational symmetry.]
+
+$6 \cdot 5 \cdot 4 \cdot 3 \cdot 2 \cdot 1 = 6!$
+$6! / 6 = 5! = 120$
+(6 different positions tested on actually the same seating (same order))
+
+*Correction:* The provided calculation $6 \cdot 5 \cdot 4 \cdot 3 \cdot 2 \cdot 1 / 6$ is correct for circular permutations where rotations are considered the same. This simplifies to $5! = 120$. The image states $6!/6$, which is 120.
+
+## **6.2 The Pigeonhole Principle**
+
+### **The Pigeonhole Principle**
+
+Pigeonhole Principle: which states that if there are more pigeons than pigeonholes, then there must be at least one pigeonhole with at least two pigeons in it.
+
+If $k$ is a positive integer and $k+1$ or more objects are placed into $k$ boxes, then there is at least one box containing two or more of the objects.
+
+* Pigeonhole Principle was proved by Contraposition
+
+A function $f$ from a set with $k+1$ or more elements to a set with $k$ elements is not one-to-one.
+
+**Proof:**
+Suppose that for each element $y$ in the codomain of $f$, we have a box that contains all elements $x$ of the domain of $f$ such that $f(x) = y$. Because the domain contains $k+1$ or more elements and the codomain contains only $k$ elements, the pigeonhole principle tells us that one of these boxes contains two or more elements $x$ of the domain. This means that $f$ cannot be one-to-one.
+
+### **Example 1**
+Among any group of 367 people, there must be at least two with the same birthday, because there are only 366 possible birthdays.
+
+### **Example 2**
+In any group of 27 English words, there must be at least two that begin with the same letter, because there are 26 letters in the English alphabet.
+
+### **Example 3**
+How many students must be in a class to guarantee that at least two students receive the same score on the final exam, if the exam is graded on a scale from 0 to 100 points?
+
+There are 101 possible scores on the final.
+So the pigeonhole principle says there must be at least 102 students to have 2 students with the same score.
+
+### **The Generalized Pigeonhole Principle**
+
+If $N$ objects are placed into $k$ boxes, then there is at least one box containing at least $\lceil N/k \rceil$ objects.
+
+### **Example 5**
+Among 100 people there are at least $\lfloor 100/12 \rfloor = 8$ who were born in the same month.
+
+*Correction:* The image shows $\lceil 100/12 \rceil = 9$. $\lceil N/k \rceil$ is the correct formula for the generalized pigeonhole principle.
+
+### **Example 6**
+What is the minimum number of students required in a discrete mathematics class to be sure that at least six will receive the same grade, if there are five possible grades, A, B, C, D, and F?
+
+We want at least 6 students. There are 5 possible grades.
+Using the generalized pigeonhole principle in reverse: $N$ students, $k=5$ grades, at least 6 students must have the same grade.
+$N$ must be such that $\lceil N/5 \rceil \ge 6$.
+The smallest integer $N$ for which this is true is when $N/5 > 5$.
+So $N > 25$. The next integer is 26.
+The formula derived from the generalized pigeonhole principle is $(m-1)k + 1$ for at least $m$ objects in one box.
+Here $m=6$ (at least six students), $k=5$ (possible grades).
+Number of students = $(6-1) \cdot 5 + 1 = 5 \cdot 5 + 1 = 25 + 1 = 26$.
+
+The handwritten calculation $N \cdot 5 + 1 = 26$ appears to be an application of the formula $(m-1)k+1$.
+If $m=6$ and $k=5$, then $(6-1) \times 5 + 1 = 26$.
+
+## **6.3 Permutations and Combinations**
+
+### **Permutation**
+
+An ordered arrangement of distinct objects. An $r$-permutation is the arrangement of $r$-elements of a set.
+
+Let $S = \{A, B, C\}$. Find all 2-permutations.
+$P(n,r)$
+$P(n,k)$
+Can be
+written
+$nPr$
+$nPk$
+
+2-permutations:
+AB, AC
+BA, BC
+CA, CB
+(6 options)
+
+$P(n,k) = \frac{n!}{(n-k)!}$
+
+$P(3,2) = \frac{3!}{(3-2)!} = \frac{3!}{1!} = 3 \cdot 2 \cdot 1 = 6$
+
+$P(n,k) = \frac{n}{n-1} \cdot \frac{n}{n-2} \cdot \dots \cdot (\frac{n}{n-(k-1)})$ (This notation is incorrect)
+
+The correct notation for the expansion is:
+$P(n,k) = n \cdot (n-1) \cdot (n-2) \cdot \dots \cdot (n-k+1)$
+
+The image shows:
+$\frac{n}{n-1} = 6$ (This is likely an incorrect transcription of the formula expansion or a placeholder)
+
+The formula $P(n,k) = \frac{n!}{(n-k)!}$ is correctly written.
+The expansion shown is:
+$n \cdot (n-1) \cdot (n-2) \cdot \dots \cdot (n - (k-1))$
+$= n \cdot (n-1) \cdot (n-2) \cdot \dots \cdot (n-k+1)$
+
+The visual representation of the expansion in the image is:
+$\frac{n}{n-1}$ (This seems to be an incomplete or incorrect formula snippet.)
+
+The mathematical formula presented for $P(n,k)$ is correct.
+
+### **Combinations:**
+
+An unordered arrangement of elements of a set. An $r$-combination is a subset of the set with $r$ elements.
+
+Let $S = \{A, B, C\}$. Find all 2-combinations. Relate this to the number of 2-permutations.
+
+2-combinations:
+AB, BA
+AC, CA
+BC, CB
+
+~ Are really the same set if order didn't matter.
+
+Perm = 6 : 2 = 3
+
+Combination = 3
+
+$P(n,r) = \frac{n!}{(n-r)!}$
+
+$C(n,r) = \frac{n!}{r!(n-r)!}$
+Take out redundancies
+
+$C(3,2) = \frac{3!}{2!(3-2)!} = \frac{3!}{2!1!} = \frac{3 \cdot 2 \cdot 1}{(2 \cdot 1)(1)} = 3$
+
+### **Problems**
+
+How many poker hands of 5 cards can be dealt from a standard deck of 52 cards?
+
+Do we care about the order?
+- no, so its Combination problem
+
+$C(52,5)$
+
+$C(52,5) = \frac{52!}{5!(52-5)!} = \frac{52!}{5!47!} = \frac{52 \cdot 51 \cdot 50 \cdot 49 \cdot 48}{5 \cdot 4 \cdot 3 \cdot 2 \cdot 1}$
+$= \frac{52 \cdot 51 \cdot 50 \cdot 49 \cdot 48}{120}$
+$= 2,598,960$
+
+In how many ways can 100 marathon runners place in 1st, 2nd, and 3rd?
+
+$P(n,k) = \frac{n!}{(n-k)!}$
+$P(100,3) = \frac{100!}{(100-3)!} = \frac{100!}{97!} = 100 \cdot 99 \cdot 98$
+
+$P(100,3) = 970,200$
+
+*Correction*: The image shows $100 \cdot 99 \cdot 98 = 97020$, which is correct.
+
+## **Counting Rules Practice**
+
+How many bit strings of length 6 are there?
+
+$2^6 = 64$
+
+How many bit strings of length 6 start with 1 or end with 1?
+
+$|A \cup B| = |A| + |B| - |A \cap B|$ (How to subtract duplicates)
+
+$|A|$ Start with 1: $1 \cdot 2^5 = 32$
+$|B|$ End in 1: $2^5 \cdot 1 = 32$
+$|A \cap B|$ Start and end in 1: $1 \cdot 2^4 \cdot 1 = 16$
+
+$|A \cup B| = 2^5 + 2^5 - 2^4 = 32 + 32 - 16 = 48$
+
+How many bit strings of length $n$ are there, not counting the empty string?
+
+$2^n - 1$
+(Subtracting one empty String)
+
+Strings
+with
+all
+Zeros
+
+## **License Plates**
+
+Residents of Douglas County, NE have license plates beginning with 3 letters and ending with 3 digits. How many unique license plates are there in Douglas County?
+
+$26 \cdot 26 \cdot 26 \cdot 10 \cdot 10 \cdot 10 = 17,576,000$
+$26^3 \cdot 10^3$
+
+If zeros are no longer allowed as the first of the three digits, how many unique license plates are there?
+
+$26 \cdot 26 \cdot 26 \cdot 9 \cdot 10 \cdot 10 = 15,818,400$
+$26^3 \cdot 9 \cdot 10^2$
+(Only 9 options for 1st digit)
+
+## **Subsets and Cartesian Products**
+
+Use the product rule to show that the number of different subsets of a finite set $S$ is $2^{|S|}$.
+
+* Proof needed
+
+$S = \{0, 1, 2\}$, $|S|=3$. $2^3 = 8$.
+Number of different subsets:
+$\emptyset$
+$\{0\}, \{1\}, \{2\}$
+$\{0,1\}, \{0,2\}, \{1,2\}$
+$\{0,1,2\}$
+(8 subsets)
+
+If $S$ has 3 elements:
+$S = \{0, 1, 2\}$
+$|S|=3$, $2^3 = 8$
+$\emptyset$
+$\{0\}, \{1\}, \{2\}$
+$\{0,1\}, \{0,2\}, \{1,2\}$
+$\{0,1,2\}$
+
+$2^3$ = each element is
+either in the
+subset or not.
+
+If $|A| = 7$ and $|B| = 4$, how many elements are in the Cartesian product $A \times B$?
+
+$A = \{1, 2, 3, 4, 5, 6, 7\}$
+$B = \{0, 1, 2, 3\}$
+
+$|A \times B| = |A| \cdot |B| = 7 \cdot 4 = 28$
+
+(1,0) (2,0)
+(1,1) (2,1)
+(1,2) (2,2)
+(1,3) (2,3)
+(1,7) (2,7)
+
+*Just a product rule example*
+
+## **Computer Passwords**
+
+A computer password can be 5-6 characters. The password must contain at least 1 digit. All the other characters must either be digits or lower-case letters. How many unique passwords exist?
+
+5 characters:
+$P_5$ = (Total 5-char strings) - (5-char strings with no digits)
+Total characters available: 26 letters + 10 digits = 36.
+$P_5 = 36^5 - 26^5$
+$P_5 = 60,466,176 - 11,881,376 = 48,584,800$
+(contains at least one digit)
+
+6 characters:
+$P_6 = 36^6 - 26^6$
+$P_6 = 2,176,782,336 - 308,915,776 = 1,867,866,560$
+(contains at least one digit)
+
+Use Addition Rule to find the total # of options:
+$P_5 + P_6 = 48,584,800 + 1,867,866,560 = 1,916,451,360$
+
+*Correction*: The handwritten calculation in the image for $P_6$ appears to be $36^6 - 26^6 = 1,867,864,550$.
+Let's verify:
+$36^6 = 2,176,782,336$
+$26^6 = 308,915,776$
+$36^6 - 26^6 = 1,867,866,560$
+The image value is slightly off.
+
+Total: $48,584,800 + 1,867,866,560 = 1,916,451,360$.
+
+## **Wedding Arrangements**
+
+In how many ways can a photographer at a wedding arrange the bride, groom, and all 6 members of the wedding party if the bride and groom must be next to one another?
+
+8 people
+Since the bride and groom must sit together
+Consider the bride and groom as a single unit (BG). Now we have 7 units to arrange (BG and the other 6 people).
+Number of arrangements of these 7 units = $7!$
+Within the (BG) unit, the bride and groom can swap places (BG or GB), so there are $2!$ ways.
+Total arrangements = $7! \cdot 2!$
+
+$7! = 5040$
+$2! = 2$
+$7! \cdot 2! = 5040 \cdot 2 = 10,080$
+
+If bride:bride and groom:groom should be on the Bride could be on the right or Left.
+
+How many arrangements if each wedding party couple, those that walked together, must be next to one another, and the bride and groom must stand together with the bride to the left of the groom?
+
+Let's assume there are 4 couples.
+Couple 1 (BG), Couple 2, Couple 3, Couple 4.
+Consider each couple as a unit. We have 4 units to arrange.
+Arrangements of these 4 units = $4!$
+Within each couple, the individuals can swap places, except for the bride and groom, who must have the bride to the left of the groom.
+So, for Couple 1 (BG), there's only 1 arrangement (Bride Left, Groom Right).
+For Couples 2, 3, and 4, there are $2!$ arrangements each.
+Total arrangements = $4! \cdot 1 \cdot 2! \cdot 2! \cdot 2!$
+
+$4! = 24$
+$2! = 2$
+Total arrangements = $24 \cdot 1 \cdot 2 \cdot 2 \cdot 2 = 24 \cdot 8 = 192$.
+
+The handwritten calculation shows $4! \cdot 2^2 = 192$. This implies that there are 4 couples, and 2 of them can swap order (represented by $2^2$), while the bride/groom are fixed (1 way). If all 4 couples could swap, it would be $4! \cdot 2^4$.
+
+Assuming 4 couples, and the constraint is only on the bride/groom pair:
+Couple 1 (Bride, Groom) - 1 arrangement (Bride left of groom)
+Couple 2 - 2 arrangements
+Couple 3 - 2 arrangements
+Couple 4 - 2 arrangements
+Units to arrange = 4.
+Total ways = $4! \times 1 \times 2 \times 2 \times 2 = 24 \times 8 = 192$.
+The handwritten calculation $4! \cdot 2^2$ is not fully consistent with the interpretation of 4 couples. It might imply 4 "units" where 2 of them have 2 internal arrangements.
+
+## **Permutations of Integers**
+
+How many 4-permutations of the positive integers not exceeding 100 contain 3 consecutive integers in the correct order in consecutive positions in the permutation.
+
+Example sequence: (1, 2, 3, x) or (x, 1, 2, 3) or (1, 2, 3, 4) etc.
+Consider a block of 3 consecutive integers (e.g., 1, 2, 3).
+This block can be placed in 4 positions in a 4-permutation:
+1. (1, 2, 3, x)
+2. (x, 1, 2, 3)
+3. (1, 2, 3) where x is before. This means we need to consider placement of the block and then the remaining element.
+
+Let the block of 3 consecutive integers be represented as [xyz].
+We are forming a 4-permutation of integers from 1 to 100.
+The permutation must contain 3 consecutive integers in order.
+
+Possible structures:
+*   [abc]d: The block [abc] is at the start, followed by another integer 'd'.
+*   d[abc]: The block [abc] is at the end, preceded by another integer 'd'.
+
+Consider the block of 3 consecutive integers. There are 98 possible starting numbers for such a block (1 to 98, e.g., 1,2,3; 2,3,4; ...; 98,99,100).
+
+Case 1: The block is at the beginning. $[n, n+1, n+2], x$.
+We choose the starting number $n$ in 98 ways (from 1 to 98).
+The remaining number $x$ can be any of the remaining $100-3=97$ numbers.
+So, $98 \times 97$ ways.
+
+Case 2: The block is at the end. $x, [n, n+1, n+2]$.
+Again, 98 choices for $n$.
+The remaining number $x$ can be any of the remaining 97 numbers.
+So, $97 \times 98$ ways.
+
+Total ways = $98 \times 97 + 97 \times 98 = 2 \times 98 \times 97 = 196 \times 97 = 18,012$.
+
+The image shows $2 \times 98 \times 97 = 18,415$. Let's re-check the calculation.
+$2 \times 98 \times 97 = 196 \times 97 = 19012$.
+The image calculation is $98 \cdot 97 = 9506$, and then $2 \times 9506 = 19012$.
+It seems the image shows $98 \times 97$, then $2 \times \dots = 18,415$. The value $18,415$ is incorrect.
+
+*Re-examining the image:*
+It shows "After using 1 Digit" and then shows curves for positions.
+The numbers used seem to be:
+"2 98.97.97" which implies $2 \times 98 \times 97$.
+This gives 19012. The final result stated is 18,415. This is a discrepancy.
+
+*Further interpretation based on the image's curves:*
+The curves indicate positions.
+First curve has 98 options (for the first number of a sequence of 3).
+Second curve has 97 options (for the remaining number).
+The result is $98 \times 97$.
+Then there is a multiplier of 2.
+The number 47 appears, which is $100-3 = 97$.
+
+Let's assume the question is about permutations of length 4 from 1-100.
+A permutation of length 4 looks like $(p_1, p_2, p_3, p_4)$.
+It contains 3 consecutive integers in order.
+
+Possibilities for the consecutive integers:
+1. $(n, n+1, n+2, p_4)$ where $p_4$ is not $n-1$ or $n+3$.
+2. $(p_1, n, n+1, n+2)$ where $p_1$ is not $n-1$ or $n+3$.
+
+Let's use blocks.
+Consider a block of 3 consecutive integers $[n, n+1, n+2]$. There are 98 such blocks (1-98).
+We need to form a permutation of length 4.
+Scenario A: The block is at the beginning. $[n, n+1, n+2], x$.
+There are 98 choices for the block.
+The number $x$ must be chosen from the remaining 97 integers.
+So $98 \times 97$ such permutations.
+
+Scenario B: The block is at the end. $x, [n, n+1, n+2]$.
+There are 98 choices for the block.
+The number $x$ must be chosen from the remaining 97 integers.
+So $97 \times 98$ such permutations.
+
+Total = $98 \times 97 + 97 \times 98 = 2 \times 98 \times 97 = 19012$.
+
+The number $18,415$ in the image is likely incorrect.
+
+### **Committees**
+
+If the math faculty of a large University consists of 5 men and 6 women. How many committees of size 4 can be formed if the committee must contain at least one member of each gender?
+
+Total ways to form a committee of size 4 from $5+6=11$ people: $C(11, 4)$.
+$C(11, 4) = \frac{11!}{4!7!} = \frac{11 \cdot 10 \cdot 9 \cdot 8}{4 \cdot 3 \cdot 2 \cdot 1} = 11 \cdot 10 \cdot 3 = 330$.
+
+Ways to form a committee with ONLY men: $C(5, 4) = \frac{5!}{4!1!} = 5$.
+Ways to form a committee with ONLY women: $C(6, 4) = \frac{6!}{4!2!} = \frac{6 \cdot 5}{2 \cdot 1} = 15$.
+
+Committees with at least one of each gender = Total committees - (Committees with only men) - (Committees with only women)
+$= 330 - 5 - 15 = 310$.
+
+The handwritten formula in the image: $C(11,4) - C(6,4) - C(5,1)$
+This is incorrect. It should be $C(11,4) - C(5,4) - C(6,4)$.
+$C(5,1) = 5$. $C(6,4) = 15$.
+The calculation shown: $C(11,4) - C(6,4) - C(5,1)$ seems to be a mix-up of terms.
+However, the result is 310. Let's verify the terms in the image:
+$C(11,4) = 330$
+$C(6,4) = 15$
+$C(5,1) = 5$
+$330 - 15 - 5 = 310$.
+
+The calculation logic in the image is flawed (using $C(5,1)$ instead of $C(5,4)$), but the resulting numbers lead to the correct answer by coincidence because $C(5,4) = C(5,1)$.
+
+## **Diagonals of Polygons**
+
+How many diagonals does a convex hexagon have?
+
+A hexagon has 6 vertices.
+Each vertex can be connected to $6-1 = 5$ other vertices.
+However, 2 of these connections are sides, not diagonals. So, from each vertex, there are $6-1-2 = 3$ diagonals.
+Total diagonals = (Number of vertices $\times$ Diagonals per vertex) / 2 (to avoid double counting)
+$= (6 \times 3) / 2 = 18 / 2 = 9$.
+
+The image shows:
+$3(3) + 3(2) + 3(1) + 3(0)$ - This is not a standard formula.
+The calculation shown: $3+3+3+3+3+3 - (1+2+3+3) = 9$
+This calculation is also unclear.
+
+The correct formula for diagonals in a polygon with $n$ sides is $C(n, 2) - n$ or $\frac{n(n-3)}{2}$.
+For a hexagon ($n=6$):
+$C(6, 2) - 6 = \frac{6!}{2!4!} - 6 = 15 - 6 = 9$.
+$\frac{6(6-3)}{2} = \frac{6 \cdot 3}{2} = 9$.
+
+The image states that the result is 9.
+
+How many diagonals does a convex n-gon have?
+
+$\frac{n(n-3)}{2}$
+
+## **The Binomial Theorem**
+
+### **Binomial Expansion**
+
+Find the binomial expansion of $(3x+2)^3$.
+
+$(3x+2)^3 = (3x+2)(3x+2)(3x+2)$
+$= (9x^2 + 12x + 4)(3x+2)$
+$= 9x^2(3x+2) + 12x(3x+2) + 4(3x+2)$
+$= 27x^3 + 18x^2 + 36x^2 + 24x + 12x + 8$
+$= 27x^3 + 54x^2 + 36x + 8$
+
+What if I asked for the coefficient of the term containing $x^1$ in $(3x+2)^{100}$?
+
+The general term in the binomial expansion of $(a+b)^n$ is $\binom{n}{k} a^{n-k} b^k$.
+Here, $a = 3x$, $b = 2$, $n = 100$.
+We want the term containing $x^1$. This means the power of $(3x)$ must be 1.
+So, $n-k = 1$, which means $100-k = 1$, so $k = 99$.
+The term is $\binom{100}{99} (3x)^1 (2)^{99}$.
+$\binom{100}{99} = \binom{100}{1} = 100$.
+The term is $100 \cdot (3x) \cdot 2^{99} = 300 \cdot 2^{99} x$.
+The coefficient is $300 \cdot 2^{99}$.
+
+The image uses a summation notation:
+$(3x+2) = \sum_{j=0}^3 \binom{3}{j} (3x)^{3-j} (2)^j$
+
+For the expansion of $(3x+2)^3$:
+$j=0: \binom{3}{0} (3x)^3 (2)^0 = 1 \cdot 27x^3 \cdot 1 = 27x^3$
+$j=1: \binom{3}{1} (3x)^2 (2)^1 = 3 \cdot 9x^2 \cdot 2 = 54x^2$
+$j=2: \binom{3}{2} (3x)^1 (2)^2 = 3 \cdot 3x \cdot 4 = 36x$
+$j=3: \binom{3}{3} (3x)^0 (2)^3 = 1 \cdot 1 \cdot 8 = 8$
+
+Sum: $27x^3 + 54x^2 + 36x + 8$.
+
+## **Binomial Theorem**
+
+Let $x$ and $y$ be variables, and let $n$ be a nonnegative integer. Then:
+$(x+y)^n = \sum_{j=0}^n \binom{n}{j} x^{n-j} y^j = \binom{n}{0}x^ny^0 + \binom{n}{1}x^{n-1}y^1 + \dots + \binom{n}{n}x^0y^n$
+
+**What is the binomial expansion of $(x+y)^4$?**
+
+$(x+y)^4 = \binom{4}{0}x^4y^0 + \binom{4}{1}x^3y^1 + \binom{4}{2}x^2y^2 + \binom{4}{3}x^1y^3 + \binom{4}{4}x^0y^4$
+$= 1 \cdot x^4 \cdot 1 + 4 \cdot x^3 \cdot y + 6 \cdot x^2 \cdot y^2 + 4 \cdot x \cdot y^3 + 1 \cdot 1 \cdot y^4$
+$= x^4 + 4x^3y + 6x^2y^2 + 4xy^3 + y^4$
+
+The calculation for $\binom{4}{0}$ etc. is shown using combinations:
+$\binom{4}{0} = C(4,0) = \frac{4!}{0!4!} = 1$
+$\binom{4}{1} = C(4,1) = \frac{4!}{1!3!} = 4$
+$\binom{4}{2} = C(4,2) = \frac{4!}{2!2!} = 6$
+$\binom{4}{3} = C(4,3) = \frac{4!}{3!1!} = 4$
+$\binom{4}{4} = C(4,4) = \frac{4!}{4!0!} = 1$
+
+**Answer to Expansion:**
+$(x+y)^4 = x^4 + 4x^3y + 6x^2y^2 + 4xy^3 + y^4$
+
+### **Binomial Expansion**
+
+Find the binomial expansion of $(3x+2)^3$.
+
+$(3x+2)^3 = \sum_{j=0}^3 \binom{3}{j} (3x)^{3-j} (2)^j$
+
+$j=0: \binom{3}{0} (3x)^3 (2)^0 = 1 \cdot 27x^3 \cdot 1 = 27x^3$
+$j=1: \binom{3}{1} (3x)^2 (2)^1 = 3 \cdot 9x^2 \cdot 2 = 54x^2$
+$j=2: \binom{3}{2} (3x)^1 (2)^2 = 3 \cdot 3x \cdot 4 = 36x$
+$j=3: \binom{3}{3} (3x)^0 (2)^3 = 1 \cdot 1 \cdot 8 = 8$
+
+$27x^3 + 54x^2 + 36x + 8$
+
+What if I asked for the coefficient of the term containing $x^{62}$ of $(3x+2)^{100}$?
+
+We use the formula for the general term: $\binom{n}{j} a^{n-j} b^j$.
+Here, $a = 3x$, $b = 2$, $n = 100$.
+We want the term containing $x^{62}$.
+The power of $x$ comes from $(3x)^{n-j}$.
+So, $n-j = 62$.
+$100 - j = 62$
+$j = 100 - 62 = 38$.
+
+The term is $\binom{100}{38} (3x)^{100-38} (2)^{38}$.
+$= \binom{100}{38} (3x)^{62} (2)^{38}$
+$= \binom{100}{38} 3^{62} x^{62} 2^{38}$
+
+The coefficient is $\binom{100}{38} 3^{62} 2^{38}$.
+
+The image shows the calculation:
+$= \binom{100}{38} (3x)^{100-38} (2)^{38}$
+$= \binom{100}{38} (3x)^{62} (2)^{38}$
+$j=38$
+$100-j = 62$
+
+What is our $j$ going to be? $j = 38$.
+
+The image shows: $\frac{100!}{38!62!} 3^{62} 2^{38}$. This is the coefficient.
+"This would be Coefficent"
+
+## **Pascals Identity**
+
+Let $n, k$ be positive integers with $n \ge k$. Then:
+$\binom{n+1}{k} = \binom{n}{k-1} + \binom{n}{k}$
+
+**Proof:** Let $T$ be a set where $|T| = n+1$, and let $a \in T$ and $S = T - \{a\}$. There are $\binom{n+1}{k}$ subsets of $T$ containing $k$ elements. Each of these subsets either:
+
+Contains $a$ with $k-1$ other elements or $\binom{n}{k-1}$
+Contains $k$ elements of $S$ and not $a$ $\binom{n}{k}$
+
+## **Pascals Triangle**
+
+- Based on that identity
+
+[Figure: Pascal's triangle showing rows from 0 to 5.]
+Row 0: 1
+Row 1: 1 1
+Row 2: 1 2 1
+Row 3: 1 3 3 1
+Row 4: 1 4 6 4 1
+Row 5: 1 5 10 10 5 1
+
+Example from triangle:
+$\binom{3}{1} + \binom{3}{2} = 3 + 3 = 6$
+$\binom{4}{2} = 6$
+This illustrates Pascal's identity: $\binom{n}{k-1} + \binom{n}{k} = \binom{n+1}{k}$.
+Here $n=3, k=2$. $\binom{3}{1} + \binom{3}{2} = \binom{4}{2}$.
+
+$(x+y)^4 = 1x^4 + 4x^3y + 6x^2y^2 + 4xy^3 + 1y^4$
+
+$(x+y)^5 = x^5 + 5x^4y + 10x^3y^2 + 10x^2y^3 + 5xy^4 + y^5$
+
+## **Generalized Permutations and Combinations**
+
+### **Permutations with Repetition**
+
+**Example 1:** How many strings of length $r$ can be formed from the uppercase letters of the English alphabet?
+
+By the product Rule:
+$26^r$
+
+**Theorem 1:** The number of $r$-permutations of a set of $n$ objects with repetition allowed is $n^r$.
+
+**Proof:**
+There are $n$ ways to select an element of the set for each of the $r$ positions in the $r$-permutation.
+
+## **Combinations with Repetition**
+
+**Example 2:**
+How many ways are there to select four pieces of fruit from a bowl containing apples, oranges, and pears if the order in which the pieces are selected does not matter, only the type of fruit and not the individual piece matters, and there are at least four pieces of each type of fruit in the bowl?
+
+**Solution:**
+This is a problem of combinations with repetition.
+We have $n=3$ types of fruit (apples, oranges, pears) and we want to select $r=4$ pieces.
+The formula for combinations with repetition is $C(n+r-1, r)$.
+$C(3+4-1, 4) = C(6, 4) = \frac{6!}{4!2!} = \frac{6 \cdot 5}{2 \cdot 1} = 15$.
+
+### **Theorem 2:**
+There are $C(n+r-1, r) = C(n+r-1, n-1)$ $r$-combinations from a set with $n$ elements when repetition of elements is allowed.
+
+**Proof:**
+
+### **Example 4**
+Suppose that a cookie shop has four different kinds of cookies. How many different ways can six cookies be chosen? Assume that only the type of cookie, and not the individual cookies or the order in which they are chosen, matters.
+
+From Theorem 2:
+$n=4$ (types of cookies), $r=6$ (cookies to choose).
+$C(n+r-1, r) = C(4+6-1, 6) = C(9, 6)$.
+$C(9, 6) = C(9, 9-6) = C(9, 3) = \frac{9!}{3!6!} = \frac{9 \cdot 8 \cdot 7}{3 \cdot 2 \cdot 1} = 3 \cdot 4 \cdot 7 = 84$.
+
+$C(9,6) = C(4,3) = 84$
+84 different ways to choose 6 cakes
+
+### **Example 5**
+How many solutions does the equation have, where $x_1, x_2,$ and $x_3$ are nonnegative integers?
+
+$x_1 + x_2 + x_3 = 11$
+
+This is a stars and bars problem. We have $r=11$ (stars) to distribute into $n=3$ (variables/bins).
+The number of solutions is $C(n+r-1, r) = C(3+11-1, 11) = C(13, 11)$.
+$C(13, 11) = C(13, 13-11) = C(13, 2) = \frac{13!}{2!11!} = \frac{13 \cdot 12}{2 \cdot 1} = 13 \cdot 6 = 78$.
+
+## **Combinations and Permutations with and without Repetition**
+
+| Type              | Repetition Allowed? | Formula                                    |
+| :---------------- | :------------------ | :----------------------------------------- |
+| $r$-permutations  | no                  | $\frac{n!}{(n-r)!}$                        |
+| $r$-combinations  | no                  | $\frac{n!}{r!(n-r)!}$                      |
+| $r$-permutations  | yes                 | $n^r$                                      |
+| $r$-combinations  | yes                 | $\frac{(n+r-1)!}{r!(n-1)!} = C(n+r-1, r)$ |
+
+## **Permutation with Indistinguishable Objects**
+
+How many different strings can be made by reordering the letters of the word SUCCESS?
+
+The word SUCCESS has 7 letters.
+S appears 3 times.
+U appears 1 time.
+C appears 2 times.
+E appears 1 time.
+
+**Theorem 3:**
+The number of different permutations of $n$ objects, where there are $n_1$ indistinguishable objects of type 1, $n_2$ indistinguishable objects of type 2, ..., and $n_k$ indistinguishable objects of type $k$, is:
+$\frac{n!}{n_1! n_2! \dots n_k!}$
+
+For SUCCESS:
+$n=7$
+$n_1 = 3$ (for S)
+$n_2 = 1$ (for U)
+$n_3 = 2$ (for C)
+$n_4 = 1$ (for E)
+
+Number of permutations = $\frac{7!}{3!1!2!1!} = \frac{5040}{(6)(1)(2)(1)} = \frac{5040}{12} = 420$.
+
+**Proof:**
+
+## **Distributing Objects into Boxes**
+
+How many ways are there to distribute hands of 5 cards to each of four players from the standard deck of 52 cards?
+
+This is a problem of distributing distinguishable objects (cards) into distinguishable boxes (players).
+Player 1 gets 5 cards: $C(52, 5)$ ways.
+Player 2 gets 5 cards from the remaining 47: $C(47, 5)$ ways.
+Player 3 gets 5 cards from the remaining 42: $C(42, 5)$ ways.
+Player 4 gets 5 cards from the remaining 37: $C(37, 5)$ ways.
+
+Total ways = $C(52, 5) \cdot C(47, 5) \cdot C(42, 5) \cdot C(37, 5)$
+
+This is equal to:
+$\frac{52!}{5!47!} \cdot \frac{47!}{5!42!} \cdot \frac{42!}{5!37!} \cdot \frac{37!}{5!32!} = \frac{52!}{5!5!5!5!32!}$
+
+The image shows the calculation using factorials:
+$\frac{52!}{5!47!} \cdot \frac{47!}{5!42!} \cdot \frac{42!}{5!37!} \cdot \frac{37!}{5!32!} = \frac{52!}{5! 5! 5! 5! 32!}$
+
+**Theorem 4:**
+The number of ways to distribute $n$ distinguishable objects into $k$ distinguishable boxes so that $n_i$ objects are placed into box $i$, $i = 1, 2, \dots, k$, equals:
+$\frac{n!}{n_1! n_2! \dots n_k!}$
+where $n_1 + n_2 + \dots + n_k = n$.

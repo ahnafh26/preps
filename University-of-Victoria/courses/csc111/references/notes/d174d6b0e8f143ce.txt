@@ -1,0 +1,919 @@
+# **CSC 111 - WECS Final Review Package**
+
+## **Notes on Functions**
+
+*   **Function Definition:**
+    ```c
+    <return type> <name>(<input type> <input name>){
+        <action>
+        <return statement>
+    }
+    ```
+*   **Function Declaration:**
+    ```c
+    <return type> <name>(<input type> <input name>);
+    ```
+*   **Function Call:**
+    ```c
+    <name>(<input type> <input name>);
+    ```
+
+## **Notes on Expressions**
+
+*   Operations (+ - * /) involving only integer elements yield an integer result.
+*   Operations(+ - * /) involving at least one floating point value will yield a floating point value.
+*   Boolean (true or false) expressions are expressed as integer values in C.
+*   0 is False, any other value is true (-5, 999, 1 are all true).
+*   `&&` is a logical 'and':
+    *   Returns True if both sides are True, otherwise returns false.
+*   `||` is a logical 'or':
+    *   Returns True if at least one side is True, otherwise returns false.
+*   `++x` is equivalent to the following operations in the given order:
+    *   `x = x+1;` 'use x;' [note the embedded assignment statement]
+    *   Increment x by 1, then use its new value
+*   `x++` is equivalent to the following operations in the given order:
+    *   'use x;' `x = x + 1;` [note the embedded assignment statement]
+    *   Use the current value of x, then increment by 1
+
+## **Notes on Loops**
+
+### **For loops**
+
+```c
+for (<starting point>;<terminating condition>;
+<incrementation/decrementation>){
+    <action>
+}
+```
+
+### **While loops**
+
+```c
+<starting point>
+While (<termination condition>){
+    <action>
+}
+<incrementation/decrementation>
+```
+
+## **About Pointers**
+
+*   Pointers are used to reference memory locations in the computer.
+*   Rather than storing an actual value (like an integer), the pointer tells the program where to look for the value.
+
+### **Notes on Pointers**
+
+*   **Declaring a Pointer variable**
+    *   `int a;` 'a' is a container for an integer value
+    *   `int* p;` 'p' is a pointer to an integer value
+    *   `int** X;` 'X' is a pointer to, a pointer to an integer value
+*   **Assigning a Pointer variable**
+    *   `p = &a;` 'p' has the value of "arrow pointing to a"
+    *   `X = &p;` 'X' has the value of "arrow pointing to p"
+*   **Dereferencing a Pointer Variable**
+    *   `*p;` Start at 'p' then follow an arrow
+    *   `**X;` Start at 'X' then follow 2 arrows
+
+    ```
+    int
+    a
+      ->
+    int*
+    p
+      ->
+    int**
+    X
+    ```
+
+## **Pointer Arithmetic**
+
+*   Recall that a pointer variable stores a memory address. Adding or subtracting from a pointer effectively moves the pointer to subsequence memory locations.
+
+    ```
+    int
+    arr[]  6   17   9   111
+
+    int*
+    p
+    ```
+
+    For the diagram given we have that:
+    *   `*p == 17`
+    *   `*(p+1) == 9`
+    *   `*(p-1) == 6`
+
+## **About Arrays**
+
+*   Arrays are a structure where data is stored in consecutive memory locations.
+*   When declaring the array you must indicate how much data you are wanting to store and of what kind. These properties cannot be changed later in the program.
+*   All elements in an Array must have the same Type (int, char, int\* etc.).
+*   Array indexing starts at 0!!!
+    *   ie. an array A with 5 elements has indices A[0] to A[4]
+*   Array notation is a disguised use of pointers, where the name of the array is actually a pointer to its first element.
+    *   ie. if we declare an `int a[];` the following are equivalent
+        `a` = `&a[0]`
+
+### **Notes on Arrays**
+
+*   **Declaring a One-Dimensional Array**
+    *   `<type> <name>[<size>];`
+    *   `<type> <name> [] = {...};`
+        In the case when you are also initializing the array (giving it values) you can omit the size in the brackets
+
+    ```
+    int A[]
+    [0] [1] [2] [3] [4]
+    ```
+
+*   **Declaring a Two-Dimensional Array**
+    *   `<type> <name> [<rows>] [<cols>];`
+    *   `<type> <name> [<rows>] [<cols>] = {{...}, {...}, ... { ... } }`
+
+    ```
+    int B[3][5] 0  1  2  3  4
+        0
+        1
+        2
+    ```
+
+*   **Character Arrays (Strings)**
+    *   In C, strings are represented by null-terminated character arrays.
+    *   `char[] word = "Hello world";` initializes the string
+
+    ```
+    char []
+    word H e l l o  W o r l d \0
+    ```
+
+## **Functions for File I/O**
+
+*   `fopen(char* file_name, "<mode>");`
+    *   Returns: `FILE*` pointer when successful; NULL otherwise
+*   `fclose(FILE* input);`
+*   `fprintf(FILE* input, "string to print" );`
+*   `fscanf(FILE* input, <argument_format>, &buffer);`
+    *   Returns: the number items successfully retrieved; otherwise EOF
+*   `fgetc(FILE* input);`
+    *   Returns: the next unread character from input stream; otherwise EOF
+
+## **Notes on Structures**
+
+*   Structures are a way of grouping together multiple variables that relate to the same entity.
+[redacted]
+*   **To Create a structure**
+
+    ```c
+    typedef struct {
+        <component-type> <component-name>
+        ...
+    } <Name>;
+    ```
+
+    ```c
+    typedef struct {
+        char name[100];
+        int number;
+        Char major[5];
+    } Student;
+    ```
+
+### **Dot vs. Arrow**
+
+*   When we want to access the component of a structure we use the dot:
+    ```c
+    Student st1;
+    strcpy(st1.name,"Henry Hollow");
+    st1.number = 223344;
+    strcpy(st1.major, "ENGR");
+    ```
+*   The arrow acts is used to simplify out code by combining 2 operators:
+    ```c
+    Student* ptr = &st1;
+    //the 2 lines of code below are logically equivalent
+    (*ptr).number = 112233;
+    ptr -> number = 112233;
+    ```
+    In english the ' `->` ' says: start at ptr, follow an arrow, find the number component.
+
+## **Manual Memory Allocation**
+
+*   `sizeof(<variable>);`
+    *   Returns: the number of bytes necessary to store the specified variable
+*   `malloc (<size_of_memory>);`
+    *   Returns: a pointer to the memory location of the specified size
+*   `free(<pointer_to_memory_location>);`
+
+`malloc()` is used to "borrow" a chunk of memory to store a given variable. All borrowed memory should be returned using the `free()` function. Losing a pointer to a memory location is considered bad coding practice.
+
+## **About Linked Lists**
+
+LinkedList combine multiple topics covered in this course (variables, pointers, structures, and memory allocation). A LinkedList is a series of Nodes each linked to the next via a Node\* pointer component. Each Node (only) has access to the next and so on. The last node in the list points to NULL.
+
+```c
+typedef struct Node {
+    int value;
+    Node* next;
+} Node;
+
+typedef struct {
+    Node* head;
+} LinkedList;
+```
+
+[Diagram of Linked List nodes showing `value` and `next` pointers, with one list starting from `head` and ending in NULL]
+
+---
+
+## **Question 1**
+
+[Practice Exam] Consider the syntactically correct C Declarations below.
+
+```c
+typedef struct {
+    int x;
+    int* z;
+} MysteryStruct;
+
+int A[5] = {6, 10, 17, 187, 111};
+int B[3] = {3, 14, 15};
+int* p = &A[1];
+MysteryStruct M1, M2;
+M1.x = -1;
+M1.z = &B[0];
+M2.x = 100;
+M2.z = &A[0];
+MysteryStruct q = M1;
+```
+
+**(a) For each expression below give the TYPE of the result. If the expression is not syntactically correct, write 'Error' instead.**
+
+| Expression      | Type            | Expression   | Type   |
+| :-------------- | :-------------- | :----------- | :----- |
+| `*q`            | `MysteryStruct` | `(*q)->z`    | Error  |
+| `M1 + M2`       | Error           | `*p + q->x`  | `int`  |
+| `*q->z`         | `int`           | `p++`        | `int*` |
+
+**(b) For each expression below give the VALUE of the result. If the expression is not syntactically correct, write 'Error' instead.**
+
+| Expression      | Value | Expression     | Value |
+| :-------------- | :---- | :------------- | :---- |
+| `*(++p)`        | 17    | `*q->z`        | 3     |
+| `*M1.z`         | 3     | `(*q).x`       | -1    |
+| `q.x`           | Error | `*(M1)->z++`   | Error |
+| `*q.z`          | Error | `*(M1=M2).z`   | 6     |
+
+---
+
+## **Question 2**
+
+[Online Practice Exam]
+
+Consider the syntactically correct declarations and initializations below.
+
+```c
+1 typedef struct {
+2     float x;
+3     float y;
+4 } XYPair;
+5
+6 typedef struct {
+7     XYPair start_point;
+8     XYPair end_point;
+9 } LineSegment;
+10
+11 XYPair pairA [5] = { (5, 10), (7, 187), (1, 99), (0, 12)};
+12 XYPair pairB [3] = { (0, 0), (0, 0) };
+13 XYPair p_t = {0, 0};
+14
+15 LineSegment res = { {10, 20}, {30, 40} };
+16 LineSegment Rsa;
+```
+
+For each of the expressions below, fill in the type of the expression. If an expression is not syntactically or semantically valid (and therefore has no result type), write 'error' instead of giving a type name.
+
+| Expression           | Type            |
+| :------------------- | :-------------- |
+| `&seg`               | `LineSegment*`  |
+| `*Q`                 | `XYPair*`       |
+| `R.start_point`      | `error`         |
+| `(&pairA).y`         | `error`         |
+| `(*Q)->x`            | `float`         |
+| `(**Q).y`            | `error`         |
+| `(&seg).x`           | `error`         |
+| `pt->y`              | `float`         |
+| `R->start_point->x`  | `float`         |
+
+---
+
+## **Question 3**
+
+[Online Practice Exam]
+
+Consider the code below, which contains a variable `pairA` in the `main()` function. Trace through the code by hand and stop tracing immediately as soon as the member `y` of `pairA` is set to a value other than 10. Note that the modification may occur outside the scope of `main()`.
+
+```c
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+typedef struct {
+    float x;
+    float y;
+} XYPair;
+
+typedef struct {
+    XYPair start_point;
+    XYPair end_point;
+} LineSegment;
+
+XYPair Fl (LineSegment* sec_p) {
+    XYPair pails;
+    XYPair* pti = &pails;
+    if (pair.k < 0) {
+        pails.y = 1;
+    } else {
+        pails.y = 115;
+    }
+    sec_p->end_point->y = 115;
+    return pails;
+}
+
+void V2 (LineSegment* sec_p) {
+    XYPair pair = {-1, -1};
+    sec_p->end_point.y = 10;
+    sec_p->start_point = pair;
+    XYPair pt = {5, 3};
+    pt.x = 10;
+}
+
+int main() {
+    XYPair pairA = {8, 10};
+    XYPair pairB = {37, 187};
+    LineSegment seg;
+    seg.start_point = pairA;
+    seg.end_point = pairB;
+
+    V2(&seg);
+
+    XYPair ptr = {1, 0};
+    ptr.y = 399;
+    return 0;
+}
+```
+
+Fill out the table below:
+
+| Expression  | Value | Expression  | Value |
+| :---------- | :---- | :---------- | :---- |
+| `pairA.x`   | 116   | `pairB.x`   | 17    |
+| `pairA.y`   | 106   | `pairB.y`   | 187   |
+
+---
+
+## **Question 4**
+
+[Online Practice Exam]
+
+Consider the code below, which contains a string called `str` in the `main()` function. Trace through the code by hand and stop tracing immediately as soon as the value of index 3 of `str` is modified.
+
+```c
+1 int main() {
+2     char str[] = "Raspberry";
+3     char* p = str;
+4
+5     p++;
+6     p++;
+7     p++;
+8     *p = 'A';
+9     p++;
+10    *p = 'B';
+11    p++;
+12    *p = 'C';
+13    p++;
+14    *p = 'D';
+15    p++;
+16    *p = 'D';
+17    return 0;
+18 }
+```
+
+Based on the state of the program at the point when you stopped tracing, what is the string stored in the variable `str` in the scope of `main()`? Do not include the null terminator in your response.
+
+**A B D D b**
+
+What was the line number of the last line executed (i.e. the line where you stopped tracing)?
+
+**16**
+
+---
+
+## **Question 5**
+
+Consider the syntactically correct C program below, which is missing 2 functions.
+
+```c
+/* count_value (n, T, v)
+* Given an nxn integer array T, along with value v,
+* count and return the number of occurrences of v in T
+*/
+// your code would go here
+
+/* is_even(n, T, E)
+* Given an nxn integer array T and nxn integer array E
+* if the entry at T[i][j] is even let E[i][j] equal 0
+* otherwise E[i][j] equals 1
+*/
+// your code would go here
+
+void print_array (int n, int T[n][n]){
+    for (int r = 0; r < n; r++){
+        for (int c = 0; c < n; c++) {
+            printf("%d ", T[r][c]);
+        }
+        printf("\n");
+    }
+}
+
+int main() {
+    int T1[3][3] =
+        {{3, 15, 28},
+         {4, 28, 36},
+         {5, 15, 28}};
+    int E[3][3];
+
+    printf("Occurrences of 15 in T1: %d\n", count_value(3, T1, 15));
+    printf("Occurrences of 28 in T1: %d\n", count_value(3, T1, 28));
+    printf("Occurrences of 30 in T1: %d\n", count_value(3, T1, 30));
+    is_even(3, T1, E);
+    print_array(3, E);
+    return 0;
+}
+```
+
+Write the function `count_value(n, T, v)`. For full marks the implementation should work correctly for all input values.
+
+```c
+int count_value (int n, int T[n][n], int v){
+    int counter = 0;
+    for (int row = 0; row < n; row++){
+        for (int col = 0; col < n; col++) {
+            if (T[row][col] == v)
+                counter++;
+        }
+    }
+    return counter;
+}
+```
+
+Write the function `is_even(n, T, E)`. For full marks the implementation should work correctly for all input values.
+
+```c
+void is_even(int n, int T[n][n], int E[n][n]){
+    for (int row = 0; row < n; row++) {
+        for (int col = 0; col < n; col++) {
+            E[row][col] = T[row][col] % 2;
+        }
+    }
+}
+```
+
+Once implemented correctly the expected output is:
+
+```
+Occurrences of 15 in T1: 2
+Occurrences of 15 in T1: 3
+Occurrences of 15 in T1: 0
+1 1 0
+0 0 0
+1 1 0
+```
+
+---
+
+## **Question 6**
+
+Consider the syntactically correct C code below missing 3 functions.
+
+```c
+typedef struct {
+    char name [100];
+    char author[100];
+    float rating;
+} Book;
+
+// your functions would go here
+
+int main() {
+    Book b1 = new_book_item("Ender's Game", "SCOTT", 8.5);
+    Book b2 = new_book_item("Life after Life", "ATKINS", 7.23);
+    Book b3 = new_book_item("The Kite Runner", "HOSSEINI", 9.1);
+
+    Book list[4];
+    int items = 0;
+
+    add_to_list(b1, items++, list);
+    add_to_list(b2, items++, list);
+    add_to_list(b3, items++, list);
+
+    print_list(list, items);
+
+    return 0;
+}
+```
+
+Once correctly implemented, the output of the program will be as follows:
+
+```
+Ender's Game by SCOTT rating 8.5/10
+Life after Life by ATKINS rating 7.2/10
+The Kite Runner by HOSSEINI rating 9.1/10
+```
+
+**(a) In the space provided, write the definition for `new_book_item()` which takes the book name, author's name, and the rating and returns a new Book structure containing all 3 values. You may assure the `<string.h>` library has been included.**
+
+```c
+Book new_book_item(char book_name[], char author[], float rate){
+    Book new_Book;
+    strcpy(new_Book.name, book_name);
+    strcpy(new_Book.author, author);
+    new_Book.rating = rate;
+    return new_Book;
+}
+```
+
+**(b) In the space provided, write the definition for `add_to_list()` which takes a Book object, an integer index and an array of Books and adds the new book to the list at the specified location.**
+
+```c
+void add_to_list (Book to_add, int idx, Book list[]){
+    list[idx] = to_add;
+}
+```
+
+**(c) In the space provided, write the definition for `print_list()` which takes as an integer n and an array of n books and prints all objects in the given format:**
+`<book name> by <author> - <rating>/10`
+
+```c
+void print_list (Book list[], int n){
+    for (int idx = 0; idx < n; idx++){
+        printf("%s by %s - rating %.1f/10\n",
+               list[idx].name,
+               list[idx].author,
+               list[idx].rating);
+    }
+}
+```
+
+---
+
+## **Question 7**
+
+[Practice Exam] Consider the syntactically correct C program below
+
+```c
+1 #include <stdio.h>
+2 #include <stdlib.h>
+
+3 typedef struct ListNode {
+4     int element;
+5     struct ListNode *next;
+6 } ListNode;
+
+7 typedef struct {
+8     ListNode *head;
+9 } LinkedList;
+
+11 /* remove_first(L)
+12 Given a pointer to a LinkedList structure, remove the first element
+13 from the list. Remember to deallocate the memory for the node. */
+14 void remove_first(LinkedList *L);
+
+16 /* get_last(L)
+17 Given a pointer to a LinkedList structure, return the value
+18 of the last element in the list. */
+19 int get_last(LinkedList *L);
+
+21 void print_list (LinkedList *L){
+22     for(ListNode* node = L->head; node != NULL; node = node->next){
+23         printf("%d ", node->element);
+24     }
+25     printf("\n");
+26 }
+
+27 void add_front (LinkedList *L, int new_element){
+28     ListNode *new_node = (ListNode*)malloc(sizeof(ListNode));
+29     new_node->element = new_element;
+30     new_node->next = L->head;
+31     L->head = new_node;
+32 }
+
+34 int main(){
+35     LinkedList L1, L2;
+36     L1.head = NULL; L2.head = NULL;
+37     add_front(&L1, 187); add_front(&L1, 17); add_front(&L1, 10); add_front(&L1, 6);
+38     add_front(&L2, 225); add_front(&L2, 116); add_front(&L2, 111);
+39     print_list(&L1);
+40     printf("Last element: %d\n", get_last(&L1));
+41     print_list(&L2);
+42     printf("Last element: %d\n", get_last(&L2));
+43     printf ("After removing first element:\n");
+44     remove_first(&L1); print_list(&L1);
+45     remove_first(&L2); print_list(&L2);
+46     return 0;
+47 }
+```
+
+**(a) write a definition for the function `remove_first()`**
+
+```c
+void remove_first (LinkedList* L){
+    ListNode* first_node = L->head;
+    //set new head
+    L->head = first_node->next;
+    free(first_node);
+}
+```
+
+**(b) write a definition for the function `get_last()`**
+
+```c
+int get_last (LinkedList* L){
+    ListNode* current = L->head;
+    while (current->next != NULL){
+        current = current->next;
+    }
+    return current->element;
+}
+```
+
+---
+
+## **Question 8**
+
+[Online Practice Exam] Consider the syntactically correct C program below. Trace the code by hand stopping immediately as soon as you hit the `print_list()` function on line 65. What is the contents of your list at this time?
+
+```c
+12 /* remove_first(L)
+13 Given a pointer to a LinkedList structure, remove the first element
+14 from the list. Remember to deallocate the memory for the node. */
+15 void remove_first(LinkedList *L);
+
+17 /* get_last(L)
+18 Given a pointer to a LinkedList structure, return the value
+19 of the last element in the list. */
+20 int get_last(LinkedList *L);
+
+27 void reverse(LinkedList *Sla) {
+28     ListNode* prev = NULL;
+29     ListNode* node = Sla->head;
+30     ListNode* next = NULL;
+31     while (node != NULL) {
+32         next = node->next;
+33         node->next = prev;
+34         prev = node;
+35         node = next;
+36     }
+37     Sla->head = prev;
+38 }
+
+39 void print_list (LinkedList *L) {
+40     for(ListNode* node = L->head; node != NULL; node = node->next) {
+41         printf("%d ", node->element);
+42     }
+43     printf("\n");
+44 }
+
+46 void add_front (LinkedList *L, int new_element) {
+47     ListNode* new_node = (ListNode*)malloc(sizeof(ListNode));
+48     new_node->element = new_element;
+49     new_node->next = L->head;
+50     L->head = new_node;
+51 }
+
+53 int main() {
+54     LinkedList L1;
+55     LinkedList L2;
+56     L1.head = NULL;
+57     L2.head = NULL;
+58     add_front(&L1, 225);
+59     add_front(&L1, 187);
+60     add_front(&L1, 10);
+61     add_front(&L1, 6);
+62     add_front(&L2, 10);
+63     add_front(&L2, 17);
+64     add_front(&L2, 225);
+65     print_list(&L1);
+66     print_list(&L2);
+67     reverse(&L1);
+68     print_list(&L1);
+69     return 0;
+70 }
+```
+
+**List at line 61:** `6 -> 10 -> 17 -> 187 -> 225`
+**After line 62:** `10 -> 17 -> 225`
+**After line 63:** `187 -> 17 -> 225 -> 10`
+**After line 64:** `187 -> 17 -> 6 -> 225 -> 10`
+
+[Diagrams showing the state of linked lists after various operations, illustrating node connections and values.]
+
+Line 44: the value of `L->head->next` is "arrow pointing at ListNode containing 10". So `node1` is given the value "arrow pointing at ListNode containing 10".
+
+---
+
+## **Question 9**
+
+[Practice Exam] Consider the file `cities.txt`, given below:
+
+```
+Victoria
+Campbell River
+Nanaimo
+Squamish
+Ladysmith
+Port Alberni
+```
+
+`cities.txt`
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+int main(){
+    FILE* input_file = fopen("cities.txt", "r");
+    if (input_file == NULL) {
+        printf("Error\n");
+        return 1;
+    }
+    char line [100];
+    int k = 1;
+    while(fgets(line, 100, input_file) != NULL ){
+        int line_length = strlen(line);
+        line [line_length/2] = '\0';
+        line [k] = '\0';
+        if (k%6 > 0)
+            printf("%s\n", line);
+    }
+    return 0;
+}
+```
+
+a) What is the output of the program?
+
+```
+V
+C
+N
+L
+P
+```
+
+**(b) Provide an implementation of the function `count_uppercase_in_file` according to the following specification and function signature:**
+
+*   The function takes a string containing a filename as a parameter.
+*   If the file cannot be opened for reading, the function returns -1.
+*   Otherwise, the function opens the file and returns the number of uppercase letters in the file.
+
+Use `fgetc()` to read characters from the file and `isupper()` to test if a character is uppercase.
+
+```c
+int count_uppercase_in_file(char filename[]){
+    FILE* input = fopen(filename, "r");
+    if (input == NULL)
+        return -1;
+    int count = 0;
+    //initialization
+    char c = fgetc(input);
+    //termination condition
+    while (c!=EOF){
+        if (isupper(c))
+            count++;
+        //incrementation
+        c = fgetc(input);
+    }
+    return count;
+}
+```
+
+---
+
+## **Question 10**
+
+[Practice Exam] write the function `last_word()` as described below.
+
+```c
+#include <stdio.h>
+
+/* last_word(input_string, output_array)
+Given a null terminated C string input_string and an output output_array,
+set output_array to contain a null-terminated C string containing the last
+word in input_string. You may assume that the input string contains only
+letters (uppercase/lowercase) and spaces. No newlines, tabs, punctuation
+or other characters will appear. The last word is defined to be the last
+sequence of one or more contiguous non-space characters in the string.
+See the examples below for various special cases.
+
+Note that the output string should be empty if the input string is empty
+or if the input string contains no word characters.
+Don't forget the null terminator.
+
+You may assume that output_array will always have enough space to store the
+desired output (so no bounds checking is needed).
+*/
+
+int main(){
+    char S1 [] = "Hello World";
+    char S2[] = "Raspberry";
+    char S3[] = "Programming";
+    char S4[]="This string starts and ends with spaces";
+    char output [100];
+
+    last_word(S1, output);
+    printf("Result for S1: \"%s\"\n", output);
+    last_word(S2, output);
+    printf("Result for S2: \"%s\"\n", output);
+    last_word(S3, output);
+    printf("Result for S3: \"%s\"\n", output);
+    last_word(S4, output);
+    printf("Result for S4: \"%s\"\n", output);
+    return 0;
+}
+
+/* (your code would be placed here) */
+```
+
+Once the `last_word` function is implemented correctly, the program will generate the following output.
+
+```
+Result for S1: "World"
+Result for S2: "Raspberry"
+Result for S3: "Programming"
+Result for S4: "spaces"
+```
+
+```c
+void last_word (char str[], char out[]){
+    //counters to track your position in the arrays
+    int str_idx = 0;
+    int out_idx = 0;
+
+    while (str[str_idx] != '\0'){
+        if (str[str_idx] != ' ' && str[str_idx-1] == ' ') {
+            //at the start of a new word
+            out_idx = 0;
+        }
+        //move the char in str to out
+        out[out_idx] = str[str_idx];
+        //only increment out idx when a letter was //added
+        if (str[str_idx] != ' ')
+            out_idx++;
+        //increment str_idx every time
+        str_idx++;
+    }
+    //don't forget to add the null terminator
+    out[out_idx] = '\0';
+}
+```
+
+~ Good luck everyone ~

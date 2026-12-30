@@ -1,0 +1,91 @@
+# CSCB07 - Software Design
+## Lab 3
+
+### Objectives
+* Applying object-oriented programming principles
+* Getting familiar with unit testing
+* Learning how to use Javadoc to generate documentation
+
+### Logistics
+* This lab is worth 3% and it will be supervised by your TA during the tutorial sessions of Weeks 6 and 7 (June 12 - 19, 2023). Given that the reading week starts on June 20th, those who are registered in TUT0004 will be able to attend an online make-up session on June 19th.
+* If you encounter any problem while doing the steps listed in the following sections, ask the TA for help.
+* Attendance will be taken during the tutorial. If you are unable to attend any of the two sessions in Weeks 6 & 7, please send your TA an email explaining why and make sure to submit the deliverables by the due date. Failing to do so might result in a 10% penalty.
+* The lab should be done individually.
+* The due date is June 19, 2023.
+
+### Installing Eclipse
+1. Download Eclipse IDE for Java Developers using the following link. The package is already equipped with a JRE.
+   https://www.eclipse.org/downloads/packages/release/2023-03/r/eclipse-ide-java-developers
+
+   [Image: Screenshot of the Eclipse IDE for Java Developers download page]
+
+   [Image: Screenshot of the "Download Links" section with Windows, macOS, and Linux options highlighted]
+   Downloaded 597,521 Times
+   ► Checksums...
+
+2. Unzip the folder and double click "eclipse.exe"
+3. Select a directory as workspace and click "Launch"
+4. To create a new Java project: "File" -> "New" -> "Java Project" -> Provide a project name, un-check "Create module-info.java file", and click "Finish"
+
+N.B. For Mac users, the process is similar except that the package is downloaded as a dmg file.
+
+Summer 2023
+
+# Instructions
+
+1. Using Eclipse, create a new java project and add to it a package named `lab3`
+2. Define class `Lab3Exception` as follows:
+   a. It inherits from `Exception`
+   b. It has one field of type `String` named `message`
+   c. It has a constructor that takes one argument of type `String` and assigns it to `message`
+   d. As you will see later on, instances of this class would be thrown at different locations of the code. Do not use try-catch blocks to handle them for now, just declare the exception in the headers of the involved methods.
+3. Define an abstract class `SpecialNumber` as follows:
+   a. It has an abstract method named `add` that takes one argument of type `SpecialNumber` and returns a `SpecialNumber`. This method is meant to add the calling object with the argument and return the result.
+   b. It has an abstract method named `divideByInt` that takes one argument of type `int` and returns a `SpecialNumber`. This method is meant to divide the calling object by the argument and return the result.
+   c. It has a concrete method named `computeAverage` that takes one argument of type `List<SpecialNumber>` and returns the average of its elements using `add` and `divideByInt`. If the list is null or empty, the method throws a `Lab3Exception` with the message "List cannot be empty"
+4. Define class `RationalNumber` as follows:
+   a. It has two fields of type `int` named `numerator` and `denominator`
+   b. It has a constructor that takes two arguments of type `int` and initializes `numerator` and `denominator` accordingly. If the argument corresponding to the denominator is zero, the constructor should throw a `Lab3Exception` with the message "Denominator cannot be zero"
+   c. It inherits from `SpecialNumber`
+      i. When implementing `add`, you need to make sure that the argument being added is an instance of `RationalNumber`. Otherwise, a `Lab3Exception` should be thrown with the message "Cannot add an incompatible type"
+      ii. When implementing `divideByInt`, you need to make sure that the argument is not zero. Otherwise, a `Lab3Exception` should be thrown with the message "Cannot divide by zero"
+   d. It implements `Comparable`
+   e. It overrides `equals` and `hashCode`. Note that two rational numbers could be equal without having the same numerators or denominators (e.g. 1/2 and 2/4)
+5. Define class `ComplexNumber` as follows:
+   a. It has two fields of type `double` named `real` and `imaginary`
+   b. It has a constructor that takes two arguments of type `double` and initializes `real` and `imaginary` accordingly
+   c. It inherits from `SpecialNumber`
+      i. When implementing `add`, you need to make sure that the argument being added is an instance of `ComplexNumber`. Otherwise, a `Lab3Exception` should be thrown with the message "Cannot add an incompatible type"
+      ii. When implementing `divideByInt`, you need to make sure that the argument is not zero. Otherwise, a `Lab3Exception` should be thrown with the message "Cannot divide by zero"
+
+Summer 2023
+
+d. It implements `Comparable`. Complex numbers are to be compared using their magnitudes (i.e. square root of (real^2 + imaginary^2)).
+e. It overrides `equals` and `hashCode`
+6. Test your code using the JUnit tests provided in `Lab3Tests.java`. All tests should pass.
+7. Add doc comments to your code to be able to generate HTML documentation later on
+   a. Doc comments begin with `/**` and end with `*/`
+   b. A doc comment precedes a class, field, or constructor/method declaration. It includes a description followed by block tags (e.g. `@param`, `@return`). More information regarding doc comments could be found at the following link:
+      https://www.oracle.com/technical-resources/articles/java/javadoc-tool.html
+   c. Add doc comments for class `RationalNumber` and method `computeAverage` in `SpecialNumber`. For the latter, make sure to use `@param`, `@return`, and `@throws`
+   d. For example, the comments for method `compareTo` in class `ComplexNumber.java` could be as follows:
+      ```java
+      /**
+       * This method compares two ComplexNumber objects
+       * @param anotherComplexNumber the complex number to be compared
+       * @return -1 if anotherComplexNumber is less than this ComplexNumber, 0 if they are
+       * equal, and 1 otherwise
+       */
+      ```
+8. Generate documentation for your project in HTML format as follows:
+   "Project" -> "Generate Javadoc" -> Select "Public" visibility and choose destination -> "Finish"
+
+### Submission
+Upload the four java files and the Javadoc HTML files as a single archive file (.rar or .zip) to "Lab 3" on Quercus.
+
+### Evaluation
+* Java code: 2.5 pts
+* Javadoc: 0.5 pts
+* A 10% penalty will be applied for missing the tutorial with no valid excuse
+
+Summer 2023

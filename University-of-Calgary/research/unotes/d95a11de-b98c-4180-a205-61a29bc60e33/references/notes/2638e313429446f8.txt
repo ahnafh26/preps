@@ -1,0 +1,455 @@
+# **Part C of Lecture Series 1**
+## ENCM 335: Programming Fundamentals for Electrical Engineers — Fall 2021 Term
+
+**Steve Norman, PhD, PEng**
+
+Electrical & Software Engineering
+Schulich School of Engineering
+University of Calgary
+
+September 2021
+
+---
+
+## ENCM 335 Fall 2021: Part C of Lecture Series 1
+### Overview of Lecture Series 1 Part C
+
+This lecture will present
+* a quick note about C comments
+* more about C arithmetic operators
+* assignment and arithmetic involving mixed types
+
+---
+
+## ENCM 335 Fall 2021: Part C of Lecture Series 1
+### A quick note about comments in C
+
+*Comments* in programming languages are text in source code
+files that help human readers but have no effect on program
+behaviour.
+
+Different languages have different syntax for comments.
+
+In Python, comments start with the # character and extend to
+the end of a source code line:
+
+```python
+def larger(a, b):
+    # Assume that a >= b for now.
+    result = a
+    if a < b:
+        result = b # Change result.
+    return result
+```
+
+---
+
+## ENCM 335 Fall 2021: Part C of Lecture Series 1
+### A quick note about comments in C
+
+In C and related languages such as C++ and Java, there is a
+similar comment style—a comment starts with `//` (two
+slashes) and continues to the end of a line:
+
+```c
+double larger(double a, double b) {
+    double result;
+    // Assume that a >= b for now.
+    result = a;
+    if (a < b) {
+        result = b; // Change result.
+    }
+    return result;
+}
+```
+
+---
+
+## ENCM 335 Fall 2021: Part C of Lecture Series 1
+### A quick note about comments in C
+
+There is another, older style of C comment that starts with
+`/*` and ends with `*/`:
+
+```c
+double larger(double a, double b) {
+    double result;
+    /* Assume that a >= b
+       for now. */
+    result = a;
+    if (a < b) {
+        result = b; /* Change result. */
+    }
+    return result;
+}
+```
+
+In ENCM 335, we'll usually write comments that start with
+`//`, but you should be aware that the older style exists.
+
+---
+
+## ENCM 335 Fall 2021: Part C of Lecture Series 1
+### Unary arithmetic operators
+
+Reminder: A unary operator has **one operand**.
+
+The unary `-` operator does negation. For example, if `x` and `y`
+have appropriate types, this code will give `y` the absolute value
+of `x`:
+
+```c
+if (x >= 0) {
+    y = x;
+} else {
+    y = -x;
+}
+```
+
+(The above code is also a preview of a C `if/else`
+statement—that kind of statement will be presented in more
+detail in a future lecture.)
+
+There is also a not-very-useful unary `+` operator. `+x` has
+exactly the same value as `x`.
+
+---
+
+## ENCM 335 Fall 2021: Part C of Lecture Series 1
+### Addition, subtraction and multiplication
+
+Reminder: A binary operator has **two operands**.
+
+`expr1 + expr2` does addition.
+* If both operands have type `int`, integer addition is
+  performed, and the result has type `int`. If the case of
+  overflow, behaviour is undefined.
+* If both operands have type `double`, floating-point
+  addition is performed, and the result has type `double`.
+
+`expr1 - expr2` does subtraction. `expr1 * expr2` does
+multiplication. The rules related to the `int` and `double` types
+are the same as for addition.
+
+---
+
+## ENCM 335 Fall 2021: Part C of Lecture Series 1
+### Operator precedence rules
+
+Operator precedence rules determine the order in which
+arithmetic operations are performed.
+
+The unary `-` and `+` operators have higher precedence than
+binary `*`, and binary `*` has higher precedence than the binary `+`
+and `-` operators.
+
+Let's look at two simple examples:
+
+`c = -a + b;`  // `(-a) + b` or `-(a + b)`?
+`d = a - b * c;` // `a - (b * c)` or `(a - b) * c`?
+
+---
+
+## ENCM 335 Fall 2021: Part C of Lecture Series 1
+### The division operator
+
+The binary `/` operator is used for division.
+
+If both operands are of type `double`, the result is of type
+`double` and is normally the best approximation to the
+mathematical division result. For example, the type of
+`1.0 / 2.5` is `double`, and its value is a very close
+approximation to `0.4`.
+
+For now, let's not look into what happens in cases of division
+by zero with `double`s or division with `double`s that results in
+overflow.
+
+---
+
+## ENCM 335 Fall 2021: Part C of Lecture Series 1
+### Integer Division
+
+It's important to understand how division works when both
+operands have type `int`. The result has type `int`, and is
+defined to be the result of the division in ordinary math,
+**rounded toward zero**.
+
+Let's do some examples:
+
+| expression | ordinary math result | C result |
+| :--------- | :------------------- | :------- |
+| `11 / 4`   | 2.75                 | 2        |
+| `12 / 4`   | 3                    | 3        |
+| `-11 / 4`  | -2.75                | -2       |
+| `11 / -4`  | -2.75                | -2       |
+| `-11 / -4` | 2.75                 | 2        |
+
+C standards say that the effect of `int` division by zero is
+undefined behaviour, but with many C implementations, it
+causes a program crash.
+
+---
+
+## ENCM 335 Fall 2021: Part C of Lecture Series 1
+### Integer Division vs. Python Division
+
+`/` between two `int`s in C has a different meaning than
+`/` between two `int`s in Python!
+
+In Python, the `int`s get converted to `float`s, `float` division is
+done, and the type of the division is `float`.
+
+Let's do some examples:
+
+| expression | C type | C value | Python type | Python value |
+| :--------- | :----- | :------ | :---------- | :----------- |
+| `11 / 4`   | `int`  | 2       | `float`     | 2.75         |
+| `12 / 4`   | `int`  | 3       | `float`     | 3.0          |
+
+In Python, the binary `//` operator has similar but not exactly
+the same effects as `int` division in C.
+
+---
+
+## ENCM 335 Fall 2021: Part C of Lecture Series 1
+### The binary `%` operator
+
+This operator has multiple names: modulus operator, modulo
+operator, or remainder operator.
+
+In C, both operands must have integer types. Neither operand
+can have a floating-point type.
+
+In most uses of `expr1 % expr2`, it's assumed that `expr1 >= 0`
+and `expr2 > 0`. When this is true, the result is the **remainder**
+when `expr1` is divided by `expr2`. Let's do some examples.
+
+| expression | C type | C value |
+| :--------- | :----- | :------ |
+| `11 % 4`   | `int`  | 3       |
+| `12 % 4`   | `int`  | 0       |
+| `13 % 4`   | `int`  | 1       |
+| `21 % 8`   | `int`  | 5       |
+
+---
+
+## ENCM 335 Fall 2021: Part C of Lecture Series 1
+
+`expr1 % expr2` has undefined behaviour if the value of `expr2`
+is 0.
+
+If you write code where you expect that one or both operands
+of `%` might be negative, you should do two things. First, ask
+yourself exactly what you are hoping your code will do.
+Second, consult an authoritative text to see if the specified
+behaviour matches your expectations.
+
+---
+
+## ENCM 335 Fall 2021: Part C of Lecture Series 1
+### Binary `+`, `-`, `*` and `/` with mixed types
+
+Consider the example expression `1 / 4.0`.
+
+One operand has type `int` and the other has type `double`.
+How will this expression be processed?
+
+C has many integer types and multiple floating-point types, so
+the complete set of rules for binary operations involving mixed types is
+complicated. But if one operand is an `int` and the other is a
+`double`, the rule is simple `. . .`
+
+Convert the `int` value to `double` and do `double` arithmetic;
+the result has type `double`.
+
+Value of `1 / 4.0` is `1.0 / 4.0 = 0.25`.
+
+---
+
+## ENCM 335 Fall 2021: Part C of Lecture Series 1
+### Examples of Mixed Type Arithmetic
+
+Let's do some examples.
+
+| expression        | C type | C value |
+| :---------------- | :----- | :------ |
+| `5 + (11 / 4)`    | `int`  | 7       |
+| `5.0 + (11 / 4)`  | `double` | 7.0     |
+| `5 + (11.0 / 4)`  | `double` | 7.75    |
+| `5 + (11 / 4.0)`  | `double` | 7.75    |
+
+`/` has higher precedence than `+`.
+
+---
+
+## ENCM 335 Fall 2021: Part C of Lecture Series 1
+### What is a C variable?
+
+A good model for a C variable is that it is a fixed-size box of
+**bits** and that the meaning of the sequence of 0's and 1's in
+the box is determined by the type of the variable.
+
+Here are two examples for a typical C programming
+environment in 2021 . . .
+* An `int` variable is a box for 32 bits. The bits represent an
+  integer according to the 32-bit two's complement system.
+  (Two's complement is an ENEL 353 topic.)
+* A `double` variable is a box for 64 bits. The bits
+  represent a real number according to the IEEE 754
+  standard double-precision floating-point format.
+  (Floating-point formats are a topic in ENCM 369.)
+
+---
+
+## ENCM 335 Fall 2021: Part C of Lecture Series 1
+### Digression: Variables in Python
+
+A fixed-size box of bits is a **poor** model for a variable in
+Python. It's better to think of a Python variable as a **name**
+attached to some **object** with a specific value; that name can
+later be attached to some other object, possibly with a
+different type and/or different value . . .
+
+---
+
+## ENCM 335 Fall 2021: Part C of Lecture Series 1
+
+```python
+v = 42
+print(v)
+v = ['alpha', 'beta', 'gamma']
+print(v)
+```
+
+In the example, `v` starts as a name for an `int` object with a
+value of 42, but later becomes a name for a `list` object
+containing three `str` objects.
+
+The number of bits needed for the `int` will be different from
+the number of bits needed for the `list`. And the rules for
+interpreting the bits of the `int` will be very different from rules
+for interpreting the bits of the `list`.
+
+---
+
+## ENCM 335 Fall 2021: Part C of Lecture Series 1
+### Assignment involving mixed types
+
+Consider this simple generic C statement:
+
+`variable = expression ;`
+
+If `expression` and `variable` have the **same type**, the rule for
+handling the statement is simple—compute the bits for the
+value of `expression`, then copy those bits into `variable`.
+
+If `expression` and `variable` have **different types**, an extra step
+is needed before `variable` is updated. The bits for the value of
+`expression` must be **converted** to bits suitable for the type of
+`variable`.
+
+---
+
+## ENCM 335 Fall 2021: Part C of Lecture Series 1
+### int-to-double conversion
+
+In a typical C environment in 2021, every integer that can be
+represented as an `int` can also be represented as a `double`.
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    int i;
+    double d;
+
+    i = -12;
+    d = i; // type conversion!
+
+    printf("value of d: %f\n", d);
+    return 0;
+}
+// output
+// value of d: -12.000000
+```
+
+It's helpful to understand that a type conversion requires a
+computer to do work . . .
+
+---
+
+## ENCM 335 Fall 2021: Part C of Lecture Series 1
+
+Bits for `i`, with value -12:
+`1111 1111 1111 1111 1111 1111 1111 0100`
+
+Bits for `d`, with value -12.0:
+`1100 0000 0010 1000 0000 0000 0000 0000`
+`0000 0000 0000 0000 0000 0000 0000 0000`
+
+The exact details of representations of `int` and `double` are
+**not** a testable topic in ENCM 335.
+
+---
+
+## ENCM 335 Fall 2021: Part C of Lecture Series 1
+### double-to-int conversion
+
+Most `double` values are not exactly equal to `int` values,
+because `int` values can't have fractional parts. The rule for
+conversion is to **round toward zero**.
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    int i;
+    double d;
+
+    d = -9.75;
+    i = d; // type conversion!
+
+    printf("value of i: %d\n", i);
+    return 0;
+}
+// output
+// value of i: -9
+```
+
+Let's look at what the conversion did . . .
+
+---
+
+## ENCM 335 Fall 2021: Part C of Lecture Series 1
+
+Bits for `d`, with value -9.75:
+`1100 0000 0010 0011 1000 0000 0000 0000`
+`0000 0000 0000 0000 0000 0000 0000 0000`
+
+Bits for `i`, with value -9:
+`1111 1111 1111 1111 1111 1111 1111 0111`
+
+---
+
+## ENCM 335 Fall 2021: Part C of Lecture Series 1
+
+There's a possible problem with `double`-to-`int` conversion: If
+the value of a `double` rounded towards zero is outside of the
+range of the `int` type, the result of the attempted type
+conversion is undefined behaviour.
+
+For example, in a typical C environment of 2021, where the
+largest `int` value is 2,147,483,647, an attempt to convert the
+`double` value 2.2e9 (2.2 billion) to `int` results in undefined
+behaviour.
+
+---
+
+## ENCM 335 Fall 2021: Part C of Lecture Series 1
+### Preview of Lecture Series 1 Part D
+
+The next video lecture will cover
+* local variables and initialization
+* compound assignment operators: `+=`, `-=`, and so on
+* postfix and prefix `++` and `--` operators

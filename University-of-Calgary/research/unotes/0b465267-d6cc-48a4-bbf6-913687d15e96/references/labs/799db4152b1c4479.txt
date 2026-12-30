@@ -1,0 +1,308 @@
+# **Final Design Specification for the ARBox**
+
+**Date:** 2023-04-06
+
+**Course Name:** ENEL 400: Electrical Engineering Design and Technical
+Communications
+
+**Team Name:** ARBox
+
+**Group Number:** 10
+
+**Members:** Waleed Chaudhary, Daniel Nguyen, Nita Das, Affaan
+Mohammed, Junaid Rehman, Fahad Yasin
+
+**Instructor:** Denis Onen
+
+**TA:** Arin Lindsay
+
+## **Table of Contents**
+
+| Section | Page |
+|---|---|
+| 1. Introduction | 3 |
+| 2. Predecessor Works | 3 |
+| 3. Block Diagrams | 3-4 |
+| 4. Block Diagram Description | 4 |
+| 5. Engineering Analysis | 4 |
+| 6. Enclosure | 5 |
+| 7. Printed Circuit Board | 5 |
+| 8. Regulatory Codes | |
+| 9. Design Alternatives | |
+| 10. Future Works | |
+| 11. References | |
+| 12. Appendix | |
+
+***
+
+## **1. Introduction**
+
+This high level design specification report contains the design details of the AR sandbox.
+Existing predecessor works similar to our product are discussed as our design start point. The
+hardware and software block diagrams with descriptions of the important blocks are shown to
+highlight the design and functionality of our product. The engineering analysis used in the
+development of the project along with details about the enclosure and PCB design are also
+discussed. In assessment of our design, we list the relevant regulatory codes. This report also
+describes high level design alternatives and future work required to make the project suitable for
+the final application.
+
+## **2. Predecessor Works**
+
+https://www.topobox.co/
+https://ar-sandbox.com/
+
+Two augmented reality interactive sandbox products that are already on the market that we based
+our project on are Topobox [1] and ISandBOX [2]
+
+[Image: Photo of children interacting with AR sandbox systems]
+
+Overall, existing predecessor works on the market and other similar hobby projects served as a
+helpful base to begin drafting our own project requirements.
+
+## **3. Block Diagram**
+
+### **3.1 Hardware**
+
+[Image: Hand-drawn block diagram of the ARBox hardware. Shows connections between Power Supply, Raspberry Pi, DPI (communication), Depth Camera, Projector, and Sand Box.]
+
+The high-level hardware block diagram of our project revolves around the Raspberry Pi 4
+to process the depth data from the variation of elevation of sand in the box and turn it into
+corresponding topographical images. The depth data from the sandbox is picked up by the depth
+camera module and transferred to the Raspberry Pi through Camera Serial Interface. The data is
+then processed and turned into the final projected image. The final image is then transferred to
+the projector using Parallel Display Interface and projected onto the sandbox. All components
+are powered by the 5V, 3A power supply which was deemed to be enough according to our
+power analysis.
+
+### **3.2 Software**
+
+[Image: Hand-drawn flowchart of the ARBox software. Shows steps from Raw phase and amplitude Data to Projected Image.]
+
+The software is written in C++ and utilizes the OpenCV library for image processing
+purposes. The raw phase and amplitude data are first received and processed using a prebuilt
+algorithm that comes with the camera. We then crop the image to only the region of interest as
+the FOV of the camera is wider than the dimensionalities of the projection. After the cropping,
+we utilize cubic interpolation to resize the cropped image (full screen). A custom color map is
+then applied to the image based on its depth data and the image is filtered using the median blur
+algorithm. Finally, the image is recalibrated and centered as there is an offset between the
+camera and the projector.
+
+## **4. Block Diagram Description**
+
+### **4.1 Projector module**
+
+[Image: Photo of a DLP LightCrafter Display 2000 Evaluation Module.]
+
+Our first key block is the projector. We decided to go with the DLP LightCrafter Display
+2000 Evaluation Module from Texas Instrument which is a compact, power-efficient
+(about 600mA when used through our testing), that uses DMD architecture to generate
+projections. DMD technology uses thousands of tiny mirrors that are placed on the
+surface of a silicon wafer and can be adjusted from plus 10 to minus 12 degrees, allowing
+light to be fully reflected out through the lens or directed into a heat sink. The DMD will
+continuously alternate a red, green, and blue color filter in front of the light source and
+the mirrors will be moved to adjust the intensity of each color. Either on, off, or
+somewhere in between using PWM. The module comes with its own optical engine.
+
+The projector is powered using 5V and it can take in 3.3V logic or 5V logic but we
+decided to use 3.3V since that is what the Raspberry Pi operates in. It also offers a wide
+range of aspect ratios and resolutions (up to nHD) but we decided to use 4:3 to match the
+camera aspect ratio and a resolution of 640x480. RGB 565 (total 11 bits) was chosen to
+be our output format as we wanted to leave some free GPIO pins on the Raspberry Pi for
+future improvements and developments.
+
+### **4.2 Depth camera**
+
+[Image: Photo of the Arducam Time of Flight Camera.]
+
+The second key block of our design is the depth camera. We decided to go with the
+Arducam Time of Flight Camera which is a compact depth sensor module with a large
+working range (2m or 4m), sub 2cm accuracy, outdoor usability, and a resolution of
+240x180 at a maximum of 30fps. This camera uses time-of-flight technology which is a
+method for measuring the distance between a sensor and an object, based on the time
+difference between the emission of a signal and its return to the sensor, after being
+reflected by an object. With onboard 940nm laser for both indoor & outdoor uses,
+Raspberry Pi compatibility, compact size (38mm x 38mm) low power requirement
+(maximum 0.7 A at 5V), and an affordable price point is why this module is desirable for
+our project. This component functionality in our project is to capture the depth data from
+the sandbox continuously and send it to the Raspberry Pi for image processing.
+
+### **4.3 Raspberry Pi 4**
+
+[Image: Pinout diagram of the Raspberry Pi 4.]
+
+The final key block of our design is the processor which is the Raspberry Pi 4. The
+Raspberry Pi 4 is powerful (Quad-core at 1.5 GHz and 4GB of RAM) and relatively
+compact (85.6mm × 56.5mm) with 40 pins, 26 of which are usable GPIO. The Raspberry
+Pi is used to control everything in our project. It communicates with the depth camera
+module through its built-in CSI port and processes the depth data into topographical
+images of the sandbox. It then sends the image to the projector module using DPI with
+the output format RGB565. The whole project is powered through its 5V pins which are
+directly connected to the 5V 3A power supply (no current limit). A C++ script is written
+on the Raspberry Pi using the OpenCV library to process projected images in real-time.
+That script is then set to be run when the processor boots up.
+
+## **5. Engineering Analysis**
+
+### **5.1 Power Budget**
+
+*   The projector module draws 609 mA max with an average of about 470
+    mA.
+*   The camera module has a 700 mA maximum current drawn listed on its
+    specification but on average draws about 500 mA in use
+*   The Raspberry Pi on average draws about 900 mA in use
+
+The total power budget is about 1.87 A * 5V = 9.35 W which is about 2/3 of what the
+power supply can provide, leaving some room for further expansions or changes in the future
+like adding an IR thermal camera.
+
+### **5.2 Space Budget**
+
+#### **5.2.1. Sand Box (Bottom)**
+
+The sandbox has the size of 30 * L * W. This measurement is
+based on the aspect ratio of the projector, which is 4:3. The height of the sandbox
+is 15 cm, however, when sand is present in the sandbox, the maximum height the
+sand can reach is 18 cm. This height is set in software. The volume of the sandbox
+is then given by 30 * 40 * 15 = 21600 *
+
+#### **5.2.2. Height**
+
+The height of the entire apparatus is 115 cm. This measurement was also based on
+the projector's specifications. In other words, in order to achieve a projection of
+30 * L -the projector must be 115 cm away from the bottom of the
+sandbox. It was also based on the capabilities of the distance sensor (camera). The
+distance sensor has a range of 2 m. So, the distance the height of the apparatus
+had to fall within this range.
+
+#### **5.2.3. Placement of Projector/Camera Module**
+
+This placement of the Projector/Camera Module needed to be centered with
+respect to the sandbox. Since, the measurements of the sandbox is
+30 * L, the center would be 15 cm away from the shorter edge of the
+sandbox and 20 cm from the longer edge. However, due to the design of the
+module, the placement was slightly altered as a result of the projector and camera
+not being centered with each other so there is a slight offset.
+
+#### **5.2.4. Volume of entire Apparatus**
+
+The volume of the entire apparatus is given by
+30 * 40 * 115 = 0. 138 m³
+
+### **5.3 Performance Analysis**
+
+The frame rate per second (fps) of the project varies greatly before image processing and
+after image processing. Without any processing (just the depth data turned into an image),
+the frame rate is consistently at 27 - 28 fps which is close to its theoretical maximum
+frame rate of 30 fps. After the whole image processing process (cropping, interpolation,
+filter, recalibration). The frame rate drops down to about 8 - 9 fps.
+
+## **6. Enclosure and Framework**
+
+For the frame we decided to build our sandbox using wood. A picture is shown below as
+well as a diagram with measurements.
+
+[Image: Photo of the wooden frame structure for the ARBox, showing the sandbox at the bottom and a mounting point at the top.]
+
+For the enclosure for our PCB we 3D printed it. Moreover, we added braces in order to
+make it easier to attach to the frame. The braces also allow for the entire enclosure to be
+adjustable. A picture, as well as the 3D model, is shown below
+
+[Image: 3D render of the enclosure for the PCB with braces.]
+[Image: 3D render of the wooden frame.]
+[Image: 3D render of the enclosure for the PCB.]
+
+## **7. Printed Circuit Board**
+
+The PCB was custom designed to interface between the PI4n the projector module and the
+ArduCAM. We have upwards of 30 connections between these 3 components and therefore using
+jumper cables for our final prototype was not feasible. The
+
+[Image: Schematic diagram of the PCB layout.]
+[Image: 3D render of the custom PCB.]
+[Image: Top view of the PCB layout with connections and component placement indicated.]
+
+J1
+1
+14
+J5
+15
+1
+J3
+R1 1
+
+## **8. Regulatory Codes**
+
+### **8.1. Certification for Consumer Electronics:** Canadian Standards Association (CSA)
+certification is recognized across North America [12].
+
+### **8.2. Canadian Electrical Code (CEC)** outlines standards electrical products must meet.
+### **8.2.1.** Rule 2-024 requires that all electrical products and devices be approved.
+The Electrical Safety Authority (ESA) recognizes certification bodies and field
+evaluation agencies accredited by the Standards Council of Canada [13]
+
+### **8.3. Canada Consumer Product Safety Act (CCPSA)** regulates the safety of consumer
+products [14]
+
+### **8.4. International Organization for Standardization (ISO)**
+### **8.4.1.** Standards section 31 outlines standards for electronics [15]
+
+### **8.5. International standard for the Safety of laser products [16]**
+
+### **8.6. Electronic Code of Federal Regulations (e-CFR) Title 47 Part 15 Subpart B.**
+Unintentional Radiators limit the amount of radiated emission permitted in electronic
+devices [17]
+
+### **8.7. International Electrotechnical Commission (IEC)** has an international standard for
+the safety of technology equipment [18]
+
+## **9. Design Alternatives**
+
+## **10. Future Works**
+
+### **10.1. IR thermal Sensor**
+
+One element we would add to our design would be an IR sensor for temperature
+detection. This would allow us get temperature data and further increase the usefulness
+when it comes to arial surveying technology.
+
+### **10.2. Point Data Cloud**
+
+Create an application where to output a point data cloud into a 3D visual in order to better
+analyze an environment over time.
+
+## **11. References**
+
+[1] "Augmented Reality Sandbox: Interactive Sand Table." TopoBox, https://www.topobox.co/.
+[2] "Augmented Reality Sandbox: Award-Winning, Certified: Ships Internationally." Ar, 17 Aug.
+2022, https://ar-sandbox.com/.
+[3] S. N. Kundu, N. Muhammad, and F. Sattar, "Using the augmented reality sandbox for
+Advanced Learning in Geoscience Education," 2017 IEEE 6th International Conference
+on Teaching, Assessment, and Learning for Engineering (TALE), 2017.
+[4] T. L. Woods, S. Reed, S. Hsi, J. A. Woods, and M. R. Woods, "Pilot study using the
+augmented reality sandbox to teach topographic maps and surficial processes in
+introductory geology labs," Journal of Geoscience Education, vol. 64, no. 3, pp.
+199-214, 2016.
+[5] S. Giorgis, N. Mahlen, and K. Anne, "Instructor-led approach to integrating an augmented
+reality sandbox into a large-enrollment introductory geoscience course for nonmajors
+produces no gains," Journal of Geoscience Education, vol. 65, no. 3, pp. 283-291, 2017.
+[6] "Augmented reality sandbox pricing," TopoBox. [Online]. Available:
+https://www.topobox.co/pricing. [Accessed: 10-Feb-2023].
+[7] "Augmented reality sandbox: Award-winning, certified: Ships internationally," ar,
+17-Aug-2022. [Online]. Available: https://ar-sandbox.com/. [Accessed: 12-Feb-2023].
+
+## **12. Appendix**
+
+[Image: Schematic diagram of the PCB layout.]
+[Image: 3D render of the custom PCB.]
+[Image: Top view of the PCB layout with connections and component placement indicated.]
+J1
+1
+14
+J5
+15
+1
+J3
+R1 1
+[Image: 3D render of a bracket component.]
+[Image: 3D render of an enclosure component.]
+[Image: 3D render of the wooden frame structure.]

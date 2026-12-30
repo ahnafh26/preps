@@ -1,0 +1,351 @@
+# Chapter 5
+
+## The forward-to-forward relationship: a first encounter with replication
+
+The concept of "replication" will be introduced in this chapter through a simple example: A forward contract with a given delivery price is combined with a zero-coupon bond in order to replicate another forward contract with a different given delivery price. We also use this chapter as an introduction to the Law of One Price. (The general discussion of this law appears only in the following chapter.)
+
+### 5.1 The securities
+
+Suppose we are at "time 0" and a fixed time in the future is denoted "time T". Let us consider the following securities:
+
+**Table T5.1**
+
+| Security                     | Time-0 unit price | Time-T value per unit |
+| :--------------------------- | :---------------- | :-------------------- |
+| 15-Deliv forward contract    |                   | $S_T - 15$            |
+| 25-Deliv forward contract    |                   | $S_T - 25$            |
+| Zero-coupon bond             |                   | 1                     |
+
+To clarify:
+
+*   For the sake of brevity, especially inside tables, "K-Deliv forward contract" means "K-delivery-price forward contract".
+*   It is assumed that the two T-expiration forward contracts are on the same underlying security, say a stock. Recall that $S_T$ is the notation for the time-T stock price, which is not known in advance.
+*   For a T-expiration K-Deliv forward contract, $D_{0,T,K}$ is the time-0 value. In fact, for any time $t \le T$, $D_{t,T,K}$ is the notation for the time-t value. In particular, $D_{T,T,K}$ is the time-T value and
+    $$D_{T,T,K} = S_T - K$$
+    (5.1)
+*   $D_{0,T,K}$ may be interpreted as the price observed in the market, for example a quote by a) dealer. As we will see below, it may also mean theoretical (computed) value. Strictly speaking, there should be a distinction in the notation, for example by adding a subscript. We will not do that, and the meaning will be clear from the context.
+*   For concreteness we will assume that prices are denominated in dollars.
+
+## 5.2 Time-T replication
+
+*   **Question:** Complete the following table.
+
+    **Table T5.2. Portfolio SYNTH.**
+
+    | Security                  | Position (units) | Position's time-0 value | Position's time-T value |
+    | :------------------------ | :--------------- | :---------------------- | :---------------------- |
+    | 25-Deliv forward contract |                  |                         | $S_T - 15$              |
+    | Zero-coupon bond          | N/A              |                         | ()                      |
+    | **Total value**           |                  |                         |                         |
+
+*   (The name "Portfolio SYNTH" is arbitrary.) Thus the requirement is that the time-T value of Portfolio SYNTH should be equal to $S_T - 15$, for any possible scenario for $S_T$.
+
+*   Comparing to the first security in Table T5.0 the problem can be phrased as follows: Complete the number of units in Table T5.2 such that, for any possible scenario,
+
+    $$
+    \text{Time-}T \text{ value of Portfolio SYNTH} = \text{Time-}T \text{ value of a 15-Deliv forward contract}
+    $$
+    (5.2)
+
+*   If (6.2) is satisfied, we can say that Portfolio SYNTH replicates the time-T value (payoff) of a 15-delivery-price forward contract. Note that at this point there are no requirements on the time-0 values.
+
+*   Yet another way of expressing (6.2) it is to say that the Portfolio SYNTH is a synthetic 15-delivery-price forward contract.
+
+*   **Note:** It is not necessary to assume that the 15-delivery-price forward contract is available in the market. The claim is that a synthetic 15-delivery-price forward contract can be created from other securities.
+
+*   The solution to the replication problem:
+
+    **Table T5.3. Portfolio SYNTH: a synthetic 15-delivery-price forward contract.**
+
+    | Security                  | Position (units) | Position's time-0 value | Position's time-T value |
+    | :------------------------ | :--------------- | :---------------------- | :---------------------- |
+    | 25-Deliv forward contract | 1                | $D_{0,T,25}$            | $S_T - 25$              |
+    | Zero-coupon bond          | 10               | $10 B_{0,T}$            | 10                      |
+    | **Total value**           | N/A              | $D_{0,T,25} + (10 \cdot B_{0,T})$ | $S_T - 15$              |
+
+*   In words: A portfolio of one 25-delivery-price forward contract plus ten zero coupon bonds has exactly the same time-T value as a 15-delivery-price forward contract.
+
+*   **Observation:** The summation under "Time-T value" can be written as follows:
+
+    $$D_{T,T,15} = D_{T,T,25} + 10 \cdot B_{T,T}$$
+    (5.3)
+
+    (This is not essential for what we need later. The above table is sufficient. Likewise for other replication tables in the sequel.)
+
+*   An alternative exposition: The second component of the portfolio in Table T5.3 may be regarded as "lending", as we saw in Chapter 1. Switching to this language and omitting the column for the number of units, the table becomes
+
+    **Table T5.4. Portfolio SYNTH: a synthetic 15-delivery-price forward contract.**
+
+    | Security                           | Position's time-0 value | Position's time-T value |
+    | :--------------------------------- | :---------------------- | :---------------------- |
+    | Long one 25-Deliv forward contract | $D_{0,T,25}$            | $S_T - 25$              |
+    | Lend PV($10)                      | $10 B_{0,T}$            | 10                      |
+    | **Total value**                    | $D_{0,T,25} + (0 \cdot B_{0,T})$ | $S_T - 15$              |
+
+*   where, as a matter of notation, $PV($10$) = 10 \cdot B_{0,T}$. Still, the exposition in Table T5.3 has the advantage that it utilizes a template which can accommodate any two T-maturity securities. We simply regard lending as just another security, namely a bond.
+
+*   In addition, in the first or in the second table, $B(0,T)$ may be expressed as $e^{-rT}$, or $1/(1+r)^T$ or $1/(1+rT)$, etc., depending on the interest rate convention used.
+
+### 5.3 Time-0 valuation
+
+*   While in the previous section our main objective was the time-T replication, we observe that
+
+    $$
+    \text{Time-0 value of Portfolio SYNTH} = D_{0,T,25} + 10 \cdot B_{0,T}
+    $$
+    (5.4)
+
+*   Again, for this to be true we do not need to assume that a 15-delivery-price forward contract is available in the market.
+
+*   **Claim:** If the 15-delivery-price forward contract is also available in the market, then its time-0 value, denoted $D_{0,T,15}$, should be equal to the time-0 value of Portfolio SYNTH. That is,
+
+    $$
+    D_{0,T,15} = D_{0,T,25} + 10 \cdot B_{0,T}
+    $$
+    (5.5)
+
+*   Mechanically speaking, this is the same equality as in (5.3) except that for each security the first T is replaced by 0.
+
+*   For example,
+
+    $$D_{0,T,25} = 4.77 \text{ and } B_{0,T} = .9700 \Rightarrow D_{0,T,15} = 14.47$$
+    (5.6)
+
+*   Like in the above "Claim", for better emphasis, the equality on the right in (5.6) may be read as "should be equal".
+
+*   A possible interpretation of (5.5) or (5.6) is that $D_{0,T,25}$ and $B_{0,T}$ are actual prices available in the market, and, relative to them, the computed $D_{0,T,15}$ is a theoretical price (which may or may not be equal to the actual market price). It can be regarded as the "fair" downpayment to be paid at time 0 by the long party in a newly-issued T-expiration 15-delivery-price forward contract.
+    What we mean by "fair" is explained in the following section.
+
+*   An alternative interpretation is as follows: Consider a 15-delivery-price forward contract which was initiated before time 0, and now it is traded in the market at time 0. Then the computed $D_{0,T,15}$ is the "fair" price which the contract (long position) should command. We will elaborate on this in Section 5.8.
+
+### 5.4 Justification of the valuation procedure
+
+*   The above claim is a consequence of the Law of One Price, which we formulate later in Chapter 6. At this point, let us just explain the rationale in our case as in (5.5):
+    *   From time-0 perspective, the time-T value of the replicating portfolio (Portfolio SYNTH) will be $S_T - 15$, which is the same as the time-T value of the 15-delivery-price forward contract. These two time-T values will be equal in all possible scenarios, that is, for any $S_T$.
+    *   We can regard it as an axiom that two indistinguishable apples in a frictionless market must have the same price. The same rule must apply at time 0 when we compare two investments whose time-T payoff are the same for all possible scenarios.
+
+*   Yet another argument to justify the assertion in (5.5) is to demonstrate that if it violated then there is arbitrage. For example, with the figures as in (5.6), if the actual time-0 price of the 15-delivery-price forward contract is not equal to $14.47 then there is a way to obtain free money. However, we defer the discussion of arbitrage for later. At this point the Law of One Price is sufficient for our purposes.
+
+*   The above example demonstrates a general principle:
+    Replication $\Rightarrow$ Valuation.
+
+*   This can also be phased as: Replication $\Rightarrow$ Pricing. This is not as good because it does not rhyme...
+
+## 5.5 The case with general delivery prices
+
+*   The replication and the valuation in the above example can be repeated with general delivery prices $K_1$ and $K_2$:
+
+    **Table T5.5. A synthetic $K_1$-delivery-price forward contract.**
+
+    | Security                  | Position (units) | Position's time-0 value | Position's time-T value |
+    | :------------------------ | :--------------- | :---------------------- | :---------------------- |
+    | $K_2$-Deliv forward contract | 1                | $D_{0,T,K_2}$           | $S_T - K_2$             |
+    | Zero-coupon bond          | $K_2 - K_1$      | $(K_2 - K_1) B_{0,T}$   | $K_2 - K_1$             |
+    | **Total value**           | N/A              | $D_{0,T,K_2} + (K_2 - K_1) B_{0,T}$ | $S_T - K_1$             |
+
+*   Note that $K_2 - K_1$ may possibly be negative, meaning a short position in the bond (or borrowing).
+
+*   The Law of One Price entails the following price relationship, which generalizes Eq. (5.5):
+
+    $$D_{0,T,K_1} = D_{0,T,K_2} + B_{0,T} (K_2 - K_1)$$
+    (5.7)
+
+*   Or, rearranging it algebraically and using abbreviated notation ($D_1 = D_{0,T,K_1}$ etc.)
+
+    $$D_1 + B \cdot K_1 = D_2 + B \cdot K_2$$
+    (5.8)
+
+*   The formula says that the present value of the two fixed payments is the same for the two contracts. This makes sense, because the benefit (obtaining one share of stock) is the same.
+
+### 5.6 Working with time $t$
+
+*   In this chapter the current time is denoted "time 0". Another possibility is to use "time $t$". For example, Eq. (5.7) becomes
+
+    $$D_{t,T,K_1} = D_{t,T,K_2} + B_{t,T} (K_2 - K_1)$$
+    (5.9)
+
+*   We may use such notation when we wish to emphasize that, although prices change over time, the relationship between them as in (5.9) should hold at any time $t$ before expiration.
+
+*   The same remark applies to other formulas which we will develop.
+
+## 5.7 Special cases
+
+*   In Table T5.5, consider the special where $K_2 = 0$ and then $D_{0,T,K_2}$ is denoted $H_{0,T}$. This is a prepaid forward contract, introduced in Chapter 2 (general summary on trading strategies). Let us also switch notation from $K_1$ to $K$. Then Table T5.5 becomes
+
+    **Table T5.6. A synthetic $K$-delivery-price forward contract.**
+
+    | Security                  | Position (units) | Position's time-0 value | Position's time-T value |
+    | :------------------------ | :--------------- | :---------------------- | :---------------------- |
+    | Prepaid forward contract  | 1                | $H_{0,T}$               | $S_T$                   |
+    | Zero-coupon bond          | $-K$             | $-K \cdot B_{0,T}$      | $-K$                    |
+    | **Total value**           | N/A              | $H_{0,T} - K \cdot B_{0,T}$ | $S_T - K$               |
+
+*   (The second component may be replaced by "Borrow $K \cdot B_{0,T}$ dollars, that is, PV($K$) dollars".)
+
+*   The Law of One Price entails that
+
+    $$D_{0,T,K} = H_{0,T} - K \cdot B_{0,T}$$
+    (5.10)
+
+*   Of course, this is also obtained as a special case of (5.7) with $K_2 = 0$, $K_1 = K$.
+
+*   Next, in Table T5.5, consider the special where $D_{0,T,K_2} = 0$ and then $K_2$ is denoted $F_{0,T}$. This is a 0-downpayment forward contract, introduced in Chapter 2. Let us also switch notation $K_1 \rightarrow K$. Then Table T5.5 becomes
+
+    **Table T5.7. A synthetic $K$-delivery-price forward contract.**
+
+    | Security                        | Position (units) | Position's time-0 value   | Position's time-T value |
+    | :------------------------------ | :--------------- | :------------------------ | :---------------------- |
+    | 0-downpayment forward contract  | 1                | 0                         | $S_T - F_{0,T}$         |
+    | Zero-coupon bond                | $F_{0,T} - K$    | $(F_{0,T} - K) B_{0,T}$   | $F_{0,T} - K$           |
+    | **Total value**                 | N/A              | $(F_{0,T} - K) \cdot B_{0,T}$ | $S_T - K$               |
+
+*   (The second component may be replaced by "Lend $F_{0,T} - K \cdot B_{0,T}$ dollars" or by "Borrow $K - F_{0,T} B_{0,T}$ dollars".)
+
+*   In this case we obtain
+
+    $$D_{0,T,K} = F_{0,T} - K \cdot B_{0,T}$$
+    (5.11)
+
+*   Finally, we can repeat Table T5.7 with $T \rightarrow X$ and with $H_{0,T}$ replaced by $H_{0,X}$ Then the position becomes
+
+    **Table T5.8. A synthetic prepaid forward contract.**
+
+    | Security                       | Position (units) | Position's time-0 value | Position's time-X value |
+    | :----------------------------- | :--------------- | :---------------------- | :---------------------- |
+    | 0-downpayment forward contract | 1                | 0                       | $W_X - J_{0,X}$         |
+    | Zero-coupon bond               | $J_{0,X}$        | $J_{0,X} \cdot B_{0,X}$  | $J_{0,X}$               |
+    | **Total value**                | N/A              | $J_{0,X} \cdot B_{0,X}$  | $W_X$                   |
+
+*   (The second component may be replaced by "Lend $J_{0,X} \cdot B_{0,X}$ dollars".)
+
+*   This table entails
+
+    $$
+    W_X = J_{0,X} + J_{0,X} \cdot B_{0,X}
+    $$
+    (5.12)
+
+*   which is also a corollary of Eq. (5.11).
+
+*   In fact, even without going through the replication, Eq. (5.12) is "self-evident": Consider someone who is contemplating entering into a long position in a 0-downpayment forward contract for which the forward price (namely the time-X fixed payment) is $J_{0,X}$, instead, she can switch to a prepaid forward contract, what is the fair time-0 payment? Obviously it should be the present value of $J_{0,X}$ as in (5.12). Arguments of this type can also explain other formulas in this chapter.
+
+*   As it was pointed before, the discount factor $B_{0,X}$ can be expressed in terms of the annual interest rate. For example, if we use a continuously-compounded rate $r$, Eq. (5.12) becomes
+
+    $$W_X = J_{0,X} e^{-rX} \text{ or equivalently } J_{0,X} = W_X e^{rX}$$
+    (5.13)
+
+*   **Side remark:** If forward contracts with several maturities are given, then Eq.(5.12) or Eq. (5.13) should hold for any maturity X. However, keep in mind that in Eq. (5.13) $r$ may depend on X. For example, the annual rate for 90 day lending need not be the same as the annual rate for 180 day lending.
+
+## 5.8 The value of an old forward contract
+
+*   Let us copy Table T5.7, except that here the current time is denoted "time $t$" (like in (5.9)). Recall that $B_{t,T}$ and $F_{t,T}$ are the time-$t$ bond price and forward price, respectively. Thus $F_{t,T}$ is the delivery price is a newly issued T-expiration forward contract with zero time-$t$ downpayment.
+
+    **Table T5.9. A synthetic $K$-delivery-price forward contract purchased at time $t$.**
+
+    | Security                        | Position (units) | Position's time-t value | Position's time-T value |
+    | :------------------------------ | :--------------- | :---------------------- | :---------------------- |
+    | 0-downpayment forward contract  | 1                | 0                       | $S_T - F_{t,T}$         |
+    | Zero-coupon bond                | $F_{t,T} - K$    | $(F_{t,T} - K) B_{t,T}$ | $F_{t,T} - K$           |
+    | **Total value**                 | N/A              | $F_{t,T} - K \cdot B_{t,T}$ | $S_T - K$               |
+
+*   Thus, assuming that the above securities are available, the above table is a synthetic $K$-Deliv forward contract. The time-$t$ cost of this portfolio is
+
+    $$D_{t,T,K} = F_{t,T} - K \cdot B_{t,T}$$
+    (5.14)
+
+*   One interpretation of Eq. (5.14) is that it specifies the fair time-$t$ downpayment for a newly issued $K$-Deliv forward contract. So far this is a repetition of material from Section 5.3 with changed notation.
+
+*   Yet another interpretation is that Eq. (5.14) is the current (time-$t$) value of an "old" $K$-Deliv forward contract. To elaborate on this:
+    *   Suppose that a $K$-Deliv forward contract was issued at time $t_0 < t$ and at that time the long party, Mr. Long, paid $D_{t_0,T,K}$. Now suppose that today, at time $t$ he negotiates selling the contract to Ms. NewLong. What should she pay for it?
+    *   Ms. NewLong has an alternative with the same payoff: to buy the synthetic $K$-Deliv forward contract at a price as in the above table, namely as in the RHS of Eq. (5.14). Hence this is the price that she should pay. The original cost paid by Mr. Long is irrelevant.
+
+*   In the case of an old forward contract, consider the special case $K = F_{t_0,T}$. That is, at initiation $K$ was chosen such that $D_{t_0,T,K} = 0$. Thus Eq. (5.14) becomes
+
+    $$D_{t,T,F_{t_0,T}} = F_{t,T} - F_{t_0,T} \cdot B_{t,T}$$
+    (5.15)
+
+*   **Interpretation:** This is the current (time-$t$) value of a forward contract which was initiated at time $t_0$ as a zero-downpayment contract. This value is computed relative to the current forward price.
+
+*   **Pedagogical note:** In fact, Eq. (5.14) is good enough, and once $K$ is given it does not matter if it was equal to the forward price at initiation. We still include Eq. (5.15) because it appears in the literature.
+
+## 5.9 Unwinding an old forward contract
+
+*   In the previous section, the time-$t$ value of an old forward contract was, as in (5.14),
+
+    $$D_{t,T,K} = F_{t,T} - K \cdot B_{t,T}$$
+    (5.16)
+
+*   This is the present value of $F_{t,T} - K$. This was interpreted as the fair price at which Mr. Long can sell the contract to Ms. NewLong. Now assume, instead, that
+    *   Mr. Long is not allowed to sell (assign) the contract to a third party.
+    *   It is still possible to enter into a newly-issued forward contract.
+
+*   Mr. Long can effectively generate the same cash flow by selling (doing the reverse of) the synthetic $K$-Deliv forward contract from Table T5.9. In other words:
+    *   He will continue to hold the old contract,
+    *   he will take a short position in a 0-downpayment forward contract initiated at time $t$, and
+    *   he will borrow $D_{t,T,K}$ dollars (as in (5.16)). If $D < 0$, namely if $F_{t,T} < K$, this means that he will lend $-D$ dollars.
+
+*   The outcome is that
+    *   at time $t$ Mr. Long will receive the amount $D_{t,T,K}$ as in (5.16) (which can possibly be negative) and
+    *   at time $T$ the net payoff will be zero.
+
+*   To sum up: Here the time-$t$ value of an old forward contract is understood as the amount which can be generated at time $t$ by unwinding it, namely by selling the replicating portfolio while continuing to hold the original contract.
+
+## 5.10 Synthetic zero-value forward contract
+
+The synthetic position below is not replication in the usual sense, where the desired payoff is specified. Instead, in this case there are two requirements: (i) The time-0 investment is zero, and (ii) The payoff is of the form $S_T - K'$, where $K'$ is a constant.
+
+*   **Question:** In a setting as in Section 5.1, complete the following table.
+
+    **Table T5.10.**
+
+    | Security                  | Time-0 unit price | Position (units) | Position's time-0 value | Position's time-T value |
+    | :------------------------ | :---------------- | :--------------- | :---------------------- | :---------------------- |
+    | 25-Deliv forward contract | 4.77              |                  |                         | $S_T - \dots$           |
+    | Zero-coupon bond          | 0.9700            |                  |                         |                         |
+    | **Total value**           | N/A               | N/A              | 0                       |                         |
+
+*   The intention is that the time-T total is of the form $S_T - K'$ where $K'$ is a constant which is not specified in advance. The time-0 prices are as in (5.6).
+
+*   Such a portfolio may be regarded as a synthetic zero-value (zero-downpayment) forward contract. We may say that the implied forward price is $K'$.
+
+*   **Solution:**
+
+    **Table T5.11.**
+
+    | Security                  | Time-0 unit price | Position (units) | Position's time-0 value | Position's time-T value |
+    | :------------------------ | :---------------- | :--------------- | :---------------------- | :---------------------- |
+    | 25-Deliv forward contract | 4.77              | 1                | 4.77                    | $S_T - 25$              |
+    | Zero-coupon bond          | 0.9700            | $-4.77 / .97 \approx -4.918$ | $-4.77$                 | $-4.918$                |
+    | **Total value**           | N/A               | N/A              | 0                       | $S_T - 29.918$          |
+
+*   Thus $K' = 29.918$.
+
+*   Forward-pricing implied by replication.
+
+*   **Claim:** Suppose that a T-expiration forward price is quoted in the market. (This is the delivery price of an available zero-value forward contract.) Then this forward price should be equal to the implied forward price $K'$ as above.
+
+*   Upon reflection, this is not a direct consequence of the Law of One (Spot) Price, which is used in order to infer the "fair" time-0 price. In this case we need a Law of One Forward Price. We will not expand on this. Instead, the above claim may be regarded as a consequence of the assumption that there is no arbitrage. The topic of arbitrage will be covered later.
+
+## A general algebraic solution. (This may be skipped.)
+
+Taking the time-0 prices as given:
+
+**Table T5.12.**
+
+| Security                  | Time-0 unit price | Position (units) | Position's time-0 value | Position's time-X value |
+| :------------------------ | :---------------- | :--------------- | :---------------------- | :---------------------- |
+| 0-Deliv forward contract  | $H_{0,X}$         | 1                | $H_{0,X}$               | $W_X - O$               |
+| Zero-coupon bond          | $F_{0,X}$         | $H_{0,X}$        | $H_{0,X} \cdot F_{0,X}$ | $H_{0,X}$               |
+| **Total value**           | N/A               | N/A              | 0                       | $W_X - O + H_{0,X}$     |
+
+That is
+
+$$W_X = H_{0,X} + F_{0,X}$$
+(5.17)
+
+If we write $J_{0,X} = W_X$ and rearrange the above formula, we obtain
+
+$$H_{0,X} = J_{0,X} - F_{0,X}$$
+(5.18)
+
+This coincides with Eq. (5.11).

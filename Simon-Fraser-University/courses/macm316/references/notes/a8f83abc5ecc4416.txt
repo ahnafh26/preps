@@ -1,0 +1,276 @@
+# MACM 316 - Part 6.1: Numerical Solution of Differential Equations
+
+## Differential Equations (DEs)
+
+Differential equations (DEs) are ubiquitous in science and engineering. Many different physical phenomena can be modelled as (systems of) differential equations.
+
+Most DEs cannot be solved exactly, hence we need numerical methods to find approximate solutions. The topic of designing good methods is one of, if not the most extensively studied in the field of numerical analysis. Nowadays there are extremely powerful numerical software routines for doing this.
+
+In this section, we will only cover the basics. We will focus on ordinary differential equations (ODEs), as opposed to partial differential equations (PDEs).
+
+Specifically, we shall consider the:
+
+```
+dy/dt = f(t,y), y(a) = α, a ≤ t ≤ b
+```
+
+where $y = y(t)$ is the (unknown) solution and $f(t,y)$ is a (known) function of $t$ and $y$.
+
+We call the condition $y(a) = \alpha$ an initial condition.
+
+**Note**: We will not consider so-called boundary value problems (see BF, chpt 11).
+
+As in all previous sections, we will find that good mathematics (calculus, Taylor's thm, etc.) will lead to good numerical methods able to perform accurate large scale computations:
+
+[Figure: Four plots showing different numerical solutions to the outer solar system problem with varying methods and step sizes.]
+
+Fig. 2.4. Solutions of the outer solar system
+
+The figure shows the trajectories of the outer solar system planets found by different numerical methods.
+
+$Ax=b$
+$R^1$ Asingulan or not
+
+### Theory of Initial Value Problems
+
+We first need to discuss existence, uniqueness and so-called well-posedness of IVPs.
+
+**Defn.:** A function $f(t,y)$ satisfies a Lipschitz condition with constant $L \geq 0$ in the variable $y$ if
+
+$|f(t,y_1) - f(t,y_2)| \leq L|y_1 - y_2|$
+
+### Remarks:
+
+*   We assume this is the case for all $t \in [a,b]$ and all $y_1, y_2 \in \mathbb{R}$. We may also say "$f$ is Lipschitz". From now on, we assume this is the case.
+
+    1.  If $f$ is differentiable with respect to $y$ and has $|\frac{\partial f}{\partial y}(t,y)| \leq L$ for all $t \in [a,b]$ and $y \in \mathbb{R}$, then $f$ is Lipschitz with constant $L$.
+    2.  However, Lipschitz functions need not be differentiable in general, e.g. $f(x,y) = |y|$ is Lip, with $L=1$.
+
+**Theorem (BF, TLM 5.4):**
+Suppose $f(t,y)$ is continuous in $t$ and Lipschitz in $y$. Then the IVP
+
+$y'(t) = f(t,y), \quad a \leq t \leq b, \quad y(a) = \alpha,$
+
+has a unique solution $y(t)$ for $a \leq t \leq b$.
+
+In addition to uniqueness, in order to develop successful numerical methods we also need the IVP to be well-posed. This means that small changes in the input (e.g. round-off, approximation error) do not produce large changes in the output.
+
+**Def: Te IVP**
+
+[Graph showing a true solution curve $y(t)$ and a slightly perturbed curve $z(t)$ with initial condition $z(a) = \alpha + r$.]
+
+**Original IVP**
+$y'(t) = f(t,y), a \leq t \leq b, y(a) = \alpha$
+is well-posed if:
+*   A unique solution $y(t)$ exists, and
+*   For any sufficiently small $r > 0$, if $\delta(t)$ is a continuous function with $|\delta(t)| < K_r$ and $|r| < K_r$ the IVP
+
+**Perturbed IVP**
+$z'(t) = f(t,z) + \delta(t), a \leq t \leq b, z(a) = \alpha + r$
+has a unique solution $z(t)$ satisfying
+$|y(t) - z(t)| < K_r h$ for some fixed constant $K > 0$ independent of $t$.
+
+**Theorem (BF, Thm 5.6):**
+Suppose $f(t,y)$ is continuous and Lipschitz. Then the IVP
+
+$y'(t) = f(t,y), a \leq t \leq b, y(a) = \alpha,$
+
+is well-posed.
+
+## Euler's Method
+
+Pronounced "Oiler", like the hockey team.
+
+*   In practice, it's about as good as the Oilers. However, it is the starting point for all numerical methods for IVPs.
+
+Given the IVP
+
+$y'(t) = f(t,y), y(a) = \alpha, a \leq t \leq b$
+
+We want to approximate the unknown solution $y(t)$. Now, we know the value of $y$ at the point $t_0 = a$. But we also know the derivative:
+
+$y'(a) = f(a, y(a)) = f(a, \alpha)$
+
+Hence, to approximate $y(t)$ at a new point $t=t_1$, we can use a tangent line:
+
+$y(t_1) \approx y(t_0) + (t_1 - t_0) y'(t_0)$
+$= w_0 + (t_1 - t_0) f(t_0, w_0) = w_1$
+
+where $w_0 = y(t_0) = \alpha$.
+
+[Graph showing the tangent line approximation at $t_0$.]
+
+Now suppose we want an approximation $w_2 \approx y(t_2)$ at some point $t_2 > t_1$. Then, we follow the same approach:
+
+$y(t_2) \approx w_2 = w_1 + (t_2 - t_1) f(t_1, w_1)$
+
+[Graph showing the tangent line approximation at $t_1$.]
+
+Note the line $w_1 + (t-t_1) f(t_1, w_1)$ is not a tangent to the curve $y(t)$, since we do not know the value of $y(t)$ at $t=t_1$.
+
+Continuing this process, we generate approximations to $y(t)$ at a sequence of points $t_1, t_2, t_3, \dots, t_N$, i.e. we approximate $y(t)$ on a mesh.
+
+Normally, we use an equally-spaced mesh. Let $N \geq 1$ and define the step size
+
+$h = \frac{b-a}{N}$
+
+Then we define the mesh
+
+$t_i = a + ih, \quad i = 0, \dots, N.$
+
+Let $w_i$ be the approximations to $y(t)$ on this mesh:
+
+$y(t_i) \approx w_i$
+
+Then Euler's method is as follows:
+
+$w_0 = \alpha$
+$w_{i+1} = w_i + h f(t_i, w_i), \quad i = 0, \dots, N-1.$
+
+Note this method requires only one evaluation of $f(t,y)$ per step. This can be seen as a measure of efficiency. Other methods (discussed later) require more evaluations.
+
+### Error Analysis of Euler's Method
+
+We now want to examine the accuracy of this method. This clearly depends on how small the step size $h$ is.
+
+**Defn.:** Consider a method for finding approximate values $w_i \approx y(t_i), i=0,\dots,N$, where $t_i = a+ih$ and $h = (b-a)/N$ is the stepsize. The method is **convergent** if
+
+$\lim_{h \to 0} \max_{i=0,\dots,N} |w_i - y(t_i)| = 0$
+
+Note this definition applies to any method, not just Euler's. Note also that a method must be convergent in order to be useful.
+
+**Theorem (BF, Thm 5.9):**
+Suppose $f(t,y)$ is continuous and Lipschitz with constant $L$. Then
+
+i) Euler's method is convergent.
+
+ii) We have the following error bound:
+
+$|y(t_i) - w_i| \leq \frac{M}{2L} (\exp(L(t_i-a)) - 1)$
+
+where $M = \max_{a \leq t \leq b} |y''(t)|$. In particular, order $h$:
+
+$\max_{i=0,\dots,N} |y(t_i) - w_i| \leq \frac{Mh}{2L} (\exp(L(b-a)) - 1)$
+
+**Proof:**
+By Taylor's theorem:
+$y(t_{i+1}) = y(t_i) + hy'(t_i) + \frac{h^2}{2} y''(\xi_i)$
+$= y(t_i) + hf(t_i, y(t_i)) + \frac{h^2}{2} y''(\xi_i)$
+
+Write $y_i = y(t_i)$ and define $e_i = y_i - w_i$. Note that $e_0 = 0$. Also,
+
+$e_{i+1} = y_{i+1} - w_{i+1}$
+$= y_i + hf(t_i, y_i) + \frac{h^2}{2} y''(\xi_i) - (w_i + hf(t_i, w_i))$
+$= e_i + h(f(t_i, y_i) - f(t_i, w_i)) + \frac{h^2}{2} y''(\xi_i)$
+
+Therefore,
+
+$|e_{i+1}| \leq |e_i| + h|f(t_i, y_i) - f(t_i, w_i)| + \frac{h^2}{2} |y''(\xi_i)|$
+$\leq |e_i| + hL|y_i - w_i| + \frac{h^2}{2} M$
+$\leq (1+hL)|e_i| + \frac{h^2M}{2}$
+
+This now gives:
+
+$|e_{i+1}| \leq (1+hL)|e_i| + \frac{h^2M}{2}$
+$= (1+hL)^2 |e_{i-1}| + (1+hL)\frac{h^2M}{2} + \frac{h^2M}{2}$
+$\leq (1+hL)^3 |e_{i-2}| + (1+hL)^2\frac{h^2M}{2} + (1+hL)\frac{h^2M}{2} + \frac{h^2M}{2}$
+$\leq (1+hL)^{i+1} |e_0| + \left( (1+hL)^i + \dots + (1+hL) + 1 \right) \frac{h^2M}{2}$
+$= 0 + \frac{(1+hL)^{i+1}-1}{hL} \frac{h^2M}{2}$
+
+So we obtain:
+
+$|e_i| \leq \frac{hM}{2L} ((1+hL)^i - 1)$
+
+Now observe that $1+x \leq e^x$ for $x \geq 0$. Thus
+
+$|e_i| \leq \frac{hM}{2L} (\exp(hLi) - 1)$
+
+Finally note that:
+
+$t_i = a+ih \implies ih = (t_i-a)$
+$ihL = (t_i-a)L$
+
+Substituting this into the previous expression gives the result:
+
+$|e_i| \leq \frac{hM}{2L} (\exp(L(t_i-a)) - 1)$
+
+This shows that the global error for Euler's method decreases like $O(h)$ as $h \to 0$.
+
+**Remarks:**
+
+1.  The bound is often very pessimistic in practice: The problem with this bound is that, unfortunately, in an overwhelming majority of practical cases it is too large by many orders of magnitude. It falls into the broad category of statements like 'the distance between London and New York is less than 47 light years' which, although manifestly true, fail to contribute significantly to the sum total of human knowledge. (Arieh Iserles, "A first course......")
+    This means this bound cannot be used in practical error estimation, e.g. as part of an adaptive scheme.
+2.  We largely ignore round-off error in this section. See BF, Chpt 5 for some further discussion.
+
+For Euler's method it is relatively straightforward (as seen above) to analyze the global error. However, in general this can be tricky. So we often look at local error.
+
+### Defn.: The method
+
+$w_0 = \alpha$
+$w_{i+1} = w_i + h \Phi(t_i, w_i; h)$
+
+is of **order p** if
+
+$y_{i+1} - (y_i + h \Phi(t_i, y_i; h)) = O(h^{p+1})$
+
+In other words, the error due to one step of the method is of order $h^{p+1}$.
+
+For Euler's method, we have $\Phi(t_i, y_i; h) = f(t_i, y_i)$.
+
+$$ \lim_{h \to 0} \frac{y_{i+1} - (y_i + h f(t_i, y_i))}{h} = \lim_{h \to 0} \frac{y_{i+1} - y_i}{h} - f(t_i, y_i) $$
+$$ = y'(t_i) - f(t_i, y_i) = 0 $$
+
+This shows that the local error for Euler's method is $O(h^2)$.
+
+By Taylor's Theorem:
+$y_{i+1} = y(t_{i+1}) = y(t_i) + hy'(t_i) + \frac{h^2}{2} y''(\xi_i)$
+
+Hence:
+$y_{i+1} - (y_i + h f(t_i, y_i)) = y_{i+1} - (y_i + h y'(t_i))$
+$= \frac{h^2}{2} y''(\xi_i) = O(h^2)$
+
+So Euler's method has order $p=1$.
+
+**Note:** In general, a local order $p$ does not guarantee a global $O(h^p)$ error, but this is often the case.
+
+**Demo**
+**File - Eulerl.m**
+
+Applies Euler's method to the IVP with:
+$a=0, b=2, f(t,y)=\frac{1}{t+1^2}, y(0)=1$
+
+**Note that the exact solution is**
+$y(t) = \sqrt{t^2+1}$
+
+[MATLAB code for Euler's method parameters and steps.]
+
+* Euler's method parameters
+    N=40;
+    h=(b-a)/N;
+    tt=a:h:b;
+    w=zeros(N+1,1);
+    w(1)=y0;
+* Euler steps
+    for i=1:N
+        w(i+1)=w(i)+h*f(tt(i),w(i));
+    end
+
+Euler's update rule
+
+[Graph showing $y(t)$ and Euler's approximation over time. Another graph shows the error of Euler's method.]
+
+[Table showing Global Error for different values of N.]
+
+| N   | Global Error     |
+| :-- | :--------------- |
+| 40  | $6.61 \times 10^{-3}$ |
+| 80  | $3.29 \times 10^{-3}$ |
+| 160 | $1.64 \times 10^{-3}$ |
+| 320 | $8.19 \times 10^{-4}$ |
+| 640 | $4.09 \times 10^{-4}$ |
+
+Local error grows in time
+
+Decreases by factor of 2 every time $h$ is halved
+
+i.e. $O(h)$ error

@@ -1,0 +1,352 @@
+# **A2Q1_BestSolution Ideal Solution for Arithmetic Commands**
+
+## **package a2;**
+
+```java
+import java.util.List;
+import java.util.Scanner;
+```
+
+## **Comments**
+
+* This solution is more ideal and makes use of a class to store related methods and
+data in the same place
+
+* This solution is given for students to look at to see what a real-life solution
+might look like
+
+* Markers: Obviously if students implement their code like this, that's fantastic.
+But most students likely did the
+* assignment as shown in the other solution files, which is fine too.
+
+## **Class Definition**
+
+```java
+public class A2Q1_BestSolution {
+```
+
+### **Class Fields**
+
+* Class fields. Note that these are not static, because they are going to be
+used in an
+* instance of a class in this implementation
+
+```java
+private double x, y, ans;
+private boolean B;
+```
+
+### **Constructor**
+
+```java
+/**
+* The constructor for the class. Sets initial values for x, y, ans, and B.
+*/
+public A2Q1_BestSolution() {
+// Set the initial values when we create a new object
+this.x = 0;
+this.y = 0;
+this.ans = 0;
+this.B = false;
+}
+```
+
+### **Main Method**
+
+```java
+/**
+* The main part of the program with the main loop
+*/
+public static void main(String[] args) {
+// Create an object of type A2Q1_BestSolution to handle the system
+variables and how they change
+A2Q1_BestSolution a = new A2Q1_BestSolution();
+// Main user input loop
+Scanner scanner = new Scanner(System.in);
+String userInput = null;
+do {
+try {
+System.out.print(">> ");
+// Get the next line of input and remove any extra whitespace
+userInput = scanner.nextLine().strip();
+// Split the string up into an array of words separated by spaces
+String[] words = userInput.split(" ");
+String command = words[0];
+a.performCommand(command, words);
+// The 'try' is up at the top of the loop. Here, we catch and handle
+// exceptions (if any) before returning to the top of the loop.
+// Since NumberFormatException is an IllegalArgumentException, we
+actually only need to catch these two.
+// In both cases we do the same thing, so put them into the same block.
+// If students had multiple identical blocks that's fine.
+catch (IllegalArgumentException | ArithmeticException e) {
+System.out.println("Error: " + e.getMessage());
+if (userInput == null) {
+userInput = "";
+}
+}
+} while (!userInput.equals("HALT")); // This is our implementation of the
+HALT command
+}
+```
+
+## **Command Parsing and Execution**
+
+```java
+/**
+* Parse a command and change the internal state appropriately. Note that this
+is the only
+* public method, since the rest of them are just helper methods for this one.
+*
+* @param command The command to parse
+* @param words The words of the command, including the command itself
+*/
+public void performCommand(String command, String[] words) {
+if (command.equals("SET")) {
+// Set command has 2 arguments: the variable and the value
+// Duplicate code here is fine, but again it's not ideal.
+String varName = words[1];
+double value = Double.parseDouble(words[2]);
+if (varName.equals("X")) {
+x = value;
+} else {
+y = value;
+}
+// This command doesn't print at the end, so we're done here
+} else if (command.equals("TELL")) {
+// Set command has 2 arguments: the variable and the value
+String varName = words[1];
+double toPrint;
+if (varName.toLowerCase().equals("x")) {
+toPrint = x;
+} else if (varName.toLowerCase().equals("y")) {
+toPrint = y;
+} else {
+throw new IllegalArgumentException("Unrecognized variable: " +
+varName);
+}
+System.out.println(toPrint);
+} else if (command.equals("NOTB")) {
+// NOTB just flips the value of B and prints it
+B = !B;
+System.out.println(B);
+} else if (command.equals("SETIF")) {
+// Setif takes 2 arguments. First is either X or Y indicating the
+variable to set.
+// Second is the value to set in that variable (potentially)
+String xOrY = words[1];
+double a = getValueFromInput (words[2], x, y, ans);
+if (B) {
+if (xOrY.equals("X")) {
+x = a;
+} else if (xOrY.equals("Y")) {
+y = a;
+} else {
+throw new IllegalArgumentException("Unrecognized variable: " +
+xOrY);
+}
+}
+} else if (isArithmeticCommand(command)) {
+// Arithmetic commands have 2 arguments: a and b. Either of them might
+be X, Y, or ANS.
+double a = getValueFromInput(words[1], x, y, ans);
+double b = getValueFromInput(words[2], x, y, ans);
+performArithmeticCommand(command, a, b);
+System.out.println(ans);
+} else if (isOneArgCommand(command)) {
+double a = getValueFromInput(words[1], x, y, ans);
+performOneArgCommand(command, a);
+System.out.println(ans);
+} else if (isBooleanCommand(command)) {
+// Boolean commands have 2 arguments: a and b. Either might be X, Y, or
+ANS
+double a = getValueFromInput(words[1], x, y, ans);
+double b = getValueFromInput(words[2], x, y, ans);
+performBooleanCommand(command, a, b);
+System.out.println(B);
+// Any other command besides "HALT" is invalid
+} else if (!command.equals("HALT")) {
+throw new IllegalArgumentException("Unrecognized command: " + command);
+}
+}
+```
+
+### **Factorial Function**
+
+```java
+/**
+*
+* @param a
+*/
+private double fact(double a) {
+if (!isInteger(a)) {
+throw new IllegalArgumentException("Input must be an integer");
+}
+if (a < 0) {
+throw new IllegalArgumentException("Factorials are undefined for
+negative numbers");
+}
+if (a == 1 || a == 0) {
+return a;
+}
+else {
+return a * fact(a-1);
+}
+}
+```
+
+### **Integer Check**
+
+```java
+private boolean isInteger(double d) {
+return d == (int) d;
+}
+```
+
+### **Arithmetic Command Check**
+
+```java
+/**
+* An arithmetic command is any function that has 2 arguments that could each
+* be X, Y, or ANS. In our case, this
+* is only +, -, *, and /.
+*
+* This function determines whether the command is an arithmetic command
+*
+* @param command The command given by the user
+* @return True if the command is arithmetic, or else false
+*/
+private boolean isArithmeticCommand(String command) {
+// We can use List.of or Arrays.asList to create lists in one line.
+return List.of("ADD", "MUL", "SUB", "DIV").contains(command);
+}
+```
+
+### **Perform Arithmetic Command**
+
+```java
+/**
+* Do an arithmetic command and set the class fields as needed
+*
+* @param command The command entered by the user
+* @param a The parsed value of a
+* @param b The parsed value of b
+* @throws IllegalArgumentException If the command is not recognized
+*/
+private void performArithmeticCommand(String command, double a, double b)
+throws IllegalArgumentException {
+switch (command) {
+case "ADD": ans = a + b; break;
+case "SUB": ans = a - b; break;
+case "MUL": ans = a * b; break;
+case "DIV": ans = a / b; break;
+default: throw new IllegalArgumentException("Unrecognized command: " +
+command);
+}
+}
+```
+
+### **Boolean Command Check**
+
+```java
+private boolean isBooleanCommand(String command) {
+return List.of("GREAT", "GREATEQ", "EQUAL", "LESS",
+"LESSEQ").contains(command);
+}
+```
+
+### **Perform Boolean Command**
+
+```java
+/**
+* Do a boolean command and return the result
+*
+* @param command The command entered by the user
+* @param a The parsed value of a
+* @param b The parsed value of b
+* @throws IllegalArgumentException If the command was not recognized
+*/
+private void performBooleanCommand(String command, double a, double b) throws
+IllegalArgumentException {
+switch (command) {
+case "GREAT": this.B = a > b; break;
+case "GREATEQ": B = a >= b; break;
+case "EQUAL": B = a == b; break;
+case "LESS": B = a < b; break;
+case "LESSEQ": B = a <= b; break;
+default: throw new IllegalArgumentException("Unrecognized command" +
+command);
+}
+}
+```
+
+### **One-Argument Command Check**
+
+```java
+/**
+* A one-arg command is any function that has 1 argument and returns a number.
+In our case,
+* these are sin, cos, tan, and fact.
+*
+* This function determines whether the command is a one-arg command.
+*
+* @param command The command given by the user
+* @return True if the command is a one-arg command, or else false
+*/
+private static boolean isOneArgCommand(String command) {
+return List.of("SIN", "COS", "TAN", "FACT").contains(command);
+}
+```
+
+### **Perform One-Argument Command**
+
+```java
+/**
+* Do what needs to be done for a one-arg command and return the result of the
+operation
+*
+* @param command The command entered by the user
+* @param a The argument for the command
+* @return The result of the operation
+* @throws IllegalArgumentException If the command is not recognized
+*/
+private void performOneArgCommand(String command, double a) throws
+IllegalArgumentException {
+// One-arg commands have 1 argument: a. It might be X, Y, or ANS.
+switch (command) {
+case "SIN": this.ans = Math.sin(a); break;
+case "COS": this.ans = Math.cos(a); break;
+case "TAN": this.ans = Math.tan(a); break;
+case "FACT": this.ans = fact(a); break;
+default: throw new IllegalArgumentException("Unrecognized command: "
++
+command);
+}
+}
+```
+
+### **Get Value From Input**
+
+```java
+/**
+* Get the value from the user input, either X, Y, or some other value.
+*
+* @param input The argument from the user
+* @param x The current x value
+* @param y The current y value
+* @return If the input is X or Y, return the value of x or y. Otherwise, parse
+the input as a double and return
+* number
+* @throws NumberFormatException If the input isn't "X", "Y", "ANS", or a
+number
+*/
+private double getValueFromInput(String input, double x, double y, double ans)
+throws NumberFormatException {
+switch (input) {
+case "X": return x;
+case "Y": return y;
+case "ANS": return ans;
+default: return Double.parseDouble(input);
+}
+}
+```

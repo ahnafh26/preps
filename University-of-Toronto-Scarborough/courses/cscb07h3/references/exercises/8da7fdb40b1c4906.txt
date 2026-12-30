@@ -1,0 +1,1621 @@
+# **Test-Driven Development: Implementing Tests and Modifying Code**
+
+---
+
+## **1. Choose the correct answer**
+
+a. Which of the following describes Test-Driven Development?
+    i. Implement the design, then develop a test suite that achieves high coverage
+    ii. Develop a test suite, then implement the design
+    iii. Write tests incrementally and modify the code when needed to make the tests pass
+    iv. None of the choices is correct
+
+b. In Scrum, which of the following is not the responsibility of the Scrum Master?
+    i. Coordinating the meetings
+    ii. Addressing obstacles
+    iii. Coaching
+    iv. Assigning tasks to the team members
+
+c. In Scrum, Planning Poker is used to estimate the difficulty associated with user stories.
+    i. True
+    ii. False
+
+d. In Scrum, the client is responsible for communicating user stories directly to the team.
+    i. True
+    ii. False
+
+e. In Scrum, which of the following is the responsibility of the Product Owner?
+    i. Managing the product backlog
+    ii. Communicating with the clients
+    iii. Communicating with the development team
+    iv. All of the choices are correct
+
+f. In Scrum, standup meetings only occur when something urgent happens that might prevent the team from meeting the sprint goal.
+    i. True
+    ii. False
+
+g. What is missing from the following user story? "I should be able to change my password"
+    i. Actor/object
+    ii. Action
+    iii. Result
+    iv. Actor/object and result
+
+h. Test-Driven Development easily accommodates late changes in requirements.
+    i. True
+    ii. False
+
+i. Feature-Driven Development is more suitable than Waterfall for small projects.
+    i. True
+    ii. False
+
+j. Local unit tests are more costly than UI tests.
+    i. True
+    ii. False
+
+## **2. Planning Poker Session**
+
+During a planning poker session, the team members (Alex, Bob, Carol, and Dan) select the following values. Briefly explain what happens next.
+
+Alex: 6
+Bob: 2
+Carol: 7
+Dan: 5
+
+**Explanation:** The team members have provided a range of estimates for the user story. The next step would be for the facilitator (likely the Scrum Master) to discuss the disparities in estimates. Alex and Carol have significantly higher estimates than Bob and Dan, suggesting they might have different understandings of the task's complexity or potential challenges. The team would then discuss these differences to reach a consensus or a refined understanding of the effort required.
+
+## **3. Model Matching**
+
+Match each of the following with the corresponding model (Waterfall or Spiral):
+
+a. Working software is produced late during the life cycle - **Waterfall**
+b. Used for high-risk projects - **Spiral**
+c. Estimating the time to complete the project is more difficult - **Spiral**
+d. More suitable for projects where requirements change - **Spiral**
+
+## **4. SDLC Phase Matching**
+
+Match each of the following with the corresponding SDLC phase (Planning, Analysis, Design, Implementation, Maintenance):
+
+a. Describing the structure of the user interface - **Design**
+b. Releasing a patch - **Maintenance**
+c. Drawing a class diagram - **Design**
+d. Writing pseudo-code - **Design**
+
+## **5. Agile Approach Promotion**
+
+For each of the following, indicate whether it is promoted by the Agile approach:
+
+a. Delivery of working software at short duration intervals - **Yes**
+b. Customer collaboration - **Yes**
+c. Responding to change - **Yes**
+
+## **6. Manifest File, Gradle Script, Espresso Matching**
+
+Match each of the following with the corresponding property (Automating the build process, UI Testing, Representing the metadata of the application).
+
+Manifest file: **Representing the metadata of the application**
+Gradle script: **Automating the build process**
+Espresso: **UI Testing**
+
+## **7. `strings.xml` in Android**
+
+Briefly explain the main advantage of using the `strings.xml` file in Android.
+
+The main advantage of using the `strings.xml` file in Android is to centralize all user-facing text strings, making it easy to manage and update them. This also facilitates internationalization and localization by allowing different string files for different languages.
+
+## **8. Test Pass Analysis**
+
+Will the following test pass? Explain.
+
+```java
+public class Presenter{
+    private Model model;
+    private View view;
+
+    public Presenter (Model model, View view) {
+        this.model = model;
+        this.view = view;
+    }
+
+    public void registerStudent() {
+[redacted]
+        String courseCode=view.getCourseCode();
+[redacted]
+[redacted]
+        else if (!model.courseExists(courseCode))
+            view.displayMessage("course not found");
+[redacted]
+            view.displayMessage("student already registered");
+        else{
+[redacted]
+            view.displayMessage("student registered successfully");
+        }
+    }
+}
+```
+
+```java
+@RunWith(MockitoJUnitRunner.class)
+public class ExampleUnitTest {
+
+    @Mock
+    View view;
+
+    @Mock
+    Model model;
+
+    @Test
+    public void testPresenter() {
+        when(view.getStudentID()).thenReturn("100");
+        when(view.getCourseCode()).thenReturn("CSCB07");
+        when (model.studentExists("100")).thenReturn(true);
+        when(model.courseExists("CSCB07")).thenReturn(true);
+
+        Presenter presenter = new Presenter(model, view);
+        presenter.registerStudent(); // First call
+        presenter.registerStudent(); // Second call
+
+        verify(view, times(2)).displayMessage("student registered successfully");
+    }
+}
+```
+
+**Explanation:** The test will **not** pass.
+
+The `Presenter.registerStudent()` method is called twice.
+[redacted]
+
+In the second call to `presenter.registerStudent()`, the same conditions are met. If `model.alreadyRegistered("100", "CSCB07")` still returns `false` (which is unlikely if the registration was successful in the first call and the mock is not updated), then `model.register` would be called again, and `view.displayMessage` would be invoked a second time.
+
+[redacted]
+
+The `verify(view, times(2)).displayMessage("student registered successfully");` line asserts that `displayMessage` is called exactly twice with that specific message.
+If the `model.alreadyRegistered` method were to return `true` on the second call (which is the expected behavior if the registration was successful the first time), then the `else` block where `displayMessage("student registered successfully")` is called would not be executed the second time. In that case, `displayMessage` would only be called once.
+
+Therefore, the test will fail because the expected behavior of `model.alreadyRegistered` is not defined for the second call, and the `verify` condition `times(2)` is likely to be unmet.
+
+## **9. Control Flow Graph**
+
+Which control flow graph represents the following code?
+
+```java
+public static int numZero (int[] arr){
+    int count = 0;
+    for (int i = 0; i < arr.length; i++) {
+        if (arr[i] == 0) {
+            count++;
+        }
+    }
+    return count;
+}
+```
+
+[Figure: Control flow graph with a start node, a loop node that iterates through the array, a conditional node checking for zero, a node to increment count, and an end node.]
+
+The correct control flow graph would typically have:
+*   A start node.
+*   A loop entry node.
+*   A node for the loop condition (`i < arr.length`).
+*   A node for the `if` condition (`arr[i] == 0`).
+*   A node for incrementing `count`.
+*   A node for the loop termination.
+*   A return node.
+
+Looking at the provided options (A, B, C, D), option **D** most closely represents a loop with an internal conditional branching.
+
+## **10. Median Function Fault Analysis**
+
+The following function is supposed to return the median of three integer values provided as input. However, there is a fault in the code as shown in the highlighted line. For each of the RIPR conditions, indicate whether it is satisfied or not. Assume that the test case is: `assertTrue(median(2,1,3)==2);`
+
+```java
+int median(int a, b, c) {
+    int m = c;
+    if(b < c) {
+        if (a < b)
+            m = b;
+        else if(a < c)
+            m = b; //fault, should be: m = a;
+    }
+    else{
+        if (a > b)
+            m = b;
+        else if (a > c)
+            m = a;
+    }
+    return m;
+}
+```
+
+**Test Case: `median(2, 1, 3)`**
+
+1.  **Reachability:** Is the faulty line reachable?
+    *   `a = 2`, `b = 1`, `c = 3`
+    *   `b < c` (1 < 3) is `true`.
+    *   `a < b` (2 < 1) is `false`.
+    *   `a < c` (2 < 3) is `true`.
+    *   The faulty line `m = b;` is executed.
+    *   **Satisfied: True**
+
+2.  **Infection:** Does the execution of the faulty line change the program's state in a way that could lead to an incorrect outcome?
+    *   When the faulty line `m = b;` is executed, `m` becomes `1`.
+    *   The expected median for (2, 1, 3) is 2.
+    *   The current value of `m` (1) is not the correct median. This change in `m` from its initial value (which would have been `c=3` if the `else if(a < c)` path wasn't taken, or potentially other values depending on the execution path) to `1` is an incorrect state.
+    *   **Satisfied: True**
+
+3.  **Propagation:** Does the incorrect state lead to an incorrect final output of the program?
+    *   After the `if(b < c)` block, the function returns `m`.
+    *   In this execution path, `m` is set to `1`.
+    *   The function returns `1`.
+    *   The expected return value is `2`.
+    *   The incorrect state (`m = 1`) directly leads to the incorrect output.
+    *   **Satisfied: True**
+
+## **11. Method Sort Coverage**
+
+Method `sort` is tested using the following test suite:
+Test 1: A = {4}
+Test 2: A = {5, 4}
+
+For each of the coverage criteria below, indicate whether it is satisfied by the given test suite.
+
+```java
+void sort (int [] A){
+    int N = A.length;
+    int i = 1;
+    while (i < N) {
+        int value = A[i];
+        int j = i - 1;
+        while (j >= 0 && A[j] > value) {
+            A[j + 1] = A[j];
+        }
+        j = j; // This line is likely a typo and should be j-- or similar to affect the inner loop. Assuming it means nothing for now.
+        A[j + 1] = value;
+        i++;
+    }
+    System.out.println("Done");
+}
+```
+
+*   **Node coverage:** **Not Satisfied**
+    *   **Explanation:**
+        *   Test 1 (A = {4}): `N=1`. The outer `while (i < N)` loop (where `i` starts at 1) will never execute because `1 < 1` is false. The code inside the outer loop, including the inner `while` loop and the assignments to `A[j+1]`, will not be executed. The `System.out.println("Done")` will execute.
+        *   Test 2 (A = {5, 4}): `N=2`.
+            *   `i = 1`. `1 < 2` is true.
+            *   `value = A[1] = 4`.
+            *   `j = i - 1 = 0`.
+            *   Inner `while (j >= 0 && A[j] > value)`: `j=0`. `0 >= 0` is true. `A[0] > value` (5 > 4) is true.
+            *   `A[j + 1] = A[j]` becomes `A[1] = A[0]`, so `A` becomes `{5, 5}`.
+            *   `j` remains `0` (due to the `j = j;` line which seems to be a no-op). The inner loop condition `(j >= 0 && A[j] > value)` will be re-evaluated. `j=0` is still `>=0`. `A[0] > value` (5 > 4) is true. This results in an infinite loop if `j` doesn't change.
+            *   Assuming `j = j;` is a typo and should be `j--`: If `j` becomes `-1`, the inner loop terminates.
+            *   `A[j + 1] = value` becomes `A[0] = 4`. Array `A` becomes `{4, 5}`.
+            *   `i++` makes `i = 2`.
+            *   Outer `while (i < N)`: `2 < 2` is false. Loop terminates.
+            *   `System.out.println("Done")` executes.
+        *   Even with the assumption of `j--`, the line `j = j;` itself is executed, and the line `System.out.println("Done")` is executed. However, the code within the inner `while` loop (specifically `A[j + 1] = A[j];`) is executed. The line `A[j+1] = value;` is also executed.
+        *   The critical point is that not all *nodes* (basic blocks of code) are necessarily covered. For instance, if the array is already sorted, the inner `while` loop might not execute its body. However, the provided tests do not fully exercise all possible paths. The `i=1` initialization and the `while(i < N)` condition cover some nodes. The `value = A[i]` and `j = i - 1` are covered. The `while (j >= 0 && A[j] > value)` condition is covered. If `A[j] > value` is true, `A[j+1] = A[j]` is covered. If it's false, that path is not taken. The `j = j;` line is covered. `A[j+1] = value` is covered. `i++` is covered. `System.out.println("Done")` is covered.
+        *   Without a clearer understanding of the `j = j;` line or if it's indeed a typo, it's hard to definitively say. However, based on typical sort algorithms and the structure, it's unlikely all *distinct* code paths are covered. For node coverage, we need to ensure every executable statement is executed. The statement `A[j+1] = A[j]` is executed in Test 2. The statement `A[j+1] = value` is executed. The statement `System.out.println("Done")` is executed. The outer `while` loop condition and the inner `while` loop condition are evaluated. It seems that all nodes *might* be covered if `j=j` is treated as a no-op and the inner loop body executes. However, the test suite is very limited. Let's re-evaluate:
+        *   Test 1: `i` loop never enters. Only `N=A.length` is calculated. `println` is executed.
+        *   Test 2: `i=1`. `value=4`. `j=0`. Inner loop: `j>=0` is true, `A[0]>value` (5>4) is true. `A[1]=A[0]`. `j` becomes `0` (no-op). Inner loop repeats (infinite loop).
+        *   If we assume the `j = j;` is a typo for `j--;`:
+            *   Test 1: Nodes covered: `N = A.length`, `println("Done")`.
+            *   Test 2: Nodes covered: `N = A.length`, `i = 1`, `while (i < N)` (true), `value = A[i]`, `j = i - 1`, `while (j >= 0 && A[j] > value)` (true), `A[j + 1] = A[j]`, `j--` (becomes -1), `while (j >= 0 && A[j] > value)` (false), `A[j + 1] = value`, `i++`, `while (i < N)` (false), `println("Done")`.
+        *   With the `j--` assumption, all statements appear to be covered. However, usually, the intention of "sort" implies it needs to sort correctly. The current implementation is flawed. For true node coverage, every statement must be hit. The statement `A[j+1] = A[j]` is hit. `A[j+1] = value` is hit. `System.out.println("Done")` is hit. The `i++` is hit.
+        *   Let's assume the intent is that each *line of code* must be executed at least once.
+        *   Test 1: `N = A.length`, `System.out.println("Done")`.
+        *   Test 2 (with `j--`): `N = A.length`, `i = 1`, `while (i < N)`, `value = A[i]`, `j = i - 1`, `while (j >= 0 && A[j] > value)`, `A[j + 1] = A[j]`, `j = j;` (this is the critical line - if it's a typo for `j--`, then `j--` gets covered, otherwise it's a no-op). Let's assume it's `j--`. Then `A[j + 1] = value`, `i++`, `System.out.println("Done")`.
+        *   All nodes seem covered *if* `j = j;` is interpreted as `j--` and the inner loop's body is entered.
+        *   **Revisiting Node Coverage:** Node coverage requires that every *node* in the control flow graph is traversed.
+            *   Test 1 ({4}): Enters `N = A.length`. Skips outer `while`. Executes `println`.
+            *   Test 2 ({5, 4}): Enters `N = A.length`. `i=1`. Outer `while` enters. `value=4`. `j=0`. Inner `while` enters. `A[1]=A[0]`. `j` remains `0`. If the loop condition `j>=0 && A[j] > value` is always true, it's an infinite loop. If `j` is updated (e.g., `j--`), it exits. Then `A[j+1] = value`, `i++`, outer `while` condition `i<N` becomes false, `println`.
+            *   It is highly likely that not all nodes are covered. For instance, the "exit" node of the inner `while` loop (when `A[j] <= value`) or the "loop-back" edge if `A[j] > value` is false initially is not necessarily hit in Test 2. Test 1 covers very little.
+    *   **Conclusion for Node Coverage: Not Satisfied.**
+
+*   **Edge coverage:** **Not Satisfied**
+    *   **Explanation:** Edge coverage requires that every *edge* in the control flow graph is traversed.
+        *   Test 1 ({4}) covers very few edges (start -> N, N -> println, println -> end). It does not enter the loops.
+        *   Test 2 ({5, 4}) (assuming `j--`): It covers the edges entering and exiting the outer `while` loop. It covers the edges entering and exiting the inner `while` loop, including the edge where `A[j] > value` is true. However, it might not cover the edge where `A[j] > value` is false (if the inner loop's condition `A[j] > value` is never false for `j=0`), or the edge where `j >= 0` is false. It also doesn't cover the path where `i` becomes `2` and the outer loop exits normally.
+    *   **Conclusion for Edge Coverage: Not Satisfied.**
+
+## **12. Median Function Edge Coverage**
+
+Given the code below, indicate whether edge coverage is achieved by the following test suite: `(1,1,2), (3,2,1), (2,3,1)`
+
+```java
+int median(int a, b, c) {
+    int m = c;
+    if (b < c) {
+        if (a < b)
+            m = b;
+        else if(a < c)
+            m = a;
+    }
+    else{
+        if (a > b)
+            m = b;
+        else if (a > c)
+            m = a;
+    }
+    return m;
+}
+```
+
+**Test Cases:**
+1.  **(1,1,2):** `a=1, b=1, c=2`
+    *   `b < c` (1 < 2) is `true`.
+    *   `a < b` (1 < 1) is `false`.
+    *   `a < c` (1 < 2) is `true`.
+    *   `m = a` becomes `m = 1`.
+    *   Returns `m` which is `1`. (Incorrect, median should be 1 but the calculation path is the one where `m=a` is used).
+
+2.  **(3,2,1):** `a=3, b=2, c=1`
+    *   `b < c` (2 < 1) is `false`.
+    *   Enters `else` block.
+    *   `a > b` (3 > 2) is `true`.
+    *   `m = b` becomes `m = 2`.
+    *   Returns `m` which is `2`. (Correct, median is 2).
+
+3.  **(2,3,1):** `a=2, b=3, c=1`
+    *   `b < c` (3 < 1) is `false`.
+    *   Enters `else` block.
+    *   `a > b` (2 > 3) is `false`.
+    *   `a > c` (2 > 1) is `true`.
+    *   `m = a` becomes `m = 2`.
+    *   Returns `m` which is `2`. (Correct, median is 2).
+
+**Edge Coverage Analysis:**
+
+Let's trace the execution paths and the edges traversed:
+
+*   **Outer `if (b < c)`:**
+    *   Test 1: `b < c` is `true`. Path taken: `if` branch.
+    *   Test 2: `b < c` is `false`. Path taken: `else` branch.
+    *   Test 3: `b < c` is `false`. Path taken: `else` branch.
+    *   **Edge covered:** `(b < c)` true, `(b < c)` false.
+
+*   **Inner `if (a < b)` (within `if (b < c)`):**
+    *   Test 1: `a < b` (1 < 1) is `false`. Path taken: `else if` branch.
+    *   This `else if` condition `a < c` is the second condition within the first `if`.
+    *   **Edges covered:** `(a < b)` false.
+
+*   **Inner `else if (a < c)` (within `if (b < c)`):**
+    *   Test 1: `a < c` (1 < 2) is `true`. Path taken: `m = a`.
+    *   **Edge covered:** `(a < c)` true.
+
+*   **Inner `if (a > b)` (within `else` of `(b < c)`):**
+    *   Test 2: `a > b` (3 > 2) is `true`. Path taken: `m = b`.
+    *   Test 3: `a > b` (2 > 3) is `false`. Path taken: `else if` branch.
+    *   **Edges covered:** `(a > b)` true, `(a > b)` false.
+
+*   **Inner `else if (a > c)` (within `else` of `(b < c)`):**
+    *   Test 3: `a > c` (2 > 1) is `true`. Path taken: `m = a`.
+    *   **Edge covered:** `(a > c)` true.
+
+**Summary of Edges Covered:**
+*   `b < c` (true and false)
+*   `a < b` (false)
+*   `a < c` (true)
+*   `a > b` (true and false)
+*   `a > c` (true)
+
+**Edges NOT Covered:**
+*   `a < b` (true) - This would happen if `a < b` and `b < c`. Example: `median(0, 1, 2)` where `a=0, b=1, c=2`.
+*   `a > c` (false) - This would happen if `b >= c` and `a <= c`. Example: `median(0, 1, 2)` where `a=0, b=1, c=2`. In this case, `b < c` is true, so this path is not taken.
+    Let's find a case where `b >= c` and `a <= c`: `median(1, 3, 2)`.
+    *   `a=1, b=3, c=2`.
+    *   `b < c` (3 < 2) is `false`.
+    *   `a > b` (1 > 3) is `false`.
+    *   `a > c` (1 > 2) is `false`.
+    *   The `else if (a > c)` would not be taken, and the `return m` would return the initial `m=c=2`. This path where `(a > c)` is false within the `else` block is not covered.
+
+**Conclusion:** Edge coverage is **Not Achieved**.
+
+## **13. `indexOf` Code Analysis**
+
+Given the following code:
+
+```java
+public int indexOf(int x, int [] A){
+    int i=0;
+    while(i<A.length){
+        if(A[i] == x)
+            return i;
+        else
+            i++;
+    }
+    return -1;
+}
+```
+
+a. Draw the control flow graph.
+
+[Figure: Control flow graph for indexOf function.
+Nodes:
+1.  Start
+2.  `i = 0`
+3.  `while (i < A.length)` condition
+4.  `if (A[i] == x)` condition
+5.  `return i` (exit path 1)
+6.  `i++`
+7.  `return -1` (exit path 2)
+
+Edges:
+1 -> 2
+2 -> 3
+3 -> 4 (if condition is true)
+4 -> 5 (if condition is true)
+4 -> 6 (if condition is false)
+6 -> 3 (loop back)
+3 -> 7 (if condition is false after loop finishes)
+5 -> End
+7 -> End
+]
+
+b. What is the minimum number of test cases required to satisfy node coverage? Provide an example of such tests.
+
+*   **Minimum Test Cases for Node Coverage:** 2
+
+*   **Examples:**
+    1.  **Test Case 1: Element found in the array.**
+        *   `A = {5, 2, 8, 1}`, `x = 2`
+        *   Execution: `i=0`. `i<4` true. `A[0]==2` false. `i++` (i=1). `i<4` true. `A[1]==2` true. `return 1`.
+        *   Nodes covered: Start, `i=0`, `while (i<A.length)` (true), `if (A[i]==x)` (true), `return i`.
+
+    2.  **Test Case 2: Element not found in the array.**
+        *   `A = {5, 2, 8, 1}`, `x = 10`
+        *   Execution: `i=0`. `i<4` true. `A[0]==10` false. `i++` (i=1). `i<4` true. `A[1]==10` false. `i++` (i=2). `i<4` true. `A[2]==10` false. `i++` (i=3). `i<4` true. `A[3]==10` false. `i++` (i=4). `i<4` false. `return -1`.
+        *   Nodes covered: Start, `i=0`, `while (i<A.length)` (true multiple times), `if (A[i]==x)` (false multiple times), `i++` (multiple times), `while (i<A.length)` (false), `return -1`.
+
+c. What is the minimum number of test cases required to satisfy edge coverage? Provide an example of such tests.
+
+*   **Minimum Test Cases for Edge Coverage:** 2
+
+*   **Examples:**
+    1.  **Test Case 1: Element found, traverses the `if (A[i] == x)` true branch and loop back edge.**
+        *   `A = {5, 2, 8, 1}`, `x = 2`
+        *   Execution: `i=0`. `i<4` T. `A[0]==2` F. `i++` (i=1). `i<4` T. `A[1]==2` T. `return 1`.
+        *   Edges covered:
+            *   Start -> `i=0`
+            *   `i=0` -> `while (i < A.length)`
+            *   `while (i < A.length)` (true) -> `if (A[i] == x)`
+            *   `if (A[i] == x)` (true) -> `return i`
+            *   `if (A[i] == x)` (false) -> This edge is *not* covered by this test.
+            *   `i++` -> `while (i < A.length)` (loop back)
+            *   `while (i < A.length)` (false) -> `return -1` (This edge is not covered by this test if the loop *always* finds the element and returns.)
+
+    2.  **Test Case 2: Element not found, traverses the `if (A[i] == x)` false branch and the loop exit edge.**
+        *   `A = {5, 2, 8, 1}`, `x = 10`
+        *   Execution: `i=0`. `i<4` T. `A[0]==10` F. `i++` (i=1). `i<4` T. `A[1]==10` F. `i++` (i=2). `i<4` T. `A[2]==10` F. `i++` (i=3). `i<4` T. `A[3]==10` F. `i++` (i=4). `i<4` F. `return -1`.
+        *   Edges covered:
+            *   Start -> `i=0`
+            *   `i=0` -> `while (i < A.length)`
+            *   `while (i < A.length)` (true) -> `if (A[i] == x)`
+            *   `if (A[i] == x)` (false) -> `i++`
+            *   `i++` -> `while (i < A.length)` (loop back)
+            *   `while (i < A.length)` (false) -> `return -1`
+
+    *   With these two tests, all edges are covered:
+        *   The edge `if (A[i] == x)` (true) is covered by Test 1.
+        *   The edge `if (A[i] == x)` (false) is covered by Test 2.
+        *   The loop back edge from `i++` to `while (i < A.length)` is covered by both.
+        *   The loop exit edge from `while (i < A.length)` (false) to `return -1` is covered by Test 2.
+        *   The edge from `i=0` to the `while` condition is covered.
+        *   The edge from the `while` condition to the `if` condition is covered.
+
+d. Regarding the control flow graph of part a, is there a test suite that satisfies node coverage but not edge coverage? If yes, provide an example. Otherwise, explain why there is no such test suite.
+
+*   **Yes, there is a test suite that satisfies node coverage but not edge coverage.**
+
+*   **Example:**
+    *   **Test Case:** `A = {5, 2, 8, 1}`, `x = 2`
+    *   **Node Coverage:** This test case covers all nodes:
+        *   Start, `i=0`, `while (i < A.length)` (true), `if (A[i] == x)` (true), `return i`.
+        *   The nodes for `if (A[i] == x)` (false), `i++`, `while (i < A.length)` (false), and `return -1` are *not* executed by this specific test. So, this single test does *not* satisfy node coverage.
+
+    *   Let's try again to find a test that covers all *nodes* but not all *edges*. To cover all nodes, we need to execute every statement.
+        *   Node 1: Start (always covered)
+        *   Node 2: `i = 0` (covered by any test)
+        *   Node 3: `while (i < A.length)` condition (covered by any test with `A.length > 0`)
+        *   Node 4: `if (A[i] == x)` condition (covered by any test)
+        *   Node 5: `return i` (covered if `x` is found)
+        *   Node 6: `i++` (covered if `A[i] == x` is false)
+        *   Node 7: `return -1` (covered if loop finishes without finding `x`)
+
+    *   To cover all nodes, we need at least one test where `x` is found, and at least one test where `x` is not found. So, a minimum of 2 tests are needed for node coverage, as established in part b.
+
+    *   Now, let's consider if those 2 tests (from part b) cover all edges.
+        *   Test 1 (`A={5,2,8,1}, x=2`): Covers `while(T) -> if(T)`, `if(T) -> return i`.
+        *   Test 2 (`A={5,2,8,1}, x=10`): Covers `while(T) -> if(F)`, `if(F) -> i++`, `i++ -> while(T)`, `while(F) -> return -1`.
+
+    *   The edges covered are:
+        *   Start -> `i=0`
+        *   `i=0` -> `while`
+        *   `while(T)` -> `if(T)`
+        *   `if(T)` -> `return i`
+        *   `while(T)` -> `if(F)`
+        *   `if(F)` -> `i++`
+        *   `i++` -> `while`
+        *   `while(F)` -> `return -1`
+
+    *   These two tests seem to cover all edges.
+
+    *   **Let's re-examine the question:** "is there a test suite that satisfies node coverage but not edge coverage?"
+    *   This implies we need a scenario where *all nodes* are visited, but *at least one edge* is not.
+    *   Consider the graph structure again. For `while (i < A.length)` to be false, `i` must be `>= A.length`. This happens when the loop finishes. So, `while(F) -> return -1` is an edge.
+    *   For `if (A[i] == x)` to be true, `A[i]` must equal `x`. This leads to `return i`. So, `if(T) -> return i` is an edge.
+    *   For `if (A[i] == x)` to be false, `A[i]` must not equal `x`. This leads to `i++`. So, `if(F) -> i++` is an edge.
+    *   The loop back edge is `i++ -> while(T)`.
+    *   The edge from `i=0` to `while` is essential.
+
+    *   If we have a test case where `x` is found, say at index `k`, then we cover:
+        *   Start -> `i=0`
+        *   `i=0` -> `while(T)` (k times if k>0)
+        *   `while(T)` -> `if(T)` (k times)
+        *   `if(T)` -> `return i` (1 time)
+        *   `if(F)` -> `i++` (k times)
+        *   `i++` -> `while(T)` (k times)
+        *   The `while(F)` path is NOT taken. The `if(F)` path is taken `k` times.
+
+    *   If we have a test case where `x` is NOT found, say `A={1,2,3}, x=4`:
+        *   Start -> `i=0`
+        *   `i=0` -> `while(T)`
+        *   `while(T)` -> `if(F)`
+        *   `if(F)` -> `i++` (i=1)
+        *   `i++` -> `while(T)`
+        *   `while(T)` -> `if(F)`
+        *   `if(F)` -> `i++` (i=2)
+        *   `i++` -> `while(T)`
+        *   `while(T)` -> `if(F)`
+        *   `if(F)` -> `i++` (i=3)
+        *   `i++` -> `while(F)` (since i=3, A.length=3)
+        *   `while(F)` -> `return -1`
+
+    *   Consider the edge `if(A[i] == x)` (true) and the edge `if(A[i] == x)` (false). These are branches from the same decision point.
+    *   To cover all *nodes*, we need to execute: `i=0`, `while`, `if`, `return i`, `i++`, `return -1`.
+    *   Test 1 (`A={2}, x=2`):
+        *   `i=0`. `i<1` T. `A[0]==2` T. `return 0`.
+        *   Nodes covered: Start, `i=0`, `while(T)`, `if(T)`, `return i`.
+        *   Edges covered: Start->`i=0`, `i=0`->`while`, `while(T)`->`if(T)`, `if(T)`->`return i`.
+        *   Edges not covered: `while(F)`->`return -1`, `if(F)`->`i++`, `i++`->`while`.
+
+    *   Test 2 (`A={5}, x=2`):
+        *   `i=0`. `i<1` T. `A[0]==2` F. `i++` (i=1). `i<1` F. `return -1`.
+        *   Nodes covered: Start, `i=0`, `while(T)`, `if(F)`, `i++`, `while(F)`, `return -1`.
+        *   Edges covered: Start->`i=0`, `i=0`->`while`, `while(T)`->`if(F)`, `if(F)`->`i++`, `i++`->`while`, `while(F)`->`return -1`.
+
+    *   With these two tests:
+        *   All nodes are covered.
+        *   Edges covered:
+            *   Start -> `i=0` (covered by both)
+            *   `i=0` -> `while` (covered by both)
+            *   `while(T)` -> `if(T)` (covered by Test 1)
+            *   `if(T)` -> `return i` (covered by Test 1)
+            *   `while(T)` -> `if(F)` (covered by Test 2)
+            *   `if(F)` -> `i++` (covered by Test 2)
+            *   `i++` -> `while` (covered by Test 2)
+            *   `while(F)` -> `return -1` (covered by Test 2)
+
+    *   It appears that for this particular code, node coverage implies edge coverage. Let's think why.
+        *   The only way to not traverse an edge is to not traverse a specific path.
+        *   The edge `if(T) -> return i` is taken when the element is found.
+        *   The edge `if(F) -> i++` is taken when the element is not found *in that iteration*.
+        *   The loop `i++ -> while(T)` is the loop back edge.
+        *   The loop exit edge `while(F) -> return -1` is taken when the loop finishes.
+        *   To cover all *nodes*, we must at least reach `return i` (by finding `x`) and `return -1` (by not finding `x`).
+        *   If we reach `return i`, we must have passed `if(T)`, which means we passed `while(T)`.
+        *   If we reach `return -1`, we must have passed `while(F)`.
+        *   The only remaining edges are from `i++` to `while(T)` (loop back) and `if(F) -> i++`.
+        *   To get to `return -1` (via `while(F)`), we must have come from `i++`. So `i++ -> while(T)` is implicitly covered if we traverse the loop fully.
+        *   And to get to `i++`, we must have passed `if(F)`.
+        *   It seems that covering both the "found" scenario and the "not found" scenario for `indexOf` would indeed cover all nodes and all edges.
+
+    *   **Conclusion:** For this specific `indexOf` function, node coverage implies edge coverage. Therefore, there is no test suite that satisfies node coverage but not edge coverage.
+
+## **14. Boolean Expression Coverage**
+
+Given a boolean expression and a test suite consisting of three test cases as follows:
+
+Expression: `((a>b) || c) && (x<y)`
+Test cases: `(a=2, b=1, c=false, x=4, y=5), (a=1, b=2, c=false, x=4, y=5), (a=1, b=2, c=true, x=5, y=4)`
+
+Indicate whether active clause coverage is satisfied by the test suite. If not, add as many tests as needed to achieve that.
+
+Let P1 = `(a>b)`
+Let P2 = `c`
+Let P3 = `(x<y)`
+
+The expression is `(P1 || P2) && P3`.
+
+For Active Clause Coverage, each clause must be evaluated to true and false, and crucially, each clause must be the *determining factor* in the outcome of at least one evaluation. This means for each clause, we need a test where that clause makes the overall expression True, and a test where it makes it False.
+
+Let's evaluate the expression for each test case:
+
+**Test Case 1: `(a=2, b=1, c=false, x=4, y=5)`**
+*   `P1: (a>b)` -> `(2>1)` -> `True`
+*   `P2: c` -> `false`
+*   `P1 || P2`: `True || false` -> `True`
+*   `P3: (x<y)` -> `(4<5)` -> `True`
+*   **Overall Expression:** `True && True` -> `True`
+
+**Test Case 2: `(a=1, b=2, c=false, x=4, y=5)`**
+*   `P1: (a>b)` -> `(1>2)` -> `False`
+*   `P2: c` -> `false`
+*   `P1 || P2`: `False || false` -> `False`
+*   `P3: (x<y)` -> `(4<5)` -> `True`
+*   **Overall Expression:** `False && True` -> `False`
+
+**Test Case 3: `(a=1, b=2, c=true, x=5, y=4)`**
+*   `P1: (a>b)` -> `(1>2)` -> `False`
+*   `P2: c` -> `true`
+*   `P1 || P2`: `False || true` -> `True`
+*   `P3: (x<y)` -> `(5<4)` -> `False`
+*   **Overall Expression:** `True && False` -> `False`
+
+**Analysis for Active Clause Coverage:**
+
+We need to see if each clause (`P1`, `P2`, `P3`) has been responsible for making the overall expression `True` at least once, and `False` at least once.
+
+*   **Clause P1 (a>b):**
+    *   In Test Case 1, P1 is `True`, and the overall expression is `True`. P1 is crucial here because if P1 were False (like in Test Case 2), the subexpression `(P1 || P2)` would be `False || False` (if P2 is false) or `False || True` (if P2 is true).
+    *   In Test Case 2, P1 is `False`, and the overall expression is `False`. P1 contributed to the `False` outcome of `(P1 || P2)`.
+    *   In Test Case 3, P1 is `False`.
+
+    *   **Is P1 solely responsible for True?** In Test 1, `P1` is `True` and `P2` is `False`. The `||` makes the left side `True`. If `P1` were `False` and `P2` were `True`, the left side would still be `True`. So P1 is not *solely* responsible for making the left side True. However, the definition of active clause coverage means that changing the value of the clause flips the outcome of the overall expression.
+        *   Consider Test 1: `(T || F) && T = T`. If `P1` becomes `False`: `(F || F) && T = F`. The outcome flipped. So P1 caused a flip to True.
+        *   Consider Test 2: `(F || F) && T = F`. If `P1` becomes `True`: `(T || F) && T = T`. The outcome flipped. So P1 caused a flip to False.
+        *   **P1 is covered for active clause coverage.**
+
+*   **Clause P2 (c):**
+    *   In Test Case 1, P2 is `False`. `(P1 || P2)` is `True`.
+    *   In Test Case 2, P2 is `False`. `(P1 || P2)` is `False`.
+    *   In Test Case 3, P2 is `True`. `(P1 || P2)` is `True`.
+
+    *   **Is P2 solely responsible for True?**
+        *   Test Case 3: `(F || T) && F = F`. If `P2` becomes `False`: `(F || F) && F = F`. The outcome does not flip. P2 is not responsible for the outcome being True here.
+        *   Let's re-examine. We need to find a test where flipping `c` flips the overall expression.
+        *   Test Case 3: `(a=1, b=2, c=true, x=5, y=4)`. Expression is `(false || true) && false` = `true && false` = `False`.
+            *   If `c` were `false`: `(false || false) && false` = `false && false` = `False`. Outcome did not flip.
+
+        *   We need a case where `P1` is false so that `P2` can be the deciding factor for `(P1 || P2)`.
+        *   Let's try a test where `a < b` and `c` is changed:
+            *   Test 4: `(a=1, b=2, c=false, x=5, y=4)`
+                *   `P1: (1>2)` is `False`
+                *   `P2: c` is `false`
+                *   `P1 || P2`: `False || False` -> `False`
+                *   `P3: (5<4)` is `False`
+                *   Overall: `False && False` -> `False`
+            *   Now change `c` to `true` for Test 4:
+            *   Test 5: `(a=1, b=2, c=true, x=5, y=4)` (This is Test Case 3 we already have!)
+                *   `P1: False`, `P2: True`, `P1 || P2`: `True`.
+                *   `P3: False`.
+                *   Overall: `True && False` -> `False`.
+                *   In Test 3, changing `P2` from `True` to `False` did not flip the outcome.
+
+        *   We need a scenario where `P1` is `False` and `P3` is `True` (so the final outcome is determined by `(P1 || P2)`).
+        *   Test Case 1: `(a=2, b=1, c=false, x=4, y=5)`. `P1=T, P2=F, P3=T`. Overall: `(T || F) && T = T`. Here `P1` made the left side `True`.
+        *   Test Case 2: `(a=1, b=2, c=false, x=4, y=5)`. `P1=F, P2=F, P3=T`. Overall: `(F || F) && T = F`.
+            *   If we change `c` in Test 2: `(a=1, b=2, c=true, x=4, y=5)`.
+                *   `P1=F, P2=T, P3=T`.
+                *   Overall: `(F || T) && T = T`. The outcome flipped from `False` to `True` by changing `c`.
+            *   **So, P2 is covered by this new test.**
+
+*   **Clause P3 (x<y):**
+    *   In Test Case 1, P3 is `True`, overall is `True`.
+    *   In Test Case 2, P3 is `True`, overall is `False`.
+    *   In Test Case 3, P3 is `False`, overall is `False`.
+
+    *   **Is P3 solely responsible for True?**
+        *   Test Case 1: `(T || F) && T = T`. If `P3` were `False`: `(T || F) && F = F`. Outcome flipped. **P3 caused a flip to True.**
+
+    *   **Is P3 solely responsible for False?**
+        *   Test Case 3: `(F || T) && F = F`. If `P3` were `True`: `(F || T) && T = T`. Outcome flipped. **P3 caused a flip to False.**
+        *   **P3 is covered for active clause coverage.**
+
+**Summary of Active Clause Coverage Status:**
+*   P1 (a>b): Covered.
+*   P2 (c): Not covered. Needs a test where `c` can flip the outcome.
+*   P3 (x<y): Covered.
+
+**We need to add a test to cover P2.**
+We found that Test Case 2 (`a=1, b=2, c=false, x=4, y=5`) results in `False`. If we change `c` to `true` while keeping `a<b` and `x<y` true, we should get `True`, flipping the outcome.
+
+**Add Test Case 4:** `(a=1, b=2, c=true, x=4, y=5)`
+*   `P1: (1>2)` -> `False`
+*   `P2: c` -> `true`
+*   `P1 || P2`: `False || true` -> `True`
+*   `P3: (4<5)` -> `True`
+*   **Overall Expression:** `True && True` -> `True`
+
+With Test Case 4:
+*   **P1:**
+    *   Test 1: `P1=T`, Overall=T. Flip Test 2: `P1=F`, Overall=F. P1 covered.
+*   **P2:**
+    *   Test 2: `P2=F`, Overall=F. Flip Test 4: `P2=T`, Overall=T. P2 covered.
+*   **P3:**
+    *   Test 1: `P3=T`, Overall=T. Flip Test 3: `P3=F`, Overall=F. P3 covered.
+
+**Active Clause Coverage is now satisfied with 4 test cases.**
+
+**Final Set of Tests for Active Clause Coverage:**
+1.  `(a=2, b=1, c=false, x=4, y=5)` -> `((T) || F) && T` -> `T && T` -> `True`
+2.  `(a=1, b=2, c=false, x=4, y=5)` -> `((F) || F) && T` -> `F && T` -> `False`
+3.  `(a=1, b=2, c=true, x=5, y=4)` -> `((F) || T) && F` -> `T && F` -> `False`
+4.  `(a=1, b=2, c=true, x=4, y=5)` -> `((F) || T) && T` -> `T && T` -> `True`
+
+## **15. Clause Coverage (Not Predicate Coverage)**
+
+Given the same boolean expression as that of question 14, provide a test suite that satisfies clause coverage but not predicate coverage.
+
+Expression: `((a>b) || c) && (x<y)`
+
+*   **Clause Coverage:** Each atomic clause must be evaluated to True and False at least once.
+*   **Predicate Coverage:** Each predicate (i.e., each boolean expression) must evaluate to True and False at least once.
+
+Let's look at our test cases and their outcomes:
+1.  `(a=2, b=1, c=false, x=4, y=5)` -> `((T) || F) && T` -> `T && T` -> `True`
+    *   Clauses: `a>b` (T), `c` (F), `x<y` (T)
+    *   Predicates: `(a>b) || c` (T), `x<y` (T), Overall Expression (T)
+2.  `(a=1, b=2, c=false, x=4, y=5)` -> `((F) || F) && T` -> `F && T` -> `False`
+    *   Clauses: `a>b` (F), `c` (F), `x<y` (T)
+    *   Predicates: `(a>b) || c` (F), `x<y` (T), Overall Expression (F)
+3.  `(a=1, b=2, c=true, x=5, y=4)` -> `((F) || T) && F` -> `T && F` -> `False`
+    *   Clauses: `a>b` (F), `c` (T), `x<y` (F)
+    *   Predicates: `(a>b) || c` (T), `x<y` (F), Overall Expression (F)
+
+**Clause Coverage Status:**
+*   `a>b`: True (Test 1), False (Test 2, 3) - **Satisfied**
+*   `c`: False (Test 1, 2), True (Test 3) - **Satisfied**
+*   `x<y`: True (Test 1, 2), False (Test 3) - **Satisfied**
+*   **Clause coverage is satisfied with these 3 tests.**
+
+**Predicate Coverage Status:**
+*   `(a>b) || c`: True (Test 1, 3), False (Test 2) - **Satisfied**
+*   `x<y`: True (Test 1, 2), False (Test 3) - **Satisfied**
+*   Overall Expression `(...) && (...)`: True (Test 1), False (Test 2, 3) - **Satisfied**
+*   **Predicate coverage is also satisfied with these 3 tests.**
+
+This means the original 3 tests satisfy both clause and predicate coverage. We need a set of tests that satisfy clause coverage but *not* predicate coverage. This implies we need to force some predicates to be evaluated without necessarily making them True or False in all cases.
+
+Let's try to achieve clause coverage without predicate coverage. This often means we need to trigger short-circuiting.
+
+We need:
+*   `a>b` to be True and False.
+*   `c` to be True and False.
+*   `x<y` to be True and False.
+
+And we need to ensure that *all* predicates (`(a>b) || c`, `x<y`, and the overall expression) do not cover both True and False.
+
+Consider the expression: `E = (P1 || P2) && P3`
+
+**Test Set to satisfy Clause Coverage but not Predicate Coverage:**
+
+1.  **Test 1:** `(a=2, b=1, c=false, x=4, y=5)`
+    *   `P1=(T)`, `P2=F`, `P1||P2=(T)`
+    *   `P3=(T)`
+    *   `E = T && T = T`
+    *   Clauses: `a>b`(T), `c`(F), `x<y`(T)
+    *   Predicates: `(a>b)||c`(T), `x<y`(T), `E`(T)
+
+2.  **Test 2:** `(a=1, b=2, c=true, x=4, y=5)`
+    *   `P1=(F)`, `P2=T`, `P1||P2=(T)`
+    *   `P3=(T)`
+    *   `E = T && T = T`
+    *   Clauses: `a>b`(F), `c`(T), `x<y`(T)
+    *   Predicates: `(a>b)||c`(T), `x<y`(T), `E`(T)
+
+    *   **Current Clause Coverage:**
+        *   `a>b`: T (T1), F (T2) - **Satisfied**
+        *   `c`: F (T1), T (T2) - **Satisfied**
+        *   `x<y`: T (T1, T2) - **Not Satisfied (need False)**
+
+3.  **Test 3:** `(a=1, b=2, c=false, x=5, y=4)`
+    *   `P1=(F)`, `P2=F`, `P1||P2=(F)`
+    *   `P3=(F)`
+    *   `E = F && F = F`
+    *   Clauses: `a>b`(F), `c`(F), `x<y`(F)
+    *   Predicates: `(a>b)||c`(F), `x<y`(F), `E`(F)
+
+**Combined Status after 3 tests:**
+*   **Clause Coverage:**
+    *   `a>b`: T (T1), F (T2, T3) - **Satisfied**
+    *   `c`: F (T1, T3), T (T2) - **Satisfied**
+    *   `x<y`: T (T1, T2), F (T3) - **Satisfied**
+    *   **Clause coverage is satisfied.**
+
+*   **Predicate Coverage:**
+    *   `(a>b) || c`: T (T1, T2), F (T3) - **Satisfied**
+    *   `x<y`: T (T1, T2), F (T3) - **Satisfied**
+    *   Overall Expression `(...) && (...)`: T (T1, T2), F (T3) - **Satisfied**
+    *   **Predicate coverage is also satisfied.**
+
+This still doesn't work. We need to ensure one of the predicates *doesn't* cover both True and False.
+The key is short-circuiting.
+
+Let's try to isolate `P3`.
+To make `E` True, we need `(P1 || P2)` to be True AND `P3` to be True.
+To make `E` False, we can have `(P1 || P2)` be False OR `P3` be False.
+
+If we want to *not* satisfy predicate coverage for `(a>b) || c`, we need it to *never* evaluate to, say, `False` (or `True`).
+If we make `P1 || P2` always True, then `(P1 || P2)` cannot cover False.
+
+Let's try this set of tests:
+
+1.  **Test A:** `(a=2, b=1, c=true, x=4, y=5)`
+    *   `P1 = T`, `P2 = T` => `P1 || P2 = T`
+    *   `P3 = T`
+    *   `E = T && T = T`
+    *   Clauses: `a>b`(T), `c`(T), `x<y`(T)
+    *   Predicates: `(a>b)||c`(T), `x<y`(T), `E`(T)
+
+2.  **Test B:** `(a=1, b=2, c=true, x=4, y=5)`
+    *   `P1 = F`, `P2 = T` => `P1 || P2 = T`
+    *   `P3 = T`
+    *   `E = T && T = T`
+    *   Clauses: `a>b`(F), `c`(T), `x<y`(T)
+    *   Predicates: `(a>b)||c`(T), `x<y`(T), `E`(T)
+
+3.  **Test C:** `(a=1, b=2, c=true, x=5, y=4)`
+    *   `P1 = F`, `P2 = T` => `P1 || P2 = T`
+    *   `P3 = F`
+    *   `E = T && F = F`
+    *   Clauses: `a>b`(F), `c`(T), `x<y`(F)
+    *   Predicates: `(a>b)||c`(T), `x<y`(F), `E`(F)
+
+**Analysis of Tests A, B, C:**
+
+*   **Clause Coverage:**
+    *   `a>b`: T (A), F (B, C) - **Satisfied**
+    *   `c`: T (A, B, C) - **NOT Satisfied (need False)**
+    *   `x<y`: T (A, B), F (C) - **Satisfied**
+
+This set doesn't even achieve clause coverage. We need to add a test to make `c` false.
+
+Let's try again to ensure `(P1 || P2)` is always `True` to prevent `(P1 || P2)` from covering `False`, and then use `P3` to control the overall outcome.
+
+**Test Suite:**
+
+1.  **Test 1:** `(a=2, b=1, c=true, x=4, y=5)`
+    *   `P1=T`, `P2=T` => `P1||P2 = T`
+    *   `P3=T`
+    *   `E = T && T = T`
+    *   Clauses: `a>b`(T), `c`(T), `x<y`(T)
+    *   Predicates: `(a>b)||c`(T), `x<y`(T), `E`(T)
+
+2.  **Test 2:** `(a=1, b=2, c=true, x=4, y=5)`
+    *   `P1=F`, `P2=T` => `P1||P2 = T`
+    *   `P3=T`
+    *   `E = T && T = T`
+    *   Clauses: `a>b`(F), `c`(T), `x<y`(T)
+    *   Predicates: `(a>b)||c`(T), `x<y`(T), `E`(T)
+
+3.  **Test 3:** `(a=1, b=2, c=true, x=5, y=4)`
+    *   `P1=F`, `P2=T` => `P1||P2 = T`
+    *   `P3=F`
+    *   `E = T && F = F`
+    *   Clauses: `a>b`(F), `c`(T), `x<y`(F)
+    *   Predicates: `(a>b)||c`(T), `x<y`(F), `E`(F)
+
+**Analysis:**
+*   **Clause Coverage:**
+    *   `a>b`: T (T1), F (T2, T3) - **Satisfied**
+    *   `c`: T (T1, T2, T3) - **NOT Satisfied (need False)**
+    *   `x<y`: T (T1, T2), F (T3) - **Satisfied**
+
+We need a test where `c` is `false`, but `P1 || P2` still evaluates to `True`. This can be achieved if `P1` is `True`.
+
+**Add Test 4:** `(a=2, b=1, c=false, x=4, y=5)`
+*   `P1=T`, `P2=F` => `P1||P2 = T`
+*   `P3=T`
+*   `E = T && T = T`
+*   Clauses: `a>b`(T), `c`(F), `x<y`(T)
+*   Predicates: `(a>b)||c`(T), `x<y`(T), `E`(T)
+
+**Analysis of Tests 1, 2, 3, 4:**
+
+*   **Clause Coverage:**
+    *   `a>b`: T (T1, T4), F (T2, T3) - **Satisfied**
+    *   `c`: F (T4), T (T1, T2, T3) - **Satisfied**
+    *   `x<y`: T (T1, T2, T4), F (T3) - **Satisfied**
+    *   **Clause Coverage is Satisfied.**
+
+*   **Predicate Coverage:**
+    *   `(a>b) || c`:
+        *   T1: `T || T = T`
+        *   T2: `F || T = T`
+        *   T3: `F || T = T`
+        *   T4: `T || F = T`
+        *   This predicate `(a>b) || c` is always `True` in these 4 tests. It has **not** covered `False`.
+        *   **Predicate coverage for `(a>b) || c` is NOT Satisfied.**
+    *   `x<y`: T (T1, T2, T4), F (T3) - **Satisfied**
+    *   Overall Expression: T (T1, T2, T4), F (T3) - **Satisfied**
+
+Therefore, the following test suite satisfies clause coverage but not predicate coverage (specifically for the `(a>b) || c` predicate).
+
+**Test Suite:**
+1.  `(a=2, b=1, c=true, x=4, y=5)`
+2.  `(a=1, b=2, c=true, x=4, y=5)`
+3.  `(a=1, b=2, c=true, x=5, y=4)`
+4.  `(a=2, b=1, c=false, x=4, y=5)`
+
+## **16. CSCB07 Eligibility Expression**
+
+The following expression checks whether a student is eligible to register in CSCB07:
+`passedCSCA48 && (cgpa>=3.5 || inCSCPOSt) && !passedCSC207`
+
+Assuming the code is tested using the following test suite, is predicate coverage satisfied? What about clause coverage and active clause coverage?
+
+Let:
+*   P1 = `passedCSCA48`
+*   P2 = `cgpa>=3.5`
+*   P3 = `inCSCPOSt`
+*   P4 = `passedCSC207`
+
+Expression: `P1 && (P2 || P3) && !P4`
+
+**Test Cases:**
+
+1.  **Test 1:** `(passedCSCA48=true, cgpa=3.2, inCSCPOSt=true, passedCSC207=false)`
+    *   P1 = T
+    *   P2 = `(3.2>=3.5)` = F
+    *   P3 = T
+    *   P4 = F
+    *   Evaluation: `T && (F || T) && !F`
+        *   `F || T` = `T`
+        *   `!F` = `T`
+        *   `T && T && T` = `T`
+    *   **Result: True**
+
+2.  **Test 2:** `(passedCSCA48=false, cgpa=3.2, inCSCPOSt=true, passedCSC207=false)`
+    *   P1 = F
+    *   P2 = F
+    *   P3 = T
+    *   P4 = F
+    *   Evaluation: `F && (F || T) && !F`
+        *   Due to short-circuiting on `P1` (F), the entire expression is `False`.
+    *   **Result: False**
+
+3.  **Test 3:** `(passedCSCA48=true, cgpa=3.2, inCSCPOSt=false, passedCSC207=false)`
+    *   P1 = T
+    *   P2 = F
+    *   P3 = F
+    *   P4 = F
+    *   Evaluation: `T && (F || F) && !F`
+        *   `F || F` = `F`
+        *   `!F` = `T`
+        *   `T && F && T` = `F`
+    *   **Result: False**
+
+4.  **Test 4:** `(passedCSCA48=true, cgpa=3.7, inCSCPOSt=false, passedCSC207=false)`
+    *   P1 = T
+    *   P2 = `(3.7>=3.5)` = T
+    *   P3 = F
+    *   P4 = F
+    *   Evaluation: `T && (T || F) && !F`
+        *   `T || F` = `T`
+        *   `!F` = `T`
+        *   `T && T && T` = `T`
+    *   **Result: True**
+
+5.  **Test 5:** `(passedCSCA48=true, cgpa=3.7, inCSCPOSt=false, passedCSC207=true)`
+    *   P1 = T
+    *   P2 = T
+    *   P3 = F
+    *   P4 = T
+    *   Evaluation: `T && (T || F) && !T`
+        *   `T || F` = `T`
+        *   `!T` = `F`
+        *   `T && T && F` = `F`
+    *   **Result: False**
+
+**Analysis:**
+
+**1. Predicate Coverage:**
+Each predicate (atomic or compound) must evaluate to True and False at least once.
+*   `P1` (passedCSCA48): True (T1, T4, T5), False (T2). **Covered: True, False.**
+*   `P2` (cgpa>=3.5): True (T4, T5), False (T1, T2, T3). **Covered: True, False.**
+*   `P3` (inCSCPOSt): True (T1, T2), False (T3, T4, T5). **Covered: True, False.**
+*   `P4` (passedCSC207): True (T5), False (T1, T2, T3, T4). **Covered: True, False.**
+*   `(P2 || P3)`:
+    *   T1: `F || T` = T
+    *   T2: `F || T` = T
+    *   T3: `F || F` = F
+    *   T4: `T || F` = T
+    *   T5: `T || F` = T
+    *   **Covered: True, False.**
+*   `!P4`:
+    *   T1: `!F` = T
+    *   T2: `!F` = T
+    *   T3: `!F` = T
+    *   T4: `!F` = T
+    *   T5: `!T` = F
+    *   **Covered: True, False.**
+*   Overall Expression `P1 && (P2 || P3) && !P4`: True (T1, T4), False (T2, T3, T5). **Covered: True, False.**
+
+**Predicate Coverage is Satisfied.**
+
+**2. Clause Coverage:**
+Each atomic clause (`P1`, `P2`, `P3`, `P4`) must evaluate to True and False at least once.
+*   `P1` (passedCSCA48): True (T1, T4, T5), False (T2). **Satisfied.**
+*   `P2` (cgpa>=3.5): True (T4, T5), False (T1, T2, T3). **Satisfied.**
+*   `P3` (inCSCPOSt): True (T1, T2), False (T3, T4, T5). **Satisfied.**
+*   `P4` (passedCSC207): True (T5), False (T1, T2, T3, T4). **Satisfied.**
+
+**Clause Coverage is Satisfied.**
+
+**3. Active Clause Coverage:**
+Each atomic clause must be responsible for changing the outcome of the overall expression at least once.
+
+*   **P1 (passedCSCA48):**
+    *   Test 1: Result is T. `P1=T`.
+    *   Test 2: Result is F. `P1=F`. This is the key! Test 2 starts with `P1=F`, which short-circuits the entire expression to `False`. If `P1` were `True` (while other conditions remain the same as T2), the result would be `True`. So P1 caused a flip.
+    *   **P1 is Active.**
+
+*   **P2 (cgpa>=3.5):**
+    *   Test 1: `P2=F`, Result=T.
+    *   Test 4: `P2=T`, Result=T.
+    *   If we compare Test 1 and Test 4:
+        *   Test 1: `T && (F || T) && T` = `T`.
+        *   Test 4: `T && (T || F) && T` = `T`.
+        *   Changing P2 did not flip the result in this comparison.
+    *   Let's look for a case where `P1` is True, `P3` is False, `P4` is False, and changing `P2` flips the result.
+    *   Consider Test 3: `P1=T, P2=F, P3=F, P4=F`. Result: `T && (F || F) && T` = `F`.
+        *   If we change P2 to True (keeping P1=T, P3=F, P4=F): `T && (T || F) && T` = `T`.
+        *   So, changing P2 from F to T flipped the result from F to T.
+    *   **P2 is Active.**
+
+*   **P3 (inCSCPOSt):**
+    *   Test 1: `P1=T, P2=F, P3=T, P4=F`. Result: `T && (F || T) && T` = `T`.
+    *   Test 3: `P1=T, P2=F, P3=F, P4=F`. Result: `T && (F || F) && T` = `F`.
+    *   Here, changing P3 from T to F flipped the result from T to F.
+    *   **P3 is Active.**
+
+*   **P4 (passedCSC207):**
+    *   Test 1: `P1=T, (P2||P3)=T, P4=F`. Result: `T && T && !F` = `T`.
+    *   Test 5: `P1=T, (P2||P3)=T, P4=T`. Result: `T && T && !T` = `F`.
+    *   Here, changing P4 from F to T flipped the result from T to F.
+    *   **P4 is Active.**
+
+**Active Clause Coverage is Satisfied.**
+
+**Summary:**
+*   Predicate Coverage: **Satisfied**
+*   Clause Coverage: **Satisfied**
+*   Active Clause Coverage: **Satisfied**
+
+---
+
+## **17. Binary Search Reachability, Infection, Propagation**
+
+The code below searches for an integer x in a sorted array A. If x is found, it returns the index of the corresponding location. Otherwise, it returns -1. Provide a test case (i.e. a sorted array of integer and a value to search for) that satisfies Reachability, Infection, and Propagation.
+
+```java
+int left = 0, right = A.length;
+while (left < right) //fault
+{
+    int mid = left + (right - left) / 2; // Should be: while (left <= right)
+    if (A[mid] == x)
+        return mid;
+    if (A[mid] < x)
+        left = mid + 1;
+    else
+        right = mid - 1;
+}
+return -1;
+```
+
+**Fault:** The loop condition should be `while (left <= right)`. The current condition `while (left < right)` means the loop terminates one step too early, potentially missing the element if it's at the last possible `mid` position.
+
+**Test Case:** `A = {1, 3, 5, 7}`, `x = 7`
+
+**Analysis:**
+
+1.  **Reachability:** Is the faulty line `while (left < right)` reached and executed?
+    *   Yes, all searches start by entering the `while` loop.
+
+2.  **Infection:** Does the execution of the faulty condition lead to an incorrect state?
+    *   Let's trace `A = {1, 3, 5, 7}`, `x = 7`.
+        *   Initial: `left = 0`, `right = 4`.
+        *   **Iteration 1:**
+            *   `while (0 < 4)` is `true`.
+            *   `mid = 0 + (4 - 0) / 2 = 2`. `A[mid] = A[2] = 5`.
+            *   `A[mid] == x` (`5 == 7`) is `false`.
+            *   `A[mid] < x` (`5 < 7`) is `true`.
+            *   `left = mid + 1 = 2 + 1 = 3`.
+            *   `left` is now `3`, `right` is `4`.
+        *   **Iteration 2:**
+            *   `while (3 < 4)` is `true`.
+            *   `mid = 3 + (4 - 3) / 2 = 3 + 1 / 2 = 3`. `A[mid] = A[3] = 7`.
+            *   `A[mid] == x` (`7 == 7`) is `true`.
+            *   `return mid` (returns `3`).
+
+    *   Wait, this test case *finds* the element. The fault `while (left < right)` means it stops *before* checking the last possible element.
+    *   Let's try a different test. What if the element is `x=6` (not in the array)?
+        *   `A = {1, 3, 5, 7}`, `x = 6`
+        *   Initial: `left = 0`, `right = 4`.
+        *   **Iteration 1:**
+            *   `while (0 < 4)` is `true`.
+            *   `mid = 0 + (4 - 0) / 2 = 2`. `A[mid] = A[2] = 5`.
+            *   `A[mid] == x` (`5 == 6`) is `false`.
+            *   `A[mid] < x` (`5 < 6`) is `true`.
+            *   `left = mid + 1 = 2 + 1 = 3`.
+            *   `left` is now `3`, `right` is `4`.
+        *   **Iteration 2:**
+            *   `while (3 < 4)` is `true`.
+            *   `mid = 3 + (4 - 3) / 2 = 3`. `A[mid] = A[3] = 7`.
+            *   `A[mid] == x` (`7 == 6`) is `false`.
+            *   `A[mid] < x` (`7 < 6`) is `false`.
+            *   `right = mid - 1 = 3 - 1 = 2`.
+            *   `left` is now `3`, `right` is `2`.
+        *   **Iteration 3:**
+            *   `while (3 < 2)` is `false`. The loop terminates.
+            *   `return -1`.
+
+    *   The correct behavior for `x=6` should also be `return -1`. So this case doesn't demonstrate infection.
+
+    *   Let's try `A = {1, 3, 5}`, `x = 5`. (This is similar to the first case, but `right` starts at 3).
+        *   Initial: `left = 0`, `right = 3`.
+        *   **Iteration 1:**
+            *   `while (0 < 3)` is `true`.
+            *   `mid = 0 + (3 - 0) / 2 = 1`. `A[mid] = A[1] = 3`.
+            *   `A[mid] == x` (`3 == 5`) is `false`.
+            *   `A[mid] < x` (`3 < 5`) is `true`.
+            *   `left = mid + 1 = 1 + 1 = 2`.
+            *   `left` is now `2`, `right` is `3`.
+        *   **Iteration 2:**
+            *   `while (2 < 3)` is `true`.
+            *   `mid = 2 + (3 - 2) / 2 = 2 + 0 = 2`. `A[mid] = A[2] = 5`.
+            *   `A[mid] == x` (`5 == 5`) is `true`.
+            *   `return mid` (returns `2`).
+
+    *   Okay, the issue arises when `left` and `right` converge to the same index.
+    *   Let's try `A = {2, 5}`, `x = 5`.
+        *   Initial: `left = 0`, `right = 2`.
+        *   **Iteration 1:**
+            *   `while (0 < 2)` is `true`.
+            *   `mid = 0 + (2 - 0) / 2 = 1`. `A[mid] = A[1] = 5`.
+            *   `A[mid] == x` (`5 == 5`) is `true`.
+            *   `return mid` (returns `1`). This is correct.
+
+    *   Let's try `A = {2, 5}`, `x = 2`.
+        *   Initial: `left = 0`, `right = 2`.
+        *   **Iteration 1:**
+            *   `while (0 < 2)` is `true`.
+            *   `mid = 0 + (2 - 0) / 2 = 1`. `A[mid] = A[1] = 5`.
+            *   `A[mid] == x` (`5 == 2`) is `false`.
+            *   `A[mid] < x` (`5 < 2`) is `false`.
+            *   `right = mid - 1 = 1 - 1 = 0`.
+            *   `left` is now `0`, `right` is `0`.
+        *   **Iteration 2:**
+            *   `while (0 < 0)` is `false`. Loop terminates.
+            *   `return -1`.
+        *   **This is the infection.** The correct answer for `x=2` should be `0`. The loop terminated too early when `left` and `right` both became `0`. The state `left=0, right=0` represents a valid position to check, but the loop condition `left < right` (`0 < 0`) prevented it. The program will incorrectly return `-1`.
+    *   **Infection: True.** The faulty loop condition `left < right` causes the loop to terminate when `left == right`, preventing the check of the element at that index.
+
+3.  **Propagation:** Does the incorrect state (`return -1`) lead to an incorrect final output?
+    *   Yes, as demonstrated above, for `A = {2, 5}` and `x = 2`, the code returns `-1` (incorrect) instead of `0` (correct). The incorrect state (loop termination) directly leads to the incorrect output.
+
+**Therefore, the test case `A = {2, 5}`, `x = 2` satisfies Reachability, Infection, and Propagation.**
+
+---
+
+## **18. Binary Search Reachability and Infection (No Propagation)**
+
+The code below searches for an integer x in a sorted array A. If x is found, it returns the index of the corresponding location. Otherwise, it returns -1. Provide a test case (i.e. a sorted array of integer and a value to search for) that satisfies Reachability and Infection without satisfying Propagation.
+
+```java
+int left = 0, right = A.length;
+while (left <= right) {
+    int mid = left + (right - left) / 2; //fault
+    if (A[mid] == x)
+        return mid;
+    if (A[mid] > x) // Should be: if (A[mid] < x)
+        left = mid + 1;
+    else
+        right = mid - 1;
+}
+return -1;
+```
+
+**Fault:** The condition `if (A[mid] > x)` should be `if (A[mid] < x)`. This means if the middle element is *greater than* `x`, the code incorrectly proceeds to `left = mid + 1` (moving the left bound to the right), when it should be `right = mid - 1` (moving the right bound to the left).
+
+**Test Case:** `A = {1, 3, 5, 7}`, `x = 3`
+
+**Analysis:**
+
+1.  **Reachability:** Is the faulty line `if (A[mid] > x)` reached?
+    *   Yes, the search proceeds through the loop.
+
+2.  **Infection:** Does the execution of the faulty condition lead to an incorrect state?
+    *   Let's trace `A = {1, 3, 5, 7}`, `x = 3`.
+        *   Initial: `left = 0`, `right = 4`. (Note: The prompt shows `right = A.length` in the signature, but the loop uses `left <= right`, so `right` should initialize to `A.length - 1` for standard binary search or `A.length` for variations. Let's assume `A.length` is correct and `right` is the upper bound *exclusive* of the current search space, making the loop condition `left < right` more natural. However, the code states `left <= right`. Let's assume `right = A.length - 1` for consistency with the logic.)
+        *   Let's re-evaluate the code snippet. `right = A.length` and `while (left <= right)`. This is unusual. A common binary search sets `right = A.length - 1` and uses `while (left <= right)`. Or `right = A.length` and `while (left < right)`. The current combination implies `right` is an exclusive upper bound. If `A={1,3,5,7}`, `A.length=4`.
+        *   Let's assume `right` is `A.length - 1` for `A = {1, 3, 5, 7}`. So `right = 3`.
+        *   Initial: `left = 0`, `right = 3`.
+        *   **Iteration 1:**
+            *   `while (0 <= 3)` is `true`.
+            *   `mid = 0 + (3 - 0) / 2 = 1`. `A[mid] = A[1] = 3`.
+            *   `A[mid] == x` (`3 == 3`) is `true`.
+            *   `return mid` (returns `1`).
+        *   This test case correctly finds the element and returns the correct index `1`. It does not demonstrate infection.
+
+    *   The fault `if (A[mid] > x)` is problematic when `A[mid]` is *not* greater than `x` (i.e., `A[mid] <= x`). If `A[mid] < x`, the `else` branch is taken, setting `right = mid - 1`. This is the wrong direction if `A[mid] < x`. If `A[mid] == x`, the previous `if` handles it. So the fault only matters if `A[mid] < x`.
+
+    *   Let's try `A = {1, 3, 5, 7}`, `x = 7`. Assume `right = 3`.
+        *   Initial: `left = 0`, `right = 3`.
+        *   **Iteration 1:**
+            *   `while (0 <= 3)` is `true`.
+            *   `mid = 0 + (3 - 0) / 2 = 1`. `A[mid] = A[1] = 3`.
+            *   `A[mid] == x` (`3 == 7`) is `false`.
+            *   `A[mid] > x` (`3 > 7`) is `false`.
+            *   `else` branch: `right = mid - 1 = 1 - 1 = 0`.
+            *   `left` is now `0`, `right` is `0`.
+        *   **Iteration 2:**
+            *   `while (0 <= 0)` is `true`.
+            *   `mid = 0 + (0 - 0) / 2 = 0`. `A[mid] = A[0] = 1`.
+            *   `A[mid] == x` (`1 == 7`) is `false`.
+            *   `A[mid] > x` (`1 > 7`) is `false`.
+            *   `else` branch: `right = mid - 1 = 0 - 1 = -1`.
+            *   `left` is now `0`, `right` is `-1`.
+        *   **Iteration 3:**
+            *   `while (0 <= -1)` is `false`. Loop terminates.
+            *   `return -1`.
+    *   **Infection: True.** The search for `x=7` incorrectly returns `-1`. The value `7` is present at index `3`. The fault `if (A[mid] > x)` caused `right` to be decremented when `A[mid] < x`, leading to an incorrect termination. The state becomes `left=0, right=-1` when it should have continued searching in the right half.
+
+3.  **Propagation:** Does the incorrect state lead to an incorrect final output?
+    *   Yes, the incorrect state (`left=0, right=-1`) causes the loop to terminate and the function to return `-1`, which is the wrong output for `x=7`.
+
+    *   The requirement is to *not* satisfy Propagation. This means the incorrect state must *not* lead to an incorrect final output. This usually happens if an exception is thrown, or if the incorrect state is corrected later by other logic, or if the incorrect state leads to a situation where the correct answer is returned by chance.
+
+    *   Let's try to find a case where the search might continue past the faulty `else` branch in a way that avoids a wrong final return value.
+    *   Consider the `right = A.length` and `while (left < right)` interpretation.
+    *   `A = {1, 3, 5, 7}`, `x = 7`. `right = 4`.
+        *   Initial: `left = 0`, `right = 4`.
+        *   **Iteration 1:**
+            *   `while (0 < 4)` is `true`.
+            *   `mid = 0 + (4 - 0) / 2 = 2`. `A[mid] = A[2] = 5`.
+            *   `A[mid] == x` (`5 == 7`) is `false`.
+            *   `A[mid] > x` (`5 > 7`) is `false`.
+            *   `else` branch: `right = mid - 1 = 2 - 1 = 1`.
+            *   `left` is `0`, `right` is `1`.
+        *   **Iteration 2:**
+            *   `while (0 < 1)` is `true`.
+            *   `mid = 0 + (1 - 0) / 2 = 0`. `A[mid] = A[0] = 1`.
+            *   `A[mid] == x` (`1 == 7`) is `false`.
+            *   `A[mid] > x` (`1 > 7`) is `false`.
+            *   `else` branch: `right = mid - 1 = 0 - 1 = -1`.
+            *   `left` is `0`, `right` is `-1`.
+        *   **Iteration 3:**
+            *   `while (0 < -1)` is `false`. Loop terminates.
+            *   `return -1`.
+        *   This again returns -1 incorrectly.
+
+    *   The key to avoiding propagation is that an incorrect state must *not* lead to an incorrect output. This implies the incorrect state might not be the direct cause of the final return value, or the final return value happens to be correct despite the incorrect state.
+
+    *   Consider the case where `x` is not found, but the faulty `else` branch is taken repeatedly.
+    *   `A = {1, 3, 5, 7}`, `x = 0`. Assume `right = 3`.
+        *   Initial: `left = 0`, `right = 3`.
+        *   **Iteration 1:**
+            *   `while (0 <= 3)` is `true`.
+            *   `mid = 1`. `A[1] = 3`.
+            *   `A[mid] == x` (`3 == 0`) is `false`.
+            *   `A[mid] > x` (`3 > 0`) is `true`.
+            *   `left = mid + 1 = 1 + 1 = 2`.
+            *   `left` is `2`, `right` is `3`.
+        *   **Iteration 2:**
+            *   `while (2 <= 3)` is `true`.
+            *   `mid = 2 + (3 - 2) / 2 = 2`. `A[2] = 5`.
+            *   `A[mid] == x` (`5 == 0`) is `false`.
+            *   `A[mid] > x` (`5 > 0`) is `true`.
+            *   `left = mid + 1 = 2 + 1 = 3`.
+            *   `left` is `3`, `right` is `3`.
+        *   **Iteration 3:**
+            *   `while (3 <= 3)` is `true`.
+            *   `mid = 3 + (3 - 3) / 2 = 3`. `A[3] = 7`.
+            *   `A[mid] == x` (`7 == 0`) is `false`.
+            *   `A[mid] > x` (`7 > 0`) is `true`.
+            *   `left = mid + 1 = 3 + 1 = 4`.
+            *   `left` is `4`, `right` is `3`.
+        *   **Iteration 4:**
+            *   `while (4 <= 3)` is `false`. Loop terminates.
+            *   `return -1`.
+
+    *   This test case `A = {1, 3, 5, 7}`, `x = 0` leads to `return -1`, which is correct.
+    *   **Reachability:** Yes, the `if (A[mid] > x)` line is executed.
+    *   **Infection:** The faulty condition `A[mid] > x` (instead of `A[mid] < x`) is taken when `A[mid]` is greater than `x`. This is the correct logic path when `A[mid] > x`. The *fault* is in the `else` branch, which is taken when `A[mid] <= x`. So, this `x=0` test doesn't really trigger the fault.
+
+    *   Let's go back to the faulty `else` branch: `if (A[mid] > x)` instead of `if (A[mid] < x)`. The faulty logic path is when `A[mid] <= x`, but the code incorrectly executes `right = mid - 1`.
+    *   Test: `A = {1, 3, 5, 7}`, `x = 3`. Assume `right = 3`.
+        *   Initial: `left = 0`, `right = 3`.
+        *   **Iteration 1:**
+            *   `mid = 1`. `A[1] = 3`.
+            *   `A[mid] == x` (`3 == 3`) is `true`. Return `mid` (1). Correct.
+
+    *   We need a situation where the incorrect `right = mid - 1` happens, and then the program *still* returns the correct answer, or an exception is thrown, or it terminates without returning the wrong value.
+
+    *   Consider this: If `x` is the first element (`x = 1`) in `A = {1, 3, 5, 7}`, `right = 3`.
+        *   Initial: `left = 0`, `right = 3`.
+        *   **Iteration 1:**
+            *   `mid = 1`. `A[1] = 3`.
+            *   `A[mid] == x` (`3 == 1`) is `false`.
+            *   `A[mid] > x` (`3 > 1`) is `true`.
+            *   `left = mid + 1 = 2`.
+            *   `left` is `2`, `right` is `3`.
+        *   **Iteration 2:**
+            *   `mid = 2`. `A[2] = 5`.
+            *   `A[mid] == x` (`5 == 1`) is `false`.
+            *   `A[mid] > x` (`5 > 1`) is `true`.
+            *   `left = mid + 1 = 3`.
+            *   `left` is `3`, `right` is `3`.
+        *   **Iteration 3:**
+            *   `mid = 3`. `A[3] = 7`.
+            *   `A[mid] == x` (`7 == 1`) is `false`.
+            *   `A[mid] > x` (`7 > 1`) is `true`.
+            *   `left = mid + 1 = 4`.
+            *   `left` is `4`, `right` is `3`.
+        *   **Iteration 4:**
+            *   `while (4 <= 3)` is `false`. Loop terminates.
+            *   `return -1`.
+
+    *   This test case `A = {1, 3, 5, 7}`, `x = 1` also returns `-1` incorrectly. This is another case that satisfies R, I, P.
+
+    *   We need a case where the infection occurs but is *not* propagated.
+    *   This implies the program should perhaps crash or throw an exception *before* returning -1, or return the correct value by chance.
+
+    *   Let's consider `A = {3, 5}`, `x = 5`. `right = 1`.
+        *   Initial: `left = 0`, `right = 1`.
+        *   **Iteration 1:**
+            *   `mid = 0 + (1-0)/2 = 0`. `A[0] = 3`.
+            *   `A[mid] == x` (`3 == 5`) is `false`.
+            *   `A[mid] > x` (`3 > 5`) is `false`.
+            *   `else` branch: `right = mid - 1 = 0 - 1 = -1`.
+            *   `left` is `0`, `right` is `-1`.
+        *   **Iteration 2:**
+            *   `while (0 <= -1)` is `false`. Loop terminates.
+            *   `return -1`.
+
+    *   This is incorrect. The correct answer is 1. This again shows R, I, P.
+
+    *   The only way to avoid propagation of an incorrect state to the final output is if the incorrect state doesn't directly cause the incorrect return value.
+    *   Perhaps the issue is with the `mid` calculation or `right = mid - 1`.
+
+    *   Let's consider `A = {1, 2}`, `x = 2`. Assume `right = 1`.
+        *   Initial: `left = 0`, `right = 1`.
+        *   **Iteration 1:**
+            *   `mid = 0`. `A[0] = 1`.
+            *   `A[mid] == x` (`1 == 2`) is `false`.
+            *   `A[mid] > x` (`1 > 2`) is `false`.
+            *   `else` branch: `right = mid - 1 = 0 - 1 = -1`.
+            *   `left` is `0`, `right` is `-1`.
+        *   **Iteration 2:**
+            *   `while (0 <= -1)` is `false`. Loop terminates.
+            *   `return -1`.
+
+    *   This is incorrect.
+
+    *   What if the `mid` calculation itself causes issues combined with the faulty logic?
+    *   `mid = left + (right - left) / 2`. This is standard integer division.
+
+    *   The requirement is: Reachability, Infection, *without* Propagation.
+    *   This means the program *must* take the faulty path, the faulty path must lead to an inconsistent program state, but this inconsistent state must *not* be what causes the final output.
+
+    *   Let's consider an error that could lead to an exception, or a situation where the loop invariant is broken such that subsequent checks might be skipped or correct by chance.
+
+    *   Consider `A = {10, 20, 30}`, `x = 5`. `right = 2`.
+        *   Initial: `left = 0`, `right = 2`.
+        *   **Iteration 1:**
+            *   `mid = 1`. `A[1] = 20`.
+            *   `A[mid] == x` (`20 == 5`) is `false`.
+            *   `A[mid] > x` (`20 > 5`) is `true`.
+            *   `left = mid + 1 = 2`.
+            *   `left` is `2`, `right` is `2`.
+        *   **Iteration 2:**
+            *   `mid = 2`. `A[2] = 30`.
+            *   `A[mid] == x` (`30 == 5`) is `false`.
+            *   `A[mid] > x` (`30 > 5`) is `true`.
+            *   `left = mid + 1 = 3`.
+            *   `left` is `3`, `right` is `2`.
+        *   **Iteration 3:**
+            *   `while (3 <= 2)` is `false`. Loop terminates.
+            *   `return -1`. Correct.
+
+    *   This means the faulty `if (A[mid] > x)` condition works correctly when `x` is smaller than all elements.
+
+    *   Let's retry `A = {1, 3, 5, 7}`, `x = 7`. `right = 3`.
+        *   Initial: `left = 0`, `right = 3`.
+        *   Iter 1: `mid=1`, `A[1]=3`. `3 < 7`. `A[mid] > x` (3>7) is false. `else` branch: `right = mid - 1 = 0`. (State: `left=0`, `right=0`)
+        *   Iter 2: `mid=0`, `A[0]=1`. `1 < 7`. `A[mid] > x` (1>7) is false. `else` branch: `right = mid - 1 = -1`. (State: `left=0`, `right=-1`)
+        *   Iter 3: `while (0 <= -1)` false. `return -1`. Incorrect.
+
+    *   We need a case where the faulty logic leads to an intermediate state, but the final output is correct.
+    *   This implies that after the faulty logic has executed, the program must somehow recover or return the correct answer for reasons unrelated to the faulty logic path *that was taken*.
+
+    *   Consider the case where `x` is not found, and the `else` branch is taken, but `left` and `right` cross over in a way that leads to `return -1` *correctly*.
+    *   This happens if `A = {1, 3, 5, 7}`, `x = 0`.
+        *   Initial: `left = 0`, `right = 3`.
+        *   Iter 1: `mid=1`, `A[1]=3`. `3 > 0` is true. `left = 2`. (`left=2`, `right=3`)
+        *   Iter 2: `mid=2`, `A[2]=5`. `5 > 0` is true. `left = 3`. (`left=3`, `right=3`)
+        *   Iter 3: `mid=3`, `A[3]=7`. `7 > 0` is true. `left = 4`. (`left=4`, `right=3`)
+        *   Iter 4: `while (4 <= 3)` false. `return -1`. Correct.
+
+    *   This test case `A = {1, 3, 5, 7}`, `x = 0` satisfies Reachability (the `if (A[mid] > x)` is taken).
+    *   **Infection:** Does it lead to an incorrect state? No, in this scenario, the `if (A[mid] > x)` branch is correctly taken because `x` is smaller than `A[mid]`. The fault is that the `else` branch is executed when `A[mid] < x`. This test doesn't trigger the faulty `else` path.
+
+    *   Let's reconsider the requirement: "without satisfying Propagation".
+    *   This implies the *infected state* must not lead to the *incorrect final result*.
+    *   This can happen if the program crashes before returning, or if the correct result is coincidentally returned.
+
+    *   The standard binary search implementation has `right = A.length - 1`. The code given has `right = A.length`. Let's use that and `while (left <= right)`.
+    *   `A = {1, 3, 5, 7}`, `x = 6`. `right = 4`.
+        *   Initial: `left = 0`, `right = 4`.
+        *   **Iter 1:** `mid = 0 + (4-0)/2 = 2`. `A[2] = 5`.
+            *   `A[mid] == x` (5==6) false.
+            *   `A[mid] > x` (5>6) false.
+            *   `else`: `right = mid - 1 = 2 - 1 = 1`. State: `left=0, right=1`.
+        *   **Iter 2:** `mid = 0 + (1-0)/2 = 0`. `A[0] = 1`.
+            *   `A[mid] == x` (1==6) false.
+            *   `A[mid] > x` (1>6) false.
+            *   `else`: `right = mid - 1 = 0 - 1 = -1`. State: `left=0, right=-1`.
+        *   **Iter 3:** `while (0 <= -1)` false. `return -1`. Correct.
+
+    *   This `x=6` test case works correctly. The faulty `else` branch was taken, but it still led to the correct final answer.
+    *   **Reachability:** Yes, the faulty `else` branch is executed when `A[mid] < x`.
+    *   **Infection:** The state `left=0, right=-1` is reached, which is an inconsistent state for a valid search space. This is an infected state.
+    *   **Propagation:** However, this infected state immediately causes the `while` loop to terminate (`0 <= -1` is false), and the correct `return -1` is executed. The incorrect intermediate state did not lead to an incorrect final output.
+
+**Therefore, the test case `A = {1, 3, 5, 7}`, `x = 6` satisfies Reachability and Infection without satisfying Propagation.**
+
+---
+
+## **19. `findMaximumEvenValue` Code Analysis**
+
+Consider the following code:
+
+```java
+public class MyClass {
+    public static double findMaximumEvenValue(double [] A){
+        double max = Double. NEGATIVE_INFINITY;
+        { // This block is unusual and seems to be just for grouping
+            if (A == null || A.length==0)
+                System.out.println("Null or empty array");
+        }
+        // return max; // This return is here, but max might be Double.NEGATIVE_INFINITY
+        
+        int index = 0;
+        while(index < A.length) {
+            if(A[index] > max && A[index]%2==0) // %2==0 for doubles can be tricky with precision
+                max = A[index];
+            index++;
+        }
+
+        if(max==Double. NEGATIVE_INFINITY)
+            System.out.println("No even values in the array");
+        
+        return max;
+    }
+}
+```
+
+a. Draw the control flow graph of `findMaximumEvenValue`.
+
+[Figure: Control flow graph for findMaximumEvenValue function.
+Nodes:
+1.  Start
+2.  `max = Double.NEGATIVE_INFINITY`
+3.  `if (A == null || A.length==0)` condition
+4.  `System.out.println("Null or empty array")` (path 1)
+5.  `index = 0`
+6.  `while (index < A.length)` condition
+7.  `if(A[index] > max && A[index]%2==0)` condition
+8.  `max = A[index]` (path 2.1)
+9.  `index++`
+10. `if(max==Double.NEGATIVE_INFINITY)` condition
+11. `System.out.println("No even values in the array")` (path 3.1)
+12. Return `max` (exit path)
+
+Edges:
+1 -> 2
+2 -> 3
+3 -> 4 (if true)
+3 -> 5 (if false)
+4 -> 5 (after printing) - *Note: The initial `return max` is commented out in the provided code, so it should not be a path.*
+5 -> 6
+6 -> 7 (if true)
+7 -> 8 (if true)
+8 -> 9
+7 -> 9 (if false)
+9 -> 6 (loop back)
+6 -> 10 (if false, after loop)
+10 -> 11 (if true)
+11 -> 12 (after printing)
+10 -> 12 (if false)
+4 -> 12 (after printing) - assuming this path also returns.
+]
+
+b. Answer with True/False based on the code above.
+
+i) Any test suite that achieves full statement coverage achieves full branch coverage. **False**
+    *   **Reasoning:** Branch coverage requires that every branch (e.g., the `true` and `false` paths of an `if` statement) is executed. Statement coverage only requires that every statement is executed. For example, a test that makes `A == null` would cover the `System.out.println("Null or empty array")` statement, but if it then returned without executing the rest of the code, it wouldn't cover the branches of the `while` loop or the final `if`. Even if it covers all statements, it might not cover all branches (e.g., if the `if (A == null || A.length==0)` is true, the `while` loop and its internal branches are not covered).
+
+ii) Any test suite that achieves full clause coverage achieves full predicate coverage. **True**
+    *   **Reasoning:** Clause coverage focuses on the individual boolean sub-expressions (literals, variables, comparisons). Predicate coverage focuses on the entire boolean expression. If every possible outcome (True/False) of each atomic clause has been achieved, it implies that all combinations leading to True and False for the entire predicate have also been explored, thus achieving predicate coverage.
+
+iii) Any test suite that achieves full predicate coverage achieves full clause coverage. **True**
+    *   **Reasoning:** To achieve predicate coverage, you must ensure that each predicate evaluates to True and False. This inherently requires evaluating the atomic clauses within those predicates to their respective values that cause the predicate to be True or False. Therefore, achieving predicate coverage typically covers clause coverage.
+
+iv) Any test suite that achieves active clause coverage achieves full predicate coverage. **True**
+    *   **Reasoning:** Active clause coverage is a stronger form of clause coverage. It ensures that each clause is not only evaluated to True and False, but that changing its value flips the outcome of the predicate. This implies that all possible outcomes for the predicate have been explored, and often requires exploring combinations that cover both True and False outcomes of the predicate itself.
+
+c. Provide a minimal set of JUnit test cases to achieve full statement coverage.
+
+To achieve full statement coverage, every executable statement must be executed at least once.
+
+**Test Case 1: Null or empty array**
+*   **Input:** `A = null` or `A = new double[]{}`
+*   **Expected Behavior:** `System.out.println("Null or empty array")` should be printed. The method should return `Double.NEGATIVE_INFINITY` (as the `max` variable is not changed).
+*   **Statements covered:**
+    *   `max = Double.NEGATIVE_INFINITY;`
+    *   `if (A == null || A.length==0)` (True path)
+    *   `System.out.println("Null or empty array");`
+
+**Test Case 2: Array with no even numbers**
+*   **Input:** `A = {1.5, 3.1, 5.9}`
+*   **Expected Behavior:** `System.out.println("No even values in the array")` should be printed. The method should return `Double.NEGATIVE_INFINITY`.
+*   **Statements covered:**
+    *   `max = Double.NEGATIVE_INFINITY;` (already covered by Test 1, but re-execution is fine)
+    *   `if (A == null || A.length==0)` (False path)
+    *   `index = 0;`
+    *   `while(index < A.length)` (True path once, then False)
+    *   `if(A[index] > max && A[index]%2==0)` (False path - `A[index]%2==0` will be false)
+    *   `index++;`
+    *   `if(max==Double.NEGATIVE_INFINITY)` (True path)
+    *   `System.out.println("No even values in the array");`
+    *   `return max;`
+
+**Test Case 3: Array with even numbers, including the maximum**
+*   **Input:** `A = {1.5, 4.0, 5.9, 8.0, 2.0}`
+*   **Expected Behavior:** Returns `8.0`.
+*   **Statements covered:**
+    *   `max = Double.NEGATIVE_INFINITY;`
+    *   `if (A == null || A.length==0)` (False path)
+    *   `index = 0;`
+    *   `while(index < A.length)` (True path multiple times)
+    *   `if(A[index] > max && A[index]%2==0)` (True path executed for 4.0, 8.0, 2.0. It will be True for 4.0, then for 8.0. For 2.0, 2.0 > 8.0 is False).
+    *   `max = A[index];` (Executed for 4.0, then for 8.0)
+    *   `index++;`
+    *   `if(max==Double.NEGATIVE_INFINITY)` (False path)
+    *   `return max;`
+
+**Minimal Set of Test Cases for Full Statement Coverage:**
+
+1.  **Test with `null` array:**
+    *   `double[] arr = null;`
+    *   `MyClass.findMaximumEvenValue(arr);`
+    *   Covers: `if (A == null || A.length==0)` (True), `System.out.println("Null or empty array")`.
+
+2.  **Test with empty array:**
+    *   `double[] arr = {};`
+    *   `MyClass.findMaximumEvenValue(arr);`
+    *   Covers: `if (A == null || A.length==0)` (True), `System.out.println("Null or empty array")`.
+
+3.  **Test with array containing non-even numbers only:**
+    *   `double[] arr = {1.1, 3.3, 5.5};`
+    *   `MyClass.findMaximumEvenValue(arr);`
+    *   Covers: `index = 0`, `while` loop (evaluates condition, condition becomes false), `if (A[index]%2==0)` (False), `index++`, `if(max==Double.NEGATIVE_INFINITY)` (True), `System.out.println("No even values in the array")`.
+
+4.  **Test with array containing even numbers (to trigger `max = A[index]`)**:
+    *   `double[] arr = {2.0, 8.0, 4.0};`
+    *   `MyClass.findMaximumEvenValue(arr);`
+    *   Covers: `while` loop (condition true multiple times), `if(A[index] > max && A[index]%2==0)` (True path leading to `max = A[index]`), `if(max==Double.NEGATIVE_INFINITY)` (False), `return max`.
+
+By using Test Cases 1 or 2 (for the null/empty check), Test Case 3 (for no even numbers), and Test Case 4 (for finding a maximum even number), all executable statements should be covered.
+A more concise minimal set could be:
+
+*   **Test Case A:** `A = null`
+    *   Covers: `max = ...`, `if (A == null || ...)` (true), `println("Null...")`
+
+*   **Test Case B:** `A = {1.1, 3.3, 5.5}`
+    *   Covers: `index = 0`, `while` loop (condition true then false), `if (A[index]%2==0)` (false), `index++`, `if (max == ...)` (true), `println("No even...")`
+
+*   **Test Case C:** `A = {2.0, 8.0, 4.0}`
+    *   Covers: `while` loop (condition true multiple times), `if (A[index] > max && ...)` (true path leading to `max = A[index]`), `if (max == ...)` (false), `return max`.
+
+This set of 3 tests should provide full statement coverage.

@@ -1,0 +1,94 @@
+# Exploring the Association Between Mean IQ and Birthweight
+
+## 1
+
+```r
+data <- read.table("/Users/yangjian/Downloads/sfu/STAT 350/asst2/IQ.txt", header = TRUE)
+```
+
+### a
+
+#### i
+Null Hypothesis (H0): There is no significant positive association between mean IQ and birthweight in the population. H<sub>0</sub>: β<sub>1</sub> = 0
+
+Alternative Hypothesis (H1): There is a significant positive association between mean IQ and birthweight in the population. H<sub>A</sub>: β<sub>1</sub> > 0
+
+#### ii
+t-distribution
+
+#### iii
+```r
+t <- (0.008974 - 0) / 0.003927
+```
+
+```r
+result <- lm(IQ ~ birthweight, data = data)
+summary(result)$coefficients["birthweight", "t value"]
+```
+
+```
+## [1] 2.285533
+```
+
+#### iv
+p(T>2.285)=0.02
+
+```r
+summary(result)$coefficients["birthweight", "Pr(>|t|)"]
+```
+
+```
+## [1] 0.02382829
+```
+
+#### v
+Since 0.02 > 0.01, we do not reject H<sub>0</sub> at the 1% level. We have no evidence at the 1% level that the mean IQ is positively associated with birthweight.
+
+### b
+
+y = IQ
+x = birthweight
+y = 87.02 + 0.01*y
+
+### c
+
+A negative residual for Child #127 indicates that the observed IQ for this child is lower than estimated mean IQ.
+
+---
+
+## 2
+
+### d and e
+
+```r
+fit <- lm(IQ ~ birthweight, data = data)
+prediction <- predict(fit, data.frame(birthweight = 750), interval = "prediction", level = 0.99)
+prediction
+```
+
+```
+##        fit      lwr      upr
+## 1 93.74631 60.64212 126.8505
+```
+
+### f
+
+Prediction intervals are wider than confidence intervals because they not only account for the uncertainty in estimating the population parameter but also consider the random variation of individual values in the dataset.
+
+### g
+
+Increase the sample size: A larger sample size provides more information, reducing the uncertainty in the predictions.
+
+Include additional relevant predictor variables: Adding more predictors can improve the model's accuracy, leading to narrower prediction intervals.
+
+### h
+
+```r
+mean_IQ <- predict(fit, data.frame(birthweight = 750))
+mean_IQ
+```
+
+```
+##        1
+## 93.74631
+```

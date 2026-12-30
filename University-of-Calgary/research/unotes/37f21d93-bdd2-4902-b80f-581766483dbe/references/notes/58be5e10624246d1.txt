@@ -1,0 +1,107 @@
+# lec 06
+
+**Date** @September 18, 2023
+**Last edited time** @September 23, 2023 5:55 PM
+**Reviewed** ☐
+
+## A64 Assembly Language
+
+*   An immediate value (a constant value) may be used as the final source operand for some instructions
+*   Eg: add x19, x20, 42; 42 is immediate
+*   A # symbol can prefix the immediate, but is optional when using gcc
+*   Eg: add x19, x20, #42
+*   The allowable range of constants depends on the particular instruction
+*   Depends on the number of available bits within machine instruction
+*   Immediates are assumed to be decimal numbers unless prefixed as follows:
+    *   Hexadecimal: 0x eg: 0x6f
+    *   Octal: 0 Eg: 0777
+    *   Binary: Ob eg: 0b101
+
+## A64 Assembly Language
+
+*   Some instructions are aliases for other instructions
+*   Eg: mov x29, sp ; is an alias for an actual instruction executed on machine
+    *   what machine actually does
+*   add x29, sp, 0; taking value in sp and adding 0 to it, and storing in x29?
+*   Are provided for readability and programmer convenience
+
+***
+
+# lec 06
+
+*   Some commonly used instructions are:
+    *   **Move immediate (32-bit)**
+        *   Form `mov Wd, #imm32`
+            *   Wd: Destination register
+            *   #imm32: integer in range -2^31 to +2^32-1
+        *   Eg `mov w20, -237`
+    *   **Move immediate (64 bit)**
+        *   Form: `mov, Xd, #imm64`
+            *   Xd: destination register
+            *   #imm64: integer in range -2^64 to +2^64 - 1
+        *   Eg: `mov x21, 0xFFFE`
+    *   **Move register (32-bit)**
+        *   Form `mov Wd, Wm`
+        *   Wd: destination register
+        *   Wm: source register
+        *   Alias for: `orr Wd, wrr, Wm`
+        *   Eg: `mov w21, w28`
+    *   **Move register (64-bit)**
+        *   Similar form to above
+        *   Eg: `mov x22, x20`
+*   A function can be called using the Branch and Link instruction (bl)
+*   Can be a library function or your own function
+
+***
+
+# lec 06
+
+*   Form `bl label`
+*   Eg: `bl printf`
+*   Arguments are put into x0 - x7 before the call
+*   Return value is in x0
+
+## Basic Program Structure
+
+The main routine of a program can be structured as follows:
+
+```assembly
+.global main
+main:   stp x29, x30, [sp, -16]!  } saves state
+        mov x29, sp                 }
+        <-- your custom code goes here
+        ldp x29, x30, [sp], 16      }
+        ret                         } restores state
+```
+
+*   `.global main`; saying label `main` is globally visible
+*   Makes the label "main" visible to the linker
+*   The `main()` routine is where execution always starts
+*   `...[sp, -16]!`
+    *   Allocates 16 bytes in stack memory (in RAM)
+    *   Does so by pre-incrementing the SP register by -16
+*   **Basic Program Structure (cont'd)**
+    *   `stp x29, x30, ...`
+        *   Stores the contents of the pair of registers to the stack
+        *   x29: frame pointer (FB)
+
+***
+
+# lec 06
+
+*   x30: link register (LR)
+*   SP points to the location in RAM where we write to
+*   Saves the state of the registers used by calling code
+*   `mov x29, sp`
+    *   Updates FP to the current SP
+    *   FP may be used as a base address in the routine
+*   `ldp x29, x30, ...`
+    *   Idp: load pair we are reading from RAM and loading a pair of registers
+    *   SP points to the location in RAM where we read from
+    *   Restores the state of the FP and LR registers
+*   `-[sp], 16`
+    *   Deallocates 16 bytes of stack memory
+    *   Does so by post incrementing SP by +16
+*   `ret`
+    *   returns control to calling code (in OS)
+    *   Uses the address in LR

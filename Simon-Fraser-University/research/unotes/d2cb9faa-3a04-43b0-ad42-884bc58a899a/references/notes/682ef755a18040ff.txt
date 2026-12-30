@@ -1,0 +1,370 @@
+# **SFU**
+# **L10**
+
+## **Do Not Copy or Distribute this document.**
+
+## **Hierarchical Design**
+
+**Ensc 252-1167**
+**Fall 2016**
+**L10**
+
+### Divide and Conquer:
+
+It is not practical to write a truth table when the number of inputs is large.
+In practice a designer must subdivide the system into smaller sub-systems. Each sub-system will have a
+simpler function and also will have less inputs and outputs.
+
+When we specify the internal structure of a system we have provided a concrete definition of the system. If the
+structure is defined in terms of sub-systems, then the definition is only concrete once the internal structures of
+all the sub-systems have been clearly defined.
+
+```
+Entity SubCircuit is
+port( a, b, c : in std_logic;
+x, y, z : out std_logic );
+End Entity SubCircuit;
+```
+
+[Diagram: A block diagram showing an entity called SubCircuit with three inputs (a, b, c) and three outputs (x, y, z). The inputs are labeled a, b, c and the outputs are labeled x, y, z. There are also intermediate signals k and m.]
+
+```
+Architecture structural of MainCircuit is
+signal nodeA, nodeB, nodeC, nodeX, nodeY, nodeZ : std logic;
+begin
+i1: ENTITY work.SubCircuit
+(
+```
+
+### Recursive Definitions:
+
+Suppose the system that we are defining (designing) has some parameter that describes the size of the system,
+called N. Furthermore, suppose that the system performs some function, F.
+
+In some cases we are able to define the system function F(N) in terms of smaller sub-systems that perform the
+same function. ie. large additions can be decomposed into a collection of smaller additions.
+
+[Diagram: A block diagram representing a function F(n) composed of two instances of F(n/2) and a logic block. The inputs are labeled a, k, y and the output is labeled x.]
+
+**?? Lakshman One, 2016**
+**page 1 of 8**
+
+---
+
+# **SFU**
+# **L10**
+
+## **Do Not Copy or Distribute this document.**
+
+## **Hierarchical Design**
+
+### Breaking the Recursion:
+
+It is clear that to define a function F in terms of the function F is circular reasoning.
+This is not as bad as it seems because we were careful to define F(n) in terms of F(k) where k < n.
+
+We avoid the circular definition by providing TWO descriptions.
+*   The first is a recursive description (structural) that is valid for sufficiently large n.
+*   The second is a specific, non-recursive description (behavioural) for some fixed small n.
+
+Example:
+If n is sufficiently small, we can define the function, F(n), using a truth table.
+
+**Ensc 252-1167**
+**Fall 2016**
+**L10**
+
+### Example - MUX:
+
+[Diagram: A block diagram of a multiplexer (MUX) with multiple data inputs (d0-d7) and select inputs (s2, s1, s0). The diagram shows a hierarchical breakdown of the MUX into smaller sub-units, each with its own data inputs, select inputs, and output.]
+
+**© Lakshman One, 2016**
+**page 2 of 8**
+
+---
+
+# **SFU**
+# **L10**
+
+## **Do Not Copy or Distribute this document.**
+
+## **Hierarchical Design**
+
+### Example - Magnitude Comparator:
+
+[Diagram: A block diagram of a magnitude comparator that compares two n-bit numbers, A and B. The comparator is divided into two parts: "lower k bits" and "upper (n-k) bits". Each part compares its respective bits and outputs signals for A=B and A>B. These outputs are then combined by logic gates to produce the final A=B and A>B outputs for the entire n-bit comparison.]
+
+**Ensc 252-1167**
+**Fall 2016**
+**L10**
+
+### Calculating Circuit Cost:
+
+Suppose that n = 2P. Furthermore, suppose we define the magnitude comparator by sub-dividing into two
+equal halves. (This is possible because n is a power of 2 ) We will stop the recursion when n = 1. The truth
+table will be simple.
+
+$A=B \Leftrightarrow A \cdot B + \bar{A} \cdot \bar{B}$
+$A>B \Leftrightarrow A \cdot \bar{B}$
+
+Let $C_k$ denote the cost of a circuit when $n = 2^k$.
+The stopping condition gives us, $C_0 = 12$ (using AND/OR instead of XOR)
+
+We can determine the general cost inductively by considering,
+$C_1 = 2 (C_0) + 9$
+$C_2 = 2 ( C_1 ) + 9 = 2^2(C_0) + 2(9) + 9 = 2^2(C_0) + 3(9)$
+$C_3 = 2 (C$
+$C_4 = 2 (C$
+$C_p = 2$
+
+**© Lakshman One, 2016**
+**page 3 of 8**
+
+---
+
+# **SFU**
+# **L10**
+
+## **Do Not Copy or Distribute this document.**
+
+## **Hierarchical Design**
+
+### Chain of AND gates:
+
+```vhd
+Entity And2 is
+port (a, b : in std_logic;
+      y: out std logic );
+End entity And2;
+
+Entity Chain is
+port ( d : in std_logic_vector( 6 downto 0 );
+       Y: out std logic );
+end Entity Chain;
+
+Architecture simple of Chain is
+signal iq: std_logic_vector( 6 downto 0);
+begin
+iq(0) <= d(0);
+Y <= iq(6);
+A0: entity work.And2
+    port map ( iq(0), d(1), iq(1) );
+A1: entity work.And2
+    port map ( iq(1), d(2), iq(2) );
+A2: entity work.And2
+    port map ( iq(2), d(3), iq(3) );
+A3: entity work.And2
+    port map ( iq(3), d(4), iq(4) );
+A4: entity work.And2
+    port map ( iq(4), d(5), iq(5) );
+A5: entity work.And2
+    port map ( iq(5), d(6), iq(6) );
+End Architecture simple;
+```
+
+[Diagram: A chain of AND gates. The first AND gate takes an input `d0` and another input `d1`, producing an output that feeds into the next AND gate. This continues for several gates, with each gate taking one input from the `d` vector and the output of the previous gate, producing an output that feeds into the next. The final output is labeled `Y`.]
+
+### VHDL- Generating Repetitive Statements:
+
+```vhd
+Architecture simple of Chain is
+signal iq: std_logic_vector( 6 downto 0 );
+begin
+iq(0) <= d(0);
+Y <= iq(6);
+gg:
+Az:
+End Architecture simple;
+```
+
+**Ensc 252-1167**
+**Fall 2016**
+**L10**
+
+**© Lakshman One, 2016**
+**page 4 of 8**
+
+---
+
+# **SFU**
+# **L10**
+
+## **Do Not Copy or Distribute this document.**
+
+## **Hierarchical Design**
+
+### VHDL - Generic Parameters - Example - Ripple Adder:
+
+```vhd
+Entity Adder is
+generic( N : integer := 4 );
+port(x, y : in std_logic_vector( N-1 downto 0 );
+     Cin : in std_logic;
+     S : out std_logic_vector( N downto 0) );
+End Entity Adder;
+
+Architecture Ripplel of Adder is
+signal c: std_logic_vector( N downto 0);
+signal g, p: std_logic_vector( N-1 downto 0);
+begin
+columns: for i in 0 to N-1 generate
+
+end generate columns;
+c(0) <= Cin;
+S(N) <= c(N);
+End Architecture Ripple1;
+```
+
+### Example - Ripple Adder without Generate:
+
+```vhd
+Architecture Ripple2 of Adder is
+signal c: std_logic_vector( N downto 0);
+signal g, p : std_logic_vector vector (N-1 downto 0);
+begin
+g <= x and y;
+p <= x xor y;
+S(N) <= c(N);
+End Architecture Ripple2;
+```
+
+**Ensc 252-1167**
+**Fall 2016**
+**L10**
+
+**?? Lakshman One, 2016**
+**page 5 of 8**
+
+---
+
+# **SFU**
+# **L10**
+
+## **Do Not Copy or Distribute this document.**
+
+## **Hierarchical Design**
+
+### VHDL - Instantiating different Architectures:
+
+```vhd
+Entity TestAdder is
+End Entity TestAdder;
+
+Architecture Stuff of TestAdder is
+signal x, y : std_logic_vector(7 downto 0);
+signal cin : std logic;
+signal s1, s2 : std_logic_vector( 8 downto 0);
+begin
+i1: Entity work.Adder (Ripple1) generic map ( 3 )
+    port map ( x(2 downto 0), y (2 downto 0), cin, s1(3 downto 0));
+i2: Entity work.Adder (Ripple2) generic map ( 5 )
+    port map (x(4 downto 0), y(4 downto 0), cin, s2(5 downto 0) );
+End Architecture Stuff;
+```
+
+### Parity Generation/Checking:
+
+*   An ODD Parity Generator is a circuit that measures a group of N-bits at it's input and produces a single-bit output.
+*   The single-bit output is combined with the N-bits to produce a group of N+1 bits.
+*   The output bit is chosen to be either '1' or '0' so that the
+
+An ODD Parity Checker is a circuit that measures a group of bits at it's input and produces a single-bit output.
+*   The single-bit output is considered to be an
+*   The output bit is chosen to '1' if there is an error.
+The error output will be true (='1') if the input does NOT have ODD parity.
+(Notice that this is the same circuit as an ODD parity generator)
+The output bit is chosen to '0' if there is NO error. This will be true if the input has ODD parity.
+
+[Diagram: Block diagram of an ODD Parity Generator. It takes n-bit input and produces a single-bit output P. The block is labeled "ODD Parity Generator".]
+[Diagram: Block diagram of an ODD Parity Checker. It takes n+1-bit input and produces a single-bit output E. The block is labeled "ODD Parity Checker".]
+
+**Ensc 252-1167**
+**Fall 2016**
+**L10**
+
+**© Lakshman One, 2016**
+**page 6 of 8**
+
+---
+
+# **SFU**
+# **L10**
+
+## **Do Not Copy or Distribute this document.**
+
+## **Hierarchical Design**
+
+### Example - Designing an ODD parity Checker:
+
+[Diagram: A block diagram of an ODD Parity Checker. It is divided into two parts: "Upper k bits" and "Lower (n-k) bits". Each part receives input bits (d) and outputs an "E" signal. These "E" signals are then combined by an error detection logic gate to produce the final "Error" output.]
+
+We can choose either n=2 or n=1 as the
+stopping condition.
+for n=1 the circuit is an inverter
+for n=2 the circuit is xnor.
+
+| N | size of upper | size of lower | upper | lower | N/2 |
+|---|---|---|---|---|---|
+| 8 | 4 | 4 | [7,4] | [3,0] | 4 |
+| 7 |  |  |  |  |  |
+| 6 |  |  |  |  |  |
+| 5 |  |  |  |  |  |
+| 4 |  |  |  |  |  |
+| 3 |  |  |  |  |  |
+| 2 | 1 | 1 | [1,1] | [0,0] | 1 |
+| 1 |  |  |  |  |  |
+
+**Ensc 252-1167**
+**Fall 2016**
+**L10**
+
+### Splitting the wires:
+
+When we split the wires into two parts there will be a larger part and a smaller part when N is ODD.
+Suppose that we choose to split the wires so that the larger part contains the upper wires.
+*   The size of the smaller part will always be N/2
+*   The size of the larger part will always be (N+1)/2
+
+The indices of the upper wires will always range from N-1 downto N/2
+The indices of the lower wires will always range from N/2-1 downto 0
+
+**© Lakshman One, 2016**
+**page 7 of 8**
+
+---
+
+# **SFU**
+# **L10**
+
+## **Do Not Copy or Distribute this document.**
+
+## **Hierarchical Design**
+
+### VHDL - Entity / Architecture:
+
+```vhd
+Entity ParityCheck is
+port (d: in std logic vector( N-1 downto 0);
+      E : out std_logic);
+End Entity ParityCheck;
+
+Architecture Tree of ParityCheck is
+signal Eup, Elo: std_logic;
+Begin
+Recur: if ( N > 1) generate
+
+StopRecur: if N = 1 generate
+
+End Architecture Tree;
+```
+
+### Additional Notes:
+
+**Ensc 252-1167**
+**Fall 2016**
+**L10**
+
+**© Lakshman One, 2016**
+**page 8 of 8**
+
+---

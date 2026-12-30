@@ -1,0 +1,433 @@
+# Let's do Practice Problem 6.17
+
+## i,' Memory model:
+
+*   i,' sizeof(int) = 4 bytes
+*   i,' src array starts at address 0 and dst starts at address 16 (decimal)
+*   i,' There is a single L1 that is direct-mapped with block size of 8 bytes
+*   i,' The cache has a total size of 16 bytes and the cache is initially empty
+*   i,' Accesses to src and dst arrays are the only sources of cache misses
+
+## i,' Question:
+
+*   i,' Indicate whether the access to src[row][col] and dst[row][col] is a cache hit (h) or a cache miss (m)?
+
+```c
+typedef int array [2] [2];
+
+void transpose1(array dst, array src)
+{
+    int i, j;
+
+    for (i = 0; i < 2; i++) {
+        for (j = 0; j < 2; j++) {
+            dst[j][i] = src[i][j];
+        }
+    }
+}
+```
+
+**memory**
+**access**
+**pattern**
+
+The idea is:
+
+|     | src |     | dst |     |
+| :-- | :-- | :-- | :-- | :-- |
+|     | 0   | 1   | 0   | 1   |
+| 0   |     |     | 0   |     |
+| 1   |     |     | 1   |     |
+
+**Size of src:** 4 elements x 4 bytes (int) = 16 bytes
+**Size of dst:** 4 elements x 4 bytes (int) = 16 bytes
+
+|       | Col.0 | Col.1 |       | Col.0 | Col.1 |
+| :---- | :---- | :---- | :---- | :---- | :---- |
+| **Row 0** | m     |       | **Row 0** |       |       |
+| **Row 1** |       |       | **Row 1** |       |       |
+
+---
+
+## i,' Memory model:
+
+*   i,' sizeof(int) = 4 bytes
+*   i,' src array starts at address 0 and dst starts at address 16 (decimal)
+*   i,' There is a single L1 that is direct-mapped with block size of 8 bytes
+*   i,' The cache has a total size of 16 bytes and the cache is initially empty
+*   i,' Accesses to src and dst arrays are the only sources of cache misses
+
+## i,' Question:
+
+*   i,' Indicate whether the access to src[row][col] and dst[row][col] is a cache hit (h) or a cache miss (m)?
+
+## 1. What do we know so far:
+
+*   i,' Memory hierarchy:
+    CPU Regs -> L1 cache -> Main Memory
+*   i,' direct-mapped cache -> E = 1
+*   i,' Block size B -> 8 bytes => b = 3 bits
+*   i,' Cache size C = S \* E \* B => 16 bytes
+    => S \* 1 line/set \* 8 bytes/line = 16 bytes
+    => S = 2 sets => s = 1 bit
+    m = ? bits
+*   i,' Initially -> cold cache (v bits -> 0)
+*   i,' Aside from src elements and dst elements, we are not accessing anything else from the "memory hierarchy"
+
+[Figure: A table showing cache set information with columns V, Tag, and Block, for Set 0 and Set 1, both initially set to 0]
+
+---
+
+## 2. Draw arrays in memory + memory addresses:
+
+### src
+
+|     | 0.0 | 0.1 | 1.0 | 1.1 |
+| :-- | :-- | :-- | :-- | :-- |
+|     | 0   | 4   | 8   | 12  |
+|     | ...00000 | ...01000 | ...00100 | ...01100 |
+
+### dst
+
+|     | 0.0 | 0.1 | 1.0 | 1.1 |
+| :-- | :-- | :-- | :-- | :-- |
+|     | 16  | 20  | 24  | 28  |
+|     | ...10000 | ...11000 | ...10100 | ...11100 |
+
+**Memory addresses:**
+
+*   We expand the memory address into binary #'s:
+    *   ...00000
+    *   ...01000
+    *   ...00100
+    *   ...01100
+    *   ...10000
+    *   ...11000
+    *   ...10100
+    *   ...11100
+
+### 3. Partition the memory address into sections:
+
+tag (? bits) | set index (1 bit) | block offset (3 bits)
+
+### 4. List the pattern of indices as elements are accessed by microprocessor => identify the stride!
+
+### 5. Draw the cache ... using S, E and B from previous slide
+
+### 6. Execute the code and update the cache:
+
+[Figure: A table showing cache set information with columns V, Tag, and Block, for Set 0 and Set 1, both initially set to 0]
+
+From the memory address of src[0][0] we are directed to Set 0 (see the green "0"->set index in the memory address). Since the "V' bit of this set is 0, we know that src[0][0] is not in the cache! src[0][0] is found at block offset "000" in Block.
+
+**The answer is:**
+
+|       | Col.0 | Col.1 |       | Col.0 | Col.1 |
+| :---- | :---- | :---- | :---- | :---- | :---- |
+| **Row 0** | cold miss |       | **Row 0** | m     |       |
+| **Row 1** |       |       | **Row 1** |       |       |
+
+then src[0][0] fetched from main memory
+
+---
+
+## 2. Draw arrays in memory + memory addresses:
+
+### src
+
+|     | 0.0 | 0.1 | 1.0 | 1.1 |
+| :-- | :-- | :-- | :-- | :-- |
+|     | 0   | 4   | 8   | 12  |
+|     | ...00000 | ...01000 | ...00100 | ...01100 |
+
+### dst
+
+|     | 0.0 | 0.1 | 1.0 | 1.1 |
+| :-- | :-- | :-- | :-- | :-- |
+|     | 16  | 20  | 24  | 28  |
+|     | ...10000 | ...11000 | ...10100 | ...11100 |
+
+**Memory addresses:**
+
+### 3. Partition the memory address into sections:
+
+tag (? bits) | set index (1 bit) | block offset (3 bits)
+
+### 4. List the pattern of indices as elements are accessed by microprocessor => identify the stride!
+
+### 5. Draw the cache ...
+
+### 6. Execute the code and update the cache:
+
+[Figure: A table showing cache set information with columns V, Tag, and Block, for Set 0 and Set 1, both initially set to 0]
+
+From the memory address of dst[0][0] we are directed to Set 0 (see the green "0"->set index in the memory address). Since the 'V' bit of this set is 1, we now check the tag. The tag of dst[0][0] is "...1" and the tag in the line of Set 0 is "...0", then the tags do not match! Therefore, we know that dst[0][0] is not in the cache->cache miss!
+
+**The answer is:**
+
+|       | Col.0 | Col.1 |       | Col.0 | Col.1 |
+| :---- | :---- | :---- | :---- | :---- | :---- |
+| **Row 0** | m     |       | **Row 0** | m     |       |
+| **Row 1** |       |       | **Row 1** |       |       |
+
+called a conflict miss
+then dst[0][0] is accessed
+from main memory
+
+---
+
+## 2. Draw arrays in memory + memory addresses:
+
+### src
+
+|     | 0.0 | 0.1 | 1.0 | 1.1 |
+| :-- | :-- | :-- | :-- | :-- |
+|     | 0   | 4   | 8   | 12  |
+|     | ...00000 | ...01000 | ...00100 | ...01100 |
+
+### dst
+
+|     | 0.0 | 0.1 | 1.0 | 1.1 |
+| :-- | :-- | :-- | :-- | :-- |
+|     | 16  | 20  | 24  | 28  |
+|     | ...10000 | ...11000 | ...10100 | ...11100 |
+
+**Memory addresses:**
+
+### 3. Partition the memory address into sections:
+
+tag (? bits) | set index (1 bit) | block offset (3 bits)
+
+### 4. List the pattern of indices as elements are accessed by microprocessor => identify the stride!
+
+### 5. Draw the cache ...
+
+### 6. Execute the code and update the cache:
+
+[Figure: A table showing cache set information with columns V, Tag, and Block, for Set 0 and Set 1, both initially set to 0]
+
+From the memory address of src[0][1] we are directed to Set 0 (see the green "0"->set index in the memory address). Since the 'V' bit of this set is 1, we now check the tag. The tag of src[0][1] is "...0" and the tag in the line of Set 0 is "...1", then the tags do not match! Therefore, we know that src[0][1] is not in the cache->cache miss!
+
+**The answer is:**
+
+|       | Col.0 | Col.1 |       | Col.0 | Col.1 |
+| :---- | :---- | :---- | :---- | :---- | :---- |
+| **Row 0** | m     |       | **Row 0** |       |       |
+| **Row 1** |       |       | **Row 1** |       |       |
+
+is fetched from main memory
+
+---
+
+## 2. Draw arrays in memory + memory addresses:
+
+### src
+
+|     | 0.0 | 0.1 | 1.0 | 1.1 |
+| :-- | :-- | :-- | :-- | :-- |
+|     | 0   | 4   | 8   | 12  |
+|     | ...00000 | ...01000 | ...00100 | ...01100 |
+
+### dst
+
+|     | 0.0 | 0.1 | 1.0 | 1.1 |
+| :-- | :-- | :-- | :-- | :-- |
+|     | 16  | 20  | 24  | 28  |
+|     | ...10000 | ...11000 | ...10100 | ...11100 |
+
+**Memory addresses:**
+
+### 3. Partition the memory address into sections:
+
+tag (? bits) | set index (1 bit) | block offset (3 bits)
+
+### 4. List the pattern of indices as elements are accessed by microprocessor => identify the stride!
+
+### 5. Draw the cache ...
+
+### 6. Execute the code and update the cache:
+
+[Figure: A table showing cache set information with columns V, Tag, and Block, for Set 0 and Set 1, both initially set to 0]
+
+From the memory address of dst[1][0], we are directed to Set 1 (see the green "1"->set index in the memory address). Since the "V" bit of this set is 0, we know that dst[1][0] is not in the cache->cache miss!
+
+**The answer is:**
+
+|       | Col.0 | Col.1 |       | Col.0 | Col.1 |
+| :---- | :---- | :---- | :---- | :---- | :---- |
+| **Row 0** | m     |       | **Row 0** |       |       |
+| **Row 1** |       |       | **Row 1** |       |       |
+
+---
+
+## 2. Draw arrays in memory + memory addresses:
+
+### src
+
+|     | 0.0 | 0.1 | 1.0 | 1.1 |
+| :-- | :-- | :-- | :-- | :-- |
+|     | 0   | 4   | 8   | 12  |
+|     | ...00000 | ...01000 | ...00100 | ...01100 |
+
+### dst
+
+|     | 0.0 | 0.1 | 1.0 | 1.1 |
+| :-- | :-- | :-- | :-- | :-- |
+|     | 16  | 20  | 24  | 28  |
+|     | ...10000 | ...11000 | ...10100 | ...11100 |
+
+**Memory addresses:**
+
+### 3. Partition the memory address into sections:
+
+tag (? bits) | set index (1 bit) | block offset (3 bits)
+
+### 4. List the pattern of indices as elements are accessed by microprocessor => identify the stride !
+
+### 5. Draw the cache ...
+
+### 6. Execute the code and update the cache:
+
+[Figure: A table showing cache set information with columns V, Tag, and Block, for Set 0 and Set 1, both initially set to 0]
+
+but since tags do not match,
+access src[1][0] from memory
+
+**The answer is:**
+
+|       | Col.0 | Col.1 |       | Col.0 | Col.1 |
+| :---- | :---- | :---- | :---- | :---- | :---- |
+| **Row 0** | m     |       | **Row 0** | m     |       |
+| **Row 1** |       |       | **Row 1** |       |       |
+
+---
+
+## 2. Draw arrays in memory + memory addresses:
+
+### src
+
+|     | 0.0 | 0.1 | 1.0 | 1.1 |
+| :-- | :-- | :-- | :-- | :-- |
+|     | 0   | 4   | 8   | 12  |
+|     | ...00000 | ...01000 | ...00100 | ...01100 |
+
+### dst
+
+|     | 0.0 | 0.1 | 1.0 | 1.1 |
+| :-- | :-- | :-- | :-- | :-- |
+|     | 16  | 20  | 24  | 28  |
+|     | ...10000 | ...11000 | ...10100 | ...11100 |
+
+**Memory addresses:**
+
+### 3. Partition the memory address into sections:
+
+tag (? bits) | set index (1 bit) | block offset (3 bits)
+
+### 4. List the pattern of indices as elements are accessed by microprocessor => identify the stride !
+
+### 5. Draw the cache ...
+
+### 6. Execute the code and update the cache:
+
+[Figure: A table showing cache set information with columns V, Tag, and Block, for Set 0 and Set 1, both initially set to 0]
+
+but since the tags do not match,
+access dst[0][1] from memory
+
+**The answer is:**
+
+|       | Col.0 | Col.1 |       | Col.0 | Col.1 |
+| :---- | :---- | :---- | :---- | :---- | :---- |
+| **Row 0** | m     |       | **Row 0** | m     |       |
+| **Row 1** |       |       | **Row 1** |       |       |
+
+---
+
+## 2. Draw arrays in memory + memory addresses:
+
+### src
+
+|     | 0.0 | 0.1 | 1.0 | 1.1 |
+| :-- | :-- | :-- | :-- | :-- |
+|     | 0   | 4   | 8   | 12  |
+|     | ...00000 | ...01000 | ...00100 | ...01100 |
+
+### dst
+
+|     | 0.0 | 0.1 | 1.0 | 1.1 |
+| :-- | :-- | :-- | :-- | :-- |
+|     | 16  | 20  | 24  | 28  |
+|     | ...10000 | ...11000 | ...10100 | ...11100 |
+
+**Memory addresses:**
+
+### 3. Partition the memory address into sections:
+
+tag (? bits) | set index (1 bit) | block offset (3 bits)
+
+### 4. List the pattern of indices as elements are accessed by microprocessor => identify the stride !
+
+### 5. Draw the cache ...
+
+### 6. Execute the code and update the cache:
+
+[Figure: A table showing cache set information with columns V, Tag, and Block, for Set 0 and Set 1, both initially set to 0]
+
+This time, the tags match -> cache hit!
+reading 4 bytes
+starting at block
+offset "100"->4
+
+**The answer is:**
+
+|       | Col.0 | Col.1 |       | Col.0 | Col.1 |
+| :---- | :---- | :---- | :---- | :---- | :---- |
+| **Row 0** | m     |       | **Row 0** | m     |       |
+| **Row 1** |       |       | **Row 1** |       |       |
+
+---
+
+## 2. Draw arrays in memory + memory addresses:
+
+### src
+
+|     | 0.0 | 0.1 | 1.0 | 1.1 |
+| :-- | :-- | :-- | :-- | :-- |
+|     | 0   | 4   | 8   | 12  |
+|     | ...00000 | ...01000 | ...00100 | ...01100 |
+
+### dst
+
+|     | 0.0 | 0.1 | 1.0 | 1.1 |
+| :-- | :-- | :-- | :-- | :-- |
+|     | 16  | 20  | 24  | 28  |
+|     | ...10000 | ...11000 | ...10100 | ...11100 |
+
+**Memory addresses:**
+
+### 3. Partition the memory address into sections:
+
+tag (? bits) | set index (1 bit) | block offset (3 bits)
+
+### 4. List the pattern of indices as elements are accessed by microprocessor => identify the stride !
+
+### 5. Draw the cache ...
+
+### 6. Execute the code and update the cache:
+
+[Figure: A table showing cache set information with columns V, Tag, and Block, for Set 0 and Set 1, both initially set to 0]
+
+but since the tags do not match,
+access dst[1][1] from memory
+
+access 4 bytes
+starting at block
+offset "100"->4
+
+**The answer is:**
+
+|       | Col.0 | Col.1 |       | Col.0 | Col.1 |
+| :---- | :---- | :---- | :---- | :---- | :---- |
+| **Row 0** | m     |       | **Row 0** | m     |       |
+| **Row 1** |       |       | **Row 1** |       |       |

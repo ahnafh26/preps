@@ -1,0 +1,326 @@
+# Multilevel GLM
+
+## GLM
+
+* Logistic regression
+    * yi ~ Bernoulli(pi)
+    * logit(pi) = X;β
+
+* Poisson Regression
+    * yi ~ Poisson(uiµi)
+    * log(µi) = X;β
+
+## Hierarchical GLM with random intercept (GLMM)
+
+* Logistic-normal regression
+    * yi ~ Bernoulli(pi)
+    * logit(pi) = αj[i] + X;β
+    * αj[i] ~ N(0, σ²)
+
+* Poisson-normal regression
+    * yi ~ Poisson(uiti)
+    * log(µi) = αj[i] + X;β
+    * αj[i] ~ N(0, σ²)
+
+# General Social Survey on abortion legalization
+(correlated survey data)
+
+* Do you support legalization of abortion under the following situations.
+    1. Family has a very low income and cannot afford any more children.
+    2. When the woman is not married and does not want to marry the man.
+    3. When the woman wants it for any reason.
+
+[Figure: Stacked bar charts showing counts for 'No' and 'Yes' responses to abortion legalization questions, broken down by sex and situation. A bar chart shows the number of 'Yes' responses for each individual.]
+
+* Are there difference in support under different circumstance?
+
+## MLGLM fitting
+
+* MLGLM conditioned on the random effect is just GLM.
+* We can integrate out the random effect to get the marginal likelihood.
+    * ℓ(ε, ??, ??, ε)?¿ ∫ ℓ(?ε?ë)? ???ë?ë?ë
+* The marginal likelihood for binomial - normal model is
+    * Π_{j=1}^{nj} (∫ [exp(α + X;β) / (1 + exp(α + X;β))]^yi * [1 / (1 + exp(α + X;β))]^(1-yi) dα)^2
+* Marginal likelihood does not have a closed form. We need to use numerical method to estimate the parameters using ML or use simulation-based solution.
+
+## ML fitting
+
+* Gauss-Hermite quadrature (GHQ) approximation
+    * For univariate Gaussian random effect
+        * ∫ h(ε) p(ε) dε ≈ Σ_{k=1}^q c_k h(s_k)
+    * Weights ck, quadrature points sk, (roots of Hermite polynomials), number of quadrature points q.
+    * This can be maximized using Newton-Raphson.
+    * If dimension of the random effect is small GHQ works
+* Adaptive GHQ
+    * When h(ε) is not centered at 0 sets the center at the mode of the function and scales them.
+* Other Approximation methods that uses Analytical Approximation of the likelihood
+    * Laplace approximations
+    * Penalized quasi-likelihood
+* Monte Carlo Methods
+
+## Model fitting in R
+
+* We can use lme4::glmer or glmmML::glmmML
+    * `glmer(y~x+(1|gamma),family=binomial, nAGQ = q )`
+    * `glmmML(y~x, cluster=gamma,family=binomial, n.points=q,method="ghq")`
+
+```
+Random effects:
+ Groups Name Variance Std.Dev.
+ case (Intercept) 76.31 8.736
+Number of obs: 5550, groups: case, 1850
+
+Fixed effects:
+            Estimate Std. Error z value Pr(>|z|)    
+(Intercept) -0.61875    0.37755  -1.639  0.101    
+gender       0.01258    0.48876   0.026  0.979    
+z1           0.83470    0.16005   5.215 1.84e-07 ***
+z2           0.29240    0.15667   1.866  0.062 .  
+---
+Signif. codes:  0 ‘****’ 0.001 ‘***’ 0.01 ‘**’ 0.05 ‘.’ 0.1 ‘ ’ 1 
+```
+
+## Using the sim function from arm
+
+[Figure: Three histograms showing simulated parameter estimates for b1-b3, b2-b3, and b1-b2.]
+
+## stan_glmer
+
+* `stan_glmer(response~gender+z1+z2+(1|case),family=binomial, data=Abortion)`
+
+```
+Estimates:
+            mean   sd  10%  50%  90%
+(Intercept) -0.6  0.4 -1.1 -0.6 -0.2
+gender       0.0  0.5 -0.6  0.0  0.6
+z1           0.8  0.2  0.6  0.8  1.0
+z2           0.3  0.2  0.1  0.3  0.5
+b[(Intercept) case:1]  7.9  5.1  2.3  6.9 15.2
+b[(Intercept) case:2]  7.9  5.0  2.3  7.1 14.9
+```
+
+[Figure: Three histograms showing posterior distributions of simulated parameter estimates for b1-b3, b2-b3, and b1-b2.]
+
+# Speed Dating at Columbia University B-school
+Fisman et al. (2006)
+
+* In the speed dating events, the experiment randomly assigned each participant to ten short dates with participants of the opposite sex.
+* For each date, each person rated six attributes of the other person on a 10-point scale
+    * attractive,
+    * sincere,
+    * intelligent,
+    * fun,
+    * ambitious,
+    * shared interests
+* and wrote down whether he or she would like to see the other person again.
+* We denote these repeated binary decisions as 1 if person i likes to see the j th partner again and 0 otherwise.
+    * iid: individual ID
+    * gender: male = 1, female = 0
+    * dec: decision; 1 if person i likes to see the j th partner again and 0 otherwise
+    * attr: attractiveness
+    * shar: shared interest
+
+## Speed Dating
+
+* Proportion of "would like to see the partner again" for each participant
+
+[Figure: Two histograms showing the distribution of the proportion of "would like to see the partner again" for females and males.]
+
+## Speed Dating
+
+* Attractiveness and Shared interest
+
+[Figure: Scatter plots showing the relationship between attractiveness and the probability of liking to see again, and shared interest and the probability of liking to see again. Logistic curves are overlaid.]
+
+# Random Intercept Logistic Regression
+
+```R
+glmer(formula = dec ~ male * (attr + shar) +
+    (1 | iid), data = speed,
+    family = binomial(link = "logit"))
+```
+
+```
+coef.est coef.se
+(Intercept) -0.70  0.12
+malemale     0.18  0.17
+attr         1.63  0.08
+shar         1.25  0.08
+malemale:attr 0.46  0.12
+malemale:shar -0.19  0.10
+
+Error terms:
+ Groups Name Std.Dev.
+ iid    (Intercept) 1.60
+ Residual      1.00
+
+number of obs: 6641, groups: iid, 483
+AIC = 5888.9, DIC = 3578.6
+deviance = 4726.8
+```
+
+## The fixed effects
+
+[Figure: Two plots showing the predicted probability of seeing again based on attractiveness and shared interests, for two different groups (likely males and females).]
+
+## Much individual variability
+
+[Figure: Four plots showing individual-level predictions of the probability of seeing again based on attractiveness and shared interests, with varying intercepts.]
+
+# What can we conclude?
+
+* We can get the overall relationship.
+* But the individual variability on how one perceives attractiveness and shared interest is not modeled.
+* Can we get the individual differences as in the no pooling model.
+
+```R
+glmer(formula = dec ~ male * (attr + shar) +
+    (1 | iid), data = speed,
+    family = binomial(link = "logit"))
+coef.est coef.se
+(Intercept) -0.70  0.12
+malemale     0.18  0.17
+attr         1.63  0.08
+shar         1.25  0.08
+malemale:attr 0.46  0.12
+malemale:shar -0.19  0.10
+
+Error terms:
+ Groups Name Std.Dev.
+ iid    (Intercept) 1.60
+ Residual      1.00
+
+number of obs: 6641, groups: iid, 483
+AIC = 5888.9, DIC = 3578.6
+deviance = 4726.8
+```
+
+P(y=1)=logit⁻¹(α+β₁\*attrᵢ + β₂\*sharᵢ)
+
+## No pooling model
+
+* We can, with some tinkering.
+* But as you can see the result is extremely messy.
+* No surprise since we have 10 data and 3 parameters to estimate.
+
+P(yᵢ=1)=logit⁻¹(α+β₁\*attrᵢ+β₂\*sharᵢ)
+
+[Figure: Two plots showing the predicted probability of seeing again based on attractiveness and shared interests, with a large number of individual lines representing different participants.]
+
+# Random Intercept and Slope
+
+```R
+glmer(formula = dec ~ gender * (attr + shar) + (1 | iid) + (0 +
+    gender | iid) + (0 + attr | iid) + (0 + shar | iid), data =
+family = binomial(link = "logit"))
+```
+
+P(y=1)=logit⁻¹(αⱼ[i] + βⱼ[i]attr + βⱼ[i]shar + Sigender)
+αⱼ ~ N(0, σ²α), β ~ N(0, σ²β)
+
+```
+coef.est coef.se
+(Intercept) -0.80  0.13
+gender       0.28  0.18
+attr         1.93  0.12
+shar         1.44  0.10
+gender:attr  0.46  0.15
+gender:shar -0.23  0.13
+
+Error terms:
+ Groups Name Std.Dev.
+ iid    (Intercept) 1.64
+ iid.1  gender      0.01
+ iid.2  attr        0.83
+ iid.3  shar        0.70
+ Residual      1.00
+
+number of obs: 6641, groups: iid, 483
+AIC = 5819.1, DIC = 2548.9
+```
+
+## Much shrinkage
+
+[Figure: Two plots showing the estimated random effects for intercept and slope, with lines representing the shrinkage of individual estimates towards the population mean.]
+
+# Hierarchical GLM for overdispersion
+
+* Logistic regression
+    * yi ~ Bernoulli(pi)
+    * logit(pi) = αj[i] + X;β + εᵢ
+    * αj[i] ~ N(0, σ²α)
+    * εᵢ ~ N(0, σ²ε)
+
+* Poisson regression
+    * yi ~ Poisson(uiµi)
+    * log(µi) = αj[i] + X;β + εᵢ
+    * αj[i] ~ N(0, σ²α)
+    * εᵢ ~ N(0, σ²ε)
+
+# Interpretation
+
+## Interpretation of MLLM
+
+* The interpretation of MLLM coefficient is similar to that of LM
+    * ë + ?ë?ë + ?ë?ë = ë?)?~???)?~??) ⇒ ë, ë? + ??ë)?ëë??
+* You can interpret as population effect averaging over the random effect.
+* This does not change if you were to integrate out the varying coefficient since only thing that changes is the variability term.
+    * ë?¿?, ë?¿ëë?)?ëë??ë + ë?ë?ë
+
+## Can We Use the Big Model?
+
+* In MLLM we started off saying there is one to one relationship between the big model (General Linear Model) and small model (MLLM) for some special cases.
+* For MLGLM that is generally not the case.
+    * Special cases Poisson with log link and varying intercept.
+    * When the variance parameter of the random effect approaches 0.
+    * In most cases, there is no probability model that you can specify for the big model.
+    * You can still use quasi-likelihood approach or GEE to "correct" for the correlation.
+* The Big model has other issues
+
+[Image: Cover of "Methods in Ecology and Evolution" journal, with an article title related to marginal or conditional regression models for correlated non-normal data.]
+
+## Interpretation of the "fixed-effects" coefficients in the "mixed-effects" logistic regression model
+
+* Let's think of a logistic regression model without a varying intercept
+    * ??????+ ????? + ??????
+* If you recall) was the expected odds ratio comparing 1-unit difference in hi keeping other predictors constant.
+    * odds() = exp(a) exp(ß)¹ exp(ß)⁰ * x2i
+    * Odds ration of ¹ vs ⁰ is = exp(ß¹) / exp(ß⁰)
+
+## Caution when interpreting the fixed effect!
+
+* But this is no longer the case for the same model with a varying intercept.
+    * Let's see why
+        * ???? + ????? + ????~????, ????)
+    * odds() = exp(a) exp(ß)¹ exp(ß)⁰ * x1#
+    * Odds ration of ¹ vs ⁰ is = exp(ß¹) exp(ß⁰) * exp(ß¹[i] – ß⁰[h])
+* The term exp(ß¹[i] – ß⁰[h]) is 0 only when i and h are from the same cluster.
+
+## Cluster specific odds ratio
+
+* Because
+    * L
+    * K = exp (a) exp(B[j] – B[O])
+* The fixed effect coefficient can be interpreted by fixing the varying effect,
+    * Interpretation cannot be made for the group.
+
+# What can we do?
+
+* If your clusters represents the population you want to average over, you can just average over the posterior distribution.
+
+# Caution:
+
+* You can not take the "fixed effect" coefficients and interpret them as they are population averaged coefficients.
+
+https://github.com/daniel-gerhard/medrc/blob/master/vignettes/medrc.Rmd
+
+* https://stats.idre.ucla.edu/r/dae/mixed-effects-logistic-regression/
+* https://drizopoulos.github.io/GLMMadaptive/articles/Methods_MixMod.html#marginalized-coefficients
+* https://stats.stackexchange.com/questions/365907/interpretation-of-fixed-effects-from-mixed-effect-logistic-regression
+* https://www.cmm.bris.ac.uk/lemma/pluginfile.php/7996/mod_resource/content/2/R%20P7%20Multilevel%20models%20for%20binary%20responses.pdf
+
+## Roach example
+
+* Posterior predictive check
+
+[Figure: Two density plots comparing the observed data (y) with the posterior predictive distribution (y_rep) for Poisson GLM and Negative Binomial GLM.]

@@ -1,0 +1,123 @@
+# CMPT 354 Spring 2023
+## Database Systems
+### Martin Ester
+### TA: Raphaella Diniz
+### Assignment 6
+
+Total marks: 100 (5% of the assignments)
+Due date: March 17, 2023
+
+## Assignment 6.1 (70 marks)
+
+a) Consider the relation R(A,B,C,D,E,F,G,H) and the following set of FDs:
+A → B
+AB → CD
+D → G
+DE → F
+DG → CH
+F → D
+
+Compute the closure of AB under these functional dependencies. Assume that in every step the
+algorithm applies the first applicable functional dependency. Show all the steps of the algorithm
+and the final result. [18 marks]
+
+AB → CD is split into AB → C and AB → D
+DG → CH is split into DG → C and DG → H
+AB and AB → C yields ABC
+ABC and AB → D yields ABCD
+ABCD and D → G yields ABCDG
+ABCDG and DG → H yields ABCDGH
+
+The final result is ABCDGH.
+
+b) Consider relation R(A,B,C,D,E) with functional dependencies AB → CD, D → E and E → A
+List all the dependencies that follow from the given functional dependencies that:
+– are non-trivial;
+– have only C on the right-hand side.
+
+List ordering alphabetically by the left-hand side and then by the right-hand side. [18 marks]
+
+AB → C
+ABD → C
+ABDE → C
+ABE → C
+BD → C
+BDE → C
+BE → C
+
+c) Consider the same dependencies as in b). What are all the keys of R? What are all the
+superkeys of R that are not candidate keys? (Order the answers alphabetically) [18 marks]
+
+Keys: AB, BD, BE.
+Superkeys that are not keys: ABC, ABCD, ABCDE, ABCE, ABD,
+ABDE, ABE, ACDE, BCD, BCDE, BDE.
+
+d) Show that the following rule about functional dependencies does not hold
+
+If AB → C then A → C and B → C
+
+by presenting a relation and a corresponding functional dependency of the form AB → C that
+serves as a counterexample. [16 marks]
+
+Movies(title, year, length)
+title, year → length
+
+Neither title → length (because two different movies with the
+same name can have different lengths) nor year → length
+(because different movies in the same year have different
+lengths) hold.
+
+## Assignment 6.2 (30 marks)
+
+Consider a table R with the following set of attributes
+
+R(A, B, C, D, E, F)
+
+and the following set of functional dependencies:
+
+AB → CF
+C → D
+D → E
+B → F
+
+Design a sequence of decompositions with a minimal number of such decompositions that
+transforms the table R into a set of tables that are all in BCNF.
+
+For every decomposition:
+– state the input table to be decomposed,
+– list the primary key of the input table and explain why it is a key,
+– list the FD A1, . . ., An → B1, . . ., Bmthat violates BCNF,
+– add all attributes to the right side of the FD that are (indirectly) functionally dependent on
+A1, . . ., An,
+– list the attribute sets of the two tables resulting from the decomposition.
+
+Finally, list the set of tables that result from your sequence of decompositions (and that are all in
+BCNF).
+
+Decomposition 1:
+Input is table R(A, B, C, D, E, F).
+The key of R is AB.
+Violating FD: B → F
+Decompose R into R1(A, B, C, D, E) and R2(B, F).
+
+Decomposition 2:
+Input is table R1(A, B, C, D, E).
+The key of R1 is AB.
+Violating FD: C → D
+Decompose R1 into R3(A, B, C, E) and R4(C, D).
+
+Decomposition 3:
+Input is table R3(А, В, С, Е).
+The key of R3 is AB.
+Violating FD: C → E (by transitivity)
+Decompose R3 into R5(A, B, C) and R6(C, E).
+
+The final result of the decomposition of R is:
+R2(B, F)
+R4(C, D)
+R5(A, B, C)
+R6(C,E)
+
+## Submission
+
+Submit your solution in pdf format as assignment6.pdf in CourSys.

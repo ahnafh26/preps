@@ -1,0 +1,204 @@
+# Exploring Thread Switching, IO Bound Threads, and Page Faults
+
+## Q1. (a)
+
+| Operation          | Yes/No | Explanation                                                             |
+| :----------------- | :----- | :---------------------------------------------------------------------- |
+| system call        | Yes    |                                                                         |
+| thread switching   | no     | get_context, save current context and set_context                         |
+| creating a thread  | yes    | malloc to set up the stack region for the new thread                    |
+| disabling interrupts | yes    | disabling interrupts are privilege instructions (POSIX signals)         |
+| enabling interrupts  | yes    | enable Unix signals, require system calls                               |
+| thread exits itself  | no     | disable/enable interrupts, switches threads, set the status to the thread_exited, and yield to other threads |
+| thread preemption  | yes    | requires signal support from OS                                         |
+| thread sleep       | no     | disable/enable interrupts, thread switch                                |
+| releasing a mutex lock | no     | disable/enable interrupts                                               |
+
+## (b)
+
+### Read
+
+|   | Block type   | Explanation                        |
+| : | :----------- | :--------------------------------- |
+| 1 | Inode block  | Read inode of "/"                  |
+| 2 | Dir block    | Find inode of "a"                  |
+| 3 | Inode block  | Read inode of "a"                  |
+| 4 | Dir block    | Check if b exists in a             |
+| 5 | Block bit map  | Find empty block for b             |
+| 6 | Inode bit map  | Find empty inode for b             |
+| 7 | Inode block  | Read inode of b\*                  |
+
+### Write
+
+|   | Block type      | Explanation                                 |
+| : | :-------------- | :------------------------------------------ |
+| 1 | Block bit map   | Allocate block for b                        |
+| 2 | Inode bit map   | Allocate inode for b                        |
+| 3 | Inode           | Write inode of b                            |
+| 4 | Dir block       | Write dir block of b                        |
+| 5 | Dir block       | Add b into dir block of a                   |
+| 6 | Inode           | Update time stamp info in inode of a        |
+
+## (c)
+
+Yes. for the same reason that I/O bound threads should get higher priority for the CPU. If a CPU bound thread must wait for I/O behind I/O bound threads, we could starve the CPU bound thread and end up in a situation where all the threads are waiting for I/O and the CPU is idle. Better to finish the I/O for the CPU-bound threads as quickly as possible so they can keep the CPU busy. This increases our chances of keeping all system components busy all the times.
+
+## (d)
+
+Yes. It is equivalent to prefetching, it reduces cold misses. If a program accesses contiguous pages, then increasing the page size will reduce page faults.
+
+b Yes. If there are a lot of processes running and each process require a set of pages, it could reduce the page fault by allowing more pages to be allocated in memory. Paging systems cause internal fragmentation. Reducing page size reduces internal fragmentation, potentially making more physical memory available. This will lead to fewer page faults and demand paging requests.
+
+c Both. If the working set is larger than the size of memory, then having lots of threads would not help and may be even worse because the OS will keep switch threads, resulting in more page faults. If the size of memory can hold the working set, then it might help. Because when page fault occurs, OS can do a thread switch and let CPU do work instead of waiting for the page fault to be handled.
+
+## Q2.
+
+### (a)
+
+*   context switch: (T)
+*   page eviction: (I)
+*   return from a recursive function call: (N)
+*   process exit: (T)
+*   COW fault: (I)
+*   fork system call, without COW: (N)
+
+### (b)
+
+*   A program does not modify the memory of another: M
+*   a program does not acces hardware directly: M, P
+*   a program does not run forever: I
+*   a program does not jump to an arbitrary OS address: M
+*   A program does not modify its virtual memory mapping: P, M
+*   A program updates a block on disk: T
+*   a program sends a message to another process: T
+*   a program waits to receive a message from another process: T
+
+### (c)
+
+|       | Exploits locality | Bounded waiting | Fairness |
+| :---- | :---------------- | :-------------- | :------- |
+| FCFS  | No                | yes             | yes      |
+| SSF   | Yes               | no              | No       |
+| Elevator | yes               | yes             | No       |
+| SFF   | Yes               | no              | No       |
+| RR    | no                | yes             | Yes      |
+
+### (d)
+
+|                                                                | True or false |
+| :------------------------------------------------------------- | :------------ |
+| Clock and FIFO are easier to implement than MRU                | True          |
+| A program accesses an array that is slightly larger than physical memory size repeatedly. MRU is the best choice for this program | True          |
+| A program accesses a large array just once. LRU is the best choice for this program. | False         |
+| A program accesses the elements of a large array randomly. All the four page replacement algorithms will work equally well for this program. | True          |
+| A program makes a deeply recursive function call. FIFO is the best choice for this program. | True. FIFO and LRU are the same |
+| All the four page replacement algorithm benefit from hardware support for tracking page accesses. | False. FIFO does not track page accesses |
+
+## Q3.
+
+write a function that allows setting up a signal handler when a signal is delivered to the thread.
+write a function that allows sending a signal
+
+If the thread does not have any signal handler set up, sending a signal would kill the thread
+
+Your implementation of thread_exit already implements exiting another thread. You can simply reuse that implementation for implementing signals. A call to thread_signal should be very similar to thread_exit, except that it should set a signaled_bit rather than the exited_bit.
+
+When a signaled thread is run the next time, the signal function has been registered then the signal function should run. (If the signal function is not registered, the signaled thread should exit). the signaled bit should be unset.
+
+when the signal function returns, the original code of the thread should be run again. To detect function return, a signal stub should be used to run the signal function.
+
+## Q4. Red-blue race
+
+dealock, say a red car arrives and blue_waiting is zero so it waits. and the blue car arrives and signal the red car. It increments and decrements the blue_arrive so after red car wakes up, it keeps waiting.
+
+Say if one red cars arrives and there are no blue cars. The red cars will wait for the blue car. One blue car arrives and weakup the red car that is waiting for the blue car but before it decrements the blue_waiting, another red car comes in and signal the blue car. (It is supposed to wait but it does not)
+
+Red arrives and waits. blue arrives, signals, exits. second blue arrives should wait, but continues because red_waiting is still 1.
+
+```c
+red_lineup(){
+lock(lock)
+red_waiting++;
+if(blue_waiting == 0){
+wait(red, lock)
+}else{
+red_waiting--;
+blue_waiting--;
+signal(blue, lock);
+}
+unlock(lock);
+}
+```
+
+## Q5.
+
+### (a)
+
+No. Say if everyone takes one chopstick, there is one more chopstick to pick and one person can eat and release both chopsticks, allowing other people to proceed.
+
+### (b)
+
+C-D+1. Every diner has one less chopstick that he require + 1 for one diner to make progress
+
+## Q6.
+
+*   PTE entry: 1 valid bit + 31 PFN
+*   total size of top level PT: 4B \* 2^14 = 64KB
+*   total size of 2nd level PT: 4B \* 2^24 = 64MB
+
+## Q7.
+
+### (a)
+
+only stores the first and the last data block on disk and in the file inode, record the empty blocks and only stores pointers to the first and the last data block.
+
+An easy way to implement sparse files is to ensure that a block pointer is null for an empty block (block is not allocated)
+
+### (b)
+
+```c
+char buffer[4096]
+int offset, next_offset;
+loop:
+error = read_sparse(fd, offset, buffer, &next_offset);
+offset = next_offset
+```
+
+In this interface, reads must be at block granularity. offset is the block or byte offset in the file at which to read a block. If the block at that offset is empty, the call should return an error. next_offset returns the next offset in the file at which a block is allocated. The main limitation of this interface is that the application must know about the file system block size.
+
+### (c)
+
+read_sparse would be implemented similar to read. the main difference is that the next_offset would need to be returned. This will require traversing the file metadata blocks (inode, indirect block) until the next allocated block is found.
+
+### (d)
+
+1.  the client will issue fewer read_sparse system calls than read system calls
+2.  the client does not need to parse a block and see if it has all zeros to detect empty blocks.
+
+## Q8.
+
+### (a)
+
+A large file is allocated sequentially will need to store data for one extent only, so there is lower metadata overhead; there will be fewer accesses for metadata blocks for the same reason above, improving performance; files could be preallocated large extents, allowing for file growth
+
+### (b)
+
+The file system could preallocate large extents when files are created, allowing for file growth. This may however lead to internal fragmentation. another option would be for the file system to periodically copy one or more small logically contiguous extents into a large single extent.
+
+### (c)
+
+The inode size is much bigger, leading to performance overhead. because more inode blocks have to be read. If each extent is a single block, the file metadata is doubled (8 bytes per extent, versus 4 bytes per block) leading to more storage/performance overhead and smaller maximum file size.
+
+## Q9.
+
+### (a)
+
+delete file f, create new dir d, say the kernel reuses a block that used to belong to f to store the directory data for d, crash. If all the meta data indicating that f has been deleted (inode bitmap block for f, inode of f, block containing directory entry for f, block bitmap for all blocks of f that are deallocated) did not reach disk before the crash, while all the metadata blocks indicating that d is created (inode bitmap block for d, inode of d, block containing directory entry for d) did reach disk before crash, then both file f and directory d will point to the same blocks.
+
+### (b)
+
+The reason for the inconsistency is that the file f's deletion does not reach disk before directory d's creation reached disk. We can avoid this inconsistency by using journaling. Two options:
+
+a. Journal "delete f, mkdir d" in one transaction, where all the metadata updates for each operation are logged to the journal. In this case, write-ahead logging will ensure that either both operations are performed, or either neither will be performed, avoiding any inconsistency.
+
+b. Journal "delete f" in one transaction, "mkdir d" in the next transaction. In this case, write-ahead logging will ensure one of the following: 1. none of them are performed, 2. delete f is performed but mkdir d is not 3. both operations are performed. In all cases, there is no inconsistency.

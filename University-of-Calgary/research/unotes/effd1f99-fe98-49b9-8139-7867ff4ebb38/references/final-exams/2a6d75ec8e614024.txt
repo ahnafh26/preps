@@ -1,0 +1,653 @@
+# **ENDG 407 - L01**
+## **Final Exam**
+
+**Ayman Malkawi 30117701**
+
+Instructor: M.J. Collins
+TA: Milad Rezaei
+
+Due Date: Apr.19.2022
+
+***
+
+## Question 1
+
+### Part a
+
+-31 to binary:
+$2^4 = 16$, $2^5 = 32$
+$31 - 16 = 15$
+$2^3 = 8$, $2^4 = 16$
+$15 - 8 = 7$
+$2^2 = 4$, $2^3 = 8$
+$7 - 4 = 3$
+$2^1 = 2$, $2^2 = 4$
+$3 - 2 = 1$
+$2^0 = 1$, $2^1 = 2$
+$1 - 1 = 0$
+So, $-31 = 11111$
+
+0.65625 to binary:
+$2^{-1} = 0.5$, $2^{-2} = 0.25$
+$0.65625 - 0.5 = 0.15625$
+$2^{-3} = 0.125$, $2^{-4} = 0.0625$
+$0.15625 - 0.125 = 0.03125$
+$2^{-5} = 0.03125$, $2^{-6} = 0.015625$
+$0.03125 - 0.03125 = 0$
+So, $0.65625 = 0.10101$
+
+Therefore, $-31.65625 = (-)11111.10101$
+
+### Part b
+
+Step 1:
+$2^4 = 16$, $2^5 = 32$
+$-31.65625 / 16 = 1.978515625 \times 2^4$
+
+Step 2:
+$0.978515625$ to binary
+$0.978515625 \times 2 = 0.95703125 + 1$
+$0.95703125 \times 2 = 0.9140625 + 1$
+$0.9140625 \times 2 = 0.828125 + 1$
+$0.828125 \times 2 = 0.65625 + 1$
+$0.65625 \times 2 = 0.3125 + 1$
+$0.3125 \times 2 = 0.625 + 0$
+$0.625 \times 2 = 0.25 + 1$
+$0.25 \times 2 = 0.5 + 0$
+$0.5 \times 2 = 0 + 1$
+We find that $0.978515625 = 0.111110101$
+
+Step 3:
+4 to binary
+$4/2 = 2$ with remainder $0$
+$2/2 = 1$ with remainder $0$
+$1/2 = 0$ with remainder $1$
+We find that the exponent is $100$
+
+So, the answer is $1.111110101 \times 10^{100}$
+
+### Part c
+
+First bit will be 1 since the sign is negative.
+Largest power of 2 that is smaller than $31.65625$ is $2^4 = 16$, so $31.65625 * 2^4 / 2^4 = 1.978515625 \times 2^4$
+
+Now we convert $0.978515625$ to binary
+$0.978515625$ to binary
+$0.978515625 \times 2 = 0.95703125 + 1$
+$0.95703125 \times 2 = 0.9140625 + 1$
+$0.9140625 \times 2 = 0.828125 + 1$
+$0.828125 \times 2 = 0.65625 + 1$
+$0.65625 \times 2 = 0.3125 + 1$
+$0.3125 \times 2 = 0.625 + 0$
+$0.625 \times 2 = 0.25 + 1$
+$0.25 \times 2 = 0.5 + 0$
+$0.5 \times 2 = 0 + 1$
+So, mantissa = $0.111110101$
+
+Since IEEE74 requires 23 bits in the mantissa, we have to add 0s.
+Mantissa = $11111010100000000000000$
+
+Step 3
+The base-2 exponent in part b is 4, add a bias of 127 gives 131. 131 in binary:
+$131/2 = 65$ with remainder $1$
+$65/2 = 32$ with remainder $1$
+$32/2 = 16$ with remainder $0$
+$16/2 = 8$ with remainder $0$
+$8/2 = 4$ with remainder $0$
+$4/2 = 2$ with remainder $0$
+$2/2 = 1$ with remainder $0$
+$1/2 = 0$ with remainder $1$
+So, $131 = 10000011$ which already has 8 bits, so we don't need to add any 0s.
+
+| Sign | Exponent | Mantissa |
+|---|---|---|
+| 1 | 10000011 | 11111010100000000000000 |
+
+***
+
+## Question 2
+
+% Question 2
+% ENDG 407 Final Exam, Winter-2022, L01
+% Script to determine the frequency of a car driving on a bumpy road given
+% the ratio between amplitude X and amplitude Y
+% Ayman Malkawi, 16/04/2022
+
+### Part a
+
+```matlab
+% Define given values
+% Mass
+m = 2500;
+% Spring constant
+k = 300;
+% Dashpot Constant
+c = 36000;
+% Ratio between amplitude X and Y, X/Y
+XY = 0.4;
+% Take everything on the right hand side and define it as an anonymous
+% function
+fx = @(w) (sqrt(((w.^2.*(c^2))+k^2)./(((k-(m*(w.^2))).^2)+((w*c)).^2)))-XY;
+```
+
+### Part b
+
+```matlab
+% Create vectors for w and fx
+xp = 25:50;
+yp = fx(xp);
+% Plot the function to pick the limits of the root search
+plot(xp,yp)
+% Define the limits of the root search
+% From the plot, I picked 32 and 34 as my limit for the root search
+a = 32;
+b = 34;
+```
+
+### Part c
+
+```matlab
+% Use Brent's method to determine the frequency, w
+d = root_fzerotxx(fx,a,b);
+```
+
+```matlab
+% Revised function
+function b = root_fzerotxx(F,a,b)
+% FZEROTX Textbook version of FZERO.
+%
+% F(a) and F(b) must have opposite signs. fzerotx returns one
+% end point of a small subinterval of [a,b] where F changes sign.
+% x = fzerotx (F, [a,b]) tries to find a zero of F(x) between a and b.
+% Arguments beyond the first two, fzerotx(F,[a,b],p1,p2,...),
+% are passed on, F(x,p1,p2,..).
+%
+% Examples:
+% fzerotx(@sin, [1,4])
+% F = @(x) sin(x); fzerotx(F,[1,4])
+%
+% Copyright 2014 Cleve Moler
+% Copyright 2014 The MathWorks, Inc.
+%
+% changed a bit by mj collins to print out intermediate results, and to
+% be consistent with other root finding methoods found in engg 407
+% Initialize.
+fa = F(a);
+fb = F(b);
+if sign(fa) == sign(fb)
+    error('Function must change sign on the interval')
+end
+c = a;
+fc = fa;
+d = b - c;
+e = d;
+% Main loop, exit from middle of the loop
+i = 1;
+while fb ~= 0
+    % The three current points, a, b, and c, satisfy:
+    % f(x) changes sign between a and b.
+    % abs(f(b)) <= abs(f(a)).
+    % c = previous b, so c might = a.
+    % The next point is chosen from
+    % Bisection point, (a+b)/2.
+    % Secant point determined by b and c.
+    % Inverse quadratic interpolation point determined
+    % by a, b, and c if they are distinct.
+    if sign(fa) == sign(fb)
+        a = c; fa = fc;
+        d = b - c; e = d;
+    end
+    if abs(fa) < abs(fb)
+        c = b;
+        fc = fb;
+        b = a;
+        fb = fa;
+        a = c;
+        fa = fc;
+    end
+    % Convergence test and possible exit
+    m = 0.5*(a - b);
+    % internally defined tolerance in original function
+    tol = 2.0*eps*max(abs(b),1.0);
+    if tol > 0 && ((abs(m) <= tol) || (fb == 0.0))
+        break
+    elseif tol < 0 && ((abs(fb) <= abs(tol)) || (fb == 0.0))
+        break;
+    end
+    % Choose bisection or interpolation
+    if (abs(e) < tol) || (abs(fc) <= abs(fb))
+        % Bisection
+        d = m;
+        e = m;
+    else
+        % Interpolation
+        s = fb/fc;
+        if (a == c)
+            % Linear interpolation (secant)
+            p = 2.0*m*s;
+            q = 1.0 - s;
+        else
+            % Inverse quadratic interpolation
+            q = fc/fa;
+            r = fb/fa;
+            p = s*(2.0*m*q*(q - r) - (b - c)*(r - 1.0));
+            q = (q - 1.0)*(r - 1.0)*(s - 1.0);
+        end
+        % Is interpolated point acceptable
+        if (2.0*p <3.0*m*q - abs(tol*q)) && (p < abs(0.5*e*q))
+            e = d;
+            d = p/q;
+        else
+            d = m;
+            e = m;
+        end
+    end
+    % Next point
+    c = b;
+    fc = fb;
+    if abs(d) > tol
+        b = b + d;
+    else
+        b = b - sign(b-a)*tol;
+    end
+    fb = F(b);
+    i=i+1;
+end
+return
+end
+```
+
+Value of frequency w for which X/Y = 0.4 is:
+$d =$
+$32.998182820105924$
+
+***
+
+## Question 3
+
+% Question 3
+% ENDG 407 Final Exam, Winter-2022, L01
+% Ayman Malkawi, 16/04/2022
+% Solving a system of linear equations using LU decomposition and 2
+% applications of residual correction
+% Generate a matrix A and a constant vector B using make_Ab
+% [A,B] = make_Ab(30117701);
+
+### Part a
+
+% Use LU decomposition to find matrices L, U, and P of matrix A
+% [L, U, P] = lu(A);
+
+% Since Ly = B, y = L\B
+% But when solving with L and U, we must use P*B instead of B
+% So, the expression now becomes y = L\(P*B)
+% y = L\(P*B);
+% Now that we calculated y, we calculate x by using the formula Ux = y
+% x0 = U\y;
+% LU_Solution = x0;
+
+% Use the first application of residual correction using the LU solution
+% as x
+% Need to find dx in order to find our first residual solution
+% Need to find dy to solve for dx
+% But also need db to solve for dy
+% Calculate db
+% db = A*x0 - B;
+% Calculate dy
+% dy = L\(P*db);
+% Solve for dx
+% dx = U\dy;
+% Calculate first residual solution by subtracting the LU solution with
+% the dx
+% x8 = x0 - dx;
+% First_Residual = x8;
+% Calculate the relative error
+% relerr = abs(x8-x0)./abs(x0);
+
+% Calculate the second residual solution using the same process as the
+% first residual solution but this time, we use the first residual
+% solution as our
+% x1 = x8;
+% Calculate db
+% db = A*x1 - B;
+% Calculate dy
+% dy = L\(P*db);
+% Calculate dx
+% dx = U\dy;
+% Calculate the second residual solution by subtracting from our first
+% residual solution
+% x9 = x1 - dx;
+% Second_Residual = x9;
+% Calculate the relative error
+% relerr1 = abs(x9-x8)./abs(x8);
+
+### Part b
+
+% Show results via table for comparison
+% Use format long to get correct number of digits
+% format long
+% T = table(LU_Solution, First_Residual, Second_Residual)
+
+### Part c
+
+% Plot the relative error in the x values for the 2 residual solutions
+% plot(relerr, 'b-')
+% hold on
+% plot(relerr1, 'r-')
+% hold off
+% legend('First Residual Solution', 'Second Residual Solution')
+
+***
+
+## Question 4
+
+% Question 4
+% ENDG 407 Final Exam, Winter-2022, L01
+% Ayman Malkawi, 16/04/2022
+% Modeling given data using the Hall Petch equation and a polynomial model
+% to estimate the yield stress of a specimen with a specific grain size
+% (e.g. 0.003)
+% Since the hall petch equation is in the form of y = kx+b, we'll be using
+% this equation to solve the problem with b being our sigma 0,
+% 1/sqrt(d) as our x, and y as sigma y
+
+### Part a
+
+% Define a matrix for the values of average grain size
+% d = [0.0018 0.0025 0.004 0.007 0.016 0.060 0.25];
+% Calculate x values through d
+% x1 = 1./(sqrt(d));
+% Put the yield stress values into a matrix
+% sigmay = [530 450 380 300 230 155 115];
+
+### Part b
+
+% Fit the data using the hall petch equation which is in the form of a 1st
+% degree polynomial y = kx+b and calculate its 2 coefficents k and sigma 0
+% p = polyfit(x1,sigmay,1);
+% eqn = p(1)*x1+p(2);
+
+### Part c
+
+% Now we can interpolate and find the yield stress of a grain sized 0.003mm
+% We'll need to use x not d, so calculate x from d
+% d1 = 1/(sqrt(0.003));
+% Use polyval to estimate the yield stress with grain sized 0.003mm
+% yu = polyval(p,d1);
+
+### Part e
+
+% I decided to choose a polynomial model with highest degree 6 since we have
+% 7 data points. This method is similar to newton's polynomial model. In
+% fact, it gives the same exact value as interpolating with a polynomial
+% model of degree 6
+% Calculate coefficents
+% N = polyfit(d,sigmay,6);
+
+### Part f
+
+% Interpolate given d = 0.003
+% N2 = polyval(N,0.003);
+
+### Part g
+
+% Make a range of d values from 0.0018 to 0.25 to plot (I used 7 points)
+% x_int = 0.0018:0.04135:0.25;
+% Loop 1 to length of x_int times to calculate different values for plotting
+% for k = 1:length(x_int)
+% end
+% y_intN(k) = polyval(N,x_int(k));
+% Plot the data, the polynomial model, and the Hall Petch equation
+% plot(d,sigmay, 'k+',x_int,y_intN, 'b-',d, eqn, 'g-')
+% hold on
+% plot(d,sigmay, 'k+', 'LineWidth',2)
+% hold off
+% grid
+
+***
+
+## Question 5
+
+% Question 5
+% ENDG 407 Final Exam, Winter-2022, L01
+% Ayman Malkawi, 16/04/2022
+% Calculating the maximum velocity and acceleration of a rollercoaster
+% given noisy x and y coordinates, and using smoothed x and y coordinates
+
+### Part a
+
+% Input our given values into a matrices t, x, and y
+% t = [0,1.15,1.88,2.29,3.04,3.63,3.94,4.77,5.12,5.49,6.89,8.11];
+% x = [0,4.1,14.9,25.4,37.5,48.4,59,69.6,80.3,92.2,103.5,115.3,119.8];
+% y = [31.6,22.3,7.1,2,3.54,7.6,10,8.2,4.3,1.8,5.7,21.2,31.1];
+% Calculate the x and y velocity of the rollercoaster by deriving using the
+% x and y values, respectively, in terms of t
+% vx = derivative(t,x);
+% vy = derivative(t,y);
+% Calculate the x and y acceleration of the rollercoaster by deriving vx and
+% vy in terms of t
+% ax = derivative(t,vx);
+% ay = derivative(t,vy);
+% Use the calculated vx and vy values to find the velocity of the
+% rollercoaster
+% v = sqrt((vx).^2+(vy).^2);
+% Use the calculated ax and ay values to find the acceleration of the
+% rollercoaster
+% a = sqrt((ax).^2+(ay).^2);
+
+### Part b
+
+% Find the maximum velocity value from velocity vector v
+% vmax = max(v);
+% Find the maximum acceleration value from acceleration vector a
+% amax = max(a);
+
+### Part c
+
+% To smooth our data and get the closest velocity and acceleration values
+% to that of the Independent's, I used the Savitzy-Golay Filter method. I
+% used Savitzky-Golay Filter method because it is easy to play around and
+% change the order and frame length values to get the result we need. This
+% method is also more efficent than moving average as it preserves peak
+% height and width.
+% Maximum frame length that we can use with 13 data points is 11 since
+% frame length has to be an odd integer and less than the number of data
+% points which in this case is 13
+% Since maximum frame length is 11, we find that the maximum order must be
+% 10 because the window length needs to be larger than the order
+% So, we'll loop 10 times and smooth using every combination of order and
+% frame length possible
+% Start order from 0
+% o = 0;
+% for p = 1:10
+% Increase order by 1 each time
+% o = o+1;
+% Increase frame length by 2 each time to make sure it is larger than
+% the order and odd
+% w = o+2;
+% Check if frame length is odd, if not then increase the window length
+% by 1
+% if rem(w,2) == 0
+% w = w-1;
+% end %even
+% Create a vector for frame length starting from our inital frame length
+% up to 11 each time
+% wi = w:2:11;
+% Use e to index the frame length vector
+% e = 1;
+% Now we need to use every frame length possible for that specific order
+% Loop using length of wi
+% for
+% n = 1:length(wi)
+% Smooth data using the current order and frame length
+% ts = sgolayfilt(t, o, wi(e));
+% Derive the smoothed data to get our x and y velocity and
+% acceleration
+% vx = derivative(ts,x);
+% vy = derivative(ts,y);
+% ax = derivative(ts,vx);
+% ay = derivative(ts,vy);
+% Calculate velocity and acceleration using our new values
+% v = sqrt((vx).^2+(vy).^2);
+% a = sqrt((ax).^2+(ay).^2);
+% Find the maximum velocity and acceleration values
+% vmax = max(v);
+% amax = max(a);
+% Use table to compare maximum velocity and acceleration values
+% along with the order and frame length used to get those values
+% m = table(vmax,amax,o,wi(e))
+% Increase e by 1 after each loop
+% e = e+1;
+% end
+% end
+
+```
+
+```matlab
+function dx = derivative(x,y)
+% derivative calculates the derivative of a function that is given by a set
+% of points. The derivative at the first and last points are calculated by
+% using the forward and backward finite difference formula, respectively.
+% The derivative at all the other points is calculated by the central
+% finite difference formula.
+% Input variables:
+% x A vector with the coordinates x of the data points.
+% y A vector with the coordinates y of the data points.
+% Output variable:
+% dx A vector with the value of the derivative at each point.
+n = length(x);
+% for first point use forward difference
+dx(1) = (y(2)-y(1))/(x(2)-x(1));
+% for interior points use central difference
+for i = 2:n-1
+    dx(i) = (y(i+1)-y(i-1))/(x(i+1)-x(i-1));
+end
+% for last point use backward difference
+dx(n) = (y(n)-y(n-1))/(x(n)-x(n-1));
+return
+end
+```
+
+Since we are calculating the derivatives for this problem, I decided to go with the Savitzky Golay
+Filter method. It produces great estimates of the data and the first few derivatives compared to the
+other methods. Running average is usually used for reducing periodic trends which isn't completely
+useful for our problem, or at least compared to Savitzky Golay Filter method which is particularly
+useful for problems that require derivative calculations.
+
+I concluded that the order and frame length that provided me with the closest maximum velocity
+and acceleration to that of the Independent is an order 4 with frame length 9. This will give me a
+maximum velocity of 24.28 m/s and a maximum acceleration of 19.012 m/s$^2$.
+
+***
+
+## Question 6
+
+% Question 6
+% ENDG 407 Final Exam, Winter-2022, L01
+% Ayman Malkawi, 16/04/2022
+% Integrating the equation length f on a 24ft sail to calculate the force
+% exerted by the wind on the sail
+
+### Part a
+
+% Define the function
+% syms z
+% f= 160*((z/(z+4))*exp(-z/8));
+% Define the integral's upper and lower boundaries
+% a = 0;
+% b = 24;
+% Integrate and calculate the total force from 0 to 24
+% F = double(int(f,[a b]));
+
+### Part b
+
+% Define the function as an anonymous function
+% f = @(z) 160*((z/(z+4))*exp(-z/8));
+% Use 100 subintervals
+% N = 100;
+% n = 4;
+% Find F using 4-point Gauss quadrature numerical integration method
+% FGauss = compositeGauss_integrate(f,a,b,n,N);
+
+### Part c
+
+% Loop N subintervals from 0 to 10 to find the minimum value that produces
+% 6 digits of accuracy
+% for N = 0:10
+% Calculate F using N
+% FGauss1 = compositeGauss_integrate(f,a,b,n,N);
+% Calculate F using N+1
+% FGauss2 = compositeGauss_integrate(f,a,b,n,N+1);
+% Use format long to get correct number of digits
+% format long
+% Calculate the accuracy (Difference between F at N and F at N+1)
+% F_Accuracy = FGauss2-FGauss1;
+% Round the accuracy using 'decimals' to 6 digits
+% round (F_Accuracy, 6, 'Decimals' )
+% end
+
+So, we can conclude that the minimum value of N subintervals that produces 6 digits of accuracy is N
+= 6, which gives accuracy = $20.130136000000000$
+
+NOTE: compositeGauss_Integrate function is the same one provided on D21 which isn't an m-file so I
+can't put it here on word
+
+***
+
+## Question 7
+
+% Question 7
+% ENDG 407 Final Exam, Winter-2022, L01
+% Ayman Malkawi, 16/04/2022
+% Solving and plotting second order ODE using Bulirsch-Stoer method
+
+### Part b
+
+% Define the interval range
+% a = 0;
+% b = 1.5;
+% h = 0.1;
+% Define the initial conditions as a matrix
+% p0 = [-1; 0.2];
+
+### Part c
+
+% Produce values from 0 to 1.5 (I used a difference of 0.1)
+% xp = a:h:b;
+% Solve the ODE using Bulirsch-Stoer method with tolerance 1e-10
+% [yl, info] = BulirschStoer(@dpdt,xp,p0,1e-10);
+% Unpack the output yl into 2 vectors, y and w
+% y = y1(1,:);
+% w = y1(2,:);
+% grid
+
+### Part d
+
+% Define the analytical solution as an anonymous function
+% ys = @(x) (exp(-x)).*(-cos(x)-4*(sin(x))/5);
+% Calculate the relative error and number of digits through every x value
+% for
+% end
+% r = 1:length(xp)
+% Err = abs((y(r))-ys(xp(r)))/(abs(ys(xp(r))));
+% Digits = -log(Err);
+
+### Part e
+
+% Calculate the analytical solution for plotting
+% yp = ys(xp);
+% Plot the analytical solution and the Bulirsch-Stoer method
+% plot(xp,yp, 'k-',xp,y, 'r.');
+% legend( 'analytical solution' , 'Bulirsch-Stoer' );
+
+```matlab
+function dpdt = dpdt(t,p)
+% derivative functions
+% dtheta/dt = w;
+% dw/dt = -(c/m)*w - (g/L)*sin(theta);
+% d y/dt = w
+% dw/dt = -2*w - 2y
+y = p(1); w = p(2);
+dpdt = [w; -2*w - 2*y];
+end
+```

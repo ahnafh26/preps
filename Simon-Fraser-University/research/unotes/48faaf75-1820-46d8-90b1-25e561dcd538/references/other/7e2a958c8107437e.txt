@@ -1,0 +1,487 @@
+# Assignment 1: Build Environment - v1
+
+**CMPT 433 with Dr. Brian**
+
+Read the entire assignment before beginning!
+
+*   This assignment is to be done **individually**.
+*   Do not give your work to another student, do not copy code found online, and do not post
+    questions about the assignment online other than the course forum.
+*   If you have previously taken the course, you may not re-use your previous solution.
+*   Post questions to the course forum (see website); for questions related to your code, make
+    your post private.
+
+## 1. Establish Communication
+
+**Setup:**
+
+*   Complete the Quick Start Guide for the BeagleBone Green (on course website).
+*   See the website for a list of help-documents/guides for this (and later) sections.
+*   The assignment describes what to do; the help-docs describe how to do it.
+*   Setup a Linux machine (or virtual machine) for doing your work this semester.
+*   Have the target communicating with the host via the serial port using `screen`.
+*   Have the target and host on the same Ethernet network (physical or Ethernet over USB).
+*   **Note:** If you have a typo in a command when capturing screen output (i.e., a screen capture
+    to a text file), don't worry about "correcting" it. Just repeat the command.
+*   Commands to be executed in a Linux console on host PC are shown starting with `(host)$`,
+    on the target are shown with a `(bbg) $`. These are not part of the command; they just
+    represent the terminal prompt.
+
+### 1.1 Ethernet Connection
+
+Perform the following commands on the host in a terminal:
+
+*   Display the host's internet configuration.
+*   Ping the target and let in ping at least three times.
+*   SSH to the target
+*   Display the target's internet configuration.
+*   Ping the host and let in ping at least 3 times; press Control C to stop it:
+*   Perform a directory listing of the `/proc` directory.
+*   Display the kernel's version, up-time, and CPU info:
+    ```
+    (bbg) $ cat version
+    (bbg) $ cat uptime
+    (bbg) $ cat cpuinfo
+    ```
+*   Exit the SSH session using the `exit` command.
+*   Copy the text of your session to a new file named `as1-hostViaSSH.txt`
+    **Hint:** Select the text in the terminal and copy-and-paste it into a text file (using gedit?)
+
+Generated Jan 13, 2023, 01:48 AM
+Page 1/10
+© Brian Fraser
+
+---
+
+## 2. NFS and Custom Login Messages
+
+**CMPT 433 with Dr. Brian**
+
+This section has no deliverables; a later section guides you through capturing output.
+
+### 2.1 NFS Mount
+
+*   Mount your host's `~/cmpt433/public/` folder on the target using NFS.
+*   Create a script in your target's home directory named `mountNFS` which mounts your NFS.
+
+**Hints:**
+
+*   Use `echo` to create the script file, such as:
+    ```
+    (bbg) $ echo 'mount <host_ip>:/path/to/host/share /mnt/remote' > mountNFS
+    ```
+*   Change the permissions on script to be executable (change file name!):
+    ```
+    (bbg) $ chmod +x mountNFS
+    ```
+
+### 2.2 Root File System Customization
+
+Make the following changes to the target's root file system stored in eMMC (on board):
+
+*   Overwrite the `/etc/hostname` file's contents with: `yourSFUEmailAddress-beagle`
+    *   Example: `bfraser-beagle`
+    *   **Tip:** View what the `/etc/hostname` file currently contains first, and make a backup
+        copy (just in case):
+        ```
+        (bbg) $ cd /etc
+        (bbg) $ cat hostname
+        (bbg) $ cp hostname ~/hostname.bak
+        ```
+    *   **Hint:** `hostname` is owned by the root user, so you need to use `sudo` to edit it:
+        ```
+        (bbg) $ sudo nano hostname
+        ```
+        or you could use the following:
+        ```
+        (bbg) $ echo yourMessage | sudo tee hostname
+        ```
+*   Change the `hosts` file:
+    ```
+    (bbg) $ sudo nano /etc/hosts
+    ```
+*   Change all mention of `beaglebone` to `yourSFUEmailAddress-beagle`
+*   This will change the board's Linux terminal prompt once you reboot the board. Reboot
+    using the command:
+    ```
+    (bbg) $ sudo reboot
+    ```
+
+Generated Jan 13, 2023, 01:48 AM
+Page 2/10
+© Brian Fraser
+
+---
+
+### 2.3 ASCII Greeting
+
+Change the root file system stored on the target to display an ASCII welcome message on boot.
+
+These files display messages at start-up:
+
+*   `/etc/issue`: Shown on the serial port before the user logs in.
+*   `/etc/motd`: Shown on after the user logs in (via serial or ssh).
+
+First, create a short ASCII message:
+
+*   Use a website such as: [http://patorjk.com/software/taag/](http://patorjk.com/software/taag/)
+*   Make the message include at least your first name. You may add anything else you like.
+*   Pick a "font" which is readable and would fit on the terminal screen.
+*   For the above website, click the "Test All" link on the left and pick a good one.
+*   Copy the art into a new text file named `issue` in your host's shared folder:
+    `~/cmpt433/public`
+*   Edit `issue` and add at least one escape code to the file to display some interesting
+    information.
+*   List of escape codes can be found here:
+    [http://www.cyberciti.biz/faq/howto-change-login-message/](http://www.cyberciti.biz/faq/howto-change-login-message/)
+*   In `/etc/issue` you'll need to replace all the `\` characters in your ASCII art with `\\`
+    because `\` is the start of an escape sequence.
+*   Using NFS, copy `issue` from the host to your target's `/etc/` folder.
+*   You may want to first make a backup copy of `/etc/issue` on the target.
+*   Log out, using the `exit` command, to see your new message.
+*   If logging in via the serial port, you'll see `/etc/issue` along with your extra escape
+    characters.
+
+### 2.4 MOTD
+
+Replace the contents of `/etc/motd` with a brief ASCII art message (much like you did with
+`/etc/issue`). However, you may make the content anything you like. Don't add any escape
+codes, or escape sequences.
+
+**Hint:** You'll be seeing this message a lot because it displays anytime you successfully log into
+your board! Make it something you want to see, like "Welcome!" or "Have Fun!". You should
+not need to replace `\`'s.
+
+Generated Jan 13, 2023, 01:48 AM
+Page 3/10
+© Brian Fraser
+
+---
+
+## 3. Hello world = Der-Finger-Poken & Der-Lighten-Blinken
+
+("Moving the joystick, turning on lights")
+
+### 3.1 Hello World
+
+*   On the host, create a folder for sharing your compiled applications with the target via NFS:
+    ```
+    (host)$ mkdir ~/cmpt433/public/myApps/
+    ```
+*   Create a folder on your host anywhere you like for your asl work. Suggested location:
+    ```
+    (host)$ mkdir ~/cmpt433/work/as1/
+    ```
+*   Create a `hello` C program using `printf()` to display a message of the form:
+    `"Hello embedded world, from <your name>!"`
+*   Create a makefile that compiles and deploys your application. Suggested makefile:
+
+    ```makefile
+    OUTFILE = hello
+    OUTDIR = $(HOME)/cmpt433/public/myApps
+
+    CROSS_COMPILE = arm-linux-gnueabihf-
+    CC = $(CROSS_COMPILE)gcc
+    CFLAGS = -Wall -g -std=c99 -D POSIX_C_SOURCE=200809L -Werror -Wshadow
+
+    app:
+    	$(CC) $(CFLAGS) hello.c -o $(OUTDIR)/$(OUTFILE)
+
+    clean:
+    	rm $(OUTDIR)/$(OUTFILE)
+    ```
+
+### 3.2 Use LEDs & Read Joystick
+
+Modify your `hello` program from above to also play the following game.
+
+**Overview**
+
+The program chooses up or down, turns on an LED to indicate this direction, and times the user's
+response time for pressing the joystick in the correct direction.
+
+Generated Jan 13, 2023, 01:48 AM
+Page 4/10
+© Brian Fraser
+
+---
+
+**Application pseudo-code**
+
+Display the welcome message
+
+Continuously loop through the following steps:
+
+1.  Print a "get ready" message and turn on the middle two LEDs on BBG.
+2.  Wait a random amount of time between 0.5s and 3s.
+3.  If the user is already pressing up or down on the joystick, tell them "too soon" and repeat
+    from step 1.
+4.  Program picks a random direction (up or down) and print the direction.
+5.  Display the program's chosen direction on the BBG's LEDs:
+    *   Turn off the middle two LEDs
+    *   If program chose up, then turn on the top LED (#0).
+    *   If program chose down, then turn on the bottom LED (#3).
+6.  Time how long it takes for the user to press the joystick in any direction.
+    *   If timer > 5s, exit program with a message without waiting for a joystick press.
+7.  Process the user's joystick press:
+    *   a) If the user pressed up or down correctly, then:
+        *   print a message,
+        *   if this was the fastest correct response time yet the display that in a message,
+        *   display this attempt's response time, and best so far (in ms),
+        *   flash all four LEDs on and off at 4hz for 0.5 seconds (two flashes).
+    *   b) If the user pressed up or down incorrectly, print a message and flash all four LEDs on
+        and off at 10hz for 1 second.
+    *   c) If the user pressed left or right, print a message and quit.
+
+**Requirements**
+
+*   **LEDs:**
+    *   The LEDs you are turning on are on the BeagleBone, not on the Zen cape.
+    *   At startup, your C program must set each LED's triggers to `none`.
+    *   At shutdown, your C program can just leave the LED triggers as `none`.
+    *   Follow the LED guide before writing the assignment.
+*   **Joystick:**
+    *   You may assume that the GPIO pins needed to access the joystick are already exported,
+        as described in the GPIO guide.
+    *   Your C program must execute `config-pin` to force the button's pin to be treated as
+        GPIO (see sample code below).
+    *   Your C program must configure the joystick's pin to be input.
+    *   Follow the GPIO guides before writing the program.
+
+Generated Jan 13, 2023, 01:48 AM
+Page 5/10
+© Brian Fraser
+
+---
+
+**Sample console output for a few passes of the game, followed by pressing right to exit.**
+
+```
+Hello embedded world, from Dr. Brian!
+When the LEDs light up, press the joystick in that direction!
+(Press left or right to exit)
+Get ready...
+Too soon!
+Get ready...
+Press UP now!
+Correct!
+New best time!
+Your reaction time was 322ms; best so far in game is 322ms.
+Get ready...
+Press UP now!
+Correct!
+Your reaction time was 346ms; best so far in game is 322ms.
+Get ready...
+Press UP now!
+Incorrect.
+Get ready...
+Press DOWN now!
+Incorrect.
+Get ready...
+Press DOWN now!
+User selected to quit.
+```
+
+**This output shows one pass through the game, followed by no input for 5s.**
+
+```
+Hello embedded world, from Dr. Brian!
+When the LEDs light up, press the joystick in that direction!
+(Press left or right to exit)
+Get ready...
+Press DOWN now!
+Incorrect.
+Get ready...
+Press DOWN now!
+No input within 5000ms; quitting!
+```
+
+Generated Jan 13, 2023, 01:48 AM
+Page 6/10
+© Brian Fraser
+
+---
+
+**Hints**
+
+*   **Hint:** Good function design will save you a lot of time throughout this course!
+    *   Create some initialization functions to initialize the joystick and LEDs.
+    *   Create some functions to give you high-level control of joystick and LEDs.
+    *   For joystick, I suggest you create an `enum` to represent the four directions, plus a 'no
+        direction'. Then create a function which returns which direction the joystick is pressed.
+        Note this won't handle multiple directions at once, but that's OK for this application.
+    *   You do not need to use edge-triggered GPIO, or memory mapped IO.
+    *   Keep your file organized!
+    *   You are welcome to use multiple files (.c and .h files) if you like, but you need not.
+    *   Make sure you organize your functions inside the file well.
+*   **Hint:** For timers
+    *   To start a timer, record the current time as the start-time. Then compare the current time
+        to the start-time as your program runs.
+    *   Work with time in milliseconds.
+    *   Time often means elapsed time since ~1970, so with milliseconds we should use the
+        `long long` data type to ensure we don't overflow a 32-bit int.
+    *   To print a `long long`, use:
+        ```c
+        long long x = 123456789LL;
+        printf("Big number is %lld right!", x);
+        ```
+    *   You can get the current time with:
+
+        ```c
+        static long long getTimeInMs(void)
+        {
+        	struct timespec spec;
+        	clock_gettime(CLOCK_REALTIME, &spec);
+        	long long seconds = spec.tv_sec;
+        	long long nanoSeconds = spec.tv_nsec;
+        	long long milliSeconds = seconds * 1000 + nanoSeconds / 1000000;
+        	return milliSeconds;
+        }
+        ```
+    *   You can wait a number of milliseconds with:
+
+        ```c
+        static void sleepForMs(long long delayInMs)
+        {
+        	const long long NS_PER_MS = 1000 * 1000;
+        	const long long NS_PER_SECOND = 1000000000;
+
+        	long long delayNs = delayInMs * NS_PER_MS;
+        	int seconds = delayNs / NS_PER_SECOND;
+        	int nanoseconds = delayNs % NS_PER_SECOND;
+        	struct timespec reqDelay = {seconds, nanoseconds};
+
+        	nanosleep(&reqDelay, (struct timespec *) NULL);
+        }
+        ```
+
+Generated Jan 13, 2023, 01:48 AM
+Page 7/10
+© Brian Fraser
+
+---
+
+**Hint:** To run a Linux command from in your C program (such as `config-pin`), use:
+
+```c
+static void runCommand(char* command)
+{
+	// Execute the shell command (output into pipe)
+	FILE *pipe = popen(command, "r");
+
+	// Ignore output of the command; but consume it
+	// so we don't get an error when closing the pipe.
+	char buffer[1024];
+	while (!feof(pipe) && !ferror(pipe)) {
+		if (fgets(buffer, sizeof(buffer), pipe) == NULL)
+			break;
+		// printf("--> %s", buffer); // Uncomment for debugging
+	}
+
+	// Get the exit code from the pipe; non-zero is an error:
+	int exitCode = WEXITSTATUS(pclose(pipe));
+	if (exitCode != 0) {
+		perror("Unable to execute command:");
+		printf(" command: %s\n", command);
+		printf(" exit code: %d\n", exitCode);
+	}
+}
+```
+
+### 3.3 Run Your Program from the eMMC
+
+*   On the target, copy your `hello` program to debian user's home directory
+    (`/home/debian/`). This will make it available on the target even when you have not
+    mounted the public folder via NFS.
+*   On the target, add a call to your `hello` program in the the debian user's `.profile` file.
+    The `.profile` file is in the user's home directory(/home/debian/); it is a script that
+    runs whenever the user logs in.
+*   Edit `.profile` with:
+    ```
+    (bbg)$ nano .profile
+    ```
+*   On a new line, enter the full path of the program (such as `/home/name/myFileHere`).
+    **Hint:** Have the call to `hello` be the last line in `.profile`. This will let the user skip
+    the application at log-in (Ctrl-c) and still have the rest of the script execute.
+*   To exit nano (and save), press Ctrl+x, then type `y` (when asked to save the file), then
+    press ENTER to select the existing file name.
+*   Use `cat` to check the file was edited correctly.
+*   Note that file names starting with a period, such as `.profile`, are considered hidden by
+    Linux and will not show up in a file listing. Use the `-a` option for `ls` to show all files:
+    ```
+    (bbg)$ ls -a
+    ```
+*   Test your script by logging out and logging back in. Log out with:
+    ```
+    (bbg) $ exit
+    ```
+
+Generated Jan 13, 2023, 01:48 AM
+Page 8/10
+© Brian Fraser
+
+---
+
+### 3.4 Create Serial Port Trace:
+
+`as1-bootTrace.txt`
+
+*   Using `screen`, open the serial port.
+*   In `screen` turn on logging by pressing `Ctrl+a` , and then `H` (capital, without Ctrl).
+*   Cause the BBG to do the following (while logged the serial port):
+    1.  Reboot the board. It will capture output from uBoot and the Linux kernel.
+    2.  Login as debian - which will execute your `hello` program.
+    3.  Play a couple rounds of the game (at least one correct and at least one incorrect) and
+        then exit the program using the joystick left or right.
+    4.  Mount your NFS shared directory using your script (previous section).
+    5.  Use `ls` to display the contents of the shared directory mounted on the target which
+        contains your program (likely `/mnt/remote/myApps`).
+*   Turn off logging in `screen` by pressing `Ctrl+a` and then `H` (capital, without Ctrl).
+*   Rename the output file to `as1-bootTrace.txt`.
+    ```
+    (host)$ mv ~/screenlog.0 ~/as1-bootTrace.txt
+    ```
+
+Generated Jan 13, 2023, 01:48 AM
+Page 9/10
+© Brian Fraser
+
+---
+
+## 4. Deliverables
+
+Submit the items listed below to the CourSys: [https://coursys.sfu.ca](https://coursys.sfu.ca)
+
+1.  `as1-hostViaSSH.txt`
+2.  `as1-helloWorld.tar.gz`
+    *   Compressed copy of source code and build script (Makefile).
+    *   Archive must expand into the following (without additional nested folders to find the
+        Makefile):
+        ```
+        <assignment directory name>/
+        |-- Makefile
+        |-- Makefile
+        <dependencies such as .c, .h files>
+        ```
+    *   Makefile must support both the `make` and `make all` commands to build your
+        program to `$(HOME)/cmpt433/public/myApps/` directory.
+        (Do not use relative paths for getting to the `cmpt433/public/myApps/` because the TA may build from a different directory than you.)
+    *   **Hint:** Compress the `as1/` directory with the command like:
+        ```
+        (host)$ tar cvzf as1-helloWorld.tar.gz as1
+        ```
+3.  `as1-bootTrace.txt`
+
+Please remember that all submissions will be compared for unexplainable similarities. If you
+have taken the course before, you may not use your work from previous semesters as any part of
+your solution. You are likely to find other student's previous submissions online. Copying from
+another source is academic dishonesty. Anyone found to have copied work from a prohibited
+source will be give a 0 and a report on file with the university.
+
+**Revision History:**
+
+*   V1: initial post
+
+Generated Jan 13, 2023, 01:48 AM
+Page 10/10
+© Brian Fraser

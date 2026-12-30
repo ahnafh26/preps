@@ -1,0 +1,324 @@
+# THE UNIVERSITY OF MANITOBA
+TERM TEST 1
+DEPT. & COURSE #: COMP 2160 Programming Practices
+EXAMINER: Saulo dos Santos (A01)
+TIME: 50 minutes
+
+**Instructions**
+
+*   This test has 6 pages.
+*   Answer all questions on this paper in the spaces provided. Answers must be on the same page as the question.
+    Material on the back of any page, or on the wrong page, will not be marked.
+*   Write darkly. Writing in very faint pencil may not be seen by the marker!
+*   No aids of any kind (such as calculators, language translators, phones, etc.) are permitted
+*   Answer all questions on this paper.
+*   There are a total of 9 questions and a total of 36 points.
+
+**Academic Integrity Contract**
+
+I understand that cheating is a serious offence.
+
+As members of the University Community, Students have an obligation to act with academic integrity.
+Any Student who engages in Academic Misconduct in relation to a University Matter will be subject to
+discipline. (2.4 - Student Academic Misconduct Procedure)
+
+Student Signature: _________________________
+
+Page 1 of 6
+
+---
+
+**Short Answer**
+
+**1. Explain why the following code segment are considered dangerous :**
+
+**(a)**
+```c
+1 int test1 = 0,
+2 char line[20];
+3 int test2 = 0
+4 scanf("%s", line);
+```
+
+*Grading rubric:*
+*Outcome: Explain why functions like scanf are not safe.*
+Any variation on "scanf is not safe" is not acceptable if it doesn't go any further than that.
+To get points for this question, you must actually explain why scanf is not safe. Specifically, you must state
+that scanf does not honour the size of the target address (it doesn't let you tell it how much to read) and
+that reading input that goes beyond the end of the buffer will overwrite values of other variables (either
+test1 or test2 here).
+
+**(b)**
+```c
+void readData(char *string, int max) {
+FILE *in;
+in = fopen("in.txt", "r");
+fgets(string, max, in);
+}
+```
+
+*Grading rubric:*
+*Outcome: Explain what happens when resources aren't released after use.*
+This code leaks. Specifically, it's leaking file handles we don't fclose after fopening the file. This is
+dangerous because someone could write code that calls this function repeatedly cause our code to crash
+(denial of service, though we don't use the term deinal of service anywhere in the course).
+
+**(c)**
+```c
+1 char *copy(char *orig) {
+2 #define BIG_ENOUGH 100
+3 char dest [BIG_ENOUGH];
+4 int i = 0;
+5 while (orig[i] != '\0') { dest[i] = orig[i]; i++; }
+6 return dest;
+7 }
+```
+
+*Grading rubric:*
+*Outcome: Explain why stack memory cannot be returned from a function.*
+This is actually the same question as the scanf one above - we don't honour the original size. There's a
+red herring here, though: The function itself won't work because we're returning a stack allocated array.
+The compiler will warn us. That in and of itself isn't necessarily unsafe, it will just be unpredictable.
+
+Page 2 of 6
+
+---
+
+**THE UNIVERSITY OF MANITOBA**
+TERM TEST 1
+DEPT. & COURSE #: COMP 2160 Programming Practices
+EXAMINER: Saulo dos Santos (A01)
+TIME: 50 minutes
+
+**2. What is a class or type invariant? What is its purpose, and where should it be used?**
+
+*Grading rubric:*
+*Outcome: Define "design-by-contract".*
+Must define what a class or type invariant is actually for (validity of internal state of an internal object instance).
+Must state that it can be used along with other pre or post conditions that functions have in code.
+
+**3. Given the following function, what should be the pre and postconditions for the function, and what should the loop
+invariant(s) be?**
+
+```c
+void substr (char *in, int start, int end, char *out)
+{
+int i;
+for (i = start; i < end; i ++)
+{
+out[i - start] = in[i];
+}
+out[i] = '\0';
+}
+```
+
+*Grading rubric:*
+*Outcome: Identify assumptions about the state of a program. Outcome: Write a program that encodes as-
+sumptions with assert.*
+Must represent all three, must have at least one of each
+
+```c
+// preconditions
+assert( in != NULL);
+assert( out != NULL);
+assert( start < end );
+assert( start >= 0 );
+assert( end < strlen(in) );
+//
+// loop invariant
+assert( i >= start );
+assert( i < end );
+//
+// postconditions
+assert(out[0] = in [start] ); // etc.
+assert(out[strlen(out)] == '\0');
+//
+```
+
+Page 3 of 6
+
+---
+
+**THE UNIVERSITY OF MANITOBA**
+TERM TEST 1
+DEPT. & COURSE #: COMP 2160 Programming Practices
+EXAMINER: Saulo dos Santos (A01)
+TIME: 50 minutes
+
+**4. Here is a physical memory that is pointed by** `char *str`. **How long is this string? (i.e. what will** `strlen(str)`
+**return?)**
+
+```
+str
+↓
+a3hq \0 p o t \0
+```
+
+*Grading rubric:*
+*Outcome: Describe what a string looks like in memory in a C program.*
+It's 5.
+
+**5. Explain why you would not test for NULL when writing test cases, even as an edge case.**
+
+*Grading rubric:*
+*Outcome: Explain the purpose of testing code. Outcome: Create edge case test data (inputs, expected outputs)
+for a unit of code.*
+Testing is meant to simulate users and user input. Users cannot enter
+can write code that will pass
+programming errors like passing
+NULL into a program, only a programmer
+NULL to a function. Applying the principles of design by contract should catch
+NULL to a function.
+
+**6. List two (2) edge cases for the following concatenation routine:**
+
+`string *concat(string *, string *);`
+
+*Grading rubric:*
+*Outcome: Create edge case test data (inputs, expected outputs) for a unit of code.*
+*   `""` and anything
+*   Anything and `""`
+*   `""` and `""`
+NULL is explicitly NOT an edge case.
+
+**7. The only output you receive when you run a program is** `Bus Error`. **Explain what tool you would use to identify the
+problem, and what the tool is helping you understand about the program.**
+
+*Grading rubric:*
+*Outcome: Explain abstractly what information debugging reveals (flow and state).*
+Use a debugger. The tool would help us figure out:
+*   Where the code is crashing (you must write "flow" as a keyword here),
+*   What values variables have that cause the program to crash (you must write "state" as a keyword here).
+
+**Programming**
+
+**8. The following is a "gnome" sort implemented in JavaScript.**
+
+```javascript
+function gnomeSort(a) {
+for (var i = 1; i < a.length; i++) {
+if (a[i-1] > a[i]) {
+for (var j = i; j > 0 && a[j-1] > a[j]; j--) {
+var t = a[j];
+a[j] = a[j-1];
+a[j - 1] = t;
+}
+}
+}
+return a;
+}
+```
+
+Page 4 of 6
+
+---
+
+**THE UNIVERSITY OF MANITOBA**
+TERM TEST 1
+DEPT. & COURSE #: COMP 2160 Programming Practices
+EXAMINER: Saulo dos Santos (A01)
+TIME: 50 minutes
+
+**(a) Translate this program into its C equivalent for sorting integers. For full marks, your implementation must apply
+the principles of Design by Contract.**
+
+*Grading rubric:*
+*Outcome: Write a program that encodes assumptions with assert. Outcome: Identify preconditions, post-
+conditions, and invariants for a program. Outcome: Declare, initialize, and use arrays in a C program,
+idiomatically and safely. Outcome: Compare and contrast C and Java. Outcome: Write a program that
+uses stack memory to "return" complex data from a function.*
+The solution to this problem is graded in parts:
+*   2 points for function signature. The strict requirement is that the function includes the number of
+    elements in the array that was passed in [1 point]. Acceptable function signatures include (awarded
+    2 points):
+    ```c
+    void gnomeSort( int [] in, int size) // Implementation does inplace sorting.
+    void gnomeSort( int [] in, int [] out, int size) // Implementation writes into output pa-
+    // rameter.
+    int * gnomeSort( int [] in, int size) // Implementation allocates and returns.
+    ```
+    Any other signatures should be awarded 0 points.
+*   3 points for DbC:
+    *   Precondition: 1 point for `in != NULL` and 1 point for `size >= 0`
+    *   Postconditions: 1 loop to check that array is ordered
+*   1 point for remaining implementation is correct. The translation at this point should be straightforward
+    copy/paste, really only replacing `var` with `int` and `a.length` with whatever their input size variable is
+    called.
+
+**(b) Write a main function that tests your gnomeSort function with one example of general case test data and one
+example of edge case test data. You DO NOT need to write a summary report counting test cases run, but you
+MUST print messages saying that the test passed.**
+
+```c
+int main(void) {
+// Grading rubric:
+// Outcome: Create general case test data (inputs, expected outputs) for a unit of code. Outcome: Create
+// edge case test data (inputs, expected outputs) for a unit of code.
+// The main function must minimally contain:
+int main(void) {
+int dat[0] = {}; // edge
+int dat[1] = {1}; // edge
+int dat[3] = {3, 2, 1}; // edgy/general
+int dat[4] = {2, 5, 7, 3}; // general
+int dat[4] = {2, 2, 2, 2}; // edgy/general
+// must call gnomeSort function as it's written in part (a)
+}
+```
+
+**9. Below is a structure definition for a string data structure in C:**
+
+```c
+typedef struct STRING {
+char *content;
+int length;
+} string;
+```
+
+**(a) Write a function that will return a character in an instance of this string structure. For complete points, your
+code must apply the principles of design by contract (you must define pre and postconditions for this function).
+Here's the prototype:**
+
+```c
+char char_at (string *, int );
+```
+
+Page 5 of 6
+
+---
+
+**THE UNIVERSITY OF MANITOBA**
+TERM TEST 1
+DEPT. & COURSE #: COMP 2160 Programming Practices
+EXAMINER: Saulo dos Santos (A01)
+TIME: 50 minutes
+
+```c
+// return the character at the specified position
+// in the string (similar to Java's `String#charAt`
+// method)
+char char_at (string *, int );
+```
+
+*Grading rubric:*
+*Outcome: Write a program that encodes assumptions with assert. Outcome: Identify assumptions about
+the state of a program. Outcome: Identify preconditions, postconditions, and invariants for a program.*
+
+```c
+char char_at (string *str,
+int pos)
+{
+assert( str != NULL);
+assert( str->content != NULL);
+assert( str->length == strlen( str->content)); // NOT REQUIRED
+assert( pos >= 0);
+assert( pos < strlen(str->content)); // OR
+assert( pos < str->length );
+char c = str->content[pos];
+assert( str->content[pos] == c ) );
+return c;
+}
+```
+
+Page 6 of 6
+
+---

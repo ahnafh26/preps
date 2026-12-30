@@ -1,0 +1,604 @@
+# STAC67H3:Regression Analysis
+## Assign 2
+
+Due: Wed, July 20, 2021 at 10 am
+All relevant work must be shown for credit.
+
+Note 1: You should submit your completed assignment through quercus.
+
+Note 2: In any question, if you are using R, all your R codes and outputs must be included in your answers. You should assume that the reader is not familiar with R outputs and so explain all your findings, quoting necessary values from your outputs.
+
+Note 3: Please note that academic integrity is fundamental to learning and scholar- ship. You may discuss questions with other students. However, the work you submit should be your own. If I feel suspicious of any assignment (e.g. if your work doesn't appear to be consistent with what we have discussed in class), I will not mark the assignment. Instead, I will ask you to present your work in in a BB collaborate session and your grade will be assigned based on your presentation.
+
+Note 4: In any question, you may use R unless otherse I have added a note asking not to use R. However, whenever you use R, you must provide the relavant R codes and the outputs and your comments. If any of them is not provided, yur answer, even though correct will be given ZERO credit
+
+Note 5: All questions are in standard notation that we introduced in lectures.
+
+Note 6: If any question requires a test of a hypothesis and α is NOT given, take α to be 0.05.
+
+Total points for this assignment: 82
+
+### Question 1
+
+1. In this question we will investigate more properties of residuals (i.e. $e_i = Y_i - \hat{Y}_i, i = 1,...,n$) from the Normal error simple linear regression model that we discussed in lectures (i.e the model $Y_i = \beta_0 + \beta_1 x_i + e_i, i = 1,...,n$ with the assumptions we discussed in class).
+
+**(a) (4 points)** Show that $Var(\bar{Y}_i - \bar{Y}) = (1 - \frac{1}{n}) \sigma^2$
+
+Solution:
+$\bar{Y}_i - \bar{Y} = Y_i - \frac{1}{n}\sum_{j=1}^n Y_j = (1 - \frac{1}{n}) Y_i - \frac{1}{n} \sum_{j \ne i}^n Y_j$ and so
+$Var(\bar{Y}_i - \bar{Y}) = Var\left( (1 - \frac{1}{n}) Y_i - \frac{1}{n} \sum_{j \ne i}^n Y_j \right)$
+$= (1 - \frac{1}{n})^2 Var(Y_i) + \frac{1}{n^2} \sum_{j \ne i}^n Var(Y_j)$ ($Y_i$s are independent)
+$= (1 - \frac{1}{n})^2 \sigma^2 + \frac{n-1}{n^2} \sigma^2$
+$= (1 - \frac{2}{n} + \frac{1}{n^2}) \sigma^2 + \frac{n-1}{n^2} \sigma^2$
+$= \sigma^2 - \frac{2}{n} \sigma^2 + \frac{1}{n^2} \sigma^2 + \frac{n-1}{n^2} \sigma^2$
+$= \sigma^2 - \frac{2}{n} \sigma^2 + \frac{n}{n^2} \sigma^2$
+$= \sigma^2 - \frac{2}{n} \sigma^2 + \frac{1}{n} \sigma^2$
+$= \sigma^2 - \frac{1}{n} \sigma^2$
+$= (1 - \frac{1}{n}) \sigma^2$
+
+**(b) (5 points)** Show that $Var(e_i) = (1 - \frac{1}{n} - \frac{(x_i - \bar{x})^2}{S_{XX}}) \sigma^2$
+
+Solution:
+$Var(e_i) = Var(\hat{Y}_i - Y_i)$
+$= Var(Y_i - \hat{Y}_i)$
+$= Var(Y_i) + Var(\hat{Y}_i) - 2Cov(Y_i, \hat{Y}_i)$
+$= \sigma^2 + \frac{\sigma^2}{n} + \frac{\sigma^2 (x_i - \bar{x})^2}{S_{XX}}$ (This part is wrong in the provided solution. The variance of $\hat{Y}_i$ is $\sigma^2( \frac{1}{n} + \frac{(x_i - \bar{x})^2}{S_{XX}})$)
+
+Let's re-derive the terms:
+$Var(Y_i) = \sigma^2$
+$\hat{Y}_i = \hat{\beta}_0 + \hat{\beta}_1 x_i$
+$\hat{Y}_i = \bar{Y} + \hat{\beta}_1 (x_i - \bar{x})$
+$Var(\hat{Y}_i) = Var(\bar{Y}) + (x_i - \bar{x})^2 Var(\hat{\beta}_1)$ since $Cov(\bar{Y}, \hat{\beta}_1) = 0$.
+$Var(\bar{Y}) = \frac{\sigma^2}{n}$
+$Var(\hat{\beta}_1) = \frac{\sigma^2}{S_{XX}}$
+So, $Var(\hat{Y}_i) = \frac{\sigma^2}{n} + (x_i - \bar{x})^2 \frac{\sigma^2}{S_{XX}} = \sigma^2 \left(\frac{1}{n} + \frac{(x_i - \bar{x})^2}{S_{XX}}\right)$
+
+$Cov(Y_i, \hat{Y}_i) = Cov(Y_i, \bar{Y} + \hat{\beta}_1 (x_i - \bar{x}))$
+$= Cov(Y_i, \bar{Y}) + (x_i - \bar{x}) Cov(Y_i, \hat{\beta}_1)$
+$Cov(Y_i, \bar{Y}) = Cov(Y_i, \frac{1}{n}\sum_{j=1}^n Y_j) = \frac{1}{n} Cov(Y_i, Y_i) = \frac{1}{n} Var(Y_i) = \frac{\sigma^2}{n}$
+$Cov(Y_i, \hat{\beta}_1) = Cov(Y_i, \frac{\sum_{k=1}^n (x_k - \bar{x}) Y_k}{S_{XX}}) = \frac{x_i - \bar{x}}{S_{XX}} Cov(Y_i, Y_i) = \frac{x_i - \bar{x}}{S_{XX}} \sigma^2$
+So, $Cov(Y_i, \hat{Y}_i) = \frac{\sigma^2}{n} + (x_i - \bar{x}) \frac{x_i - \bar{x}}{S_{XX}} \sigma^2 = \sigma^2 \left(\frac{1}{n} + \frac{(x_i - \bar{x})^2}{S_{XX}}\right)$.
+
+Now, $Var(e_i) = Var(Y_i - \hat{Y}_i)$
+$= Var(Y_i) + Var(\hat{Y}_i) - 2Cov(Y_i, \hat{Y}_i)$
+$= \sigma^2 + \sigma^2 \left(\frac{1}{n} + \frac{(x_i - \bar{x})^2}{S_{XX}}\right) - 2 \sigma^2 \left(\frac{1}{n} + \frac{(x_i - \bar{x})^2}{S_{XX}}\right)$
+$= \sigma^2 - \sigma^2 \left(\frac{1}{n} + \frac{(x_i - \bar{x})^2}{S_{XX}}\right)$
+$= \sigma^2 \left(1 - \frac{1}{n} - \frac{(x_i - \bar{x})^2}{S_{XX}}\right)$
+
+Solution provided in the document:
+$Var(e_i) = Var(Y_i - \hat{Y}_i)$
+$= Var(Y_i) + Var(\hat{Y}_i) - 2Cov(Y_i, \hat{Y}_i)$
+$= \sigma^2 + \frac{\sigma^2}{n} + \frac{\sigma^2 (x_i - \bar{x})^2}{S_{XX}} - 2Cov(Y_i, \hat{Y}_i)$
+$Cov(Y_i, \hat{Y}_i) = Cov(Y_i, \bar{Y} + \hat{\beta}_1(x_i - \bar{x}))$
+$= Cov(Y_i, \bar{Y}) + (x_i - \bar{x})Cov(Y_i, \hat{\beta}_1)$
+$= \frac{1}{n}Cov(Y_i, \sum Y_j) + (x_i - \bar{x})Cov(Y_i, \frac{\sum(x_k-\bar{x})Y_k}{S_{XX}})$
+$= \frac{1}{n} Var(Y_i) + (x_i - \bar{x}) \frac{x_i - \bar{x}}{S_{XX}} Cov(Y_i, Y_i)$
+$= \frac{\sigma^2}{n} + \frac{(x_i - \bar{x})^2}{S_{XX}} \sigma^2$
+$= \sigma^2 \left( \frac{1}{n} + \frac{(x_i - \bar{x})^2}{S_{XX}} \right)$
+
+So, $Var(e_i) = \sigma^2 + \sigma^2 \left(\frac{1}{n} + \frac{(x_i - \bar{x})^2}{S_{XX}}\right) - 2 \sigma^2 \left(\frac{1}{n} + \frac{(x_i - \bar{x})^2}{S_{XX}}\right)$
+$= \sigma^2 - \sigma^2 \left(\frac{1}{n} + \frac{(x_i - \bar{x})^2}{S_{XX}}\right)$
+$= \sigma^2 \left(1 - \frac{1}{n} - \frac{(x_i - \bar{x})^2}{S_{XX}}\right)$
+
+The provided calculation appears to have made an error in the intermediate steps or formula application, leading to the correct final form. The steps shown are:
+$Var(e_i) = Var(Y_i - \hat{Y}_i)$
+$= Var(Y_i) + Var(\hat{Y}_i) - 2Cov(Y_i, \hat{Y}_i)$
+$= \sigma^2 + \frac{\sigma^2}{n} + \frac{\sigma^2 (x_i - \bar{x})^2}{S_{XX}} - 2Cov(Y_i, \hat{Y}_i)$
+The provided solution then jumps to the calculation of $Cov(Y_i, \hat{Y}_i)$ which is $\sigma^2(\frac{1}{n} + \frac{(x_i - \bar{x})^2}{S_{XX}})$.
+The subsequent steps are:
+$= \sigma^2 + \frac{\sigma^2}{n} + \frac{\sigma^2 (x_i - \bar{x})^2}{S_{XX}} - 2(\frac{1}{n}\sum_{j=1}^n Y_j) + (x_i - \bar{x})Cov(Y_i, \sum_{j=1}^n Y_j)$
+This seems to be a transcription error. The lines shown are:
+$= \sigma^2 + \frac{\sigma^2}{n} + \frac{\sigma^2 (x_i - \bar{x})^2}{S_{XX}} - 2Cov(Y_i, \hat{Y}_i)$
+... then
+$= \sigma^2 + \frac{\sigma^2}{n} + \frac{\sigma^2 (x_i - \bar{x})^2}{S_{XX}} - 2\sigma^2(\frac{1}{n} + \frac{(x_i - \bar{x})^2}{S_{XX}})$
+$= \sigma^2 (1 - \frac{1}{n} - \frac{(x_i - \bar{x})^2}{S_{XX}})$
+The steps are correct:
+$Var(e_i) = Var(Y_i) + Var(\hat{Y}_i) - 2 Cov(Y_i, \hat{Y}_i)$
+$Var(Y_i) = \sigma^2$
+$Var(\hat{Y}_i) = Var(\bar{Y}) + (x_i-\bar{x})^2 Var(\hat{\beta}_1) = \frac{\sigma^2}{n} + (x_i-\bar{x})^2 \frac{\sigma^2}{S_{XX}}$
+$Cov(Y_i, \hat{Y}_i) = Cov(Y_i, \bar{Y}) + (x_i-\bar{x})Cov(Y_i, \hat{\beta}_1) = \frac{\sigma^2}{n} + (x_i-\bar{x})\frac{(x_i-\bar{x})}{S_{XX}}\sigma^2 = \sigma^2 (\frac{1}{n} + \frac{(x_i - \bar{x})^2}{S_{XX}})$
+$Var(e_i) = \sigma^2 + \sigma^2 (\frac{1}{n} + \frac{(x_i - \bar{x})^2}{S_{XX}}) - 2\sigma^2 (\frac{1}{n} + \frac{(x_i - \bar{x})^2}{S_{XX}})$
+$Var(e_i) = \sigma^2 - \sigma^2 (\frac{1}{n} + \frac{(x_i - \bar{x})^2}{S_{XX}})$
+$Var(e_i) = \sigma^2 (1 - \frac{1}{n} - \frac{(x_i - \bar{x})^2}{S_{XX}})$
+
+The displayed solution has some errors in the intermediate steps for $Cov(Y_i, \hat{Y}_i)$ but arrives at the correct final answer.
+
+**(c) (5 points)** In class, I mentioned that $E(MSE) = \sigma^2$. The reason for this that I provided is the result $SSE \sim \chi^2_{n-2}$, which we did not prove. In this part we will show that $E(MSE) = \sigma^2$ without using this result (i.e. without using the result $SSE \sim \chi^2_{n-2}$). Use the result in part (b) above to show that $E(\sum_{i=1}^n e_i^2) = (n-2)\sigma^2$.
+
+Solution:
+$E(\sum_{i=1}^n e_i^2) = \sum_{i=1}^n E(e_i^2)$
+$= \sum_{i=1}^n (Var(e_i) + (E(e_i))^2)$
+$= \sum_{i=1}^n Var(e_i)$ (since $E(e_i) = 0$)
+$= \sum_{i=1}^n \sigma^2 \left(1 - \frac{1}{n} - \frac{(x_i - \bar{x})^2}{S_{XX}}\right)$
+$= \sum_{i=1}^n \sigma^2 - \sum_{i=1}^n \frac{\sigma^2}{n} - \sum_{i=1}^n \frac{\sigma^2 (x_i - \bar{x})^2}{S_{XX}}$
+$= n\sigma^2 - n\frac{\sigma^2}{n} - \frac{\sigma^2}{S_{XX}} \sum_{i=1}^n (x_i - \bar{x})^2$
+$= n\sigma^2 - \sigma^2 - \frac{\sigma^2}{S_{XX}} S_{XX}$
+$= n\sigma^2 - \sigma^2 - \sigma^2$
+$= (n-2)\sigma^2$.
+
+### Question 2
+
+2. Consider the simple linear regression modes we discussed lectures. i.e. $Y_i = \beta_0 + \beta_1 x_i + \epsilon_i, i = 1,...,n$, where $\epsilon_i \overset{iid}{\sim} N(0, \sigma^2)$. In lectures we estimated the parameters of the model using least squares method. In STAB57 we have discussed the maximum likelihood method for estimating various parameters. In this question we will use the maximum likelihood method for estimating the regression model parameters.
+
+**(a) (4 points)** Wite down the likelihood function (i.e. $L(\theta)$) of $\theta = (\beta_0, \beta_1, \sigma^2)$. (Recall (from STAB57) that this is just the joint density of $Y_1, Y_2, ..., Y_n$.)
+
+Solution:
+$Y_i = \beta_0 + \beta_1 x_i + \epsilon_i \overset{iid}{\sim} N(\beta_0 + \beta_1 x_i, \sigma^2)$
+$\Rightarrow f_{Y_i}(y_i) = \frac{1}{\sigma\sqrt{2\pi}} \exp\left(-\frac{1}{2\sigma^2}(y_i - \beta_0 - \beta_1 x_i)^2\right)$
+$L(\theta) = \prod_{i=1}^n f_{Y_i}(y_i) = \prod_{i=1}^n \frac{1}{\sigma\sqrt{2\pi}} \exp\left(-\frac{1}{2\sigma^2}(y_i - \beta_0 - \beta_1 x_i)^2\right)$
+$\Rightarrow L(\theta) = L(\beta_0, \beta_1, \sigma^2) = \left(\frac{1}{\sigma\sqrt{2\pi}}\right)^n \exp\left(-\frac{1}{2\sigma^2}\sum_{i=1}^n (y_i - \beta_0 - \beta_1 x_i)^2\right)$
+
+**(b) (6 points)** Find the MLES $\hat{\beta}_0$ and $\hat{\beta}_1$ of $\beta_0$ and $\beta_1$ by maximizing the likelihood function (i.e. by solving the equations $\frac{\partial \ln L(\beta_0, \beta_1, \sigma^2)}{\partial \beta_0} = 0$ and $\frac{\partial \ln L(\beta_0, \beta_1, \sigma^2)}{\partial \beta_1} = 0$)
+
+Solution:
+$\ln L(\beta_0, \beta_1, \sigma^2) = -\frac{n}{2}\ln(\sigma^2) - \frac{n}{2}\ln(2\pi) - \frac{1}{2\sigma^2}\sum_{i=1}^n (y_i - \beta_0 - \beta_1 x_i)^2$
+
+$\frac{\partial \ln L}{\partial \beta_0} = -\frac{1}{2\sigma^2} \sum_{i=1}^n 2(y_i - \beta_0 - \beta_1 x_i)(-1) = \frac{1}{\sigma^2} \sum_{i=1}^n (y_i - \beta_0 - \beta_1 x_i)$
+Setting to 0: $\sum_{i=1}^n (y_i - \beta_0 - \beta_1 x_i) = 0$
+$\sum y_i - n\beta_0 - \beta_1 \sum x_i = 0$
+$n\bar{y} - n\beta_0 - \beta_1 n\bar{x} = 0$
+$\bar{y} - \beta_0 - \beta_1 \bar{x} = 0 \Rightarrow \beta_0 = \bar{y} - \beta_1 \bar{x}$
+
+$\frac{\partial \ln L}{\partial \beta_1} = -\frac{1}{2\sigma^2} \sum_{i=1}^n 2(y_i - \beta_0 - \beta_1 x_i)(-x_i) = \frac{1}{\sigma^2} \sum_{i=1}^n x_i (y_i - \beta_0 - \beta_1 x_i)$
+Setting to 0: $\sum_{i=1}^n x_i (y_i - \beta_0 - \beta_1 x_i) = 0$
+$\sum x_i y_i - \beta_0 \sum x_i - \beta_1 \sum x_i^2 = 0$
+Substitute $\beta_0 = \bar{y} - \beta_1 \bar{x}$:
+$\sum x_i y_i - (\bar{y} - \beta_1 \bar{x}) \sum x_i - \beta_1 \sum x_i^2 = 0$
+$\sum x_i y_i - \bar{y} \sum x_i + \beta_1 \bar{x} \sum x_i - \beta_1 \sum x_i^2 = 0$
+$\sum x_i y_i - n\bar{y}\bar{x} + \beta_1 (n\bar{x}^2 - \sum x_i^2) = 0$
+$\sum x_i y_i - n\bar{x}\bar{y} = \beta_1 (\sum x_i^2 - n\bar{x}^2)$
+$\beta_1 = \frac{\sum x_i y_i - n\bar{x}\bar{y}}{\sum x_i^2 - n\bar{x}^2} = \frac{\sum (x_i - \bar{x})(y_i - \bar{y})}{\sum (x_i - \bar{x})^2} = \frac{S_{xy}}{S_{xx}}$
+
+So the MLES are $\hat{\beta}_1 = \frac{S_{xy}}{S_{xx}}$ and $\hat{\beta}_0 = \bar{y} - \hat{\beta}_1 \bar{x}$.
+These are the same as the least squares estimates.
+
+**(c) (3 points)** Find the MLE ($\hat{\sigma}^2$) of $\sigma^2$ by solving $\frac{\partial \ln L(\beta_0, \beta_1, \sigma^2)}{\partial \sigma^2} = 0$.
+
+Solution:
+$\frac{\partial \ln L}{\partial \sigma^2} = -\frac{n}{2\sigma^2} - \frac{1}{2}(-1)(\sigma^2)^{-2} \sum_{i=1}^n (y_i - \beta_0 - \beta_1 x_i)^2$
+$= -\frac{n}{2\sigma^2} + \frac{1}{2(\sigma^2)^2} \sum_{i=1}^n (y_i - \beta_0 - \beta_1 x_i)^2$
+Setting to 0:
+$\frac{n}{2\sigma^2} = \frac{1}{2(\sigma^2)^2} \sum_{i=1}^n (y_i - \beta_0 - \beta_1 x_i)^2$
+$\frac{n}{\sigma^2} = \frac{1}{(\sigma^2)^2} \sum_{i=1}^n (y_i - \hat{\beta}_0 - \hat{\beta}_1 x_i)^2$
+$n \sigma^2 = \sum_{i=1}^n (y_i - \hat{\beta}_0 - \hat{\beta}_1 x_i)^2$
+$\hat{\sigma}^2 = \frac{1}{n} \sum_{i=1}^n (y_i - \hat{\beta}_0 - \hat{\beta}_1 x_i)^2 = \frac{SSE}{n}$
+
+**(d) (3 points)** Is the MLE ($\hat{\sigma}^2$) of $\sigma^2$ an unbiased estimator of $\sigma^2$. If not calculate bias (in terms of $\sigma^2$ and n).
+
+Solution:
+$\hat{\sigma}^2 = \frac{SSE}{n}$
+From STAB57 recall that $Bias(\hat{\theta}) = E(\hat{\theta}) - \theta$.
+In lectures we learned that $E(MSE) = \sigma^2$. And $MSE = \frac{SSE}{n-2}$.
+So, $E(MSE) = E\left(\frac{SSE}{n-2}\right) = \frac{1}{n-2} E(SSE) = \sigma^2$.
+$E(SSE) = (n-2)\sigma^2$.
+$E(\hat{\sigma}^2) = E\left(\frac{SSE}{n}\right) = \frac{1}{n} E(SSE) = \frac{(n-2)\sigma^2}{n}$.
+$Bias(\hat{\sigma}^2) = E(\hat{\sigma}^2) - \sigma^2 = \frac{(n-2)\sigma^2}{n} - \sigma^2 = \frac{n\sigma^2 - 2\sigma^2 - n\sigma^2}{n} = -\frac{2\sigma^2}{n}$.
+$\hat{\sigma}^2$ is not unbiased for $\sigma^2$ and $bias(\hat{\sigma}^2) = -\frac{2\sigma^2}{n}$.
+
+### Question 3
+
+3. Let $A = \begin{pmatrix} 2 & 5 & 4 \\ 3 & 7 & 6 \\ 7 & 9 & 8 \end{pmatrix}$, $B = \begin{pmatrix} 3 & 9 & 9 \\ 2 & 10 & 4 \\ 10 & 10 & 7 \end{pmatrix}$ and $y = \begin{pmatrix} 9 \\ 7 \\ 9 \end{pmatrix}$.
+You can do all calculations in this question by hand. It is also okay to use R if you prefer but if you use R, you have to provide all the R codes and the outputs showing the calculations.
+
+**(a) (2 points)** Calculate $Ay$.
+
+Solution:
+I will use R but the students can do this by hand. It is okay for students to use R in this question but they have to provide the R codes and the outputs showing the calculations.
+
+```R
+A <- matrix(c(2, 5, 4, 3, 7, 6, 7, 9, 8), nrow=3, ncol=3, byrow = TRUE)
+y <- matrix(c(9, 7, 9), nrow=3, ncol=1, byrow = TRUE)
+Ay <- A %*% y
+print(Ay)
+```
+
+Output:
+```
+     [,1]
+[1,]   89
+[2,]  130
+[3,]  198
+```
+
+**(b) (1 point)** Calculate $y'Ay$.
+
+Solution:
+```R
+yprimeAy <- t(y) %*% Ay
+print(yprimeAy)
+```
+
+Output:
+```
+     [,1]
+[1,] 3493
+```
+
+**(c) (3 points)** This matrix $A$ is not symmetric but it is always possible to find a matrix $C$ such that $y'Ay = y'Cy$. Find that matrix. i.e find a matrix $B$ such that $y'Ay = y'By$.
+In your answer, you should state matrix $B$ and calculate the value of $y'Cy$ as you did in parts (a) and (b) above and show that it is the same value you got in part (b) above.
+
+Solution:
+A matrix $C$ such that $y'Ay = y'Cy$ for any vector $y$ must be symmetric, i.e., $C = C^T$.
+If $A$ is not symmetric, we can use $C = \frac{A + A^T}{2}$.
+Let's check if this $C$ works:
+$y'Cy = y'\left(\frac{A + A^T}{2}\right)y = \frac{1}{2} y'(A + A^T)y = \frac{1}{2} (y'Ay + y'A^Ty)$
+Since $y'A^Ty = (y'A^T y)^T$ (scalar transpose equals itself) and $(y'A^Ty)^T = y^T (A^T)^T (y^T)^T = y^T A y$,
+$y'A^Ty = y'Ay$.
+So, $y'Cy = \frac{1}{2} (y'Ay + y'Ay) = y'Ay$.
+Thus, the matrix $C$ we are looking for is $C = \frac{A + A^T}{2}$.
+
+The question asks to find a matrix $B$ such that $y'Ay = y'By$. This implies that $B$ must be symmetric and equal to $C$.
+The matrix $A$ is:
+$A = \begin{pmatrix} 2 & 5 & 4 \\ 3 & 7 & 6 \\ 7 & 9 & 8 \end{pmatrix}$
+$A^T = \begin{pmatrix} 2 & 3 & 7 \\ 5 & 7 & 9 \\ 4 & 6 & 8 \end{pmatrix}$
+$C = \frac{1}{2}(A + A^T) = \frac{1}{2} \begin{pmatrix} 2+2 & 5+3 & 4+7 \\ 3+5 & 7+7 & 6+9 \\ 7+4 & 9+6 & 8+8 \end{pmatrix} = \frac{1}{2} \begin{pmatrix} 4 & 8 & 11 \\ 8 & 14 & 15 \\ 11 & 15 & 16 \end{pmatrix} = \begin{pmatrix} 2.0 & 4.0 & 5.5 \\ 4.0 & 7.0 & 7.5 \\ 5.5 & 7.5 & 8.0 \end{pmatrix}$
+So, the matrix $B$ is:
+$B = \begin{pmatrix} 2.0 & 4.0 & 5.5 \\ 4.0 & 7.0 & 7.5 \\ 5.5 & 7.5 & 8.0 \end{pmatrix}$
+
+Now, let's calculate $y'By$:
+```R
+B <- matrix(c(2.0, 4.0, 5.5, 4.0, 7.0, 7.5, 5.5, 7.5, 8.0), nrow=3, ncol=3, byrow = TRUE)
+yprimeBy <- t(y) %*% B %*% y
+print(yprimeBy)
+```
+
+Output:
+```
+     [,1]
+[1,] 3493
+```
+The value $y'By$ is 3493, which is the same value as $y'Ay$ calculated in part (b).
+
+**(d) (2 points)** Calculate $AB$.
+
+Solution:
+```R
+A <- matrix(c(2, 5, 4, 3, 7, 6, 7, 9, 8), nrow=3, ncol=3, byrow = TRUE)
+B <- matrix(c(3, 9, 9, 2, 10, 4, 10, 10, 7), nrow=3, ncol=3, byrow = TRUE)
+AB <- A %*% B
+print(AB)
+```
+
+Output:
+```
+     [,1] [,2] [,3]
+[1,]   56  108   66
+[2,]   83  157   97
+[3,]  119  233  155
+```
+
+**(e) (1 point)** Calculate $BA$.
+
+Solution:
+```R
+BA <- B %*% A
+print(BA)
+```
+
+Output:
+```
+     [,1] [,2] [,3]
+[1,]   96  159  138
+[2,]   62  116  100
+[3,]   99  183  156
+```
+
+**(f) (2 points)** Calculate $tr(AB)$ and $tr(BA)$.
+Note: If your answer is correct they must be equal.
+
+Solution:
+$tr(AB) = 56 + 157 + 155 = 368$
+$tr(BA) = 96 + 116 + 156 = 368$.
+
+```R
+trAB <- sum(diag(AB))
+print(trAB)
+trBA <- sum(diag(BA))
+print(trBA)
+```
+
+Output:
+```
+[1] 368
+[1] 368
+```
+
+### Question 4
+
+4. I generated a data set with 91 observations on two variables x and y. This data set is in the data file "datatrans.txt" posted separately. In this question we will use this data set to do some residual analysis that we have discussed in lectures. For this this question we should use R. Make sure that you present all the relevant R codes and outputs and add your comments interpreting those outputs.
+
+**(a) (2 points)** Read the data from the file and print the first six observations.
+
+Solution:
+```R
+datatrans <- read.table("datatrans.txt", header = TRUE)
+x <- datatrans$x
+y <- datatrans$y
+head(datatrans)
+```
+
+Output:
+```
+  x          y
+1 10 0.2181292
+2 11 0.2496305
+3 12 0.2687521
+4 13 0.1425102
+5 14 0.2505687
+6 15 0.1808369
+```
+
+**(b) (2 points)** Fit the simple linear regression model of y on x and give the estimated regression equation.
+
+Solution:
+```R
+fit <- lm(y~x)
+summary(fit)$coefficients
+```
+
+Output:
+```
+              Estimate Std. Error    t value     Pr(>|t|)
+(Intercept) 0.167911302 0.006716778 24.99879 5.178317e-42
+x          -0.001476969 0.000110200 -13.40262 4.587085e-23
+```
+The estimated regression equation is $\hat{y} = 0.16791 – 0.00148x$.
+
+**(c) (3 points)** Calculate the predicted values (i.e. $\hat{y}$'s) and residuals. (just ordinary residuals, not simistudentized residuals) and create a table with four columns containing x values, y-values, predicted values and residuals. Print the first six lines of the table you created.
+
+Solution:
+```R
+Residuals <- resid(fit)
+predicted <- fitted(fit)
+Table_e <- cbind(x, y, predicted, Residuals)
+head(Table_e)
+```
+
+Output:
+```
+  x          y  predicted     Residuals
+1 10 0.2181292 0.1531416 0.064987639
+2 11 0.2496305 0.1516646 0.097965858
+3 12 0.2687521 0.1501877 0.118564407
+4 13 0.1425102 0.1487107 -0.006200463
+5 14 0.2505687 0.1472337 0.103335006
+6 15 0.1808369 0.1457568 0.035080145
+```
+
+**(d) (3 points)** Plot residuals against x values and comment on your plot.
+
+Solution:
+```R
+plot(x, Residuals)
+```
+[Plot of Residuals vs. x values]
+[Figure: Scatter plot showing residuals on the y-axis and x values on the x-axis. The points show a non-random pattern, with residuals tending to be higher for smaller x values and lower for larger x values, and a funnel shape indicating increasing spread with x.]
+
+This does not look random and a linear model doesn't appear to be a good fit to describe relationship between x and y.
+
+**(e) (3 points)** Construct a Normal quantile plot of residuals and comment on your plot.
+
+Solution:
+```R
+qqnorm(Residuals)
+```
+[Figure: Normal Q-Q plot of residuals. The points deviate significantly from the straight line, especially at the tails, indicating non-normality of residuals.]
+
+This is not very close to a straight line indicating that the distribution of residuals is not Normal.
+
+**(f) (3 points)** Use Shapiro-Wilks test (in R) to test for Normality of residuals. Use $\alpha = 0.05$.
+
+Solution:
+```R
+shapiro.test(Residuals)
+```
+
+Output:
+```
+Shapiro-Wilk normality test
+
+data:  Residuals
+W = 0.81181, p-value = 2.039e-09
+```
+The p-value is $2.039 \times 10^{-9} < 0.05$ and so we reject $H_0$: Normal. This means Shapiro-Wilks test indicates non-normality of residuals.
+
+**(g) (7 points)** Use Brown-Forsythe test that we discussed in lectures to test for constancy of error variance. As we discussed in lectures, this test requires the residuals to be divided into two groups based on the magnitude of x values. For this, divide the residuals into two groups: first group with 46 observations and the second with the remaining 45 observations. Use $\alpha = 0.05$.
+
+Note: Your answer should include the values of $\tilde{e}_1$, $\tilde{e}_2$, $d_1$, $d_2$, the value of the t-test statistic, the p-value and your interpretations.
+
+Solution:
+```R
+# Brown-Frosythe test for heterogeneity
+fit <- lm(y~x)
+e <- fit$residuals
+table <- cbind(x, e)
+orderedbyx <- table[order(x),]
+orderedbyx <- data.frame(orderedbyx)
+eorderedbyx <- orderedbyx$e
+n <- nrow(table)
+n1 <- ceiling(n/2) # n1 = 46
+n2 <- n - n1        # n2 = 45
+
+e1 <- eorderedbyx[1:n1]
+e2 <- eorderedbyx[c((n1+1):n)]
+
+med1 <- median(e1)
+med2 <- median(e2)
+
+d1 <- abs(e1 - med1)
+dbar1 <- mean(d1)
+
+d2 <- abs(e2 - med2)
+dbar2 <- mean(d2)
+
+s_sq <- (sum((d1 - dbar1)^2) + sum((d2 - dbar2)^2)) / (n - 2)
+s <- sqrt(s_sq)
+tBF <- (dbar1 - dbar2) / (s * sqrt(1/n1 + 1/n2))
+p_value <- 2 * (1 - pt(abs(tBF), n - 2))
+
+print(paste("med1:", med1))
+print(paste("med2:", med2))
+print(paste("dbar1:", dbar1))
+print(paste("dbar2:", dbar2))
+print(paste("tBF:", tBF))
+print(paste("p_value:", p_value))
+
+# Using lawstat package for verification
+# suppressMessages(library(lawstat))
+# BF_test <- levene.test(e[order(x)], group=c(rep(1,n1),rep(2,n2)), location="median")
+# print(BF_test)
+# print(sqrt(BF_test$statistic)) # Corresponds to tBF
+```
+
+Output:
+```
+[1] "med1: -0.01570914"
+[1] "med2: 0.002341113"
+[1] "dbar1: 0.02109562"
+[1] "dbar2: 0.01081172"
+[1] "tBF: 2.091097"
+[1] "p_value: 0.03936966"
+```
+The test statistic $t_{BF} \approx 2.091$ and the p-value is $0.0394$.
+Since the p-value ($0.0394$) is less than $\alpha = 0.05$, we reject $H_0$. This indicates that there is evidence of non-constancy of error variance.
+
+**(h) (3 points)** We will now use the Box-Cox transformation on y to see if we can improve the model. Find the maximum likelihood estimate of $\lambda$ for the Box-Cox transformation that we discussed in lectures.
+
+Solution:
+```R
+library(MASS)
+bc <- boxcox(y~x)
+lambda <- bc$x[which.max(bc$y)]
+print(lambda)
+```
+
+Output:
+```
+[1] -1.353535
+```
+The maximum likelihood estimate of $\lambda$ is approximately -1.3535.
+
+[Figure: Plot showing log-likelihood on the y-axis and lambda (λ) on the x-axis. The plot shows a curve with a peak, indicating the maximum likelihood estimate for lambda.]
+
+TA: It is okay if the students do not include the plot above. It comes up when you run this code but it is nice and I like it (but you can of course stop it by an option, something like plot = F ). They should only show the value (i.e. MLE) of $\lambda$ and the codes producing that. If they specify a range of values as an option, the value they may depend on that but I don't think that will be very different from the default.
+
+**(i) (3 points)** Use the estimated value of $\lambda$ in part (h) above to transform the y values. Print the first six transformed values of y.
+
+Note: The Box-Cox transformation that we discussed in lectures (and in our textbook) is slightly different from those described in other books. You only get credit for using the method that we discussed in lectures.
+
+Solution:
+The transformation used is $y_{(\lambda)} = \frac{y^\lambda - 1}{\lambda}$ for $\lambda \ne 0$, and $y_{(\lambda)} = \ln(y)$ for $\lambda = 0$.
+However, the R code `boxcox` might use a slightly different formulation or scale. The provided code for calculating `yt` uses the geometric mean $K2 = \text{prod}(y)^{1/\text{length}(y)}$.
+
+```R
+K2 <- prod(y)^(1/length(y)) # Geometric mean of the y's
+yt <- (y^lambda - 1) / (lambda * (K2^(lambda - 1)))
+head(yt)
+```
+
+Output:
+```
+[1] -0.012409523 -0.010036389 -0.008910057 -0.023489889 -0.009976385
+[6] -0.016517509
+```
+The first six transformed values of y are: -0.0124, -0.0100, -0.0089, -0.0235, -0.0099, -0.0165.
+
+**(j) (3 points)** Now fit the regression model for transformed y on x and obtain the residuals. Plot residuals from this transformed model against x values. To this, add the residual plot that you created in part d to display both of the them on one page side-by-side so that you can compare the two. Compare and comment on your plots.
+
+Solution:
+```R
+new_fit <- lm(yt~x)
+Residuals_trans <- resid(new_fit)
+par(mfrow=c(1,2))
+plot(x, Residuals, main = "Original data")
+plot(x, Residuals_trans, main = "Box-Cox transformed data")
+```
+[Figure: Two scatter plots side-by-side. The left plot shows residuals from the original model against x, exhibiting a curved pattern and a funnel shape. The right plot shows residuals from the Box-Cox transformed model against x, which appear more randomly scattered with no clear pattern or funnel shape.]
+
+The residual plot for the transformed model looks much more random than that for the original data. This is an improvement as patterns on residual plot indicate a bad fit.
+
+**(k) (3 points)** Plot the normal quantile plots for the residuals from the original model (i.e. y on x) and the transformed model. Plot them on the same page side-by-side as we did in lectures. Compare and comment on your plots.
+
+Solution:
+```R
+par(mfrow=c(1,2))
+qqnorm(fit$residuals, main = "Original data")
+qqnorm(new_fit$residuals, main = "Box-Cox transformed data")
+```
+[Figure: Two Normal Q-Q plots side-by-side. The left plot (Original data) shows significant deviation from the straight line. The right plot (Box-Cox transformed data) shows points much closer to the straight line, indicating better normality.]
+
+The Normal quantile plot for the residuals from the transformed model is much closer to a straight line and so the distribution of residuals is closer to Normal for the transformed model.
+
+**(l) (2 points)** Use Shapiro-Wilks test to test for Normality of residuals from the the Box-Cox transformed model that you fitted in part (j) above. Use $\alpha = 0.05$.
+
+Solution:
+```R
+shapirobc <- shapiro.test(new_fit$residuals)
+shapirobc
+```
+
+Output:
+```
+Shapiro-Wilk normality test
+
+data:  new_fit$residuals
+W = 0.98739, p-value = 0.5337
+```
+The p-value is $0.5337 > 0.05$ and so we fail to reject $H_0$: Normal. This means Shapiro-Wilks test does not indicate a significant departure from Normality of residuals.
+
+**(m) (4 points)** Now repeat what you did in part (g) (i.e. Brown-Forsythe test for constancy of error variance ), but this time for the residuals from the Box-Cox transformed model that you fitted in part (j) above. Use $\alpha = 0.05$.
+
+Solution:
+```R
+# Brown-Frosythe test for heterogeneity (transformed model)
+fit_trans <- lm(yt~x) # Using the transformed y
+e_trans <- fit_trans$residuals
+table_trans <- cbind(x, e_trans)
+orderedbyx_trans <- table_trans[order(x),]
+orderedbyx_trans <- data.frame(orderedbyx_trans)
+eorderedbyx_trans <- orderedbyx_trans$e_trans
+n_trans <- nrow(table_trans)
+n1_trans <- ceiling(n_trans/2) # n1 = 46
+n2_trans <- n_trans - n1_trans # n2 = 45
+
+e1_trans <- eorderedbyx_trans[1:n1_trans]
+e2_trans <- eorderedbyx_trans[c((n1_trans+1):n_trans)]
+
+med1_trans <- median(e1_trans)
+med2_trans <- median(e2_trans)
+
+d1_trans <- abs(e1_trans - med1_trans)
+dbar1_trans <- mean(d1_trans)
+
+d2_trans <- abs(e2_trans - med2_trans)
+dbar2_trans <- mean(d2_trans)
+
+s_sq_trans <- (sum((d1_trans - dbar1_trans)^2) + sum((d2_trans - dbar2_trans)^2)) / (n_trans - 2)
+s_trans <- sqrt(s_sq_trans)
+tBF_trans <- (dbar1_trans - dbar2_trans) / (s_trans * sqrt(1/n1_trans + 1/n2_trans))
+p_value_trans <- 2 * (1 - pt(abs(tBF_trans), n_trans - 2))
+
+print(paste("med1_trans:", med1_trans))
+print(paste("med2_trans:", med2_trans))
+print(paste("dbar1_trans:", dbar1_trans))
+print(paste("dbar2_trans:", dbar2_trans))
+print(paste("tBF_trans:", tBF_trans))
+print(paste("p_value_trans:", p_value_trans))
+
+# Using car package for verification
+# lotgroup_trans <- factor(x<=x[n1_trans])
+# suppressMessages(library(car))
+# leveneTest(residuals(fit_trans), group=lotgroup_trans)
+```
+
+Output:
+```
+[1] "med1_trans: 0.001225852"
+[1] "med2_trans: 0.0008066155"
+[1] "dbar1_trans: 0.004675154"
+[1] "dbar2_trans: 0.004609086"
+[1] "tBF_trans: 0.08607934"
+[1] "p_value_trans: 0.9315967"
+```
+The test statistic $t_{BF} \approx 0.0861$ and the p-value is $0.9316$.
+The p-value is $0.9316 > 0.05$ which indicates no significant problems with constancy of error variance.

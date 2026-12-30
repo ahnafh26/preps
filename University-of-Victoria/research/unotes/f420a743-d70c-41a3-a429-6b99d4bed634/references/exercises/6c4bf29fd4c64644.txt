@@ -1,0 +1,259 @@
+#include<stdio.h>
+#include<string.h>
+#include<stdlib.h>
+#include<conio.h>
+struct date {
+int day, month, year;
+};
+struct student {
+char firstName[15];
+char lastName[15];
+char stID [10];
+char courseID[10];
+short int yearLevel;
+struct date dob;
+struct student *next;
+};
+void createData(struct student*); // function to create data list from scratch
+void searchData(struct student *); //Function to search a student within an existing
+list
+void addDataToList(struct student *); //Function to add more students to an
+existing list
+struct student* deleteData(struct student *); //Function to delete a student from
+the list
+void displayList(struct student *); //Function to display aa students in the list
+int menu(); //Function to display menu of options
+int main()
+{
+struct student *head;
+head = (struct student*)malloc(sizeof(struct student));
+int choice;
+do{
+choice = menu();
+switch(choice)
+{
+case 1:
+createData(head);
+break;
+case 2:
+displayList(head);
+break;
+case 3:
+searchData(head);
+printf("\nSearch Selected");
+break;
+case 4:
+head = deleteData(head);
+break;
+case 5:
+addDataToList(head);
+break;
+}
+}while(choice != 6);
+return 0;
+}
+int menu()
+{
+int choice;
+//printf("\Enter choice 1-5: ");
+//scanf("%d", &choice);
+printf("\nMENU\n1. Create New data\n2. display list\n3. search data\n4. delete
+data\n5. add data\n6. Exit\nEnter choice :");
+scanf("%d",&choice);
+return choice;
+}
+void searchData(struct student *h)
+{
+char searchID[10];
+int found = 0;
+struct student *c;
+[redacted]
+scanf("%s", searchID);
+printf("\nID to search is %s: ", searchID);
+c = h;
+while (c != NULL ) //loop to search student from top of list to end
+{
+{
+found = 1;
+if(strcmp(c->stID, searchID) == 0)
+printf("\n Found student with ID %s ", c->stID);
+printf("\nFirst name %s: ", c->firstName);
+printf("\nLast name %s: ,c->lastName);
+printf("\nStudent ID %s:
+"
+c->stID);
+printf("\nCours ID %s: c->courseID);
+printf("\nyear Level %d: ", c->yearLevel);
+printf("\nDOB %d/%d/%d: ", c->dob.day,c->dob.month,c->dob.year);
+break;
+}
+c = c->next;
+}
+if(found ==0)
+printf("\nStudent is not in List");
+//menu();
+}
+void createData(struct student *h)
+{
+char fname[15];
+struct student *current;
+current = h;
+printf("\nEnter first name for student (Press enter key to end): ");
+fflush(stdin);
+gets(fname);
+// printf("\nfname[0] is %s", fname);
+while(fname[0]!='\0') //condion for end of inputs
+{
+strcpy(current->firstName, fname);
+printf("\nEnter last name: ");
+scanf("%s", current->lastName); //use array notation
+[redacted]
+scanf("%s", current->stID);
+printf("\nEnter course ID: ");
+scanf("%s", current->courseID);
+printf("\nEnter year level: ");
+scanf("%d", &current->yearLevel);
+printf("\nEnter dob: ");
+scanf("%d%d%d", &current->dob.day, &current->dob.month, &current->dob.year);
+printf("\nEnter first name for student (Press enter key to end): ");
+fflush(stdin);
+gets(fname);
+if(fname[0] == '\0') //mark the end of input
+{
+current->next = NULL; //set the next pointer of the last node to NULL to
+indicate end of list
+//break;
+}
+else {
+current->next = (struct student*)malloc(sizeof(struct student)); //create
+memory for the next input
+}
+}
+current = current->next; // set the current pointer to the next new node
+displayList(h); //display the list at the end of all inputs. This is optional
+printf("\nPress any key to continue:");
+getch();
+}
+void addDataToList(struct student *h)
+{
+char fname[15];
+struct student *current;
+//struct student *newNode = (struct student*)malloc(sizeof(struct student));
+//Create a new node to store new student data
+current = h;
+while(current->next != NULL)
+current = current->next;
+//current = newNode; //Set the current pointer to the address of newNode
+printf("\nEnter first name for student (Press enter key to end): ");
+fflush(stdin);
+gets(fname);
+printf("\nfname[0] is %s", fname);
+while(fname[0]!='\0')
+{
+current->next = (struct student*)malloc(sizeof(struct student));
+current = current->next;
+strcpy(current->firstName, fname);
+printf("\nEnter last name: ");
+scanf("%s", current->lastName);
+[redacted]
+scanf("%s", current->stID);
+printf("\nEnter course ID: ");
+scanf("%s", current->courseID);
+printf("\nEnter year level: ");
+scanf("%d", &current->yearLevel);
+printf("\nEnter dob: ");
+scanf("%d%d%d", &current->dob.day, &current->dob.month, &current->dob.year);
+printf("\nEnter first name for student (Press enter key to end): ");
+fflush(stdin);
+gets(fname);
+if(fname[0] == '\0')//End of new input5
+{
+current->next = NULL;
+//join the newly created sub list to the already existing list
+//h = newNode; //reset the head pointer to the start node newly created
+list
+//break;
+}
+/*
+else {
+current->next = (struct student*)malloc(sizeof(struct student));
+current = current->next;
+}
+*/
+}
+displayList(h); //Display the new list. This is optional
+}
+struct student* deleteData(struct student *h)
+{
+char ID [10];
+struct student *current, *prev; //declare poinetrs to travers the list from
+start to endprev =current = h; //Set the current pointer to start of list
+current = h;
+if (strcmp(current->firstName,"") == 0) //if the first name member of first
+node is NULL indicates there is no list
+{ /* h already has an address*/
+printf("\nThere is no data to delete ");
+return h;
+}
+else{
+current = h;
+[redacted]
+scanf("%s", ID);
+[redacted]
+the first node and if found
+{
+printf("\nThe address of head is %X\nThe address of next is %X\nThe address of
+current is %X\n", *h, *(h->next),*current);
+getch();
+node
+h = h->next; //set the head pointer to the second node to free the first
+free(current); //free the memory of first node threeby deleting the data in
+displayList(h);
+first node
+}
+return h;// deletion of first node is completed and return to the menu
+while(current->next != NULL)//if not found in the first Node, start seaching
+from the next node
+{
+{
+if(strcmp(current->next->stID,ID)==0)
+printf("\nFound");
+prev = current; // set prev pointer to current node
+//printf("\nName in prev is %s", prev->next->firstName);
+current = current->next; //move the current poiner to the next node
+//printf("\nName in current is %s", current->firstName);
+prev->next = current->next;//connect the prev next pointer to the
+next node of the new current pointer
+free(current); //free the memory of current pointer
+displayList(h);
+}
+else{
+prev = current; //set prev poiter to current node
+current = current->next; //Move the current pointer to the next
+node
+}
+}
+}
+return h;
+}
+void displayList(struct student *h)
+{
+struct student *current = h;
+while(current !=NULL)
+{
+printf("\nFirst name
+printf("\nLast name
+:%s", current-> firstName);
+:%s", current->lastName);
+printf("\nStudent ID :%s"
+printf("\n Course ID :%s",
+"
+printf("\nyear level: %d "
+current-> stID);
+current-> courseID);
+current-> yearLevel);
+printf("\nDOB: %d/%d/%d ", current->dob.day, current->dob.month,current->dob.year);
+current = current->next;
+printf("\n\n");
+}
+}

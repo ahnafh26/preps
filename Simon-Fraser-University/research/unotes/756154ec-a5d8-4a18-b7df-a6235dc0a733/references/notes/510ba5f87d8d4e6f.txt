@@ -1,0 +1,176 @@
+# Introduction to Data Mining- CMPT 741
+
+Instructor: Ke Wang
+[redacted]
+
+## Teaching Resource
+
+* Teaching materials
+    1. Pang-Ning Tan, Michael Steinbach, Vipin Kumar, “Introduction to Data Mining", Addison Wesley, 2006.
+    2. Anand Rajaraman, Jure Leskovec, and Jeffrey D. Ullman, "Mining of Massive Data Sets":
+       http://i.stanford.edu/~ullman/mmds/book.pdf;
+    3. Course website (slides):
+       http://www.cs.sfu.ca/CourseCentral/741/wangk
+    4. Reference: Jiawei Han, Micheline Kamber, Jian Pei, Data Mining: Concepts and Techniques,
+* Grading: Assignment/project 40%, midterm 20%, Final 40%.
+* Instructor office hours: Tuesday 3-4pm, TASC1, 9235
+* TA: Jiax Tang, [redacted], Thursday 2-3pm.
+
+## Topics
+
+* Data Mining
+    * Introduction (1,3)
+    * Classification (supervised learning) (1,3)
+    * Association Rule Mining (1,3)
+    * Clustering (unsupervised learning) (1,2,3)
+* Big Data
+    * Deep Learning (3)
+    * Recommendation Systems (2,3)
+    * Mining User Behavior Data (3)
+    * Link Analysis (2,3)
+
+numbers indicate the sources on the previous slide
+
+## Why Mine Data?
+
+* Commercial Viewpoint
+    * Lots of data is being collected and warehoused (web data, online shopping, social media data ...)
+    * Computers are cheaper and more powerful
+    * Competitive pressure (profit driven, CRM, Loyalty program)
+* Scientific Viewpoint
+    * Data collected at enormous speeds (remote sensors, telescopes scanning, microarrays generating gene expression data ...)
+    * Help scientists: classifying and segmenting data, hypothesis formation, summarizing
+
+## What is Data Mining?
+
+* Many definitions
+    * Non-trivial extraction of *implicit, previously unknown* and potentially useful information from data
+        * Patterns, rules, trends, exceptions, etc.
+    * One of the many steps in knowledge discovery
+
+[Diagram showing the knowledge discovery process with steps: Data -> Selection -> Preprocessing -> Transformation -> Data Mining -> Interpretation/Evaluation -> Knowledge. Arrows indicate the flow, with Data Mining outputting Patterns.]
+
+## Database vs Data Mining
+
+| Database | Data Mining |
+|---|---|
+| *Retrieve stored information* <br> - Look up phone <br> number in phone <br> directory <br> - Query a Web <br> search engine for <br> information about <br> "Amazon" | *Extract implied information* <br> - Certain names are more <br> prevalent in certain US <br> locations (O'Brien, O'Rurke, <br> O'Reilly... in Boston area) <br> – Group together similar <br> documents returned by <br> search engine according to <br> their context (e.g. Amazon <br> rainforest, Amazon.com,) |
+
+## Origins of Data Mining
+
+* Traditional techniques may be unsuitable due to
+    * Enormity of data
+    * High dimensionality of data
+    * Heterogeneous, distributed nature of data
+
+[Venn diagram showing the relationship between Statistics/AI, Machine Learning/Pattern Recognition, and Database systems, with Data Mining as the intersection. Arrows indicate: Model verification (Statistics/AI to Data Mining), Search complex model that fits small data (Machine Learning/Pattern Recognition to Data Mining), Knowledge discovery from large, dynamic, and diverse data (Intersection of all three to Data Mining), Large data but simple queries (Database systems to Data Mining).]
+
+## Data Mining Tasks
+
+* Prediction
+    * Use observed variables to predict unknown or future values of other variables.
+    * Eg, classification, regression, recommendation
+* Description
+    * Find human-interpretable patterns that describe the observed data.
+    * Eg, clustering, segmenting, association rules,
+
+From [Fayyad, et.al.] Advances in Knowledge Discovery and Data Mining, 1996
+
+## Task 1: Classification (supervised learning)
+
+* Input: a collection of observed records (training set) over a set of attributes, one being the class attribute (either discrete or continuous).
+* Output: a model (or classifier) for predicting the class of future records using the remaining attributes.
+* Assumption: the class of future records follow the same distribution as the training set.
+
+## Classification Example
+
+[Table showing customer data with columns: Tid, Refund, Marital Status, Taxable Income, Cheat. Data includes categorical and continuous attributes. Another table shows similar data with a '?' in the Cheat column. Arrows lead from a "Training Set" box through "Learning" to a "Model" box. A "prediction" annotation points to the table with '?' values.]
+
+## Classification: Application
+
+* Direct Marketing
+    * Using historical data to predict future consumers who likely buy a target new product (e.g., cell-phone).
+* Predict Friendships
+    * Using a social network and user profiles to predict new friends for users.
+* Classify articles into topics (e.g., Yahoo hierarchy and Open directory).
+* Predict the popularity of a blog or the citation of a paper (continuous class attribute).
+* Detect fraudulent credit card transactions (real time prediction).
+* Predict a user's rating of movies, books, POIs, etc.
+
+## Task 2: Clustering (unsupervised learning)
+
+* Input: A set of data points in d-dimensional space (i.e., records over d attributes), and a *similarity (or distance) measure* among data points.
+* Output: a set of clusters such that data points in the same cluster are more similar to one another, and data points in separate clusters are less similar to one another.
+* Assumption: Unlike classification, there is no class attribute, but a similarity measure is required instead.
+
+## Clustering Example
+
+Euclidean Distance Based Clustering in 3-D space.
+
+[Diagram showing three clusters of points in 3D space, colored red, turquoise, and magenta. Text boxes state: "Intracluster distances are minimized" and "Intercluster distances are maximized".]
+
+## Clustering: Application
+
+* Market Segmentation:
+    * Subdivide a market into distinct subsets of customers so that each subset is targeted by a distinct marketing strategy.
+* Document Clustering:
+    * Cluster documents into subsets according to by topics (i.e., those containing similar terms likely have similar topics).
+    * Group URLs returned by a search by clustering their web pages.
+
+## Task 3: Association Rule Discovery
+
+* Input: A collection of sets of items (each set is called a transaction).
+* Output: Rules to describe relationships between subsets of items.
+* Assumption: no knowledge of what subsets may be on either ends of rules
+
+| TID | Items |
+|---|---|
+| 1 | Bread, Coke, Milk |
+| 2 | Beer, Bread |
+| 3 | Beer, Coke, Diaper, Milk |
+| 4 | Beer, Bread, Diaper, Milk |
+| 5 | Coke, Diaper, Milk |
+
+Rules:
+{Diaper} --> {Beer}
+- read "if a customer buys Diaper, he/she likely buys Beer (with 2/3 chance)”
+
+## Association Rule Discovery: Application
+
+* Sales Promotion:
+    * {Diaper} --> {Beer}: Run a sale on Diaper and raise the price on Beer.
+    * Which products would be affected if the store discontinues selling Diaper.
+* Keyword and query completion:
+    * Recommend the rest of keyword or query for a searcher.
+* Web link or page recommendation.
+* Item recommendation:
+    * Amazon's success
+
+[Screenshot of an e-commerce website listing for a book titled "Data Mining Hardcover". Includes pricing, shipping information, and product details. The text is partial due to the image's content.]
+
+## Challenges of Data Mining (3Vs and more)
+
+* (Volume) Scalability: number of objects and dimensionality: number of variables
+* (Variety) Complex and Heterogeneous: text, set, string, graph.
+* (Velocity) Dynamic data: streaming data, changing rapidly.
+* Data Quality: missing, incomplete, noisy data
+* Data Privacy: privacy of sensitive information must be preserved
+* Meaningfulness/validation
+
+## Meaningfulness of Answers
+
+* A big data-mining risk is that you will "discover” patterns that are meaningless.
+* Statisticians call it *Bonferroni's principle*: (roughly) if you look in more places for interesting patterns than your amount of data will support, you are bound to find crap.
+
+## Rhine Paradox – (1)
+
+* A parapsychologist in the 1950's hypothesized that some people had Extra-Sensory Perception (ESP).
+* He devised an experiment where subjects were asked to guess 10 hidden cards - *red* or *blue*.
+* He discovered that almost 1 in 1000 had ESP – they were able to get all 10 right!
+* He told these people they had ESP and called them in for another test of the same type.
+* This time he discovered that almost all of them had lost their ESP.
+* What did he conclude? Answer on next slide.
+
+## Rhine Paradox – (2)
+
+* He concluded that you shouldn't tell people they have ESP; it causes them to lose it.

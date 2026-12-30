@@ -1,0 +1,80 @@
+# Improving Normal Distribution Consistency with Box-Cox
+
+## a)
+
+matrix scatter plot with histogram diagonal plots
+
+Column1 Q-Q plot
+
+Column2 Q-Q plot
+
+Column3 Q-Q plot
+
+The degree of all columns of the data is not consistent with normal distribution, because the histogram is not symmetry, the distribution of all scatter plots is not an elliptical shape, and most of the points no lies along a straight line in the QQ plot.
+
+## b)
+
+column1 Box-Cox transformation and lambda is 2
+
+Column2 Box-Cox transformation and lambda is 0.2222222
+
+Column2 Box-Cox transformation and lambda is -0.2222222
+
+## c)
+
+matrix scatter plot with histogram diagonal plots
+
+Column1 Q-Q plot
+
+Column2 Q-Q plot
+
+Column3 Q-Q plot
+
+It improved the degree to which the data in the second column is consistent with normal distribution, we can see on the second column QQ plots plotted most of the data lies along a straight line, but others are not and only the second column histogram became symmetry and distribution of the scatter plot is an approximately elliptical shape.
+
+## d)
+
+In the first column, QQ plots plotted most of the data not lies along a straight line and the histogram became not symmetry and the distribution of the scatter plot is not an approximately elliptical shape. The transformed data is not consistent with a normal distribution.
+
+In the second column, QQ plots plotted most of the data lies along a straight line and the histogram became symmetry and the distribution of the scatter plot is an approximately elliptical shape. The transformed data is consistent with a normal distribution.
+
+In the third column, QQ plots plotted most of the data not lies along a straight line and the histogram became not symmetry and the distribution of the scatter plot is an approximately elliptical shape. The transformed data is not consistent with a normal distribution.
+
+## e)
+
+```R
+library("readxl")
+library("dplyr")
+library(mStats)
+library(psych)
+x<- read.table("/Users/yangjian/Downloads/sfu/STAT
+445/project4/assignment4_data3_2023-2.txt")
+pairs.panels(x, ellipses = FALSE)
+qqnorm(x$V1)
+qqline(x$V1,col="red",lwd=2)
+qqnorm(x$V2)
+qqline(x$V2,col="red",lwd=2)
+qqnorm(x$V3)
+qqline(x$V3,col="red",lwd=2)
+library(MASS)
+library(forecast)
+b1=boxcox(1m(x$V1~1))
+b2=boxcox(1m(x$V2~1))
+b3=boxcox(1m(x$V3~1))
+lambda1 <- b1$x[which.max(b1$y)]
+lambda2 <- b2$x[which.max(b2$y)]
+lambda3 <- b3$x[which.max(b3$y)]
+lambda1
+lambda2
+lambda3
+new1=((x$V1)^lambda1-1)/lambda1
+new2=((x$V2)^lambda2-1)/lambda2
+new3=((x$V3)^lambda3-1)/lambda3
+pairs.panels(cbind(new1,new2,new3), ellipses = FALSE)
+qqnorm(new1)
+qqline(new1,col="red",lwd=2)
+qqnorm(new2)
+qqline(new2,col="red",lwd=2)
+qqnorm(new3)
+qqline(new3,col="red",lwd=2)
+```

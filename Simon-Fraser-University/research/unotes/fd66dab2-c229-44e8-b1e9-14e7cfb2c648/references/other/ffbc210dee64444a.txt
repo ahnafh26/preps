@@ -1,0 +1,151 @@
+# Michael Tariku
+# 8 February 2019
+# ENSC 180 | Assignment 3
+
+## QUESTION 1
+
+### CODE
+
+```matlab
+% f1 = (4/3)*pi*r^3*pS;
+f1 is mass of sphere prior to being placed in fluid
+% f2 = (pi/3)*pO*(3*r*h^2-h^3); f2 is mass of sphere after being placed in fluid
+syms h % symbolic function uses h (height)
+r = input('The radius of the sphere is: '); % radius is in mm
+pS = input('The density of the sphere is: '); % sphere density is in g/mm^3
+pO = input('The density of the fluid is: '); % fluid density is in g/mm^3
+% combining f1 & f2 gives a cubic function
+height = solve((4*r^3*pS) - (pO*(3*r*h^2 - h^3)), h); % sphere depth is in mm
+fprintf('The sphere depth below the fluid surface is %.1f mm \n', height)
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%
+ratio = 4.*pS./pO - 3.*(h.^2./r.^2) + (h.^3/r.^3);
+fplot(ratio, '-b')
+hold on % allows another function to be plotted on the same graph
+title('h/r & pS/pO')
+xlabel('h/r')
+ylabel('pS/pO')
+grid
+```
+
+### OUTPUT
+
+The radius of the sphere is: 40.0
+The density of the sphere is: 0.7
+The density of the fluid is: 1.0
+The sphere depth below the fluid surface is -34.1 mm
+The sphere depth below the fluid surface is 50.9 mm
+The sphere depth below the fluid surface is 103.2 mm
+
+[Figure: Plot showing relationships between h/r and pS/pO, with axes labeled 'h/r' and 'pS/pO' respectively. The x-axis ranges from approximately 2.75 to 2.8, and the y-axis ranges from approximately 0.7 to 0.9.]
+
+## DISCUSSION OF RESULTS
+
+Sphere depths need to be within the range [0, 2*r]. Therefore, the correct sphere depth must be 50.9 mm.
+
+---
+
+## QUESTION 2
+
+### CODE
+
+```matlab
+function [height, velocity] = R_motion(t)
+syms t
+height(t) = 2.13.*t.^2 – 0.0013.*t.^4 + 0.000034.*t.^4.751;
+velocity(t) = diff(height(t));
+rocket_height = @(t) height(t);
+rocket_velocity = @(t) velocity(t);
+fplot(rocket_height, [0, 50], '-r');
+hold on;
+fplot(rocket_velocity, [0, 50], '-g');
+title('R Motion Plot')
+xlabel('Time (s)')
+ylabel('Height (m)')
+```
+
+### OUTPUT
+
+[Figure: Plot titled 'R Motion Plot' showing two functions over time from 0 to 50 seconds. The red line represents height in meters, and the green line represents velocity in m/s. The y-axis for height ranges from 0 to 1400, and the y-axis for velocity is implicitly shown alongside. The x-axis is labeled 'Time (s)' and ranges from 0 to 50.]
+
+---
+
+## QUESTION 3
+
+### CODE
+
+```matlab
+p1 = [693/48 0 -945/48 0 315/48 0 15/48];
+p1_roots = roots(p1);
+fprintf('The first polynomial has roots x = %.3f \n', sort(p1_roots));
+p2 = [320-48 0 18 0 -1];
+p2_roots = roots(p2);
+fprintf('The second polynomial has roots x = %.3f \n', sort(p2_roots));
+poly_1 = (693*x.^6 - 945*x.^4 + 315*x.^2 – 15)./48;
+fplot(poly_1, [-1.0, 1.0]);
+hold on
+poly_2 = 32*x^6 - 48*x^4 + 18*x^2 - 1;
+fplot(poly_2, [-1.0, 1.0]);
+title('Legendre and Chebyshev polynomials')
+xlabel('x')
+ylabel('f(x)')
+```
+
+### OUTPUT
+
+The first polynomial has roots x = -0.000
+The first polynomial has roots x = -0.000
+The first polynomial has roots x = 0.843
+The first polynomial has roots x = 0.843
+The first polynomial has roots x = -0.843
+The first polynomial has roots x = -0.843
+The second polynomial has roots x = -0.966
+The second polynomial has roots x = -0.707
+The second polynomial has roots x = -0.259
+The second polynomial has roots x = 0.259
+The second polynomial has roots x = 0.707
+The second polynomial has roots x = 0.966
+
+### COMMENT ON ROOTS
+
+In both polynomials, the absolute values of each root are equal (e.g. |-0.843| = |0.843|). This means that both polynomials are even.
+
+[Figure: Plot titled 'Legendre and Chebyshev polynomials'. The x-axis ranges from -1 to 1, and the y-axis ranges from -0.8 to 1. Two polynomial functions are plotted: one in purple and one in green.]
+
+---
+
+## QUESTION 4
+
+### CODE
+
+```matlab
+syms k n x
+k = 1;
+bN(n) = symfun(2.*k.*(1-cos(n.*pi))./(n.*pi),n);
+S5 = symsum(bN.*sin(n.*x), n, 1, 5);
+S20 = symsum(bN.*sin(n.*x), n, 1, 20);
+S50 = symsum(bN.*sin(n.*x), n, 1, 50);
+S200 = symsum(bN.*sin(n.*x), n, 1, 200);
+fplot(S5, '-r', [-pi, pi])
+hold on
+fplot(S20, '-g', [-pi, pi])
+hold on
+fplot(S50, '-b', [-pi, pi])
+hold on
+fplot(S200, '-y', [-pi, pi])
+hold on
+title('Fourier Series')
+xlabel('x')
+ylabel('f(x)')
+```
+
+### OUTPUT
+
+[Figure: Plot titled 'Fourier Series'. The x-axis ranges from -3 to 3, and the y-axis ranges from -1 to 1. Four functions are plotted in different colors: red (S5), green (S20), blue (S50), and yellow (S200), representing the Fourier series approximation with increasing numbers of terms.]
+
+### COMMENT ON BEHAVIOUR OF SERIES
+
+As n increases, the series takes on a less sloped approach. It looks more like a jump discontinuity at x = 0 as shown in the piecewise function f(x).

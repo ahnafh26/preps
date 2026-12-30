@@ -1,0 +1,69 @@
+# Assignment #3 Solutions
+## MGFD10 Investments
+### Winter 2022
+
+Yoshio Nozawa
+
+Due on March 3, 2022
+
+Do not share this document with anyone else under any circumstances.
+
+1. Please refer to spreadsheet ps_sol.xlsx.
+2. Please refer to spreadsheet ps_sol.xlsx. You can see that small stocks and value stocks tend to earn higher average excess returns.
+3. Please refer to spreadsheet ps_sol.xlsx. The CAPM beta tends to be higher for small stocks than large stocks, so they go in the 'right' direction. However, the betas are generally higher for growth stocks than for value stocks, which does not match the pattern in average excess returns. This seems to be the key problem of the CAPM - the model cannot explain the value effect.
+
+**Comments:** (I write some additional comments for students' information. They are not required to write anything like this in their writeup to receive full credits for the assignment.)
+
+In this exercise, we assume that the CAPM beta is constant from 1963 to 2021. Is this a problem? Well, assuming the constant beta for a firm over 60 years would be clearly a problem: a firm can grow substantially and change business model, so it is unreasonable to assume that the firm's risk is a constant. However, in this case, we allow firms' beta to change over time because firms move across portfolios. We are thinking that the betas are attached to a firm's characteristics (such as size and book-to-market ratio) but not to the firm's name. As a firm grows, it moves from the small stock portfolio to the large stock portfolios, and its beta changes accordingly. By using portfolio betas rather than individual stock betas, we can estimate them precisely (i.e., smaller standard errors) but still allows them to move over time.
+
+4. Please refer to Figure 1. In the CAPM world, the expected returns are a linear function of betas. So, if the model works, I expect the observations to line up exactly along the line that connects the origin and the market portfolio (which has a beta equal to one). In reality, the risk premiums in the data deviate a lot from the line, so the CAPM does not seem to hold in the data well.
+
+---
+
+### Figure 1: (Q4) Security Market Line
+CAPM and Size-B/M 25 Portfolios 1963/7
+
+[Chart: Scatter plot showing Average Excess Returns on the y-axis against CAPM Beta on the x-axis. Data points are clustered with a general upward trend.]
+
+---
+
+5. Model-based risk premiums are the portfolio's beta times the average of RMRF. The average of RMRF, which is an estimate for the market risk premiums, is 0.59% per month in the data. So, for a portfolio with $\beta = 1.42$, then the model-based risk premiums are $1.42 \times 0.59\% = 0.84\%$. If the average excess returns in the data are 0.37%, then the alpha is $0.37 - 0.84 = -0.47\%$, which matches the regression intercept. This relationship shows that the alpha is the model's error. A good asset pricing model should generate small alphas.
+
+6. Please refer to spreadsheet ps_sol.xlsx Now I see $h$ is lower for low B/M stocks, and higher for high B/M stocks. In this sense, the model says value stocks are riskier than growth stocks, which explains why the former earn higher risk premiums than the latter.
+
+7. Extending the logic from the CAPM, the model-based risk premiums are
+
+   $E[R_{i,t} - R_f] \approx \beta_i E[RMRF_t] + s_i E[SMB_t] + h_i E[HML_t]$.
+
+   (Make sure to not include $\alpha_i$ in calculating this!)
+
+   So, I plot these values in the x-axis and the average excess returns in the y-axis in Figure 2.
+
+---
+
+### Figure 2: (Q7) Fama-French 3-Factor Model
+Fama-French 3-Factor Model and Size-B/M 25 Portfolios 1963/7-
+
+[Chart: Scatter plot showing Average Excess Returns on the y-axis against Model-Based Expected Returns on the x-axis. Data points are clustered around an upward-sloping line.]
+
+If the model works, I expect the observations to line up along the 45-degree line. In the data, it is not exactly the 45-degree line. Still, you see the observations lining up along the upward-sloping line and the fit looks better than the CAPM.
+
+In this plot, the vertical distance between the 45-degree line and the observation is alpha. In the data, the small growth stocks (SMALL LoBM in the spreadsheet) have abnormally low average excess returns, and the model overpredicts their risk premiums. As a result, the alpha for this portfolio is very low (i.e., a big negative number). This portfolio seems to be the most difficult one to price for the 3-factor model.
+
+8. The CAPM has RMSE of 0.25% and MAE of 0.20%. The FF3F has lower pricing errors, with RMSE of 0.14% and MAE of 0.09%.
+
+9. If your objective is to assess the performance of an asset pricing model, then R-squared is an irrelevant statistic. This model is for expected returns, not for returns. What matters here is the average of excess returns, not their variation over time. In this regression, R-squared tells us how well factors explain changing returns over time. But this is not the key question here.
+
+**Comments:** (I write some additional comments for students' information. They are not required to write anything like this in their writeup to receive full credits for the assignment.)
+
+---
+
+There is a theory called the Arbitrage Pricing Theory (APT). According to this theory, a factor model that generates a high R-squared (and lower volatility of the idiosyncratic shock $\epsilon$ in the regression equation) must have low $\alpha$. If not, the ratio of the reward to the risk $\alpha/\sigma(\epsilon)$ (called the information ratio) becomes too high. Such a large reward to the small risk is close to an arbitrage opportunity, which should not exist in a well-functioning market. The high R-squared of the FF3F suggests that the FF3F can be viewed as an example of the APT.
+
+10. The t-statistics for $\alpha$ is crucial in judging the performance of the model. If the model is a good one, then we expect $\alpha$'s to be small, and statistically insignificantly different from zero. The t-stats tell you exactly that. In contrast, the t-statistics for $\beta$ is irrelevant here. If you use a test asset with low risk, then its $\beta$ would be small, and perhaps insignificant. However, it is not a problem for the factor model as long as the asset's average excess returns are small.
+
+**Comments:**
+
+The key idea behind the factor model is 'higher the risk, higher the reward'. So, we should check if the pattern in $\beta$'s matches that in average excess returns. Some statistics help us do it, while others don't.
+
+A more broad lesson here is that there is no general rule about which statistic is important and which statistic is not. In some regressions (like return forecasting regression we ran in Assignment 1), the intercept $\alpha$ was not important at all. Here, the intercept of the regression $\alpha$ is the key in figuring out what we want to know. Thus, we should think carefully about the reason why we are running this regression and judge which statistic is important in a particular context.

@@ -1,0 +1,453 @@
+# **Statistics 213 - 2.3: Continuous Probability Models**
+
+© Scott Robison, Claudia Mahler 2019 all rights reserved.
+
+[Image: University of Calgary logo]
+
+**discrete-only integers**
+**continuous-any value in certain range**
+
+## Textbook:
+5.3, 5.6
+
+## Objectives:
+* Be able to identify exponential and normal random variables and provide the appropriate parameter values given a specific situation
+* Be able to calculate the **expected value, variance, and standard deviation** of exponential and normal random variables
+* Be able to calculate probabilities for exponential random variables by hand and using R
+* Be able to calculate probabilities for normal random variables using R
+* Be able to standardize a normal random variable (i.e., calculate a z-score) and find related probabilities by hand using a standard normal table of probabilities
+
+## Motivation:
+Back in the 2.1 notes, we briefly discussed the distinction between a discrete random variable and a continuous random variable. In the 2.2 notes, we focused our attention on discrete random variables and, specifically, looked at three specific discrete probability models:
+1. Binomial
+2. Hypergeometric
+3. Poisson
+
+For each of these three models, we discussed the following:
+* The definition or type of random variable that can be described using the model
+* The probability distribution equation (probability mass function, or PMF)
+* Calculations for the mean, variance, and standard deviation
+
+Here in the 2.3 notes, we'll be doing the same thing we did in the 2.2 notes, except now we're going to focus on models that are appropriate for continuous random variables. The two continuous probability models we'll discuss are:
+1. Exponential
+2. Normal
+
+And just like in the 2.2 notes, for each of these models, we'll discuss the following:
+* The definition or type of random variable that can be described using the model
+* The probability distribution equation (probability density function, or PDF)
+* Calculations for the mean, variance, and standard deviation
+
+## Discrete vs. Continuous Random Variables
+
+### Definition
+Before we discuss exponential and normal random variables, let's first recall the distinction between discrete and continuous random variables. Recall the definitions from the 2.1 notes:
+
+A discrete random variable is a variable that can take on a countable number of values in a given range. That is, it is a variable for which you could list all its possible values in a finite amount of time.
+
+**Examples**
+* The number of people who board a bus at a certain bus stop (e.g., 5)
+* In a sample of 400 people, the number of people who bank at RBC (e.g., 133)
+* The number of typos on a page in a textbook (e.g., 2)
+
+A continuous random variable is a variable that can take on an infinite number of values in a given range. That is, it is a variable for which you could not list all its possible values in a finite amount of time.
+
+**Examples**
+* The weight of a baby panda at the zoo (e.g., 0.2453 pounds)
+* The temperature of a chemical mixture (e.g., -5.64° C)
+* The distance between two points (e.g., 45.6 kilometers)
+
+Another way of thinking of a continuous random variable is as a variable that can take on any value in a given interval. Discrete random variables, on the other hand, can take on only certain values in a given interval (usually integer values, but not always).
+
+## Probability Density Functions (PDFs)
+As was the case for discrete random variables, when we're working with continuous random variables, we want to be able to get an idea of the behavior/tendency of the variable as well as calculate related probabilities and summary values (expected value, variance, standard deviation). However, we need to think about continuous random variables in a slightly different way than we did our discrete random variables.
+
+As stated on the previous page, a continuous random variable $X$ can take on any value in a given interval. Another way to think of this is that $X$ can take on an infinite number of values in a given interval. A consequence of this is that probability that $X$ assumes a specific value is equal to zero.
+$P(X=x) = 0$
+
+Because of this, when we're dealing with continuous random variables, we're always interested in probabilities involving some interval of values, like $P(X < x)$, $P(X > x)$, or $P(x_1 < X \le x_2)$.
+
+Recall from the 2.2 notes that when we were working with discrete random variables, we used the probability mass function (PMF) to calculate probabilities. We also saw, with the help of R, that probabilities corresponded to certain portions of our probability distribution graph.
+
+**Example**
+Let $X$ be a Poisson random variable with $\lambda = 5$. The following is an R-produced graph of a Poisson distribution with $\lambda = 5$. The area shaded in green corresponds to $P(X \ge 8)$.
+
+[Image: Bar chart showing Poisson distribution with shaded area]
+
+For a continuous random variable, the shape of the distribution of the variable can be represented by a smooth curve. The probability density function (PDF) of a random variable is the function that creates (or defines) this curve. The PDF is analogous to the probability mass function (PMF) used for discrete random variables. That is, it is the function $f(x)$ that defines $P(X=x)$.
+
+However, unlike the PMF, the PDF equation on its own cannot be used to find probabilities related to a continuous random variable. Instead, since we're thinking of probabilities in terms of intervals for continuous random variables, we can use the curve generated by the PDF and think of probabilities in terms of areas beneath the curve.
+
+The picture below is an R-generated probability distribution plot for a standard normal random variable (which we'll learn about later in these notes):
+
+```r
+pdist("norm", mean = 0, sd = 1, q = c(1,2), digits = 4)
+```
+
+[Image: Density plot of a standard normal distribution with shaded areas]
+
+If we wished to find $P(1 < X < 2)$ in the above example, this would be equivalent to finding the area beneath the curve between 1 and 2.
+
+For all continuous random variables, probabilities of specific intervals, such as $P(a < X < b)$ for example, are calculated as areas beneath the curve defined by the PDF. The total area beneath the curve must equal one (similar to how the sum of probabilities in a probability distribution table must sum to one).
+
+## A Note About Notation
+There is another important thing to keep in mind when discussing continuous random variables that is in contrast to how we discuss discrete random variables. Let $X$ be a continuous random variable. Again, because $X$ is continuous, it can take on any value in a given interval. A consequence of this that we just saw was that $P(X = x) = 0$.
+
+In terms of inequalities, this also means that:
+* $P(X < x)$ is equivalent to $P(X \le x)$
+* $P(X > x)$ is equivalent to $P(X \ge x)$
+* $P(x_1 < X < x_2)$ is equivalent to $P(x_1 \le X \le x_2)$
+
+We will see this in action when we start looking at R code! Now that we have some of the basic info we need, let's focus on the two continuous probability models we'll look at in this class.
+
+## Exponential Random Variables
+
+### Definition
+Variables that can be modeled by the exponential probability distribution are often those that measure the amount of time or distance between events of interest (or before an event of interest).
+
+**Examples**
+* $X$ = the time (in days) between earthquakes in a region of California
+* $Y$ = the waiting time (in minutes) for a bus at a certain bus stop
+* $W$ = the distance (in miles) travelled by a car before a certain malfunction
+
+Recall from the 2.2 notes that the values that define a random variable's probability distribution are called parameters. To be able to compute probabilities for an exponential random variable, you need to know one parameter:
+
+$\beta$ - the shape (or scale) parameter
+
+### Probability Distribution Function (PDF) for Exponential Random Variables
+The following probability density function (PDF) defines the shape of an exponential random variable $X$.
+
+$f(x) = \frac{1}{\beta}e^{-\frac{x}{\beta}}$
+
+where:
+* $\beta$ = the shape (scale) parameter
+* $e \approx 1.71828...$
+* $x$ = a value of interest for $X$
+
+Exponential distributions are generally highly right-skewed. Below is an example of an exponential distribution where $\beta = 0.6$:
+
+[Image: Density plot of an exponential distribution]
+
+## Expected Value, Variance, and Standard Deviation
+Just as we saw for our discrete random variables in the 2.2 notes, the calculations for expected value (mean), variance, and standard deviation simplify quite a bit for exponential random variables.
+
+Let $X$ be an exponential random variable. Then:
+$\mu_X = E(X) = \beta$
+$\sigma_X^2 = VAR(X) = \beta^2$
+$\sigma_X = SD(X) = \sqrt{\beta^2} = \beta$
+
+### Calculating Probabilities Using the PDF
+Since we're now dealing with continuous random variables, any "exact" probabilities ($P(X=x)$), are no longer of interest to us. Instead, we calculate probabilities of a random variable falling within an interval.
+
+For exponential random variables, we can calculate interval probabilities using the following equation. Let $X$ be an exponential random variable.
+
+$P(X \le x) = 1 - e^{-\frac{x}{\beta}}$
+
+**Example 2.3.1**
+At the U of C Craigie Hall bus stop, the waiting time for bus #19 can be modeled by an exponential distribution with $\beta = 21$ minutes. Let $X$ represent the number of minutes a person waits for the bus at that stop.
+
+1. What is the probability that they will wait for longer than 15 minutes? Calculate this probability by hand and using R.
+
+[Image: Handwritten calculation showing lambda = 3, 60 mins, 60 mins / beta]
+
+We will be using the `pdist()` function for an exponential distribution. This function has the following arguments:
+
+```r
+pdist("exp", rate, q)
+```
+
+where `rate` is $\frac{1}{\beta}$, the inverse of the mean parameter of our exponential distribution, and `q` is used to specify the area or region corresponding to the probability of interest.
+
+So for $P(X > 15)$...
+
+```r
+# R Studio
+pdist("exp", rate = 1/21, q = 15, digits = 4)
+```
+
+[Image: Density plot of an exponential distribution with shaded area for P(X > 15)]
+
+2. What is the probability that they will wait at least 10 minutes and at most 15 minutes? Calculate this probability by hand and using R.
+
+[Image: Handwritten note about R functions: dexp, pexp, qexp]
+
+For $P(10 < X < 15)$...
+
+```r
+# R Studio
+pdist("exp", rate = 1/21, q = c(10,15), digits = 4)
+```
+
+[Image: Density plot of an exponential distribution with shaded areas for P(10 < X < 15)]
+
+3. 90% of the time, a person can expect to wait a minimum of how many minutes? Compute this value using R.
+
+To work "backwards" like this from a probability to a specific value of $X_p$, we will be using the `xqgamma()` function for the exponential distribution. This function has the following arguments:
+
+```r
+xqgamma (p, shape, rate)
+```
+
+where `shape` will always be set to 1 when working with the exponential distribution, `rate` is $\frac{1}{\beta}$, and $p$ specifies the left-tail area/probability associated with the unknown quantity $X_p$. This function will return the value of $X_p$, or the value of the variable that has the corresponding left-tail probability of $p$.
+
+```r
+# R Studio
+xqgamma(0.10, shape = 1, rate = 1/21)
+```
+
+[Image: Density plot of an exponential distribution with shaded area for P(X < x) = 0.1]
+
+## The Memoryless Property of Exponential Random Variables
+A unique property of exponential random variables is what's known as **memorylessness** and can be seen when we consider a conditional probability. Let $X$ be an exponential random variable and let $a > b$. If we want $P(X < a | X > b)$.
+
+this probability is equivalent to $P(X < (a-b))$.
+
+Note two things:
+* The inequality used in the equivalent statement, $P(X < (a-b))$, matches the inequality in the first part of the original statement, $P(X < a | X > b)$.
+* This property applies any combination of inequality signs in the original statement: $>, <, \ge, \le$.
+
+**Example 2.3.2**
+Assume the same setup as in the previous example. Suppose a person has already been waiting for the bus for a total of 15 minutes. What is the probability that they will have to wait more than 25 minutes total? Use R to help calculate this probability.
+
+```r
+# R Studio
+1 - pdist("exp", rate = 1/21, q = 10, digits = 4)
+```
+
+[Image: Density plot of an exponential distribution with shaded area]
+
+This is the memoryless property! The conditional probability of an exponential random variable does not depend on the value of $b$. In other words, whatever has been going on in the past (e.g., waiting for 15 minutes already) does not affect the probabilities of future events (e.g., having to wait at least 10 more minutes).
+
+## The Relationship Between Exponential and Poisson Distributions
+Recall from the 2.2 notes that random variables that can be modeled using the Poisson distribution are usually those that count the number of times an event occurred in a given amount of time (or area).
+
+As we've seen in this set of notes, random variables that can be modeled using the exponential distribution are usually those that measure the amount of time (or distance) between events occurring in a given amount of time (or area).
+
+Looking at the types of variables modeled by the Poisson and exponential distributions, it might seem like these two distributions are related somehow. In fact, they are!
+
+Suppose you model the number of times an event occurs per unit of time/area by using a Poisson distribution with rate parameter $\lambda$. You can model the time that passes between each of these events by using an exponential distribution with shape parameter $\beta = \frac{1}{\lambda}$. In other words, the distribution of the number of events in a given time/area can be modeled by a Poisson random variable. The distribution of the time between the events in this Poisson process can be modeled by an exponential random variable.
+
+**Example 2.3.3**
+A call center receives an average of two calls per minute (which can be modeled using a Poisson with $\lambda = 2$). Let $X$ represent the time that passes between successive calls. How many minutes would you expect to pass between successive calls?
+
+**Example 2.3.4**
+The number of cars using a pump at a gas station in a 30-minute time span can be modeled using a Poisson distribution with $\lambda = 8.9$. Let $W$ represent the amount of time between cars using the pump.
+
+1. How many minutes would you expect to pass between successive cars?
+
+2. What is the probability that fewer than 15 minutes will pass between successive cars? Use R to compute this probability.
+
+```r
+# R Studio
+pdist("exp", rate = 1/3.3708, q = 15, digits = 4)
+```
+
+[Image: Density plot of an exponential distribution with shaded area for P(X < 15)]
+
+Note: since our rate parameter $\beta = \frac{1}{\lambda}$ and our "rate" parameter is entered as $\frac{1}{\beta}$, we could actually just enter $\lambda$ as our "rate" parameter in the code above (as long as we keep it in terms of "per minutes," not "per 30 minutes")!
+
+```r
+# R Studio
+pdist("exp", rate = 8.9/30, q = 15, digits = 4)
+```
+
+[Image: Density plot of an exponential distribution with shaded area for P(X < 15)]
+
+## Normal Random Variables
+
+### Definition
+There are a wide variety of variables that can be modeled by the normal (or Gaussian) probability distribution. In fact, a lot of variables in the natural and social sciences are often treated as being normally-distributed when their exact distributions are not known.
+
+**Examples**
+* $X$ = scores on the Stanford-Binet IQ test
+* $Y$ = adult heights
+* $W$ = gestation time of elephants
+
+To be able to compute probabilities for a normal random variable, you need to know two parameters:
+* $\mu$ - the mean of the specific normal distribution
+* $\sigma$ - the standard deviation of the specific normal distribution
+
+### Probability Distribution Function (PDF) for Normal Random Variables
+The following probability density function (PDF) defines the shape of a normal random variable $X$.
+
+$f(x) = \frac{1}{\sigma\sqrt{2\pi}}e^{-\frac{1}{2}\left(\frac{x-\mu}{\sigma}\right)^2}$
+
+where:
+* $\mu$ = the mean of the normal distribution
+* $\sigma$ = the standard deviation of the normal distribution
+* $e \approx 1.71828...$
+* $\pi \approx 3.14159...$
+* $x$ = a value of interest for $X$
+
+Normal distributions are symmetric about the mean. Below is an example of a normal distribution where $\mu = 0$ and $\sigma = 1$.
+
+```r
+pdist("norm", mean = 0, sd = 1, q = c(-1000,1000), digits = 4)
+```
+
+[Image: Density plot of a standard normal distribution]
+
+## Expected Value, Variance, and Standard Deviation
+Again, we see that the calculations for expected value (mean), variance, and standard deviation simplify quite a bit when we're talking about a specific type of continuous random variable.
+
+Let $X$ be a normal random variable. Then:
+$\mu_X = E(X) = \mu$
+$\sigma_X^2 = VAR(X) = \sigma^2$
+$\sigma_X = SD(X) = \sqrt{\sigma^2} = \sigma$
+
+### Calculating Probabilities Using the PDF
+Just as we did for exponential random variables, we calculate probabilities of normal random variables falling within an interval. For normal random variables, there are a few ways we can do this.
+
+Let $X$ be a normal random variable and assume we want $P(X < x)$. To calculate this, we can do one of the following:
+* Use software such as R (easiest!)
+* Standardize $x$ and use a standard normal table of probabilities to find the (usually approximate) area beneath the curve to the left of $z$ (a little harder!)
+* Integrate the normal PDF from $-\infty$ to $x$ (beyond the scope of this course!)
+
+Calculus is not a pre-requisite for this course so **don't worry about having to integrate PDF!** For us, we'll focus on the first two ways of dealing with normal probability calculations.
+
+The first way is the easiest and most accurate way for us to calculate probabilities, so I strongly advise using R when you are able to (on assignments, lab questions, the second midterm). However, on the final you will not have access to R, so you'll have to learn how to standardize a normal random variable and use the standard normal table to compute probabilities "by hand." For now, let's do a few examples using R, then we'll discuss standardization and using the table.
+
+**Example 2.3.5**
+The Stanford-Binet IQ test is written to follow a normal distribution and have a mean score of 100 and a standard deviation of 15. Let $X$ represent a person's score on this test and use R for all calculations.
+
+1. What is the probability that a person's IQ is less than 105?
+
+We will be using the `pdist()` function for a normal distribution. This function has the following arguments:
+
+```r
+pdist("norm", mean, sd, q)
+```
+
+where `mean` is $\mu$, `sd` is $\sigma$, and `q` is used to specify the area or region corresponding to the probability of interest.
+
+```r
+# R Studio
+pdist("norm", mean = 100, sd = 15, q = 105, digits = 4)
+```
+
+[Image: Density plot of a normal distribution with shaded area for P(X < 105)]
+
+2. What is the probability that a person's IQ is between 80 and 105?
+
+```r
+# R Studio
+pdist("norm", mean = 100, sd = 15, q = c(80,105), digits = 4)
+```
+
+[Image: Density plot of a normal distribution with shaded areas for P(80 < X < 105)]
+
+3. What is the 90th percentile IQ score?
+
+To work "backwards" like this from a probability to a specific value of $X_p$, we will be using the `xqnorm()` function for the normal distribution. This function has the following arguments:
+
+```r
+xqnorm(p, mean, sd)
+```
+
+where `mean` is $\mu$, `sd` is $\sigma$, and $p$ specifies the left-tail area/probability associated with the unknown quantity $X_p$. This function will return the value of $X_p$, or the value of the variable that has the corresponding left-tail probability of $p$.
+
+So to find $x_0$ such that $P(X < x_0) = 0.90$...
+
+```r
+# R Studio
+xqnorm(p = .9, mean = 100, sd = 15, digits = 4)
+```
+
+```
+##
+## If X ~ N(100, 15), then
+## P(X <= 119.2) = 0.9
+## P(X > 119.2) = 0.1
+##
+```
+
+[Image: Density plot of a normal distribution with shaded area for P(X < 119.2)]
+
+**Example 2.3.6**
+The Lilac Bloomsday Run is a 12 km road race held in May in Spokane, Washington. Suppose that the time to finish the race can be modeled by a normal distribution with $\mu = 84$ minutes and $\sigma = 18$ minutes. Let $X$ represent the finishing time of a participant and use R for all calculations.
+
+1. What proportion of participants take longer than 90 minutes to finish?
+
+```r
+# R Studio
+1 - pdist("norm", mean = 84, sd = 18, q = 90, digits = 4)
+```
+
+[Image: Density plot of a normal distribution with shaded area for P(X > 90)]
+
+2. If there are 50,000 people running the race in a given year, how many would you expect to take longer than 90 minutes to finish?
+
+3. Suppose the race organizers decide to give prizes to those in the "bottom" 20% of finishing times (that is, the 20% that finish the fastest). What is the maximum time in which a person can complete the race and still get a prize?
+
+So to find $x_0$ such that $P(X < x_0) = 0.20$...
+
+```r
+# R Studio
+xqnorm(p = .20, mean = 84, sd = 18, digits = 4)
+```
+
+```
+##
+## If X ~ N(84, 18), then
+## P(X <= 68.85) = 0.2
+## P(X > 68.85) = 0.8
+##
+```
+
+[Image: Density plot of a normal distribution with shaded area for P(X < 68.85)]
+
+4. A news crew arrives after the race to interview participants. They interview a random selection of six different people. What is the probability that exactly two of these people took longer than 90 minutes to finish the race?
+
+So for $P(Y = 2)$...
+
+```r
+# R Studio
+pdist("binom", size = 6, prob = 0.3694, q = c(1,2), digits = 4)
+```
+
+[Image: Bar chart showing binomial probabilities]
+
+## The Standard Normal Distribution and Standardizing Normal Random Variables
+As we saw above, any normal distribution relies on two values: the mean, $\mu$, and the standard deviation, $\sigma$. A special case of the normal distribution is what is known as the **standard normal distribution**. The standard normal distribution is a normal distribution for which:
+* $\mu = 0$
+* $\sigma = 1$
+
+There are two main things that make the standard normal distribution important:
+* Ease of calculating probabilities
+* Use in confidence interval estimation and hypothesis testing
+
+We will discuss confidence intervals later on in the course, so for now, we won't worry about them. Instead, let's focus on how the standard normal distribution can be helpful for probability calculations.
+
+The standard normal distribution allows for us to easily approximate probabilities like $P(a < X < b)$ when we don't have software to do it for us. Because of the amount of time and effort it takes to find probabilities for normally-distributed random variables using calculus, **standard normal tables**, which list probabilities associated with specific $z$ values in a standard normal distribution, have been developed as a "shortcut" to computing approximate probabilities without the need of calculus.
+
+These tables are written for the standard normal distribution because any normally distributed random variable with any mean and any variance - can be "converted" to a standard normal distribution. More specifically, if $X$ is a variable from a normal distribution with some mean $\mu$ and some standard deviation $\sigma$, any value $x$ that $X$ can attain can be converted to a value $z$ in the standard normal distribution. This is done by calculating the z-score for a specific value.
+
+Let $X$ be a variable from a normal distribution with some mean $\mu$ and some standard deviation $\sigma$. The standardized score or z-score of a value $x$ that $X$ can attain is calculated as:
+
+$z = \frac{x - \mu}{\sigma}$
+
+A z-score expresses $x$ in terms of how many standard deviations away from the mean it is. For example, A z-score of 3 means that the corresponding value $x$ is 3 standard deviations above the mean; a z-score of -0.5 means that the corresponding value $x$ is half a standard deviation below the mean.
+
+If we can convert our $x$ values into z-scores, we can use a standard normal table to obtain relevant probabilities. Let's get some practice understanding how the table works.
+
+## Examples
+1. Find $P(Z < 1.47)$.
+
+2. Find $P(Z > -0.22)$.
+
+3. $P(Z < z_0) = 0.8770$. Find $z_0$.
+
+4. $P(z_0 < Z < 2.0) = 0.8161$. Find $z_0$.
+
+In the above examples, we could find the exact probabilities (or z-scores) because the z-scores (or probabilities) we needed were in the table exactly. This is not always the case! In many cases, the table will not give exact probabilities, but if we need to, we can use the table to approximate the exact probabilities.
+
+**Example 2.3.5 (revisited)**
+The Stanford-Binet IQ test is written to follow a normal distribution and have a mean score of 100 and a standard deviation of 15. Let $X$ represent a person's score on this test. Use the standard normal table to calculate probabilities.
+
+1. What is the probability that a person's IQ is less than 105?
+
+2. What is the probability that a person's IQ is between 80 and 105?
+
+**Example 2.3.6 (revisited)**
+The Lilac Bloomsday Run is a 12 km road race held in May in Spokane, Washington. Suppose that the time to finish the race can be modeled by the normal distribution with $\mu = 84$ minutes and $\sigma = 18$ minutes. Let $X$ represent the finishing time of a participant.
+
+Suppose the race organizers decide to give prizes to those in the "bottom" 20% of finishing times (that is, the 20% that finish the fastest). What is the maximum time in which a person can complete the race and still get a prize?

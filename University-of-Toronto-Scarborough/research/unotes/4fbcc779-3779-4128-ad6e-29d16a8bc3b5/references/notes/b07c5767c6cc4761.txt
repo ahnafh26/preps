@@ -1,0 +1,73 @@
+# Readme file for English Premier League Data
+
+"Outcome" is a variable with five possible results from a shot being taken by an attacking player:
+(1) Defended, (2) Goal, (3) Miss, (4) Save or (5) Woodwork. These outcomes are described in
+detail in the problem set itself.
+
+"defpressure" is a 6-point scale (from a numerical value of 1 to 6) measuring the defensive
+pressure faced by an attacking player when a shot is taken. A larger numerical value on this
+scale represents a greater level of defensive pressure on the attacking player.
+
+"DefpressX" is a dummy variable equal to one if the value of defpressure is equal to X. The
+dummy is equal to zero if the value of defpressure is not equal to X.
+
+"location_x" and "location_y" are the cartesian co-ordinates of the shot, where the middle of the
+goal line is treated as the origin, and the numbers represent yards away from the origin along
+each axis. Note that the coordinates are slightly different than the ones discussed in class: the
+horizontal axis is the X axis in the data, as displayed below:
+
+Y axis
+[Figure: A simple coordinate system with Y axis on the left and X axis on the bottom,
+a rectangle labeled "Goal" on the Y axis at the origin.]
+Goal
+X axis
+
+## Calculating Shot Angle
+
+Note that we can use a goal width of approximately 8 yards, so half of the goal width is 4 yards.
+This is important to know when calculating the "angle" of viable shots that can score from a
+given position on the field. To do this, you need to use two separate commands:
+
+1.  If the absolute value of the "Y" coordinate (location_y) is larger than 4, then we can use
+    the same approach as was outlined in class with the use of the tangent function. In this
+    case, we use the following equation:
+
+    A?gle = ta? -1 (
+    l?cati??? + 4
+    l?cati?? ?
+    )-ta? -1 (
+    l?cati?? ?-4
+    l?cati?? ?
+
+2.  If the absolute value of the "Y" coordinate (location_y) is smaller than 4, then we need to
+    use a slightly different approach. In this case, the appropriate equation would be:
+
+    l?cati??? +4
+    4-l?cati?? ?
+    A?gle = ta? -1
+    )+ ta? -1
+    l?cati?? ?
+    l?cati?? ?
+
+3.  And you'll note that there are three shots in the data where location_x is zero (these shots
+    were taken from the extended goalline). The viable angle of shots here is zero, so you'll
+    need to manually set the angle to zero in this case.
+
+## Variable Descriptions
+
+*   "player" is the name of the player who took the shot
+*   "hometeam_team1" is the home team in the game in question
+*   "homeid" is a numerical variable that assigns a unique number to each home team in the data
+*   "awayteam_team2" is the away team in the game in question
+*   "awayid" is a numerical variable that assigns a unique number to each home team in the data
+*   "head" is a dummy variable equal to one if the shooter used his head to create a shot, and zero
+    otherwise.
+*   "goal" is a dummy variable equal to one if the shot results in a goal, and zero if the shot was not
+    a goal.
+*   "finish" is a dummy variable that is equal to one if the shot results in a goal, and zero if the shot
+    was saved by the goalkeeper. (Note that this variable does not have a value if the shot misses the
+    net, strikes the woodwork or is blocked by a defender)
+*   "blocked" is a dummy variable equal to one if the outcome of the shot was "defended", and zero
+    otherwise.
+*   "blockmiss" is a dummy variable equal to one if the outcome of the shot was "defended",
+    "miss", or "woodwork", and zero otherwise.

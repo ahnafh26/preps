@@ -1,0 +1,185 @@
+# **ECON 398 001**
+# **Basic Assignment 3**
+
+## **Part 1: Theory**
+
+1.  Suppose we are using a regression model, and D₁ is a continuous variable which
+    takes on a continuous set of values (for example, D₁ > 0). Suppose that the true CEF
+    is:
+    E[Yᵢ|Dᵢ, Xᵢ] = β₀ + β₁Dᵢ + β₂Xᵢ + γDᵢXᵢ
+
+    However, suppose that we (accidentally) mis-specify it so that:
+    E[Yᵢ|Dᵢ] = b₀ + b₁Dᵢ + b₂Xᵢ
+
+    a.  What is OVB in this situation? Be specific, and provide a formula.
+        m(d, x) – m(0, x) = E[Yᵢ(d)|Dᵢ = d, Xᵢ = x] – E[Yᵢ(0)|Dᵢ = 0, Xᵢ = x]
+        → (b₀ + b₁Dᵢ + b₂Xᵢ) - (b₀ + b₁(0) + b₂Xᵢ) = b₁Dᵢ
+
+        Cₓ(Yᵢ, Dᵢ) = Cₓ(b₀ + b₁Dᵢ + b₂Xᵢ, Dᵢ)
+        = Cₓ(b₀, Dᵢ) + Cₓ(b₁Dᵢ, Dᵢ) + Cₓ(b₂Xᵢ, Dᵢ)
+        = Cₓ(b₀, Dᵢ) + b₁Cₓ(Dᵢ, Dᵢ) + b₂Cₓ(Xᵢ, Dᵢ)
+        → Cₓ(b₀, Dᵢ) = 0; Cₓ(Dᵢ, Dᵢ) = Vₓ(Dᵢ); Cₓ(Xᵢ, Dᵢ) = ???
+
+    b.  Under what conditions is OVB zero?
+        If gamma, γ, is zero, or if Dᵢ variables are independent of each other.
+
+2.  Suppose, in a regression, you know you have an omitted variable, Wᵢ. In your model,
+    you estimate the coefficient on Dᵢ, b₁, to be positive. Under what conditions on γ and
+    Cov(Wᵢ,Dᵢ|Xᵢ) is this information still useful? Be specific.
+    We're interested in what the effect of omitting the variable Wᵢ has on Dᵢ, so if the Xᵢs
+    explain a lot about the value of Wᵢ, then there isn't very much left for Dᵢ to explain
+    directly. In other words, the relationship between Wᵢ and Dᵢ on its own, could be really
+    strong, but the reason for that could be because there's a lot of covariates that are
+    moderating it. The direction of the correlation doesn't matter as much as the strength
+    with regards to omitted variable bias, in this case.
+
+    Since the Cov(Wᵢ,Dᵢ|Xᵢ) is the coefficient from a regression of Wᵢ on Dᵢ and Xᵢ,
+    Wᵢ = π₀ + π₁Dᵢ + π₂Xᵢ + uᵢ, we care if the effect of Dᵢ on Wᵢ (π₁), after controlling for all
+    the other variables, is a small value because that means OVB isn't a problem in our
+    model since we proved that Dᵢ on W are independent of one another. Additionally, if
+    gamma, γ, equals zero or is very small, then the true model and misrepresented
+    model become isomorphic, i.e. they become the same meaning that we also avoided
+    OVB.
+
+3.  In machine learning, there is a class of models called feature selection models. In
+    their simplest form, these models overcome the practical problem of having way too
+    many possible Xᵢ variables in a model by iterative fitting models and eliminating Xᵢ
+    variables if their coefficients are close to zero. Explain why this is problematic from a
+    causal perspective, relying on the ideas developed in class.
+    The issue with eliminating any variable with a coefficient close to zero is that it could
+    create omitted variable bias. If there is no relationship between the omitted variable
+
+    and the variable of interest (Dᵢ) conditional on another dependent variable (Xᵢ), then
+    there is no issue, i.e. they don't need to have no covariance, just that it's not the
+    conditional covariance to ensure that the omitted variable has no endogeneity.
+
+    Omitting a variable might lead to an overestimation or underestimation of the
+    coefficient of the independent variables. Since the coefficient becomes unreliable, the
+    regression model also becomes unreliable.
+
+    Additionally, we may even want to include Xᵢ variables in a regression that have
+    gamma equal to zero in the "true relationship," not because we care about them
+    specifically and not because we think that if we leave them out, we'd cause omitted
+    variables bias, but because they're control variables, and will do a good job "soaking
+    up" the causal effect of something else.
+
+## **Part 2: Application**
+
+4.  In the lab, you outlined your research question and identified a few variables of
+    interest.
+
+    a.  What is your question? What are your variables? Show the table you created.
+        Research question: Do people living in Canada, whose first language wasn't
+        English or French, have lower incomes relative to those that did speak
+        English or French as their first language?
+
+        *   Data set/Database: Canada Community Health Survey, Biennial Data
+            Set 2017-2018 (reduced).
+        *   Dependent variable of interest: Household Incomes
+        *   Main independent variable of interest: First official language spoken
+            (not English or French)
+        *   Other observed covariates: Age, Immigrant flag, Highest level of
+            education, Health, Indigenous, Province of residence
+
+        | Variable Name                           | Min   | Max   | Mean  | Std. Dev. |
+        | :-------------------------------------- | :---- | :---- | :---- | :-------- |
+        | age_rangehge_between_12.and.14          | 55.785 | 2.000 | 8.202 | 0         |
+        | age_rangehge_between_18.and.19          | 52.765 | 2.414 | 5.242 | 2         |
+        | age_rangehge_between_15.and.19          | 55.785 | 7.625 | 8.155 | 0         |
+        | age_rangehge_between_48.and.44          | 52.765 | 2.425 | 5.791 | 0         |
+        | age_rangehge_between_38.and.54          | 57.705 | 2.455 | 8.791 | 0         |
+        | age_rangehge_between_55.and.59          | 55.785 | 2.18  | 8.313 | 0         |
+        | age_rangehge_between_75.and.79          | 50.715 | 2.14  | 6.342 | 0         |
+        | age_rangehge_between_82.and.84          | 55.785 | 2.606 | 0.295 | 0         |
+        | age_rangehge_between_20.and.24          | 55.765 | 2.41  | 6.343 | 0         |
+        | age_rangehge_between_60.and.64          | 55.765 | 2.145 | 8.315 | 0         |
+        | age_rangehge_between_65.and.69          | 57.705 | 2.18  | 8.791 | 0         |
+        | age_rangehge_between_70.and.74          | 50.715 | 2.18  | 6.157 | 7         |
+        | age_rangehge_between_35.and.37          | 55.785 | 2.080 | 8.802 | 82        |
+        | age_rangehge_between_25.and.27          | 54.715 | 2.44  | 9.242 | 4         |
+        | age_rangehge_between_50.and.54          | 58.780 | 2.600 | 0.203 | 02        |
+        | age_rangehge_between_28.and.34          | 54.78  | 2.4   | 8.542 | 2         |
+        | age_rangehge_between_45.and.47          | 57.785 | 2.814 | 8.882 | 2         |
+        | age_rangehge_between_40.and.44          | 54.785 | 2.49  | 8.202 | 2         |
+        | age_rangehge_between_16.and.17          | 52.715 | 2.44  | 8.242 | 2         |
+        | age_rangehge_between_80.and.81          | 56.78  | 2.000 | 8.002 | 2         |
+        | age_rangehge_between_61.and.64          | 56.78  | 2.417 | 8.177 | 4         |
+        | age_rangehge_between_29.and.32          | 55.785 | 2.646 | 0.285 | 0         |
+        | age_rangehge_between_71.and.74          | 52.755 | 2.434 | 8.181 | 8         |
+        | age_rangehge_between_41.and.43          | 57.715 | 2.778 | 8.171 | 7         |
+        | residenceontario                        | 55.785 | 2.274 | 8.445 | 8         |
+        | residencelltchic                        | 54.715 | 2.444 | 6.215 | 4         |
+        | residencessaskatchezan                  | 55.785 | 2.646 | 0.212 | 8         |
+        | residencalberta                         | 52.76  | 2.124 | 8.532 | 4         |
+        | residencenm                               | 57.705 | 2.19  | 8.374 | 0         |
+        | residencerus                            | 54.785 | 2.8   | 8.805 | 8         |
+        | residence.DRTIMEST.TERITORIES           | 57.715 | 2.414 | 8.147 | 7         |
+        | residenceruudy                          | 55.785 | 2.000 | 8.305 | 8         |
+        | residencevalic.sk.p                     | 56,785 | 8.882 | H     | 8         |
+        | residence..k                            | 56,785 | 8.882 | H     | 8         |
+        | residencebefusal                        | 56,285 | 8.208 | 8.882 | H     | 8         |
+        | residencial.statel                      | 56,925 | 8.208 | 8.882 | H     | 8         |
+        | educ_cumulatesecondary_education_post_secondary_education_animation | 56,225 | 8.256 | 8.435 | H     | 1         |
+        | educ_cumulative_certificate_diploma.or.univ.deg | 56,285 | 8.648 | 8.182 | H     | 1         |
+        | educ_cumulative_high_school             | 56,285 | 8.268 | 8.882 | H     | 8         |
+        | educ_cumulative_refusal                 | 56,785 | 8.248 | 5.882 | H     | N         |
+        | educ_cumulative_not.stated              | 56,785 | 8.248 | 2.882 | H     | M         |
+        | overall_heal_Very_good                  | 56,785 | 8.268 | 5.882 | H     | 1         |
+        | overall_heal_Good                       | 56,785 | 8.775 | 8.147 | H     | 1         |
+        | overall_heal_Fair                       | 56,385 | 8.200 | 5.201 | H     | 1         |
+        | overall_heal_Poor                       | 50.785 | 8.233 | 5.179 | H     | 1         |
+        | overall_healtery_good_skin              | 56,785 | 8.211 | 5.105 | 8     | 1         |
+        | overall_healtery_good_t.snow            | 36.785 | 0.00602 | 3.004 | 8     | 1         |
+        | overall_healtery_refusal                | 36.785 | 0.268 | 3.002 | 8     |           |
+        | overall_healtery_not_stated             | 36.785 | 0.268 | 5.992 | 8     |           |
+        | first_lang_French                       | 36.785 | 0.068 | 3.000 | 8     |           |
+        | first_lang_English_and_French           | 36.785 | 0.269 | 0.0020| 8     |           |
+        | first_lang_neither_English_nor_French   | 36.785 | 0.984 | 3.124 | 8     |           |
+        | first_lang_invalid_skip                 | 30.785 | 0.208 | 3.892 | 8     |           |
+        | first_lang_dont_know                    | 36,785 | 0.068 | 3.882 | 8     |           |
+        | first_lang_refusal                      | 56.785 | 0.268 | 5.852 | H     |           |
+        | first_lang_not_stated                   | 56.785 | 0.268 | 5.852 |       |           |
+        | immigration_statinon.immigrant..Caradian.com. | 36.785 | 0.268 | 5.852 |       |           |
+        | immigration_statwalio.sk.p              | 56.785 | 0.241 | 5.428 | 8     | 1         |
+        | immigration_stati_n.t.k.                | 56.785 | 0.208 | 5.892 | 8     |           |
+        | immigration_statefusal                  | 36.785 | 0.268 | 3.882 | 8     |           |
+        | immigration_statnot_stated              | 56.785 | 0.050 | 3.235 | 8     | 1         |
+        | household_incore.INC_615...4..5..16.    | 36.785 | 0.071 | 3.257 | 8     | 1         |
+        | household_incore.INC_615...6..7..8...   | 56.785 | 0.045 | 3.287 | 8     | 1         |
+        | household_incore.INC_815...3.11.12.13..14..15. | 56.785 | 0.208 | 3.893 | 8     | 8         |
+        | household_incore_valid.skip             | 56,785 | 0.008 | 3.895 | 8     |           |
+        | household_incore_bon.t.ko               | 56,705 | 0.208 | 8.268 | 3     | 3         |
+        | household_income_refusal                | 56,785 | 0.000 | 9.068 | 3     | 1         |
+        | household_income_not_stated             | 56,785 | 0.921 | 8.278 | 3     | 3         |
+        | Indigenousus                            | 56,785 | 0.000 | 8.008 | 3     | 3         |
+        | Indigenousvalid.skip                    | 56,785 | 0.006 | 8.008 |       |           |
+        | Indigenouson.t.know                     | 56,785 | 0.208 | 8.208 |       |           |
+        | Indigenous_refusal                      | 56,785 | 0.008 | 8.208 |       |           |
+        | Indigenous_hct_stated                   | 56,785 | 0.008 | 8.208 |       |           |
+
+        *note: I renamed the column names using the plyr package.*
+
+    b.  Are there any omitted variables that are likely problematic? Identify one or
+        two, and explain why they are problematic with specific reference to OVB and
+        how it is created.
+        There are potential omitted variables related to whether or not the individuals
+        are Indigenous, particularly if they grew up on reserves. There are factors that
+        directly affect their household income independent of which language was
+        their first language. For instance, chronic underfunding and lack of investment
+        in on-reserve services perpetuates poverty among Indigenous communities,
+        which are more likely to have poverty-related structural risk factors such as
+        inadequate housing and drinking water advisories, consequently impacting
+        their health rating as well. Omitting these variables pertaining to structural
+        issues can potentially underestimate the income of Indigenous people whose
+        first language was either English/French or not English/French.
+
+    c.  Choose one of your variables from (b) and brainstorm a possible control.
+        Justify why it is a control variable, relying on what we learned in class.
+        Although the dataframe doesn't include variables of whether or not
+        Indigenous people live on reserves or indicate whether or not they grew up in
+        poverty, a possible control may be the variable "Satisfaction with life in
+        general." Generally, people who have greater access to economic
+        opportunities report higher satisfaction with life overall, so we can assume
+        that we're omitting those directly impacted by structural issues that are
+        directly affecting their incomes for the purpose of answering my research
+        question.

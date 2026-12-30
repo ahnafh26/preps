@@ -1,0 +1,160 @@
+# **THE UNIVERSITY of MANITOBA**
+**COMP 1020: Introductory Computer Science I - A01**
+**Quiz 3**
+Monday, March 20, 2023
+
+## Academic Integrity Contract
+
+I understand that cheating is a serious offence.
+*"As members of the University Community, Students have an obligation to act with academic integrity. Any Student who engages in Academic Misconduct in relation to a University Matter will be subject to discipline."* (2.4 - Student Academic Misconduct Procedure).
+
+Student Signature: _________________________ SOLUTION KEY
+
+## Instructions - Please read carefully
+
+1.  Answer all questions on this paper in the spaces provided. Answers must be on the same page as the question. Material on the back of any page, or on the wrong page, will not be marked. Additional pages will not be allowed or accepted in this quiz.
+2.  Multiple-choice questions have only one correct answer. If you select more than one answer for the multiple-choice questions, your answer will be marked as incorrect.
+3.  Do not make any marks in the top area of each page (where the QR code is).
+4.  Do not write extremely close to the edge of the paper (less than 1 cm).
+5.  Write darkly. Writing in very faint pencil may not be seen by the marker!
+6.  No aids of any kind (such as calculators, language translators, phones, etc.) are permitted.
+7.  You have 40 minutes to complete the quiz. There are a total of 5 questions.
+8.  Fill in your identification information below. Do not write this information on any other page.
+
+Last name (family name): _________________________
+First name(s) (given names): _________________________
+[redacted]
+e-mail: _________________________
+
+---
+
+### 1. (3 marks) Regarding multidimensional arrays in Java:
+
+**(a)** If I have a 2-dimensional array that is 4 by 3, how many values can I fit inside of it?
+a) 12
+b) 7
+c) 4
+d) 24
+e) 10
+
+**(b)** Write a code to initialize `studentMarks` array with even integer values in even rows and odd integer values in odd rows. That will produce the output shown in Fig.1 You can write a loop to add the values, or you can initialize by adding the values. Both answers will be accepted. The `studentMarks` is a 3D array. The first and third dimensions are size 3 and the second dimension is size 2.
+
+**Solution 1:**
+
+```java
+int[][][] studentsMarks = {{{0,4,8},{3,7,11}},
+                          {{2,6,10},{5,9,13}},
+                          {{4,8,12},{7,11,15}}
+                         };
+```
+
+**Solution 2:**
+
+```java
+for (int i=0; i<studentsMarks.length; i++) {
+    for (int j=0; j<studentsMarks[i].length; j++) {
+        for (int k=0; k<studentsMarks[i][j].length; k++) {
+            studentsMarks[i][j][k] = i*2+j*3+k*4;
+            System.out.print(studentsMarks[i][j][k] + "\t");
+        }
+        System.out.println();
+    }
+}
+```
+
+```
+0       4       8
+3       7       11
+2       6       10
+5       9       13
+4       8       12
+7       11      15
+```
+**Fig.1 Output**
+
+---
+
+### 2. (3 marks) The method below should perform a selection sort of an array. However, this code will not produce the expected sort. How many errors exist in the code below?
+
+```java
+public static void selectionSort(int[] a)
+{
+    for(int k=0; k<=a.length; k++) { // 1//error
+        int min = a[k];
+        int where = k+1; // 2//error
+        for(int i=k+1; i<=a.length-1; i++)
+        {
+            if(a[i]>min){ // 3//error
+                min=a[i];
+                where=i;
+            }
+        }
+        a[k+1]=a[k]; // 4//error
+        a[k]=min;
+    }
+}
+```
+
+a) 1
+b) 2
+c) 4
+d) 5
+e) 3
+
+---
+
+### 3. (3 marks) What is the output of the following code if there is no error in the code?
+
+```java
+import java.util.ArrayList;
+
+public class ArrayListTest {
+    public static void main(String[] args) {
+        ArrayList<String> list = new ArrayList<String>();
+        list.add(null);
+        list.add(0, "A");
+        list.add(null);
+        list.add(2, "B");
+        list.add("20");
+        list.add(1, "C");
+        System.out.println(list);
+    }
+}
+```
+
+[A, C, null, B, null, 20 ]
+
+---
+
+### 4. (3 marks) Write a recursive method for the linear search.
+
+```java
+public static int recSearch(int data[], int l, int r, int key) {
+    if (r < l)
+        return -1;
+    if (data[1] == key) // Potential error: index should be 'l' or 'r' depending on logic
+        return 1;
+    return recSearch(data, l+1, r, key); // Potential error: l+1 might not be correct for all implementations
+}
+```
+
+---
+
+### 5. (2 marks) Complete the method below that counts the number of odd numbers in an ArrayList.
+
+```java
+public static int countOdd(ArrayList<Integer> nums) {
+    //BASE CASE
+    if (nums.isEmpty())
+        return 0;
+
+    //RECURSIVE STEP
+    Integer element = nums.get(0);
+    nums.remove(element); // Modifies the list, which is generally discouraged in recursive functions operating on collections. A copy might be preferred or a different approach.
+
+    if (element % 2 == 0)
+        return countOdd(nums);
+    else
+        return 1 + countOdd(nums);
+}
+```

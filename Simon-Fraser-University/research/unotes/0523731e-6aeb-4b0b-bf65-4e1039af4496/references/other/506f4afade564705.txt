@@ -1,0 +1,151 @@
+# **1. Name of Your Company**
+Fetch my Data
+
+# **2. Project Title**
+Students Clubs Management
+
+# **3. Team**
+* Yan Fung Yenny Hou (MySQL Expert)
+* Hector Onato (MS SQL Server Expert)
+
+# **4. Weekly Meeting Hours**
+We will meet and work on the project every Wednesday from 2:30pm to 4:30pm.
+
+# **5. Project Description**
+There is a database which holds data about student clubs. Examples of clubs are sport clubs, religious clubs, programming club, computer networks club, database club, music club. Students based on their interest join those clubs. Each club can have several groups. Students join groups and not clubs. We store start date and end date of membership in each group that a student joins.
+
+[redacted]
+
+If a member is alumnus, we need to store his/her work history information (name of company, position, start date, end date). A person may join a company in different time, i.e., a person may join a company, leave it, and join in again several years later.
+
+Each club is identified by club ID, we store its name and its lead. And each group is identified by group ID, we store its name and its head. Each group organizes some events. Each event is organized by a group, and is identified by the event ID. An event has a subject, date, time, location (room number, floor, building) and registration fee.
+
+Groups may work on some funded projects. A project has a project code, name and how much money (fund or budget) a project receives. The fund is divided and paid to the members who contributed on the project, and store the portion of money that each member receives due to working on that project.
+
+# **6. Assumptions about Cardinality and Participations**
+You can write all the assumptions about Cardinality and Participations (total/partial) here.
+* A club has at least one group, and a group must belong to only one club.
+* A member can join at least one or more groups, and a group can be joined by one or more members.
+* A member may lead more than one club, and a club must only be led by one member.
+* A member may be the head of many groups, and a group must have only one head.
+* A group can organize zero or many events, and an event is organized by only one group.
+* A group may work on zero or many funded projects, and a project must be handled by only one group.
+* A student may work on zero or many funded projects, and a project can be handled by one or more students.
+
+---
+# **7. EER Modeling Diagram**
+In the following drawing canvas, EER Modeling shapes have been provided. You can copy and replicate them (Ctrl+C to copy and Ctrl+V to paste. You can also select a shape, then press Ctrl button and drag and drop to copy a shape) and edit them to build your diagram.
+
+[EER diagram illustrating the relationships between Clubs, Groups, Members, Events, and Projects. Key entities include Club, Group, Member, Event, and Project. Relationships are depicted with cardinality constraints. For example, a Club can lead to multiple Members, and a Member can lead multiple Clubs. A Group belongs to a Club, and a Member joins Groups. Groups organize Events, and Projects are worked on by Members.]
+
+---
+# **8. ER-Model Mapping to Database Relational Schema**
+The relational Schema is written here:
+
+Member(MemberID, FirstName, LastName, MemberType)
+Club(ClubID, LeadMemberID, ClubName)
+Club_Group(ClubID, GroupID, HeadMemberID, GroupName)
+Event(EventID, (ClubID, GroupID), EventSubject, EventDate, EventTime, RegistrationFee, Building, BuildingFloor, Room)
+Project(ProjectCode, (ClubID, GroupID), ProjectName, Budget)
+Member_Joins_Group(MemberID, (ClubID, GroupID))
+Member_WorksOn_Project(MemberID, ProjectCode, MemberPortion)
+Alumnus_WorkHistory(AlumnusID, WorkID, Company, Position, StartDate, EndDate)
+
+# **9. Normalization**
+All relations must be normalized up to BCNF. You must explain why you believe every relation in your database in normalized.
+
+**Relation: Member(MemberID, FirstName, LastName, MemberType)**
+FD(s): MemberID -> {FirstName, LastName, MemberType}
+*   **1NF:** Each member can only have one first name and last name, so FirstName and LastName are an atomic attribute and we do not store several names in this attribute. We assume MemberType is atomic too, a single-valued characters to store whether the member is a student or alumnus. So it is in 1NF.
+*   **2NF:** The non-prime attributes, i.e., FirstName, LastName, MemberType are fully dependent on MemberID. So it is in 2NF.
+*   **3NF:** There is no transitive dependency for non-prime attributes. So it is in 3NF.
+*   **BCNF:** Non-prime attributes FirstName, LastName and MemberType cannot determine the key MemberID. So it is in BCNF.
+
+**Relation: Club(ClubID, LeadMemberID, ClubName)**
+FD(s): ClubID -> {LeadMemberID, ClubName}
+ClubName -> ClubID
+*   **1NF:** Each club can only have one name, and it only has one lead member. Both LeadMemberID and ClubName are atomic. So it is in 1NF.
+*   **2NF:** Non-prime attributes ClubName and LeadMemberID are fully dependent on ClubID. So it is in 2NF.
+*   **3NF:** There is no transitive dependency for non-prime attributes. So it is in 3NF.
+*   **BCNF:** Non-prime attributes LeadMemberID cannot determine the key ClubID. ClubName is either a unique attribute, it is a candidate key. The FD ClubName -> ClubID does not violate BCNF, so it is in BCNF.
+
+**Relation: Club_Group(ClubID, GroupID, HeadMemberID, GroupName)**
+FD(s): {ClubID, GroupID} -> {HeadMemberID, GroupName}
+*   **1NF:** For each group of each club can only have one name and a head member, and both GroupName and HeadMemberID are atomic. So it is in 1NF.
+*   **2NF:** Non-prime attributes HeadMemberID and GroupName are fully dependent on the composite key {ClubID and GroupID}. So it is in 2NF.
+*   **3NF:** There is no transitive dependency for non-prime attributes. So it is in 3NF.
+*   **BCNF:** Non-prime attributes HeadMemberID cannot determine any part of the composite key {ClubID and GroupID}. Name cannot determine the key as well since different club may have group in the same name. So it is in BCNF.
+
+**Relation: Event(EventID, (ClubID, GroupID), EventSubject, EventDate, EventTime, RegistrationFee, Building, BuildingFloor, Room)**
+FD(s): EventID -> {ClubID, GroupID, Subject, Date, Time, RegistrationFee, Room, Building, Floor}
+*   **1NF:** We assume all non-prime attributes, i.e., ClubID, GroupID, Subject, Time, RegistrationFee, Room, Building, Floor are atomic and can have only one value and none of them is multivalued. So it is in 1NF.
+*   **2NF:** Non-prime attributes are fully dependent on the key EventID. So it is in 2NF.
+*   **3NF:** There is no transitive dependency for non-prime attributes. So it is in 3NF.
+*   **BCNF:** Non-prime attributes cannot determine the key EventID. So it is in BCNF.
+
+**Relation: Member_Joins_Group(MemberID, (ClubID, GroupID))**
+FD(s): {MemberID, GroupID} -> {MemberID, GroupID}
+*   **1NF:** There is no non-prime attribute, and MemberID and GroupID are atomic. So it is in 1NF.
+*   **2NF:** No non-prime attribute and composite key MemberID and GroupID can always fully determine itself. So it is in 2NF.
+*   **3NF:** No non-prime attribute and no transitive dependency. So it is in 3NF.
+*   **BCNF:** No non-prime attribute. So it is in BCNF.
+
+**Relation: Member_WorksOn_Project(MemberID, ProjectCode, MemberPortion)**
+FD(s): {MemberID, ProjectCode} -> MemberPortion
+*   **1NF:** We assume non-prime attribute MemberPortion is atomic and can have only one value. So it is in 1NF.
+*   **2NF:** Non-prime attribute MemberPortion is fully dependent on composite key {MemberID, ProjectCode}. So it is in 2NF.
+*   **3NF:** There is no transitive dependency for non-prime attribute MemberPortion. So it is in 3NF.
+*   **BCNF:** Non-prime attribute MemberPortion cannot determine the key composite key {MemberID, ProjectCode}. So it is in BCNF.
+
+**Relation: Alumnus_WorkHistory(AlumnusID, WorkID, Company, Position, StartDate, EndDate)**
+FD(s): {AlumnusID, WorkID} -> {Company, Position, StartDate, EndDate}
+*   **1NF:** We assume all non-prime attributes, i.e., Company, Position, StartDate, EndDate are atomic and can have only one value and none of them is multivalued. So it is in 1NF.
+*   **2NF:** Non-prime attributes are fully dependent on the composite key AlumnusID and WorkID. So it is in 2NF.
+*   **3NF:** There is no transitive dependency for non-prime attributes. So it is in 3NF.
+*   **BCNF:** Non-prime attributes cannot determine the composite key AlumnusID and WorkID. So it is in BCNF.
+
+After the checking, all relations are in BCNF.
+
+# **10. Determining Data Types (Domain) and Constraints**
+You explain why you choose a certain data type for a field and why you apply certain constraints
+Please refer to below MSSQL and MySQL scripts:
+
+MSSQL
+MSSQL_CreateTableProj.sql
+MySQL
+MySQL_Create_script.sql
+
+---
+# **11. Creating Database and Tables - SQL DDL**
+You do not need to copy SQL commands here. Save your SQL commands in a script file and just mention the name of the file here. Make sure the script file is stored besides this document within the same folder.
+
+Please refer to below MSSQL and MySQL scripts:
+
+MSSQL
+MSSQL_CreateTableProj.sql
+MSSQL_DropTableProj.sql
+MySQL:
+MySQL_Create_script.sql
+MySQL_Drop_script.sql
+
+# **12. Inserting Values in Tables**
+You do not need to copy SQL commands here. Save your SQL commands in a script file and just mention the name of the file here. Make sure the script file is stored beside this document within the same folder.
+
+Please refer to below MSSQL and MySQL scripts:
+
+MSSQL
+MSSQL_InsertValuesProj.sql
+MySQL
+MySQL_Insert_script.sql
+
+# **13. SQL Queries**
+You do not need to copy SQL commands here. Save your SQL commands in a script file and just mention the name of the file here. Make sure the script file is stored beside this document within the same folder.
+
+Please refer to below script that for both MSSQL and MySQL:
+SQL_Queries.sql
+
+# **14. Views**
+You do not need to copy SQL commands here. Save your SQL commands in a script file and just mention the name of the file here. Make sure the script file is stored beside this document within the same folder.
+
+Please refer to below script that for both MSSQL and MySQL:
+SQL_Queries.sql

@@ -1,0 +1,399 @@
+# **ECON 333 assignment 5**
+## Assignment 5
+The assignment must be knitted in html (do not submit the "nb.html" file that
+will be created alongside), and submitted on canvas by the deadline. Type
+your answer under the "Answer" section after each question. Chunks of code
+are inserted where the answer necessitates to use run some commands.
+[redacted]
+[redacted]
+Late submissions will get a penalty, and failure to submit the html and Rmd
+file together result in a 0 grade. It is advised to break your code chunks in
+several code chunks so it is easier to grant partial marks.
+## Exercise 1 (16 points)
+Load the meap.csv data set. This data set contains observations on schools in Michigan for
+the year 2001. Variables include district code of the school, building code, percentage of
+students having a satisfactory grade in 4th grade math and reading, the percentage of students
+eligible for free or reduced lunch, enrollment level of the school, total spending by the school,
+expenditure per pupil (expend/enroll), and the logarithms of the last three variables.
+(a.)
+Regress math4 on lunch, lenroll and lexppp (log of expenditure per pupil). What is the effect
+of a 1% increase in enrollment on the percentage of students who get a satisfactory
+performance in math? (The approximate effect is sufficient) Use your intuition to explain that
+effect. (2 points)
+Answer:
+```r
+#Answer here
+library(tidyverse)
+meap <- read_csv("meap.csv")
+head(meap)
+```
+| dcode | bcode | math4 | read4 | lunch | enroll | exppp | lenroll | lexppp |
+| :---- | :---- | :---- | :---- | :---- | :----- | :---- | :------ | :----- |
+| <dbl> | <dbl> | <dbl> | <dbl> | <dbl> | <dbl>  | <dbl> | <dbl>   | <dbl>  |
+| 1010  | 4937  | 83.3  | 77.8  | 40.60 | 468    | 5870.673 | 6.148468 | 8.677725 |
+| 3010  | 790   | 85.7  | 60.0  | 12.75 | 251    | 4824.836 | 5.525453 | 8.481532 |
+| 3010  | 1403  | 77.3  | 59.1  | 17.08 | 439    | 4358.772 | 6.084499 | 8.379946 |
+| 3010  | 4056  | 85.2  | 67.0  | 23.17 | 561    | 4701.396 | 6.329721 | 8.455615 |
+| 3020  | 922   | 91.8  | 67.7  | 25.57 | 442    | 4311.984 | 6.091310 | 8.369153 |
+| 3020  | 2864  | 87.7  | 80.0  | 27.30 | 381    | 4507.331 | 5.942800 | 8.413461 |
+
+6 rows
+
+```r
+ols <- lm(math4 ~ lunch + lenroll + lexppp, data = meap)
+summary(ols)
+```
+```
+##
+##Call:
+##lm(formula = math4 ~ lunch + lenroll + lexppp, data = meap)
+##
+## Residuals:
+##
+## Min      1Q    Median      3Q      Max
+## -56.326  -8.758   0.914   9.164   51.416
+##
+##Coefficients:
+##            Estimate Std. Error t value Pr(>|t|)    
+##(Intercept)  91.93246   19.96170   4.605 4.42e-06 ***
+##lunch        -0.44874    0.01464 -30.648  < 2e-16 ***
+##lenroll      -5.39915    0.94041  -5.741 1.11e-08 ***
+##lexppp        3.52474    2.09785   1.680  0.0931 .  
+## ---
+##Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+##
+##Residual standard error: 15.3 on 1688 degrees of freedom
+##Multiple R-squared:  0.3729,	Adjusted R-squared:  0.3718
+##F-statistic: 334.6 on 3 and 1688 DF,  p-value: < 2.2e-16
+```
+Holding lunch and lexppp constant, a 1% increase in enrollment implies an 0.0539915 percent
+decrease of students who get a satisfactory performance in math.
+lenroll has a negative and significant effect on percentage of students who get a satisfactory
+performance in math.
+larger size of class leads to lower grades in math.
+(b.)
+One might be worried that the model presents heteroskedasticity. Explain why it could be the
+case. Is there graphical evidence in favor or against heteroskedasticity? Show your work in R
+and explain. (3 points)
+Answer:
+```r
+# Answer here
+meap$fit <- ols$fitted
+meap$resi <- ols$residuals
+plot(meap$fit, meap$resi, main="Residual Plot", xlab="Fitted values", yla
+b="Residuals", pch=16, col="red")
+```
+[Figure: Scatter plot of residuals against fitted values, showing a fan-shaped pattern.]
+```r
+ggplot(meap) +
+  geom_point(aes(x=fit,y=resi),col=2) +
+  labs(x="Fitted values",
+       y="Residuals")
+```
+[Figure: Scatter plot of residuals against fitted values generated using ggplot, showing a fan-shaped pattern.]
+plotting the residuals of an OLS estimation on the fitted values. the residual plot show evidence
+in favor of heteroskedasticity.
+residuals display more variance for different values of the fitted values, chances are there is
+heteroskedasticity
+(c.)
+Run the Breusch Pagan test. Show your work in R. What do you conclude? (2 points)
+Answer:
+```r
+Breusch_Pagan <- lm(resi^2 ~ lunch + lenroll + lexppp, data = meap)
+summary(Breusch_Pagan)
+```
+```
+##
+##Call:
+##lm(formula = resi^2 ~ lunch + lenroll + lexppp, data = meap)
+##
+## Residuals:
+##      Min       1Q   Median       3Q      Max
+## -555.61 -177.54   -64.86    54.23 2690.27
+##
+##Coefficients:
+##            Estimate Std. Error t value Pr(>|t|)    
+##(Intercept)  97.4714   474.9290   0.205   0.8370    
+##lunch         5.5967     0.3484  16.066   <2e-16 ***
+##lenroll      -6.0079    22.3743  -0.269   0.7880    
+##lexppp       -5.4458    49.9120  -0.109   0.9130    
+## ---
+##Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+##
+##Residual standard error: 364.1 on 1688 degrees of freedom
+##Multiple R-squared:  0.1411,	Adjusted R-squared:  0.1396
+##F-statistic: 92.45 on 3 and 1688 DF,  p-value: < 2.2e-16
+```
+test the joint significance of the regression F-statistic: 92.45 on 3 and 1688 DF, p-value: < 2.2e-
+16 the null is rejected, there is evidence of heteroskedasticity
+(d.)
+Run the White test using the fitted values of the OLS regression. Show your work in. What
+do you conclude? (2 points)
+Answer:
+```r
+# Answer here
+White <- lm(resi^2 ~ fit + I(fit^2), data = meap)
+summary(White)
+```
+```
+##
+##Call:
+##lm(formula = resi^2 ~ fit + I(fit^2), data = meap)
+##
+## Residuals:
+##     Min      1Q   Median      3Q     Max
+## -593.52 -163.92   -72.42    52.12 2735.87
+##
+##Coefficients:
+##            Estimate Std. Error t value Pr(>|t|)    
+##(Intercept) 1664.12793  315.21438   5.279 1.46e-07 ***
+##fit         -28.29903    9.21685  -3.070  0.00217 ** 
+##I(fit^2)      0.11553    0.06591   1.753  0.07982 .  
+## ---
+##Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+##
+##Residual standard error: 365.1 on 1689 degrees of freedom
+##Multiple R-squared:  0.1358,	Adjusted R-squared:  0.1348
+##F-statistic: 132.7 on 2 and 1689 DF,  p-value: < 2.2e-16
+```
+F-test to test the joint significance of and F-statistic: 132.7 on 2 and 1689 DF, p-value: <
+2.2e-16 the null is rejected, there is evidence of heteroskedasticity
+(e.)
+Estimate the model via FGLS. Include all the covariates and their square in the second step.
+Clearly show the steps one by one in R. (5 points)
+```r
+# Step 1
+resi2 <- meap$resi^2
+meap$l_resi2 <- log(resi2)
+# Step 2
+res_model <- lm(l_resi2 ~ lunch + lenroll + lexppp + I(lunch^2) + I(lenro
+ll^2) + I(lexppp^2), data = meap)
+# Step 3
+res_fit <- exp(res_model$fitted)
+# Step 4
+meap$math4star = meap$math4/sqrt(res_fit)
+meap$lunchstar = meap$lunch/sqrt(res_fit)
+meap$lenrollstar = meap$lenroll/sqrt(res_fit)
+meap$lexpppstar = meap$lexppp/sqrt(res_fit)
+int <- 1/sqrt(res_fit)
+# Step 5
+fgls_model <- lm(math4star ~ lunchstar + lenrollstar + lexpppstar, data =
+meap)
+summary(fgls_model)
+```
+```
+##
+##Call:
+##lm(formula = math4star ~ lunchstar + lenrollstar + lexpppstar,
+##
+data = meap)
+##
+##Residuals:
+##      Min       1Q   Median       3Q     Max
+## -8.9968 -1.2253   0.1417   1.3833   3.9373
+##
+##Coefficients:
+##             Estimate Std. Error t value Pr(>|t|)    
+##(Intercept) -0.06353    1.27903  -0.050   0.960388 
+##lunchstar   -0.44506    0.13026  -3.417  0.000649 ***
+##lenrollstar -1.36983    1.02091  -1.342  0.179852 
+##lexpppstar  11.54053    0.52249  22.088  < 2e-16 ***
+## ---
+##Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+##
+##Residual standard error: 1.881 on 1688 degrees of freedom
+##Multiple R-squared:  0.8857,	Adjusted R-squared:  0.8855
+##F-statistic:  4360 on 3 and 1688 DF,  p-value: < 2.2e-16
+```
+(f.)
+Estimate the model via OLS again, but compute the heteroskedasticity-robust standard errors.
+Compare the significance of each variable when using the OLS standard errors vs the
+heteroskedasticity-robust ones. You might need to install and load the sandwich package. (2
+points)
+Answer:
+```r
+library (sandwich)
+# Answer here
+sqrt(vcovHC(ols))
+```
+```
+## Warning in sqrt(vcovHC(ols)): NaNs produced
+##              (Intercept)      lunch   lenroll    lexppp
+## (Intercept)   23.20349890 0.18222576        NaN        NaN
+## lunch          0.1822258 0.01663667 0.03390574        NaN
+## lenroll              NaN 0.03390574 1.13477944 0.92530300
+## lexppp               NaN        NaN 0.92530300 2.367336
+```
+```r
+sqrt(vcovHC(ols, type = "const"))
+```
+```
+## Warning in sqrt(vcovHC(ols, type = "const")): NaNs produced
+##              (Intercept)        lunch    lenroll     lexppp
+## (Intercept)   19.9616975 0.24770082        NaN         NaN
+## lunch          0.2477008 0.01464203 0.9404116 0.7092379
+## lenroll              NaN         NaN 0.7092379 2.0978460
+## lexppp               NaN         NaN        NaN         NaN
+```
+```r
+library(lmtest)
+coeftest(ols, vcov = vcovHC(ols))
+```
+```
+## t test of coefficients:
+##
+##             Estimate Std. Error t value Pr(>|t|)    
+## (Intercept)  91.932462  23.203499  3.9620 7.742e-05 ***
+## lunch        -0.448743   0.016637 -26.9731 < 2.2e-16 ***
+## lenroll      -5.399152   1.134779  -4.7579 2.123e-06 ***
+## lexppp        3.524744   2.367336   1.4889  0.1367    
+## ---
+## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+```
+```r
+coeftest(ols)
+```
+```
+## t test of coefficients:
+##
+##             Estimate Std. Error t value Pr(>|t|)    
+## (Intercept)  91.932462  19.961698  4.6054 4.424e-06 ***
+## lunch        -0.448743   0.014642 -30.6476 < 2.2e-16 ***
+## lenroll      -5.399152   0.940412  -5.7413 1.112e-08 ***
+## lexppp        3.524744   2.097846   1.6802  0.09311 .  
+## ---
+## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+```
+## Exercise 2 (14 points)
+(a.)
+Load the expendshare.csv data set. Typing "message = FALSE" inside ```{r, ...} will prevent
+messages related to loading the data set from appearing (you don't have to include that, it is
+up to you). Regress sfood on Itotexpend, lincome, age and kids. Compute the C_p, AIC and
+BIC criterion functions, as well as the adjusted R² via direct computations (i.e. use the
+formula). Call them C_p_1, AIC_1, BIC_1 and adj_R2_1. Show your results in R. (3 points)
+Answer:
+```r
+# Answer here
+expendshare <- read_csv("expendshare.csv")
+n <- nrow(expendshare)
+TSS <- var(expendshare$sfood)*(n-1)
+ols1 <- lm(sfood ~ ltotexpend + lincome + age + kids, data = expendshare)
+d1 <- 4
+resil <- ols1$residuals
+SSR1 <- sum(resil^2)
+MSE1 <- mean(resil^2)
+C_p_1 <- 1/n*(SSR1+2*d1*MSE1)
+AIC_1 <- 1/(n*MSE1)*(SSR1+2*d1*MSE1)
+BIC_1 <- 1/(n*MSE1)*(SSR1+d1*log(n)*MSE1)
+adj_R2_1 <- 1 - SSR1/(n-d1-1)/(TSS/(n-1))
+C_p_1
+```
+```
+## [1] 0.007916777
+```
+```r
+AIC_1
+```
+```
+## [1] 1.005267
+```
+```r
+BIC_1
+```
+```
+## [1] 1.019291
+```
+```r
+adj_R2_1
+```
+```
+## [1] 0.2850364
+```
+(b.)
+Regress sfood on Itotexpend, lincome, age, agesq and kids. Compute the AIC and BIC
+criterion functions, as well as the adjusted R² via direct computations (i.e. use the formula).
+Call them C_p_2, AIC_2, BIC_2 and adj_R2_2. Which model should you select between the
+one estimated here and in the previous question according to each of the criteria you
+computed? (4 points)
+Answer:
+```r
+# Answer here
+ols2 <- lm(sfood ~ ltotexpend + lincome + age + agesq + kids, data = expe
+ndshare)
+d2 <- 5
+resi2 <- ols2$residuals
+SSR2 <- sum(resi2^2)
+MSE2 <- mean(resi2^2)
+C_p_2 <- 1/n*(SSR2+2*d2*MSE2)
+AIC_2 <- 1/(n*MSE2)*(SSR2+2*d2*MSE2)
+BIC_2 <- 1/(n*MSE2)*(SSR2+d2*log(n)*MSE2)
+adj_R2_2 <- 1 - SSR2/(n-d2-1)/(TSS/(n-1))
+C_p_2
+```
+```
+## [1] 0.007908466
+```
+```r
+AIC_2
+```
+```
+## [1] 1.006583
+```
+```r
+BIC_2
+```
+```
+## [1] 1.024114
+```
+```r
+adj_R2_2
+```
+```
+## [1] 0.2862498
+```
+```r
+rbind(c(C_p_1, AIC_1, BIC_1, adj_R2_1), c(C_p_2, AIC_2, BIC_2, adj_R2_2))
+```
+```
+##      [,1]      [,2]      [,3]      [,4]
+## [1,] 0.007916777 1.005267 1.019291 0.2850364
+## [2,] 0.007908466 1.006583 1.024114 0.2862498
+```
+(c.)
+Cut the data set in two halves (since n is odd, add the extra observation to the training data
+set. Hint: to take a subset of the data, you can use data[, ] where the first number in the square
+brackets corresponds to rows, and the second number corresponds to columns). The training
+sample will be the first half of the sample (from the first to the ... observation). On the training
+sample, regress sfood on ltotexpend, lincome, age and kids. Call this model model_1. Use
+the estimates of this model to compute the test MSE (compute the predictions of the test data
+set using the estimates from the training data set), and call it test_MSE_1. (3 points)
+Answer:
+```r
+#Answer here
+training <- expendshare[1:760,]
+test <- expendshare[761:n,]
+model_1 <- lm(sfood ~ ltotexpend + lincome + age + kids, data = training)
+test_MSE_1 <- mean((test$sfood -
+predict(model_1, newdata = test))^2)
+test_MSE_1
+```
+```
+## [1] 0.008459779
+```
+(d.)
+On the training sample, regress sfood on Itotexpend, lincome, age, agesq and kids. Call this
+model model_2. Use the estimates of this model to compute the test MSE (compute the
+predictions of the test data set using the estimates from the training data set), and call it
+test_MSE_2. What model would you choose between model_2 and model_1? (4 points)
+Answer:
+```r
+# Answer here
+model_2 <- lm(sfood ~ ltotexpend + lincome + age + agesq + kids, data = t
+raining)
+test_MSE_2 <- mean((test$sfood -
+predict(model_2, newdata = test))^2)
+test_MSE_2
+```
+```
+## [1] 0.008437711
+```

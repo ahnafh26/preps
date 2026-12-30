@@ -1,0 +1,206 @@
+# CMPT 295 - Spring 2022
+
+## Last Exercise Set - Final Exam Practice - SOLUTION
+
+**Objectives:**
+* "Loop unrolling" optimization
+* Locality and caching
+
+---
+
+### 1. "Loop unrolling" optimization
+
+a. Below, write a version of the inner product C function described in Homework Problem 5.13 (at page 570 in our textbook) that uses 6 x 1 loop unrolling. Let's add comments to our function.
+
+```c
+// k = 6
+void inner6x1unrolling(vec_ptr u, vec_ptr v, data_t *dest) {
+  // Put your code here
+  return;
+}
+```
+
+**Possible solution:**
+
+```c
+// k = 6
+void inner6x1unrolling(vec_ptr u, vec_ptr v, data_t *dest) {
+  long k = 6;
+  long i;
+  long length = vec_length(u);
+  data_t *udata = get_vec_start(u);
+  data_t *vdata = get_vec_start(v);
+
+  // Initialize 1 accumulator
+  data_t sum = (data_t) 0;
+
+  // Compute number of iterations considering i += k (6)
+  long limit = length - k + 1;
+
+  // Dealing with k (6) elements at a time per iteration
+  for (i = 0; i < limit; i += k) {
+    sum = sum + udata[i] * vdata[i]
+        + udata[i+1] * vdata[i+1]
+        + udata[i+2] * vdata[i+2]
+        + udata[i+3] * vdata[i+3]
+        + udata[i+4] * vdata[i+4]
+        + udata[i+5] * vdata[i+5];
+  }
+
+  // For cases when length < k OR length not a multiple of k
+  for (; i < length; i++) {
+    sum = sum + udata[i] * vdata[i];
+  }
+
+  *dest = sum;
+  return;
+}
+```
+
+b. Below, write a second version of the inner product function described in Homework Problem 5.13 that uses 6 x 6 loop unrolling. Let's add comments to our function.
+
+```c
+// k = 6
+void inner6x6unrolling(vec_ptr u, vec_ptr v, data_t *dest) {
+  // Put your code here
+  return;
+}
+```
+
+**Possible Answer:**
+
+```c
+// k = 6
+void inner6x6unrolling(vec_ptr u, vec_ptr v, data_t *dest) {
+  long k = 6;
+  long i;
+  long length = vec_length(u);
+  data_t *udata = get_vec_start(u);
+  data_t *vdata = get_vec_start(v);
+
+  // Initialize all 6 accumulators
+  data_t sum0 = (data_t) 0;
+  data_t sum1 = (data_t) 0;
+  data_t sum2 = (data_t) 0;
+  data_t sum3 = (data_t) 0;
+  data_t sum4 = (data_t) 0;
+  data_t sum5 = (data_t) 0;
+
+  // Compute number of iterations considering i += k (6)
+  long limit = length - k + 1;
+
+  // Dealing with k (6) elements at a time per iteration
+  for (i = 0; i < limit; i += k) {
+    sum0 = sum0 + udata[i] * vdata[i];
+    sum1 = sum1 + udata[i+1] * vdata[i+1];
+    sum2 = sum2 + udata[i+2] * vdata[i+2];
+    sum3 = sum3 + udata[i+3] * vdata[i+3];
+    sum4 = sum4 + udata[i+4] * vdata[i+4];
+    sum5 = sum5 + udata[i+5] * vdata[i+5];
+  }
+
+  // For cases when length < k OR length not a multiple of k
+  for (; i < length; i++) {
+    sum0 = sum0 + udata[i] * vdata[i];
+  }
+
+  *dest = (sum0 + sum1) + (sum2 + sum3) + (sum4 + sum5);
+  return;
+}
+```
+
+---
+
+### 2. [3 marks] Locality and caching
+
+Consider a computer with the following memory model:
+* Size of memory: M = 2<sup>m</sup> x 8 bits
+* Byte-addressable memory
+* Word size: 4 bytes
+* Memory hierarchy has three layers: CPU register - L1 cache - main memory
+* L1 cache has a size of 1024 bytes and is defined by the tuple (S, E, B, m)
+* Initially, before a program starts executing, L1 cache is empty.
+
+Now, imagine we execute a program that consists of the function `printA(...)`, which prints the content of array A defined as follows:
+
+```c
+#define N 2
+#define M 3
+
+typedef struct {
+  int labs[M];
+  int assns[M];
+} activity;
+
+activity A[N];
+```
+
+This function is called from the main function as follows: `printA(A, N, M)`.
+
+Here is (most of) the body of `printA(activity *A, int n, int m)`:
+
+```c
+for (i = 0; i < n; i++)
+  for (j = 0; j < m; j++) {
+    printf("A[%d].labs[%d] = %d\n", i, j, A[i].labs[j]);
+    printf("A[%d].assns[%d] = %d\n", i, j, A[i].assns[j]);
+  }
+```
+
+When the first iteration of `printA`'s inner loop executes, two memory accesses take place: the microprocessor sends a load request to the first layer of the memory hierarchy requesting the content of `A[0].labs[0]`, then it sends a second load request for the content of `A[0].assns[0]` in order to print them. The first memory access is done at memory address `0x6FCD00`.
+
+So far, we know:
+(S, E, B, m) = (4, 2, B, 48)
+S = 4 sets in L1 and s = 2
+E = 2 lines per set
+m = 48 -> memory address has 48 bits
+
+Let's calculate B:
+Size of L1 => C bytes = S * E * B bytes = 1024 bytes
+=> B bytes = C bytes / (S * E) = 1024 bytes / (4 * 2)
+=> B = 128 bytes and b = 7
+
+Let's calculate t:
+48 = t + s + b => 48 = t + 2 + 7
+then t = 39
+
+**Array in memory (with memory addresses):**
+
+| Element # | 1         | 2         | 3         | 4          | 5          | 6          | 7         | 8         | 9         | 10        | 11        | 12         |
+| :-------- | :-------- | :-------- | :-------- | :--------- | :--------- | :--------- | :-------- | :-------- | :-------- | :-------- | :-------- | :--------- |
+|           | A[0].     | A[0].     | A[0].     | A[0].      | A[0].      | A[0].      | A[1].     | A[1].     | A[1].     | A[1].     | A[1].     | A[1].      |
+|           | labs[0]   | labs[1]   | labs[2]   | assns[0]   | assns[1]   | assns[2]   | labs[0]   | labs[1]   | labs[2]   | assns[0]  | assns[1]  | assns[2]   |
+
+[Figure: Memory addresses shown for elements of array A, starting from 0x6FCD00]
+
+Can array A fit in a block of L1?
+size of array A = (M int's + M int's) * 2
+= (3 * 4 bytes + 3 * 4 bytes ) * 2 = 48 bytes
+
+Since size of B is 128 bytes, then yes, the array A can fit completely into a block (size B) of L1.
+
+a. Write the memory address of the second element of A as a bit pattern in the following template (we have already started doing so) and clearly label these three sections: the **block offset**, the **set index** and the **cache tag**, as well as the size (in bits) of each of these sections:
+
+**Second element of A: A[0].labs[1]**
+
+[Figure: A 48-bit memory address is shown broken down into cache tag, set index, and block offset. The cache tag is 39 bits, the set index is 2 bits, and the block offset is 7 bits.]
+
+**b. Considering the above description of the execution of the function `printA(...)`, complete the following table for the given specific elements of array A:**
+
+| Element of array A | Memory address of this element | If this element is in L1 cache, in which set of L1 cache would we find it? | Does attempting to read this element from L1 cache produces a cache hit or a cache miss? | If reading this element produces a cache hit, at which block offset in L1 cache would we find this element? |
+| :----------------- | :----------------------------- | :------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------- |
+| `A[0].labs[0]`     | `0x6FCD00`                     | Set 2                                                                      | "Initially, before a program starts executing, L1 cache is empty": so cache is cold => cache miss | Block offset: `010`<sub>10</sub>                                                                               |
+| `A[0].labs[1]`     | `0x6FCD04`                     | Set 2                                                                      | Since A fits in a block: Cache hit                                                        | `4`<sub>10</sub>                                                                                              |
+| `A[0].assns[2]`    | `0x6FCD14`                     | Set 2                                                                      | Cache hit                                                                                 | `20`<sub>10</sub>                                                                                             |
+| `A[1].assns[1]`    | `0x6FCD28`                     | Set 2                                                                      | Cache hit                                                                                 | `40`<sub>10</sub>                                                                                             |
+
+**c. How many times does `printA(...)` access memory, i.e., how many times does the microprocessor send a load request to the first layer of the memory hierarchy requesting the content of an element of A?**
+
+Answer: 12 times
+
+**d. What is the miss rate of `printA(...)`? Let's show our work!**
+
+Answer:
+Miss rate => number of misses/# of memory accesses
+=> 1 / 12 (1 miss/ 12 memory accesses)
+=> the cache miss occurred during the first memory access since initially, when the program starts executing, L1 cache is empty.

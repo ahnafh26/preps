@@ -1,0 +1,97 @@
+# CMPT 295 - Spring 2023
+
+## Assignment 5 - Question 1
+
+### Table 1
+
+| x86-64 instruction (represented here as an assembly instruction as opposed to a machine instruction) | The size (in bytes) of the corresponding x86-64 machine instruction |
+| :-------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------- |
+| xorq %rax, %rax                                                                                     | 3 bytes                                                               |
+| xorl %eax, %eax                                                                                     | 2 bytes                                                               |
+| movq $0, %rax                                                                                       | 7 bytes                                                               |
+| movl $0, %eax                                                                                       | 5 bytes                                                               |
+| subl %eax, %eax                                                                                     | 2 bytes                                                               |
+| imull $0, %eax                                                                                      | 3 bytes                                                               |
+| andl $0, %eax                                                                                       | 3 bytes                                                               |
+
+### Table 2
+
+| x86-64 instruction (represented here as an assembly instruction as opposed to a machine instruction) | The size (in bytes) of the corresponding x86-64 machine instruction |
+| :-------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------- |
+| Addl $1, %eax                                                                                       | 3 bytes                                                               |
+| leal 1(%eax), %eax                                                                                  | 4 bytes                                                               |
+| incl %eax                                                                                           | 2 bytes                                                               |
+| subl $-1, %eax                                                                                      | 3 bytes                                                               |
+
+### Table 3
+
+| x86-64 instruction (represented here as an assembly instruction as opposed to a machine instruction) | The size (in bytes) of the corresponding x86-64 machine instruction |
+| :-------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------- |
+| addl $8, %eax                                                                                       | 3 bytes                                                               |
+| leal 8(%eax), %eax                                                                                  | 4 bytes                                                               |
+
+### Table 4
+
+| x86-64 instruction (represented here as an assembly instruction as opposed to a machine instruction) | The size (in bytes) of the corresponding x86-64 machine instruction |
+| :-------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------- |
+| Subq $8, %rsp                                                                                       | 4 bytes                                                               |
+| movq %rdi, (%rsp)                                                                                   | 4 bytes                                                               |
+| pushq %rdi                                                                                          | 1 byte. The first two instructions together correspond to a total of 8 bytes altogether whereas pushq only needs 1 byte and is clearly more efficient |
+
+### Table 5
+
+| x86-64 instruction (represented here as an assembly instruction as opposed to a machine instruction) | The size (in bytes) of the corresponding x86-64 machine instruction |
+| :-------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------- |
+| movq (%rsp), %rsi                                                                                   | 4 bytes                                                               |
+| addq $8, %rsp                                                                                       | 4 bytes                                                               |
+| popq %rsi                                                                                           | 1 byte. The first two instructions together correspond to a total of 8 bytes altogether whereas popq only needs 1 byte and is clearly more efficient |
+
+## Assembly code
+
+. global main
+
+main:
+xorq %rax, %rax
+xorl %eax, %eax
+movq $0, %rax
+movl $0, %eax
+subl %eax, %eax
+imull $0, %eax
+andl $0, %eax
+addl $1, %eax
+leal 1(%eax), %eax
+incl %eax
+subl $-1, %eax
+addl $8, %eax
+leal 8(%eax), %eax
+subq $8, %rsp
+movq %rdi, (%rsp)
+pushq %rdi
+movq (%rsp), %rsi
+addq $8, %rsp
+popq %rsi
+ret
+
+## Disassembled Code
+
+0000000000000000 <main>:
+0: 48 31 c0 xor %rax,%rax
+3: 31 c0 xor %eax,%eax
+5: 48 c7 c0 00 00 00 00 mov $0x0,%rax
+c: b8 00 00 00 00 mov $0x0,%eax
+11: 29 c0 sub %eax,%eax
+13: 6b c0 00 imul $0x0,%eax,%eax
+16: 83 e0 00 and $0x0,%eax
+19: 83 c0 01 add $0x1,%eax
+1c: 67 8d 40 01 lea 0x1(%eax),%eax
+20: ff c0 inc %eax
+22: 83 e8 ff sub $0xffffffff,%eax
+25: 83 c0 08 add $0x8,%eax
+28: 67 8d 40 08 lea 0x8(%eax),%eax
+2c: 48 83 ec 08 sub $0x8,%rsp
+30: 48 89 3c 24 mov %rdi,(%rsp)
+34: 57 push %rdi
+35: 48 8b 34 24 mov (%rsp),%rsi
+39: 48 83 c4 08 add $0x8,%rsp
+3d: 5e pop %rsi
+3e: c3 retq

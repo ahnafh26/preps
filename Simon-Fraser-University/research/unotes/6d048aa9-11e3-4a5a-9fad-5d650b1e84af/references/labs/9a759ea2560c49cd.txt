@@ -1,0 +1,249 @@
+# **Statistical Analysis of Birth Weight Data**
+
+April 16, 2023
+
+[6]: # Birthweight Data
+birthdat = read.csv(file="LowBirthData.csv")
+head(birthdat)
+
+|       | smoke | race | age | lwt | ptl | ht | ui | ftv | bwt  |
+| :---- | :---- | :--- | :-- | :-- | :-- | :- | :- | :-- | :--- |
+|       | <int> | <int>| <int>| <int>| <int>| <int>| <int>| <int>| <int>|
+| 1     | 0     | 2    | 19  | 182 | 0   | 0  | 0  | 0   | 2523 |
+| 2     | 0     | 3    | 33  | 155 | 0   | 0  | 0  | 3   | 2551 |
+| A data.frame: 6 × 9 | 1     | 1    | 20  | 105 | 0   | 0  | 0  | 1   | 2557 |
+| 4     | 1     | 1    | 21  | 108 | 0   | 0  | 1  | 2   | 2594 |
+| 5     | 1     | 1    | 18  | 107 | 0   | 0  | 1  | 0   | 2600 |
+| 6     | 0     | 3    | 21  | 124 | 0   | 0  | 0  | 0   | 2622 |
+
+[7]: summary(birthdat)
+
+|       | smoke    | race  | age   | lwt   | ptl   | ht      | ui      | ftv     | bwt   |
+| :---- | :------- | :---- | :---- | :---- | :---- | :------ | :------ | :------ | :---- |
+| Min.  | :0.0000  | :1.000| :14.00| :80.0 | :0.0000| :0.0000 | :0.0000 | :0.0000 | : 709 |
+| 1st Qu| :0.0000  | :1.000| :19.00| :110.0| :0.0000| :0.0000 | :0.0000 | :0.0000 | :2414 |
+| Median| :0.0000  | :1.000| :23.00| :121.0| :0.0000| :0.0000 | :0.0000 | :0.0000 | :2977 |
+| Mean  | :0.3915  | :1.847| :23.24| :129.8| :0.1958| :0.06349| :0.1481 | :0.7937 | : 2944 |
+| 3rd Qu| :1.0000  | :3.000| :26.00| :140.0| :0.0000| :0.0000 | :0.0000 | :1.0000 | :3475 |
+| Max.  | :1.0000  | :3.000| :45.00| :250.0| :3.0000| :1.00000| :1.0000 | :6.0000 | : 4990 |
+
+---
+
+[8]: # [,-2] takes the race variable out (second column),
+# because it is categorical but codes numerically
+cc = cor(birthdat[,-2])
+round(cc, digits=2)
+
+|       | smoke | age  | lwt  | ptl  | ht   | ui   | ftv  | bwt  |
+| :---- | :---- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| smoke | 1.00  | -0.04| -0.04| 0.19 | 0.01 | 0.06 | -0.03| -0.19|
+| age   | -0.04 | 1.00 | 0.18 | 0.07 | -0.02| -0.08| 0.22 | 0.09 |
+| lwt   | -0.04 | 0.18 | 1.00 | -0.14| 0.24 | -0.15| 0.14 | 0.19 |
+| ptl   | 0.19  | 0.07 | -0.14| 1.00 | -0.02| 0.23 | -0.04| -0.15|
+| ht    | 0.01  | -0.02| 0.24 | -0.02| 1.00 | -0.11| -0.07| -0.15|
+| ui    | 0.06  | -0.08| -0.15| 0.23 | -0.11| 1.00 | -0.06| -0.28|
+| ftv   | -0.03 | 0.22 | 0.14 | -0.04| -0.07| -0.06| 1.00 | 0.06 |
+| bwt   | -0.19 | 0.09 | 0.19 | -0.15| -0.15| -0.28| 0.06 | 1.00 |
+
+A matrix: 8 × 8 of type dbl
+
+[9]: mod1 = lm(bwt ~ smoke + age + lwt + ptl + ht + ui + ftv,
+data=birthdat)
+
+[10]: summary(mod1)
+
+Call:
+lm(formula = bwt ~ smoke + age + lwt + ptl + ht + ui + ftv, data = birthdat)
+
+Residuals:
+Min      1Q    Median    3Q      Max
+-1687.78 -467.94   -6.86  464.77  1754.10
+
+Coefficients:
+Estimate Std. Error t value Pr(>|t|)
+(Intercept) 2509.413  294.564   8.519  < 2e-16 ***
+smoke      -227.424  102.518  -2.218  0.02777 *
+age           4.626    9.721   0.476  0.63475
+lwt           4.276    1.725   2.479  0.01410 *
+ptl          -71.723  105.528  -0.680  0.49759
+ht         -641.656  209.349  -3.065  0.00251 **
+ui         -525.616  143.905  -3.653  0.00034 ***
+ftv          -7.683   48.121  -0.160  0.87333
+
+Signif. codes: 0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+Residual standard error: 674.3 on 181 degrees of freedom
+Multiple R-squared: 0.1763, Adjusted R-squared: 0.1444
+F-statistic: 5.534 on 7 and 181 DF, p-value: 8.702e-06
+
+[11]: par(mfrow=c(2,2))
+
+2
+
+[12]: plot(mod1)
+
+[Figure: Residuals vs Fitted plot showing scattered points with a horizontal red line, and some points labeled with observation numbers.]
+
+Im(bwt-smoke + age + lwt + ptl+ht + ui + ftv)
+
+3
+
+[Figure: Normal Q-Q plot of standardized residuals, showing points lying close to a diagonal line with some deviations at the tails.]
+
+Im(bwt-smoke + age + lwt + ptl+ht + ui + ftv)
+
+4
+
+[Figure: Scale-Location plot showing the square root of standardized residuals against fitted values. Points show some spread but no clear pattern.]
+
+Im(bwt-smoke + age + lwt + ptl+ht + ui + ftv)
+
+5
+
+[Figure: Residuals vs Leverage plot showing standardized residuals against leverage. Points are scattered, with some indicating potential influence.]
+
+Im(bwt-smoke + age + lwt + ptl+ht + ui + ftv)
+
+6
+
+[13]: ######### Analysis 2
+library(glmnet)
+set.seed(68408345)
+
+Loading required package: Matrix
+Loaded glmnet 4.1-2
+
+[14]: # [,-c(2,9)] takes the race variable and response (bwt) out,
+# because this needs to be just X
+thing1 <- cv.glmnet(y=birthdat$bwt,
+x=as.matrix(birthdat[,-c(2,9)]),
+family ="gaussian" )
+
+[15]: coef(thing1)
+
+8 x 1 sparse Matrix of class "dgCMatrix"
+s1
+(Intercept) 2965.2026
+smoke       .
+age         .
+lwt         .
+ptl         .
+ht          .
+ui          -141.1893
+ftv         .
+
+[16]: thing2 <- cv.glmnet(y=birthdat$bwt,
+x=as.matrix(birthdat[,-c(2,9)]),
+family ="gaussian",
+relax = TRUE)
+
+[17]: coef(thing2)
+
+8 x 1 sparse Matrix of class "dgCMatrix"
+s1
+(Intercept) 2971.4803
+smoke       .
+age         .
+lwt         .
+ptl         .
+ht          .
+ui          -183.5636
+ftv         .
+
+[18]: mod2 = lm(bwt ~ ui, data=birthdat)
+summary(mod2)
+
+Call:
+lm(formula = bwt ~ ui, data = birthdat)
+
+Residuals:
+Min      1Q    Median    3Q      Max
+-1895.17 -535.17   31.83  555.83  1959.83
+
+Coefficients:
+Estimate Std. Error t value Pr(>|t|)
+(Intercept) 3030.17   55.25  54.846  < 2e-16 ***
+ui         -579.75  143.54  -4.039  7.83e-05 ***
+
+Signif. codes: 0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+Residual standard error: 701 on 187 degrees of freedom
+Multiple R-squared: 0.08024, Adjusted R-squared: 0.07532
+F-statistic: 16.31 on 1 and 187 DF, p-value: 7.831e-05
+
+[19]: library(leaps)
+
+[20]: allsub1 <- regsubsets(x=birthdat[,-c(2,9)], y=birthdat$bwt)
+
+[21]: par(mfrow=c(1, 1))
+plot(allsub1, main ="All Subsets on Prostate data")
+
+[Figure: All Subsets plot showing selected variables for different model sizes, with BIC as the criterion.]
+
+8
+
+[22]: sum.all = summary(allsub1)
+
+[23]: best.id = which.min(sum.all$bic)
+coef(allsub1, id=best.id)
+
+(Intercept)  2575.7800334  smoke       -241.0210958  lwt        4.5085363478
+ui          -648.6990516  ptl         -548.354444205327
+
+[24]: mod2a = lm(bwt ~ smoke + lwt + ht + ui, data=birthdat)
+summary(mod2a)
+
+Call:
+lm(formula = bwt ~ smoke + lwt + ht + ui, data = birthdat)
+
+Residuals:
+Min      1Q    Median    3Q      Max
+-1664.06 -451.71   11.05  474.65  1859.67
+
+Coefficients:
+Estimate Std. Error t value Pr(>|t|)
+(Intercept) 2575.780  226.862  11.354  < 2e-16 ***
+smoke      -241.021  100.137  -2.407  0.017077 *
+lwt           4.509    1.660   2.715  0.007254 **
+ht         -648.699  206.344  -3.144  0.001945 **
+ui         -548.354  139.439  -3.933  0.000119 ***
+
+Signif. codes: 0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+Residual standard error: 669.9 on 184 degrees of freedom
+Multiple R-squared: 0.1735, Adjusted R-squared: 0.1555
+F-statistic: 9.655 on 4 and 184 DF, p-value: 4.14e-07
+
+[25]: ######### Analysis 3
+birthdat$racef = factor(birthdat$race, labels=c("White", "Black", "Other"))
+mod3 = lm(bwt ~ racef, data=birthdat)
+
+[26]: library(car)
+Anova(mod3)
+
+Loading required package: carData
+
+|       | Sum Sq   | Df | F value  | Pr(>F)       |
+| :---- | :------- | :- | :------- | :----------- |
+| racef | 5048361  | 2  | 4.949012 | 0.008052094  |
+| Residuals| 94866938 | 186| NA       | NA           |
+
+9
+
+[27]: library(emmeans)
+emm = emmeans(mod3, specs =~racef)
+emm
+pairs(emm)
+
+racef   emmean       SE df lower.CL upper.CL
+White   3103.0   72.9  186   2959     3247
+Black   2720.0  140.1  186   2443     2996
+Other   2804.0   87.2  186   2632     2976
+
+Confidence level used: 0.95
+
+contrast        estimate    SE  df t.ratio p.value
+White - Black    383.3  158 186   2.428  0.0425
+White - Other    299.0  114 186   2.630  0.0250
+Black - Other    -84.3  165 186  -0.511  0.8661
+
+P value adjustment: tukey method for comparing a family of 3 estimates
+
+10

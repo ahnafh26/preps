@@ -1,0 +1,447 @@
+# COMP 2080 Winter 2022 - Midterm Practice Problems
+
+Here are some extra practice questions you can use to study for the midterm. Some of these questions are more complex than I would necessarily consider reasonable for a midterm. Also, this is not guaranteed to be an exhaustive list of every possible question or technique that might be tested.
+
+**GLOBAL ASSUMPTION.** All variables used in code are integers, and remain integers for the entire run of the program. If the / symbol is used, it represents integer division.
+
+## Short Answer
+
+### 1. Which of the statements below is true about the following code?
+
+```
+1 //pre: n >= 1
+2 j â† 1
+3 k â† 1
+4 while (j < n)
+5 k â† j*k
+6 j â† j+1
+7 //post: k == n!
+```
+
+(a) This code is partially correct but does not terminate.
+(b) This code terminates but is not partially correct.
+(c) This code terminates and is partially correct.
+(d) This code does not terminate and is not partially correct.
+
+### 2. Consider the following code.
+
+```
+1 //pre: n >= 1
+2 a â† n+5
+3 b â† 2*n-1
+4 c â† b-a
+5 //assert1: (c >= 0) â^§(n >= 1)
+6 d â† 2*n-c
+7 //post: d >= 0
+```
+
+The proof of partial correctness of this code is structured in two parts:
+
+(i) (pre is true) â^§(line 5 is reached) â‡'(assert1 is true when line 5 is reached)
+(ii) (assert1 is true) â^§(line 7 is reached) â‡'(post is true when line 7 is reached)
+
+where the proof of part (ii) does not refer to any lines before line 5.
+
+Which of the following is a true statement about the proof of partial correctness of this code?
+
+(a) Parts (i) and (ii) can both be proved
+(b) Part (i) can be proved, but part (ii) cannot
+(c) Part (ii) can be proved, but part (i) cannot
+(d) Neither of parts (i) and (ii) can be proved
+
+### 3. Consider the following code.
+
+```
+1 //pre: n >= 1
+2 a â† n
+3 b â† 4*n
+4 k â† 0
+5 //LoopInv:
+6 while (a < b)
+7 a â† a+1
+8 b â† b-2
+9 k â† k+1
+10 //post: (a == b) â^Xk == n)
+```
+
+Which of the following candidates for LoopInv is a loop invariant? Select all that apply.
+
+(a) a = k+n
+(b) 2*a+b = 6*n
+(c) a+b = 5*n
+(d) k < n
+(e) b % 2 == 0
+
+### 4. Consider the following code.
+
+```
+1 //pre: k >= 1 â^§m >= 1
+2 while [(k > 10) â^Xm > 20)]
+3 if(k is even)
+4 k â† k-1
+5 m â† m+3
+6 else
+7 k â† k+1
+8 m â† m-5
+```
+
+Let E denote the value of E immediately before the nth check of the loop condition in line 2, for any n â. Which of the following expressions E has the property that for all nâ?
+
+(a) E = k + m
+(b) E = k + m - 30
+(c) E = 4k + m
+(d) E = 4k + m - 50
+(e) E = 10k + m
+(f) E = 10k + m - 200
+
+### 5. Consider the following code.
+
+```
+1 //pre: k >= 1 â^&m >= 1
+2 while [(k > 10) â^xm > 20)]
+3 if(k is even)
+4 k â† k-1
+5 m â† m+3
+6 else
+7 k â† k+1
+8 m â† m-5
+```
+
+Which of the following expressions E has the property that E â implies that the loop terminates? Select all that apply.
+
+(a) E = k + m
+(b) E = k + m - 30
+(c) E = 4k + m
+(d) E = 4k + m - 50
+(e) E = 10k + m
+(f) E = 10k + m - 200
+
+### 6. Consider the following code.
+
+```
+1 //pre: (n >= 2) â^xn is even)
+2 k â† n
+3 a â† 1
+4 while (k > 0)
+5 a â† a*k
+6 k â† k-2
+```
+
+Let f (n) represent the number of STEPS carried out by this code as a function of the input n. One step is defined to be one line of code that contains a fixed number of primitive operations. Which of the following is an expression for f (n)?
+
+(a) f(n) = 3 + Σ<sup>n/2-1</sup><sub>m=0</sub> (3)
+(b) f(n) = 3 + Σ<sup>n/2</sup><sub>m=0</sub> (3)
+(c) f(n) = 3 + Σ<sup>n-1</sup><sub>m=0</sub> (3)
+(d) f(n) = 3 + Σ<sup>n</sup><sub>m=0</sub> (3)
+
+### 7. Consider the following code.
+
+```
+1 //pre: A.length >= 1
+2 n â† A.length
+3 a â†
+4 k â† 0
+5 while (k < n)
+6 j â† n
+7 while (j >= k)
+8 a â† a + A[j]
+9 j â† j-1
+10 k â† k+1
+```
+
+Let f(n) represent the number of STEPS carried out by this code as a function of the input size n. A step is defined to be one line of code that contains a fixed number of primitive operations. Which of the following is an expression for f(n)?
+
+(a) f(n) = 4+ Σ<sup>n-1</sup><sub>k=0</sub> 4+ Σ<sup>n-k-1</sup><sub>m=0</sub> (3)
+(b) f(n)=4+ Σ<sup>n</sup><sub>k=0</sub> 4+ Σ<sup>n-k-1</sup><sub>m=0</sub> (3)
+(c) f(n) = 4 + Σ<sup>n-1</sup><sub>k=0</sub> 4+ Σ<sup>n-k</sup><sub>m=0</sub> (3)
+(d) f(n)=4+ Σ<sup>n</sup><sub>k=0</sub> 4+ Σ<sup>n-k</sup><sub>m=0</sub> (3)
+
+### 8. Consider the following code.
+
+```
+1 //pre: A.length >= 2
+2 n â† A.length
+3 a â† 0
+4 k â† 0
+5 while (k < n-1)
+6 if (A[k] < A[k+1])
+7 a â† a + A[k]
+8 else if (A[k] > A[k+1])
+9 j â† 0
+10 while (j < k)
+11 a â† a + A[j]
+12 j â† j+1
+13 else
+14 j â† 0
+15 while (j < n)
+16 a â† a + A[j]
+17 j â† j+1
+18 k â† k+1
+```
+
+Which of the following candidates for the array A results in the worst case when n = 4?
+
+(a) A = {1,2,3,4}
+(b) A = {1,1,3, 3}
+(c) A = {4,3,2,1}
+(d) A = {2,2,2, 2}
+
+### 9. Each statement (a) - (d) proves exactly one of the statements (i) - (iv). Match the statement with its implication. For example, if the statement (a) proves that f(n) â^^O(n), match (a) with (i).
+
+(a) Let no > 0 be arbitrary, and let n = 2no. Then f(n) < 5n.
+(b) Let M > 0 be arbitrary. For all n > M², f(n) < Мп.
+(c) For all n > 5, f(n) < 10n.
+(d) Let M > 0 and no > 0 be arbitrary, and let n = M + no. Then f(n) < Мп.
+
+(i) f(n) â^^O(n)
+(ii) f(n) â^^o(n)
+(iii) f(n) Î©n)
+(iv) f(n) a1n)
+
+### 10. Let f (n) = n² + n and g(n) = n². Which of the following statements are true? Select all that apply.
+
+(a) f (n) â^^O(g(n))
+(b) f(n) â^^o(g(n))
+(c) f (n) ^^~ (g(n))
+(d) f (n) â^Î©g(n))
+(e) f (n) ^^Ïg(n))
+(f) There is M > 0 such that for all n > 1, f(n) â^Xg(n)
+(g) There is no > 0 such that for all n > no, f (n) â^Xg(n)
+(h) There is M > 0 such that for all n > 1, g(n) â^Xf (n)
+(i) There is no > 0 such that for all n > no, g(n) â^Xf (n)
+
+### 11. Consider the following recurrence relation.
+
+T (n) =
+  1,                     n â
+2T (n/3) + n²,       n> 2
+
+In the THIRD ROW of the recursion tree corresponding to this recurrence relation, there are four nodes. Which of the following statements is true about these nodes?
+
+(a) Each node is labeled by n/3
+(b) Each node is labeled by n/3²
+(c) Each node is labeled by n/3³
+(d) Each node is labeled by n/3⁴
+(e) Each node is labeled by n²/3
+(f) Each node is labeled by n²/3²
+(g) Each node is labeled by n²/3³
+(h) Each node is labeled by n²/3⁴
+
+### 12. Which case of the Master Theorem applies to the following recurrence relation?
+
+T(n) =
+  1,           n < 5
+3T(n/5) + n,   n â^X5¥
+
+(a) Case 1
+(b) Case 2
+(c) Case 3
+(d) None of the cases apply
+
+### 13. Consider the following recurrence relation.
+
+T(n) =
+  1,           n = 1
+2T(n/2) + n²,   n> 2
+
+Which of the following are true statements about T(n)? Select all that apply.
+
+(a) T(n) â^~ (n)
+(b) T (n) â^ (nlog(n))
+(c) T (n) â^~ (n²)
+(d) T (n) â^~ (nlog(n))
+(e) T (n) = 2n – 1 if n is a power of 2
+(f) T (n) = 2n – n if n is a power of 2
+(g) T (n) = 2n² – 1 if n is a power of 2
+(h) T (n) = 2n² n if n is a power of 2
+
+### 14. In the following recurrence relation, a and b are constants.
+
+T(n) =
+  1,           n < b
+aT(n/b) + n,   n â^Xb¥
+
+For which values of a and b can we conclude that T (n) â^~ (nlog(n))? Select all that apply.
+
+(a) a = 2, b = 2
+(b) a = 4, b = 2
+(c) a = 2, b = 4
+(d) a = 4, b = 4
+
+# Full Solution
+
+### 1. Consider the following code.
+
+```
+1 //pre: n >= 1
+2 a â† n+5
+3 b â† 2*n-1
+4 c â† b-a
+5 //assert1:
+6 d â† 2*n-c
+7 //post: d >= 7
+```
+
+The proof of partial correctness of this code is structured in two parts:
+
+(i) (pre is true) â^§(line 5 is reached) â‡'(assert1 is true when line 5 is reached)
+(ii) (assert1 is true) â^§(line 7 is reached) â‡'(post is true when line 7 is reached)
+
+where the proof of part (ii) does not refer to any lines before line 5.
+
+Fill in the assert statement in line 5. It should include exactly enough information to complete the two parts of the proof of partial correctness, and no more. Then prove partial correctness for this code, using the structure given above.
+
+### 2. Consider the following code.
+
+```
+1 //pre: x is an integer
+2 y â† x
+3 if (x is odd)
+4 y â† 2*y
+5 //assert1:
+6 z â† y*y
+7 //post: z% 4 == 0
+```
+
+The proof of partial correctness of this code is structured in two parts:
+
+(i) (pre is true) â^(line 5 is reached) â‡'(assert1 is true when line 5 is reached)
+(ii) (assert1 is true) â^(line 7 is reached) â‡'(post is true when line 7 is reached)
+
+where the proof of part (ii) does not refer to any lines before line 5.
+
+Fill in the assert statement in line 5. It should include exactly enough information to complete the two parts of the proof of partial correctness, and no more. Then prove partial correctness for this code, using the structure given above.
+
+### 3. Use a proof by induction to prove that the following recursively defined function is fully correct.
+
+```
+//pre: (n >= 1) â^(a >= 2)
+int mySum(int n, int a)
+if (n == 1)
+return 1
+return a*mySum(n-1, a) + 1
+//post: returns (a^n - 1)/(a-1)
+```
+
+### 4. Consider the following code.
+
+```
+1 //pre: n >= 1
+2 k â† 0
+3 a â† 0
+4 //LoopInv:
+5 while (k < n)
+6 a â† a + 2*k + 1
+7 k â† k+1
+8 //post: a == n*n
+```
+
+The proof of partial correctness of this code is structured in two parts:
+
+(i) (pre is true) â‡' (LoopInv is a loop invariant)
+(ii) (LoopInv is a loop invariant) â^(line 8 is reached) â‡'(post is true when line 8 is reached)
+
+where the proof of part (ii) does not refer to any lines before line 5.
+
+Fill in an expression for LoopInv that can be used to prove parts (i) and (ii) above. Then complete the proof of partial correctness according to the given structure.
+
+### 5. Consider the following code.
+
+```
+//LoopInv: (j >= 9) â^Xk >= 5)
+1 while ((j > 10) â^^(k > 5)]
+2 if (j > 10)
+3 j â† j-2
+4 k â† k+3
+5 else
+6 k â† k-1
+```
+
+Prove that this code terminates by stating and proving a loop measure given loop invariant without proof. E. You can use the
+
+### 6. Find an expression for f(n), the number of STEPS carried out by the following code as a function of the input n. A step is defined to be one line of code that contains a fixed number of primitive operations. Assume that n = 2<sup>r</sup> for some r. Simplify your answer until it only depends on n, not r.
+Assume that integer division is used. You can use the loop invariants without proof.
+
+```
+1 //pre: n = 2^r for some r >= 0
+2 k â† n
+3 m â† 0
+4 //LoopInv1: (k == 0) â^^(k == n/2^m)
+5 while (k > 1)
+6 j â† 0
+7 q â† 0
+8 //LoopInv2: j == 2*q
+9 while (j < k)
+10 j â† j+2
+11 q â† q+1
+12 k â† k/2
+13 m â† m+1
+```
+
+### 7. Find an expression for f(n), the number of STEPS carried out by the following code as a function of the input n, in the worst case. A step is defined to be one line of code that contains a fixed number of primitive operations. Give an example of an array A of length 4 that results in the worst case.
+
+```
+1 //pre: A.length >= 2
+2 n â† A.length
+3 k â† 0
+4 while (k < n)
+5 if (A[k] == k)
+6 j â† 0
+7 while (j < k)
+8 A[j] â† A[j] + k
+9 j â† j+1
+10 else
+11 A[k] â† A[k] + k
+12 k â† k+1
+```
+
+### 8. Prove each of the following, using ONLY the definitions of asymptotic notation and properties of inequalities and real numbers. Do NOT use limits, and do NOT use the hierarchy of functions.
+
+(a) 1/4 n⁴ – n³ â^Î©h³)
+(b) 5 + 4 nâ^o(10)
+(c) n²+1 ^ (n)
+(d) n²n â^X³(2n)
+(e) n³ + n² ïm³)
+
+### 9. Solve the following recurrence relation using the substitution method, then prove your solution by mathematical induction.
+
+T(n) =
+  1,               n = 1
+3T(n-1) + 1,       n> 1
+
+### 10. Below is one way to represent the mergesort algorithm.
+
+```
+1 //pre: A.length >= 1, 0 <= j,k <= A.length
+2 int [] mergeSort(int [] A, int j, int k)
+3 if (j < k)
+4 A1 = mergeSort(A, j, (j+k)/2)
+5 A2 = mergeSort(A, (j+k)/2+1, k)
+6 return merge(A1, A2)
+7 else
+8 return A
+```
+
+The function merge() receives two sorted integer arrays A1 and A2 of lengths n₁ and n₂, and returns the sorted list of length n = n₁ + n₂ that results from merging A1 and A2. You can assume that the cost of this function is of order n.
+
+(a) Let T(n) be the cost of mergeSort() as a function of n = k-j+1. Write down a recurrence relation satisfied by T(n) in the special case where n = 2<sup>r</sup> for some r. Approximate a constant number of steps by 1, and approximate a sum of terms by the highest order term.
+(b) Solve this recurrence relation using the substitution method, then prove your solution using mathematical induction. You can assume that n = 2<sup>r</sup> for some r≥0.
+(c) Apply the Master Theorem to your recurrence relation and confirm that your solution is of the correct order.
+
+### 11. For each of the following recurrence relations, draw the recursion tree, calculate the sum of each row, and use the result to conjecture a function g(n) such that T(n) â^Xg(n)). Then use the Master Theorem to confirm your conjecture.
+
+(a)
+T(n) =
+  1,           n â^X2
+3T(n/3) + n²,   n> 2
+
+(b) Hint: if the row sums form a geometric series of the form Σ<sup>M</sup><sub>k=0</sub> q<sup>k</sup> where q > 1, then you cannot estimate an upper bound on the sum by considering the corresponding infinite geometric series. You have to estimate where the series ends.
+
+(c)
+T(n) =
+  1,         n â^X3
+8T(n/4) + n,   n> 3
+
+T(n) =
+  1,           n â^X3
+2T(n/4) + n,   n> 3

@@ -1,0 +1,255 @@
+# Principles of Computer Science Assignment 2 - References and Testing and Debugging
+
+---
+
+## CMPT 145
+## July 2023
+## Principles of Computer Science
+
+### Assignment 2
+**References and Testing and Debugging**
+
+**Date Due:** Friday July 21
+**Total Marks:** 20
+
+### Question (10 points):
+
+**Purpose:** To force the use of Version Control
+
+**Degree of Difficulty:** Easy
+**OPTIONAL Question**
+
+Version Control is a tool that we want you to become comfortable using in the future, so we'll require you to use it in simple ways first, even if those uses don't seem very useful. Do the following steps.
+
+1.  Create a new PyCharm project for Assignment
+2.  Use **Enable Version Control Integration...** to initialize Git for your project.
+3.  Download the Python and text files provided for you with the Assignment, and add them to your project.
+4.  Before you do any coding or start any other questions, make an initial commit.
+5.  As you work on Assignment, use Version Control frequently at various times when you have implemented an initial design, fixed a bug, completed the question, or want to try something different. Make your most professional attempt to use the software appropriately.
+
+When you are finished your assignment, open PyCharm's Terminal in your Assignment project folder, and enter the command:
+
+```bash
+git --no-pager log
+```
+
+**WARNING:** Copy/Paste from PDFs can often add unwanted spaces. There are no spaces between dashes (-) in the above command!
+
+Copy/Paste the output of the above command into a text file named `a4-git.txt`.
+
+**Notes:**
+
+*   Several Version Control videos are available on Canvas via the Lecture Videos link.
+*   No excuses. If your system does not have Git, or if you can't print the log as required, you will not get these marks. Installation of Git on Windows machines is outlined in the "Step-by-Step Windows - PyCharm UNIX command-line" video. Git is included in base installations of Linux & MacOS.
+*   If you are not using PyCharm as your IDE, you are still required to use Git. See the Version Control videos on Canvas that cover using Git on the command line & via GUI.
+
+---
+
+### What Makes a Good Commit Message?
+
+A good commit message should have a subject line that describes what changed, a body that explains why the change was made, and any other relevant information. Read "Writing a Good Commit Message" linked on Canvas for more guidance.
+
+---
+
+## CMPT 145
+## April 2022
+## Principles of Computer Science
+
+### Examples of GOOD commit messages:
+
+Initial commit for Assignment 4
+* copied starter files over from Canvas
+
+Completed Question 2
+* full functionality complete after testing with generated files
+
+Fixed a bug causing duplicate print messages
+* extra print statements were being produced in loop
+* updated logical condition to fix
+
+### Examples of BAD commit messages:
+
+fixes
+add tests
+updates
+
+---
+
+### What to Hand In
+
+[redacted]
+
+### Evaluation
+
+*   Marks: The log file shows that you used Git as part of your work for Assignment
+*   For full marks, your log file contains:
+    *   Meaningful commit messages.
+    *   A minimum of separate commits.
+
+---
+
+## CMPT 145
+## July 2023
+## Principles of Computer Science
+
+### Question (5 points):
+
+**Purpose:** To work with the concept of references a bit more carefully.
+
+**Degree of Difficulty:** Easy. If you understand references very well, this is not difficult.
+
+In the readings we saw a version of Selection sort. As described in the readings, our implementation of selection sort works by repeatedly removing the smallest value from an unsorted list and adding it to end of a sorted list until there are no more values left in the unsorted list (see Chapter of the readings).
+
+```python
+unsorted = [3, 2, 5, 7, 6, 8, 0, 1, 2, 8, 2]
+sorted = list()
+
+while len(unsorted) > 0:
+    out = min(unsorted)
+    unsorted.remove(out)
+    sorted.append(out)
+
+print(sorted)
+```
+
+One problem with this implementation is that it modifies the original list (line). Unless we know for sure that a list will never be needed in the future, removing all contents is a bit drastic. To address this problem, we can change the code so that a copy of the original list is made first. Since we make the copy, we can say for sure that the copy will never be needed in the future, and so removing all its contents is absolutely fine.
+
+The file `a3q2.py` is available on Canvas, and it contains a function called `selection_sort()` which is very similar to the above code:
+
+```python
+def selection_sort(unsorted):
+    """
+    Returns a list with the same values as unsorted,
+    but reorganized to be in increasing order.
+    :param unsorted: a list of comparable data values
+    :return: a sorted list of the data values
+    """
+    result = list()
+    # TODO use one of the copy() functions here
+    while len(acopy) > 0:
+        out = min(acopy)
+        acopy.remove(out)
+        result.append(out)
+    return result
+```
+
+On line, there is a TODO item, which is where we will add code to create a copy the original unsorted list. Also in the file are different functions whose intended behaviour is to copy a list. Your job in this question is to determine which, if any, of these functions does the job right.
+
+**Note:**
+There is a Python list method called `copy()`, which we are not using on purpose. We need to understand references, and we must not side-step the issue.
+
+---
+
+## CMPT 145
+## July 2023
+## Principles of Computer Science
+
+### Task
+
+For each of the `copy()` functions in the Provided codes, do the following:
+
+*   Determine if the function makes a copy of the list. Hint: some do not!
+*   Determine if the function is suitable for use in `selection_sort()`. Hint: some are not!
+
+Do not change the function `selection_sort()` except to make use of one of the versions of the `copy()` function on line. Do not change the code for any of the `copy()` functions. You will only need one or two lines of code to use the different functions, but exactly how many you need is part of the problem.
+
+**Note:** Some of the doc-strings may be inaccurate or wrong. This is part of the problem. In fact, it's quite common for poor programmers to x bugs and redesign functions, without correcting the documentation!
+
+### What to Hand In
+
+Your answers to the above questions in a text file called `a3q2.txt` (PDF, rtf, docx or doc are acceptable). You might use the following format:
+
+```
+Question 1
+copy1()
+  - makes a copy
+  - is suitable
+
+copy2()
+  - makes a copy
+  - is not suitable
+```
+
+The above example does not necessarily reflect the right answers!
+
+[redacted]
+
+### Evaluation
+
+Each of the copy functions is worth marks. Your answers to both questions have to be correct to get the marks.
+
+---
+
+## CMPT 145
+## July 2023
+## Principles of Computer Science
+
+### Question 3 (28 points):
+
+**Purpose:** To practice writing doc-strings. To practice thinking about test-case design.
+
+**Degree of Difficulty:** Easy.
+
+The file Provided codes contains three functions, most of which are correct (but some may not be). In this question, you will be guided in the preparation of a test script to test the functions.
+
+*   **newtonraphson()**. This function implements a well-known algorithm for computing the square root of a non-negative number.
+    *   Study the function, and write an appropriate doc-string for it.
+    *   Design test cases for this function. There are equivalence classes that are of interest.
+        *   Numbers between and. The square root is bigger than the input number.
+        *   Numbers greater than. The square root is smaller than the input number.
+        *   There are two boundary cases: , and
+    *   Write test cases for function, considering the information above. Don't just test integers!
+
+*   **gcd()**. This function implements a well-known algorithm for computing the greatest common divisor of two integers. For example, `gcd(27, 6) = 3`, since is the largest integer that evenly divides and.
+    *   Study the function, and write an appropriate doc-string for it.
+    *   Notice that the function prints to the console. It's a terrible design decision; it's nearly impossible to test console output from within Python. Before you test the function, modify the function to return the value instead.
+    *   Design test cases for this function. There are several equivalence classes of interest:
+        *   `a > b`
+        *   `b > a`
+        *   `a = b`
+        *   What happens when `a = 0` or `b = 0`? Is this okay? You may need to do some research to figure this out.
+    *   Write test cases for function, considering the information above.
+
+*   **readtriangle()**. This function opens a named file and reads the contents. An example of the kind of file that it reads is given, named `triangle1.txt`. Notice that the first line in the file is the length of the example.
+    *   Study the function, and write an appropriate doc-string for it.
+    *   Create a test script for this function. Testing a function like this is difficult because you don't want to type in correct result in your test script. It is hard to do test functions that read from a file completely. So here is a strategy that will help:
+        *   The function reads "Pascal Triangles". Create a couple more example files for testing. Smaller examples are fine!
+        *   Test that the returned size is correct for the example files.
+        *   Test that the length of the returned triangle is correct.
+
+---
+
+## CMPT 145
+## July 2023
+## Principles of Computer Science
+
+Test that the elements of the triangle are also lists. To check if `alist` refers to a list, you can use the Python code `type(alist) is list` - this is a Boolean expression that returns `True` if `alist` was constructed by the list constructor. It will be true for lists, and false for everything else.
+
+*   **remdup()**. This function removes duplicates from a given list, keeping only the first occurrence of any duplicated value. For example, given the list `[1, 2, 3, 1]`, `remdup()` will remove the second occurrence of.
+    *   Study the function, and write an appropriate doc-string for it.
+    *   Create a test script while considering the following equivalence classes:
+        *   No duplicates.
+        *   One duplicated item.
+        *   One duplicated item, with duplicates appearing sequentially.
+        *   Multiple duplicated items appearing anywhere in the list.
+        *   The only boundary case is the empty list.
+
+### What to Hand In
+
+*   A Python script named `a3q1_nr.py` with your test script for `newtonraphson()`.
+*   A Python script named `a3q1_gcd.py` with your test script for `gcd()`.
+*   A Python script named `a3q1_tri.py` with your test script for `readtriangle()`.
+*   A Python script named `a3q1_dup.py` with your test script for `remdup()`.
+*   A Python script named `a3q1.py` with the functions. You've added doc-strings, and modified `gcd()` as indicated.
+
+[redacted]
+
+### Evaluation
+
+*   **Function interface documentation.** You added the doc-strings giving the correct information.
+    marks for each function.
+*   **Your test scripts perform the indicated testing.**
+    marks for each function. Marks will be deducted if
+    *   the testing does not include sufficient test cases
+    *   some of the equivalence classes are not tested.
+    *   the test script is overly convoluted or otherwise demonstrates poor style or design

@@ -1,0 +1,152 @@
+# **Assignment 3**
+## **CMPT 125**
+**Prof. Mo Chen**
+**Simon Fraser University**
+**Due Feb. 7**
+
+This assignment is to be done individually.
+
+Important Note: The university policy on academic dishonesty (cheating) will be taken
+very seriously in this course. You may not provide or use any solution, in whole or in part,
+to or by another student.
+
+You are encouraged to discuss the concepts involved in the questions with other students. If
+you are in doubt as to what constitutes acceptable discussion, please ask! Further, please take
+advantage of office hours offered by the instructor and the TA if you are having difficulties
+with this assignment.
+
+**DO NOT:**
+* Give/receive code or proofs to/from other students
+* Use search engines to find solutions for the assignment
+
+**DO:**
+* Meet with other students to discuss assignment (it is best not to take any notes during
+such meetings, and to re-work assignment on your own)
+* Use online resources (e.g. Wikipedia) to understand the concepts needed to solve the
+assignment
+
+**Submission Instructions:**
+* You may type or write your answer as long as it is readable.
+* Submit two files on CourSys
+1. $SFUID.pdf, which contains a write-up of your solutions to the assignment
+2. $SFUID.c, which contains the code you wrote in Question 2
+
+---
+
+## **Question 1 (25 marks)**
+
+Consider the following code, and answer the questions.
+
+```c
+#include <stdio.h>
+
+void fun(int x) {
+  if(x > 0) {
+    fun( -- x);
+    printf("%d\t",x);
+    fun( -- x);
+  }
+}
+
+int main() {
+  int a = 3;
+  fun(a);
+  return 0;
+}
+```
+
+a) What is the output? (4 marks)
+
+b) Complete the progression of the function call stack for the program in the given table at
+the end of this document. Each time there is a new function call or a function returns,
+there should be a depiction of the call stack. This is shown by adding the new function
+call on top of the previous function calls or removing the function on top when a value
+is returned by that function. The first column on the left is a depiction of the call
+stack and every other column must be filled with respect to that. Please notice that
+every time the stack changes, it must be written in the next row again. (Please refer
+to page 5 for the call stack table) (21 marks)
+
+---
+
+## **Question 2 (25 marks)**
+
+The following code is an iterative implementation of binary search.
+
+```c
+// C program to implement iterative Binary Search
+#include <stdio.h>
+
+// A iterative binary search function. It returns
+// the index of x in given array arr[l..r] if found,
+// and -1 if not
+int binarySearch(int arr[], int l, int r, int x) {
+  while (l <= r) {
+    int m = l + (r - l) / 2;
+
+    // Check if x is present at mid
+    if (arr[m] == x) {
+      return m;
+    }
+
+    // If x greater, ignore left half
+    if (arr[m] < x) {
+      l = m + 1;
+    }
+    // If x is smaller, ignore right half
+    else {
+      r = m - 1;
+    }
+  }
+
+  // if we reach here, then element was
+  // not found
+  return -1;
+}
+
+int main(void) {
+  int arr[] = { 2, 3, 4, 10, 40 };
+  int n = sizeof(arr) / sizeof(arr[0]);
+  int x = 10;
+  int result = binarySearch(arr, 0, n - 1, x);
+  (result == -1) ? printf("Element is not found\n")
+                 : printf("Element is found at \n\"index %d.\n", result);
+  return 0;
+}
+```
+
+a) Rewrite the code using recursion. Use assertions and comments to help the readers
+understand your code. The code must be uploaded on Coursys. It is important that
+your code compiles. Note that you must return the index of the element if it's found,
+as stated in the comments on lines 4-6. (10 marks)
+
+b) Compare the two implementations with regard to their running times in terms of big
+O estimates. (10 marks)
+
+c) Please explain which method (loop or recursion) is better and if it is always the case
+for every problem? (5 marks)
+
+---
+
+**Table 1: Question 1 part b: function call stack table**
+
+|     | Call stack                             | Last function call (if applicable) | Last function return (if applicable) | Function parameters (for function that is called or returned) | Output value (if application) |
+| :-- | :------------------------------------- | :--------------------------------- | :----------------------------------- | :---------------------------------------------------------- | :---------------------------- |
+| 1   | main <br> a = 3 <br> x = a               | main                               | N/A                                  | N/A                                                         | N/A                           |
+| 2   | fun <br> x = 3 <br> main <br> a = 3 <br> x = 3 | fun                                | N/A                                  | x = 3                                                       | N/A                           |
+| 3   | fun <br> x = 2 <br> fun <br> x = 3 <br> main <br> a = 3 <br> x = 3 | fun                                | N/A                                  | x = 2                                                       |                               |
+| 4   | fun <br> x = 3 <br> main <br> a = 3 <br> x = 3 |                                    |                                      |                                                             |                               |
+| 5   | fun <br> x = 3 <br> main <br> a = 3 <br> x = 3 |                                    |                                      |                                                             |                               |
+| 6   | fun <br> x = 1 <br> fun <br> x = 2 <br> fun <br> x = 3 <br> main <br> a = 3 <br> x = 3 | fun                                | N/A                                  | x = 0                                                       | 0                             |
+| 7   | fun <br> x = -1 <br> fun <br> x = 1 <br> fun <br> x = 2 <br> fun <br> x = 3 <br> main <br> a = 3 <br> x = 3 |                                    |                                      |                                                             |                               |
+| 8   |                                        |                                    |                                      | x = -1                                                      |                               |
+| 9   |                                        |                                    |                                      |                                                             |                               |
+| 10  |                                        |                                    |                                      |                                                             |                               |
+| 11  |                                        |                                    |                                      |                                                             |                               |
+| 12  | fun <br> x = 3 <br> main <br> a = 3 <br> x = 3 |                                    |                                      | x = 2                                                       |                               |
+| 13  |                                        |                                    |                                      |                                                             |                               |
+| 14  |                                        |                                    |                                      |                                                             |                               |
+| 15  | fun <br> x = 1 <br> fun <br> x = 3 <br> main <br> a = 3 <br> x = 3 |                                    |                                      |                                                             |                               |
+| 16  | fun <br> x = -1 <br> fun <br> x = 1 <br> fun <br> x = 3 <br> main <br> a = 3 <br> x = 3 | fun                                |                                      | x = -1                                                      |                               |
+| 17  |                                        |                                    |                                      |                                                             |                               |
+| 18  |                                        |                                    |                                      |                                                             |                               |
+| 19  |                                        |                                    |                                      |                                                             |                               |

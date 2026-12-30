@@ -1,0 +1,220 @@
+# MATH2080 Lecture 11: Sections 4.1 - Divisibility and Modular Arithmetic
+
+## PREVIEW
+
+* 4.1: Integers and Division
+    - Integers and basic ideas of number theory
+    - Divisibility; division with integers
+    - The Division Algorithm
+    - Modular Arithmetic and Congruences
+    - Applications of Congruences and Modular Arithmetic
+        (1) Hashing functions (Section 4.5)
+        (2) Pseudorandom number generation (Section 4.5) READ THROUGH
+          TEXT.
+        (3) Cryptology (Section 4.6)
+
+**HONOUR HOMEWORK**: To be done before next week's tutorials.
+
+**7th edition**:
+Section 4.1: # 1, 5, 7, 9, 13, 15, 21, 23, 31, 39.
+
+**8th edition**:
+* Section 4.1: # 1, 5, 7, 13, 17, 21, 27, 29, 37, 45.
+
+---
+
+CSCI2110/MATH2080 F19 Integers and Algorithms Section 4.1 Page 2 of 6
+
+## 4. INTEGERS AND ALGORITHMS
+
+### 4.1. Divisibility and Modular Arithmetic. (page 237 in text).
+
+**Definition 4.1.** Let a, b ∈ Z with a ≠ 0. We say a divides b, or b is divisible by
+a, and write a | b if and only if there is an integer m∈ Z so that
+b = ma.
+
+**REMARKS AND TERMINOLOGY**
+
+* b is an integer multiple of b means a divides b;
+* a | b is the statement "a divides b," while $\frac{b}{a}$ is NOT a statement, but a
+  number. Do NOT confuse the two!!!
+
+**Example 1.**
+(i) 3 | 28,
+(ii) 6 | 828.
+(iii) n | 0, ∀n ∈ Z,
+(iv) 11 | 10010110011.
+
+[Navigation buttons]
+
+**Theorem 4.2.** Properties. Let a, b, c ∈ Z.
+(1) If a | b and a | c, then a | (b + c).
+(2) If a | b then a | bc for any integer c.
+(3) If a | b and b | c, then a | c.
+
+**Proof.:**
+
+[Blank space for proof]
+
+**Corollary 4.3.** If a, b, c ∈ Z are integers such that a | b and a | c, then a|(mb+nc)
+whenever m and n are integers.
+
+---
+
+CSCI2110/MATH2080 F19 Integers and Algorithms Section 4.1 Page 3 of 6
+
+## 4. INTEGERS AND ALGORITHMS
+
+### 4.4. The Division Algorithm.
+
+Let a ∈ T™ and d ∈ ™™. There exist unique
+integers q,r with 0 ≤ r < d such that
+a = q⋅d + r.
+
+**Example 2.**
+(i) With a = 10,007 and d = 4.
+(ii) With a = -18 and d = 5.
+
+[Navigation buttons]
+
+**TERMINOLOGY:**
+
+* a is the dividend
+* d is the divisor
+* q is the quotient ; a div d := q
+* r is the remainder ; a mod d := r
+
+**ALGORITHM: Computing div and mod**
+
+```
+procedure division algorithm (a: integer; d > 0: integer)
+  q := 0
+  r := |a|
+  while (r > d)
+    r := r - d
+    q := q + 1
+  end while
+  if a < 0 then
+    q := -q
+    if r > 0 then
+      r := d - r
+      q := q - 1
+    end if
+  end if
+  return (q,r)
+end procedure
+```
+{initialize quotient to 0}
+{initialize remainder}
+{observe stopping criterion}
+{reassign quotient when a < 0}
+{correct remainder}
+{correct quotient}
+{q quotient, r remainder}
+
+---
+
+CSCI2110/MATH2080 F19 Integers and Algorithms Section 4.1 Page 4 of 6
+
+## 4. INTEGERS AND ALGORITHMS
+
+### 4.5. Divisibility and Modular Arithmetic.
+
+**Definition 4.5.** Given m ∈ T™ and a, b ∈ T™, we say a is congruent to b modulo
+m" and write
+a ≡ b(mod m)
+if and only if m | (b − a).
+
+**Example 3.**
+(i) 3 ≡ -7 (mod 5)
+(ii) 3 <binary data, 1 bytes><binary data, 1 bytes><binary data, 1 bytes> 7 (mod 5)
+
+[Navigation buttons]
+
+**Theorem 4.6.** Suppose m ∈ T™. Then
+a ≡ b(mod m) iff ∃q ∈ T™ (b = a + qm).
+
+**Proof.:**
+
+[Blank space for proof]
+
+**Theorem 4.7.** Suppose m ∈ T™, a,b,c,d ∈ T™.
+If a ≡ b(mod m) and c ≡ d(mod m), then
+(1) a + c ≡ b+d (mod m)
+(2) a⋅c ≡ b⋅d (mod m)
+
+**Proof of (1):**
+
+[Blank space for proof]
+
+**Example 4.** $18 \cdot (-3) + 7 \cdot 213 - 9^2 \pmod 7 = ?$
+
+$18 \cdot (-3) + 7 \cdot 213 - 9^2$
+
+[Navigation buttons]
+
+---
+
+CSCI2110/MATH2080 F19 Integers and Algorithms Section 4.1 Page 5 of 6
+
+## 4. INTEGERS AND ALGORITHMS
+
+**Example 5.** (#8 in Supplementary Exercises for Ch.4) Prove that there are no
+solutions in integers x, y to the equation
+$x^2 - 5y^2 = 2$.
+
+**HINT:** work in modulo 5 arithmetic.
+
+Say integer solutions exist.
+
+**Theorem 4.8.** Suppose m ∈ T™, a,b ∈ T™. Then
+a ≡ b(mod m) iff a mod m = b mod m.
+
+**Proof.:**
+
+[Blank space for proof]
+
+**Example 6.**
+$17 \equiv -32 \pmod 7$ and $17 \pmod 7 \equiv -32 \pmod 7$.
+
+[Navigation buttons]
+
+---
+
+CSCI2110/MATH2080 F19 Integers and Algorithms Section 4.1 Page 6 of 6
+
+## APPLICATIONS
+
+### (1) HASHING FUNCTIONS
+
+* A HASHING FUNCTION is a function from a set K of keys ONTO a finite
+  set M ⊂ Z of memory locations
+  $h: K \to M \subset Z$
+* Common choice: $h(k) := k \pmod m$
+
+**Example 7.** Suppose K consists of Social Insurance Numbers
+* Taking m = 111, and k = 753142912,
+
+[Navigation buttons]
+
+### (2) CRYPTOLOGY
+
+* Translate alphabet to numbers
+  ```
+  0   1   2   3   4   5   6   7   8   9  10  11  12
+  ↔↔↔↔↔↔↔↔↔↔↔↔↔
+  A   B   C   D   E   F   G   H   I   J   K   L   M
+  13  14  15  16  17  18  19  20  21  22  23  24  25
+  ↔↔↔↔↔↔↔↔↔↔↔↔↔
+  N   O   P   Q   R   S   T   U   V   W   X   Y   Z
+  ```
+* Caesar shift:
+  $f(k) := (ak + b) \pmod{26}$, where $a,b \in \{n \in Z^+ | n < 25 \land 2 \nmid n \land 13 \nmid n\}$
+
+**Example 8.** Send message "QUIZ" using $f(k) := (3k+4) \pmod{26}$.
+
+"QUIZ" →
+
+[Navigation buttons]
+
+---

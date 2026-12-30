@@ -1,0 +1,588 @@
+# STAB57 MR PART1
+
+## An Introduction to Statitics
+
+**Agenda:**
+
+1.  知识点 1: 基础知识
+2.  知识点 2: sample variance
+3.  知识点 3: sampling distribution
+4.  知识点 4: point estimation - method of moment
+5.  知识点 5: point estimation - MLE
+6.  知识点 6: estimate 的性质
+
+---
+
+## 知识点 1: 基础知识
+
+1.  **Probability measure:** P for each event A defined on sample space Ω satisfies the following properties:
+    *   a. P(A) is non-negative and $0 \le P(A) \le 1$
+    *   b. P(A) = 0 when A is empty
+    *   c. P(A) = 1 when A is the entire sample space Ω
+    *   d. P is (countably) additive.
+
+2.  **Expectation (期望值):**
+    *   a. Continuous RV: $E[X] = \int_{-\infty}^{\infty} xf(x) dx$
+    *   b. Discrete RV: $E[X] = \sum_{i} x_i P[X = x_i]$
+    *   c. 性质: $E[aX + bY + c] = aE[X] + bE[Y] + c$
+
+3.  **Indicator function:**
+    If A is any event, we can define the indicator function of A, written $I_A$, to be the random variable for all $s \in \Omega$
+    $I_A(s) = \begin{cases} 1, & s \in A \\ 0, & s \notin A \end{cases}$
+
+---
+
+## 4. Converge (有三种):
+
+1.  **Converge in probability:**
+    $X_1, X_2, \dots$ is a finite sequence of random variables, Y is also a random variable.
+    $\{X_n\}$ converges to Y: $\forall \varepsilon > 0$, $\lim_{n\to\infty} P(|X_n - Y| > \varepsilon) = 0$
+
+2.  **Converge with probability 1:** $X_n \xrightarrow{a.s.} Y$
+    $P(\lim_{n\to\infty} X_n = Y) = 1$
+
+3.  **Converge in distribution:**
+    $X_1, X_2, \dots$ is a finite sequence of random variables, X is also a random variable.
+    $\{X_n\}$ converges in distribution to X: $\forall x \in \mathbb{R}$, $\lim_{n\to\infty} P(X_n \le x) = P(X \le x)$
+
+5.  **Week law of large numbers (用于检验是否converge):**
+    $X_1, X_2, \dots$ is a sequence of independent random variables, the mean of every RV is $\mu$, variance is $\sigma^2$.
+    Converge to mean 需要满足: $M_n = \frac{X_1+X_2+\dots+X_n}{n}$
+    $\forall \varepsilon > 0$, $\lim_{n\to\infty} P(|M_n - \mu| > \varepsilon) = 0$
+
+6.  **Strong law of large number (用于检验是否converge with probability 1):**
+    $X_1, X_2, \dots$ is a sequence of independent random variables, the mean of every RV is $\mu$.
+    $P(\lim_{n\to\infty} M_n = \mu) = 1$
+
+7.  **Central limit theorem:**
+    $X_1, X_2, \dots$ is iid sequence of RV, mean is $\mu$, variance is $\sigma^2$.
+    $S_n = X_1 + X_2 + \dots + X_n$, $M_n = \frac{X_1+X_2+\dots+X_n}{n}$
+    $M_n \xrightarrow{D} N(\mu, \frac{\sigma^2}{n})$
+    Or
+    $\frac{M_n - \mu}{\sigma/\sqrt{n}} \xrightarrow{D} N(0,1)$
+
+---
+
+## 知识点 2: SAMPLE VARIANCE
+
+### Population variance:
+
+*   $\sigma^2 = E[(X - \mu)^2]$, $\mu = E[X]$
+*   If we have equally likely N data points in our population:
+    $\sigma^2 = \frac{1}{N} \sum_{i=1}^{N} [X_i - \mu]^2$
+
+### Sample variance:
+
+*   Estimate $\sigma^2$ based on a sample of size $n$.
+*   Unbiased estimator:
+    $S^2 = \frac{1}{n-1} \sum_{i=1}^{n} (X_i - \bar{X})^2$
+    $E(S^2) = \sigma^2$.
+
+$\sum_{i=1}^{n} (X_i - \mu)^2 = \sum_{i=1}^{n} (X_i - \bar{X})^2 + n(\bar{X} - \mu)^2$
+$\sum_{i=1}^{n} (X_i - \bar{X})^2 = 0$.
+
+---
+
+## 知识点 3: SAMPLING DISTRIBUTION
+
+### 4 种 SAMPLING DISTRIBUTION
+
+1.  **Z distribution:**
+    If $X \sim N(\mu, \sigma^2)$, then $\frac{X - \mu}{\sigma} \sim N(0,1)$
+
+2.  **Chi-Square distribution:**
+    Let $U = \sum_{i=1}^{k} Z_i^2 \sim \chi^2_k$, where $Z_i \sim N(0,1)$. $df = k$.
+    性质:
+    *   a. If $X \sim \chi^2_m$ and $Y \sim \chi^2_n$ are independent, then $X+Y \sim \chi^2_{m+n}$.
+    *   b. If $X \sim \chi^2_m$, then $E[X] = m$, $Var[X] = 2m$.
+
+3.  **T-distribution:**
+    If $Z \sim N(0,1)$ and $U \sim \chi^2_v$ are independent, then $T = \frac{Z}{\sqrt{U/v}} \sim t_v$.
+    1.  $E(T) = 0$
+    2.  $Var(T) = \frac{v}{v-2}$ for $v>2$. $Var(T) \to 2$ as $v \to \infty$.
+    3.  The $t_v$ distribution is shorter and flatter than the $N(0,1)$ distribution. The tails of $t_v$ decrease to zero slower than those for the $N(0,1)$.
+    4.  $t_v \to N(0,1)$ as $v \to \infty$.
+
+    [Figure: Comparison of t-distribution and normal distribution]
+
+    *   **Important Theorems:**
+        If $X_1, X_2, \dots, X_n \sim iid N(\mu, \sigma^2)$, then $T = \frac{\bar{X} - \mu}{S/\sqrt{n}} \sim t_{n-1}$, where $S^2$ is the sample variance.
+
+4.  **F-distribution:**
+    If $X \sim \chi^2_m$ and $Y \sim \chi^2_n$ are independent, then $F = \frac{X/m}{Y/n} \sim F(m,n)$.
+    [Figure: F-distribution curves]
+
+---
+
+### SAMPLING DISTRIBUTION OF SAMPLE MEAN FROM NORMAL DISTRIBUTION
+
+*   **定义:** CLT.
+    Let $X_1, X_2, \dots, X_n$ be iid $N(\mu, \sigma^2)$.
+    $\bar{X} = \text{sample mean} = \frac{1}{n} \sum_{i=1}^{n} X_i$
+    then $\bar{X} \sim N(\mu, \frac{\sigma^2}{n})$
+
+---
+
+### SAMPLING DISTRIBUTION OF SAMPLE PROPORTION
+
+*   **定义:**
+    Draw an SRS of size $n$ from a large population that contains proportion $p$ of 'success'.
+    $\hat{p} = \frac{\text{number of success in the sample}}{n}$
+    As the sample size increases, the sampling distribution of $\hat{p}$ becomes approximately Normal. That is, for large $n$, $\hat{p}$ has approximately Normal Distribution with
+    $\hat{p} \sim N(p, \frac{p(1-p)}{n})$
+
+---
+
+## SAMPLING DISTRIBUTION OF $S^2$ UNDER NORMAL DISTRIBUTION
+
+*   **Important Theorems:**
+    Let $Z_1, Z_2, \dots, Z_n$ be iid standard Normal random variables
+    then
+    1.  $Z_i^2 \sim \chi^2_1$
+    2.  $\sum_{i=1}^{n} Z_i^2 \sim \chi^2_n$
+    3.  If $Y_1, Y_2, \dots, Y_n \sim iid N(\mu, \sigma^2)$, then
+        $\frac{(n-1)S^2}{\sigma^2} = \frac{1}{\sigma^2} \sum_{i=1}^{n} (Y_i - \bar{Y})^2 \sim \chi^2_{n-1}$
+
+*   **补充内容:**
+    $S^2 = \frac{1}{n-1} \sum_{i=1}^{n} (Y_i - \bar{Y})^2$
+    $E(S^2) = \sigma^2$
+    $Var(S^2) = \frac{d\sigma^4}{n-1}$
+
+---
+
+## 知识点 4: POINT ESTIMATION - METHOD OF MOMENT
+
+$\hat{\mu}_k = \frac{1}{n} \sum_{i=1}^{n} X_i^k$
+
+### EXAMPLE 1: LECTURE
+
+Let $X_1, \dots, X_n \sim$ iid Poisson($\lambda$). Find a method of moments estimator for $\lambda$.
+
+1.  把 parameter 用 expectation 来表示. $\lambda = E(X)$
+2.  $E(X^k)$
+3.  $\hat{\lambda} = \frac{1}{n} \sum_{i=1}^{n} X_i^k$
+
+---
+
+## 知识点 5: POINT ESTIMATION - MLE
+
+**步骤:**
+
+*   a. 计算 $L(\theta)$ Likelihood function. = $L(S|\theta) = L(x_1, x_2, \dots, x_n|\theta)$
+*   b. 计算 $\frac{\partial}{\partial \theta} L(\theta) = v n L(\theta)$
+*   c. 计算 $\frac{\partial^2}{\partial \theta^2} L(\theta) = x$, 解出 $\hat{\theta}$
+*   d. 验证 $\frac{\partial^2}{\partial \theta^2} L(\theta) |_{\theta=\hat{\theta}} < 0$
+    *   f is 1-1 func.
+    *   $f(\theta)$ is $f(\theta)$'s MLE.
+
+### EXAMPLE 2: PAST QUIZ
+
+If $x_1, x_2, \dots, x_n$ is a random sample from a distribution with PDF given by
+$f(x) = \begin{cases} \frac{1}{\theta^2} x e^{-x/\theta}, & x > 0 \\ 0, & \text{otherwise} \end{cases}$
+Where $\theta > 0$ is unknown.
+
+Determine the MLE of $\varphi(\theta) = \frac{1}{\theta}$.
+
+$L(\theta) = L(s|\theta) = \prod_{i=1}^{n} f(x_i)$
+$L(\theta) = (\frac{1}{\theta^2})^n \prod_{i=1}^{n} x_i e^{-x_i/\theta} = (\frac{1}{\theta^2})^n (\prod x_i) e^{-\sum x_i/\theta}$
+
+$\ln L(\theta) = -2n \ln \theta + \ln(\prod x_i) - \frac{\sum x_i}{\theta}$
+$\frac{\partial}{\partial \theta} \ln L(\theta) = -\frac{2n}{\theta} + \frac{\sum x_i}{\theta^2} = 0$
+$2n\theta = \sum x_i$
+$\hat{\theta} = \frac{\sum x_i}{2n} = \frac{\bar{x}}{2}$
+
+$\frac{\partial^2}{\partial \theta^2} \ln L(\theta) = \frac{2n}{\theta^2} - \frac{2\sum x_i}{\theta^3} = -\frac{2\sum x_i}{\theta^3} < 0$.
+
+*   $\varphi(\theta) = \frac{1}{\theta}$ is 1-1 func.
+*   $\varphi(\hat{\theta}) = \frac{1}{\hat{\theta}} = \frac{2n}{\sum x_i} = \frac{2}{\bar{x}}$. MLE of $\varphi(\theta)$ is $\frac{2}{\bar{x}}$.
+
+---
+
+## 知识点 6: ESTIMATE 的性质
+
+### UNBIASED
+
+**步骤:**
+
+1.  计算 Bias = $E(\hat{\theta}) - \theta$
+2.  Bias 为 0 则为 unbiased estimator
+
+### EXAMPLE 3: PAST QUIZ
+
+Let $(X_1, X_2, \dots, X_n)$ be a random sample from a distribution with pdf given by
+$f(x) = \begin{cases} \frac{1}{\Gamma(\alpha)\beta^\alpha} x^{\alpha-1} e^{-x/\beta}, & x > 0 \\ 0, & \text{otherwise} \end{cases}$
+Where $\theta > x$ is unknown. Let $\bar{X} = \frac{1}{n} \sum_{i=1}^{n} X_i$.
+This is a Gamma distribution with parameters $\alpha$ and $\beta$. If it's Gamma($\alpha=2, \beta=\theta$), then $E(X)=2\theta$, $Var(X)=2\theta^2$.
+
+a. Show that $\bar{X}^2$ is a biased estimator of $\varphi(\theta) = \theta^2$ and compute bias in $\bar{X}^2$ as an estimator of $\varphi(\theta) = \theta^2$.
+b. Find a function of $\bar{X}^2$ that is unbiased estimator of $\varphi(\theta) = \theta^2$.
+
+a. Bias$(\bar{X}^2) = E(\bar{X}^2) - \theta^2$
+$E(\bar{X}^2) = Var(\bar{X}) + E(\bar{X})^2$
+$E(\bar{X}) = E(X) = 2\theta$
+$Var(\bar{X}) = \frac{Var(X)}{n} = \frac{2\theta^2}{n}$
+$E(\bar{X}^2) = \frac{2\theta^2}{n} + (2\theta)^2 = \frac{2\theta^2}{n} + 4\theta^2 = \theta^2(\frac{2}{n} + 4)$
+Bias$(\bar{X}^2) = \theta^2(\frac{2}{n} + 4) - \theta^2 = \theta^2(\frac{2}{n} + 3)$
+
+b. $E(f(\bar{X}^2)) = \theta^2$
+We want $E(c\bar{X}^2) = \theta^2$.
+$c E(\bar{X}^2) = \theta^2$
+$c (\frac{2\theta^2}{n} + 4\theta^2) = \theta^2$
+$c (\frac{2}{n} + 4) = 1$
+$c = \frac{1}{\frac{2}{n} + 4} = \frac{n}{2 + 4n}$
+So, the function is $\frac{n}{2+4n} \bar{X}^2$.
+
+---
+
+### MSE 越小越好
+
+看哪个 predictor 更好则需要计算 MSE.
+$MSE(T) = E[(T - \varphi(\theta))^2]$
+$MSE(T) = E[(T - E(T) + E(T) - \varphi(\theta))^2]$
+$MSE(T) = E[(T - E(T))^2 + 2(T - E(T))(E(T) - \varphi(\theta)) + (E(T) - \varphi(\theta))^2]$
+$MSE(T) = Var(T) + (Bias(T))^2$
+
+*   **MSE consistent 定义:** $MSE(T) \to 0$ as $n \to \infty$.
+*   MSE consistent 指向 consistent in probability.
+
+---
+
+## SUFFICIENT STATISTICS
+
+*   **sufficient statistics 定义:**
+    $T(X_1, \dots, X_n)$ sufficient for $\theta$ 需要满足 conditional probability of $X_1, \dots, X_n$ given $T=t$ 和 $\theta$ 无关.
+    $P(X_1, \dots, X_n | T=t)$ 和 $\theta$ 无关.
+*   如果有 sufficient statistics 的 value, the actual sample observations don't add any more information about the parameter.
+
+### EXAMPLE 4: LECTURE
+
+Suppose $X_1, X_2, X_3 \sim$ iid Poisson($\lambda$). Verify that $T = \sum_{i=1}^{3} X_i$ is a sufficient statistic for $\lambda$.
+$E(T)=3\lambda$.
+$P(X_1, X_2, X_3 | T=t) = \frac{P(X_1, X_2, X_3, T=t)}{P(T=t)}$
+$P(X_1, X_2, X_3, T=t) = P(X_1=x_1, X_2=x_2, X_3=x_3) P(\text{condition on } T=t)$
+$P(X_1=x_1, X_2=x_2, X_3=x_3) = \frac{e^{-\lambda} \lambda^{x_1}}{x_1!} \frac{e^{-\lambda} \lambda^{x_2}}{x_2!} \frac{e^{-\lambda} \lambda^{x_3}}{x_3!} = \frac{e^{-3\lambda} \lambda^{x_1+x_2+x_3}}{x_1! x_2! x_3!} = \frac{e^{-3\lambda} \lambda^{t}}{x_1! x_2! x_3!}$
+$P(T=t) = \frac{e^{-3\lambda} (3\lambda)^t}{t!}$
+$P(X_1, X_2, X_3 | T=t) = \frac{\frac{e^{-3\lambda} \lambda^{t}}{x_1! x_2! x_3!}}{\frac{e^{-3\lambda} (3\lambda)^t}{t!}} = \frac{t!}{x_1! x_2! x_3!} \frac{\lambda^t}{(3\lambda)^t} = \frac{t!}{x_1! x_2! x_3! 3^t}$
+The probability does not depend on $\lambda$. So, $T$ is sufficient.
+
+### 性质: Factorization theorem
+
+If the density for a model factors as $f_\theta(s) = h(s)g_\theta(T(s))$, where $g_\theta$ and $h$ are nonnegative, then $T$ is a sufficient statistics.
+格式: $s = (x_1, x_2, \dots, x_n)$ 则有 $f_\theta(x_1, x_2, \dots, x_n) = h(x_1, x_2, \dots, x_n) g_\theta(T(x_1, x_2, \dots, x_n))$
+其中:
+*   $h(s)$ 只和 data set 有关
+*   $g_\theta(T(s))$ 和 $\theta$ 与 $T$ 有关
+*   $f_\theta$ 是 likelihood function
+
+### Sufficient statistics 和 MLE:
+
+计算 MLE 实则为 maximize $g_\theta(T(s))$.
+MLE is a function of sufficient statistic.
+
+### Minimal sufficient statistics 定义:
+
+The value of $T(s)$ can be calculated once we know the likelihood function.
+MLE 是 sufficient 那么为 minimal sufficient.
+*   find MLE
+*   sufficient statistic
+
+---
+
+### EXAMPLE 5: LECTURE
+
+Find sufficient statistics for $\lambda$ in poisson distribution.
+$f_X(x) = \frac{e^{-\lambda} \lambda^x}{x!}$
+$L(\lambda) = \prod_{i=1}^{n} f(x_i) = \prod_{i=1}^{n} \frac{e^{-\lambda} \lambda^{x_i}}{x_i!} = \frac{e^{-n\lambda} \lambda^{\sum x_i}}{\prod x_i!}$
+$h(s) = \frac{1}{\prod x_i!}$
+$g_\lambda(T(s)) = e^{-n\lambda} \lambda^{\sum x_i}$
+Sufficient statistics are $T(s) = \sum x_i$.
+*   $\sum x_i$
+*   $\bar{x}$
+
+---
+
+### EXAMPLE 6: LECTURE HOMEWORK
+
+Iid sample of RVs, $f(x | \theta) = \frac{1}{2\theta} \exp(-\frac{|x|}{\theta})$. Find a sufficient statistics for $\theta$.
+$L(\theta) = \prod_{i=1}^{n} f(x_i|\theta) = (\frac{1}{2\theta})^n \exp(-\frac{\sum |x_i|}{\theta})$.
+$h(s)$ depends on the sample, $g_\theta(T(s))$ depends on $\theta$.
+Let $T(s) = \sum |x_i|$. Then $L(\theta) = (\frac{1}{2\theta})^n \exp(-\frac{T(s)}{\theta})$.
+$h(s) = (\frac{1}{2})^n$ and $g_\theta(T(s)) = \frac{1}{\theta^n} \exp(-\frac{T(s)}{\theta})$.
+So, $\sum |x_i|$ is a sufficient statistic.
+suff = $\sum |x_i|$.
+$T(s)$ → 只和 sample 有关.
+
+---
+
+### EXAMPLE 7: LECTURE HOMEWORK
+
+$x_1, x_2, \dots, x_n$ iid RVs on the interval $[x,f]$, $f(x | \alpha) = \frac{\Gamma(2\alpha)}{\Gamma(\alpha)^2} [x(\beta-x)]^{\alpha-1}$, where $\alpha > x$. Find a sufficient statistics for $\alpha$.
+$L(\alpha) = (\frac{\Gamma(2\alpha)}{\Gamma(\alpha)^2})^n \prod_{i=1}^{n} [x_i(\beta-x_i)]^{\alpha-1}$
+$L(\alpha) = (\frac{\Gamma(2\alpha)}{\Gamma(\alpha)^2})^n (\prod_{i=1}^{n} x_i(\beta-x_i))^{\alpha-1}$
+$h(s) = \prod_{i=1}^{n} x_i(\beta-x_i)$
+$g_\alpha(T(s)) = (\frac{\Gamma(2\alpha)}{\Gamma(\alpha)^2})^n (\prod_{i=1}^{n} x_i(\beta-x_i))^{\alpha-1}$
+Let $T(s) = \prod_{i=1}^{n} x_i(\beta-x_i)$.
+Then $L(\alpha) = (\frac{\Gamma(2\alpha)}{\Gamma(\alpha)^2})^n T(s)^{\alpha-1}$.
+This is not in the form $h(s)g_\alpha(T(s))$.
+
+Let's re-examine the factorization.
+$f(x|\alpha) = \frac{\Gamma(2\alpha)}{\Gamma(\alpha)^2} [x(\beta-x)]^{\alpha-1} \cdot I_{[x, \beta]}(x)$
+$L(\alpha) = \prod_{i=1}^n f(x_i|\alpha) = \left( \frac{\Gamma(2\alpha)}{\Gamma(\alpha)^2} \right)^n \prod_{i=1}^n [x_i(\beta-x_i)]^{\alpha-1}$
+$L(\alpha) = \left( \frac{\Gamma(2\alpha)}{\Gamma(\alpha)^2} \right)^n \left( \prod_{i=1}^n x_i(\beta-x_i) \right)^{\alpha-1}$
+We need to separate the part that depends on $\alpha$ and the part that depends on the sample.
+Let $T = \prod_{i=1}^n x_i(\beta-x_i)$.
+Then $L(\alpha) = \left( \frac{\Gamma(2\alpha)}{\Gamma(\alpha)^2} \right)^n T^{\alpha-1}$.
+This doesn't fit the form $h(s)g_\alpha(T(s))$ directly.
+
+Let's check the provided solution.
+$T = \prod_{i=1}^{n} x_i(1-x_i)$
+The formula for $f(x|\alpha)$ seems to have $\beta$ in it, not necessarily 1. Assuming $\beta$ is a known constant.
+If we assume $\beta=1$, then $f(x|\alpha) = \frac{\Gamma(2\alpha)}{\Gamma(\alpha)^2} [x(1-x)]^{\alpha-1}$.
+Then $L(\alpha) = (\frac{\Gamma(2\alpha)}{\Gamma(\alpha)^2})^n \prod_{i=1}^{n} [x_i(1-x_i)]^{\alpha-1}$
+$L(\alpha) = (\frac{\Gamma(2\alpha)}{\Gamma(\alpha)^2})^n (\prod_{i=1}^{n} x_i(1-x_i))^{\alpha-1}$
+Let $T(s) = \prod_{i=1}^{n} x_i(1-x_i)$.
+Then $L(\alpha) = (\frac{\Gamma(2\alpha)}{\Gamma(\alpha)^2})^n T(s)^{\alpha-1}$.
+This can be written as $h(s) g_\alpha(T(s))$ where $h(s) = 1$ and $g_\alpha(T(s)) = (\frac{\Gamma(2\alpha)}{\Gamma(\alpha)^2})^n T(s)^{\alpha-1}$.
+So, $T(s) = \prod_{i=1}^{n} x_i(1-x_i)$ is a sufficient statistic.
+
+---
+
+## CONSISTENT
+
+*   **Consistent 定义:**
+    An estimator $T_n$ of a parameter $\theta$ is said to be consistent in probability if:
+    $T_n \xrightarrow{P} \theta$
+
+*   **LLN 得知:** $\bar{X} = \frac{1}{n} \sum X_i \xrightarrow{P} E[X]$, then $\bar{X}$ is a consistent estimator of $E[X]$ if $X_i$ are iid.
+*   $X_i \sim N(\mu, \sigma^2)$ then $\bar{X}$ is a consistent estimator of $\mu$.
+*   $X_i \sim$ iid Poisson($\lambda$) then $\bar{X}$ is a consistent estimator of $\lambda$.
+
+*   **关于 convergence:**
+    *   **Slutsky's lemma:** If $X_n \xrightarrow{P} X$ and $Y_n \xrightarrow{P} Y$, then:
+        $X_n + Y_n \xrightarrow{P} X + Y$
+        $X_n Y_n \xrightarrow{P} XY$
+    *   **Continuous mapping theorem:** If $\{X_n\}$ is a RV, $g$ is a continuous function then: $g(X_n) \xrightarrow{P} g(X)$
+
+### EXAMPLE 8: LECTURE
+
+If $\{X_n\}$ is iid random variable with $E(X_1) = \mu$, $Var(X_1) = \sigma^2$, show that $S^2 = \frac{\sum_{i=1}^{n} (X_i - \bar{X})^2}{n-1}$ is a consistent estimator of $\sigma^2$.
+
+We need to show $S^2 \xrightarrow{P} \sigma^2$.
+We know $E(S^2) = \sigma^2$.
+Consider the Mean Squared Error: $MSE(S^2) = Var(S^2) + (E(S^2) - \sigma^2)^2 = Var(S^2) + 0^2 = Var(S^2)$.
+If we can show $Var(S^2) \to 0$ as $n \to \infty$, then $MSE(S^2) \to 0$, which implies $S^2 \xrightarrow{P} E(S^2) = \sigma^2$.
+
+For iid normal variables $X_i$, $Var(S^2) = \frac{2\sigma^4}{n-1}$.
+As $n \to \infty$, $Var(S^2) \to 0$.
+Therefore, $S^2$ is a consistent estimator of $\sigma^2$.
+
+---
+
+## MSE consistent
+
+*   **定义:** The MSE of the estimator $T$ of $\varphi(\theta) \in \mathbb{R}$ is given by:
+    $MSE(T) = E[(T - \varphi(\theta))^2]$
+    $MSE(T) = E[(T - E(T) + E(T) - \varphi(\theta))^2] = Var(T) + (E(T) - \varphi(\theta))^2 = Var(T) + (Bias(T))^2$
+*   **MSE consistent 定义:** $MSE(T) \to 0$ as $n \to \infty$.
+*   MSE consistent 指向 consistent in probability.
+
+### EXAMPLE 9: PAST EXAM
+
+If $\{X_i\}$ is iid random variable with $N(\theta, 1)$, show that $\bar{X} = \frac{1}{n} \sum_{i=1}^{n} X_i$ is a consistent estimator of $\theta$.
+
+$E(\bar{X}) = \frac{1}{n} \sum E(X_i) = \frac{1}{n} \sum \theta = \theta$. So $\bar{X}$ is unbiased.
+$Var(\bar{X}) = \frac{1}{n^2} \sum Var(X_i) = \frac{1}{n^2} \sum 1 = \frac{n}{n^2} = \frac{1}{n}$.
+$MSE(\bar{X}) = Var(\bar{X}) + (Bias(\bar{X}))^2 = \frac{1}{n} + 0^2 = \frac{1}{n}$.
+As $n \to \infty$, $MSE(\bar{X}) = \frac{1}{n} \to 0$.
+So $\bar{X}$ is MSE consistent, and therefore consistent in probability.
+
+---
+
+## DISTRIBUTION OF MLE - ASYMPTOTICALLY NORMAL
+
+*   **关于 score**
+    *   **Score function:** derivative of log-likelihood
+        $S(\theta) = \frac{\partial}{\partial \theta} \ln L(\theta) = l'(\theta)$
+    *   **Score equation:**
+        $S(\theta) = x$
+    *   **Score as a random variable:**
+        Random variable: $S(\theta | X_i) = \frac{\partial}{\partial \theta} \ln f(x_i | \theta)$
+        Iid RV: $S(\theta | X_1, \dots, X_n) = \sum_{i=1}^{n} \frac{\partial}{\partial \theta} \ln f(X_i | \theta) = \sum_{i=1}^{n} S(\theta | X_i)$
+    *   **Score 的性质:**
+        Randomness: sample 的不同会造成 score 的不同
+        $E[S(\theta | X_i)] = 0$
+
+*   **Fisher information:**
+    Fisher information is the variance of $S(\theta | X_i)$:
+    $I(\theta_0) = E\left[\left(\frac{\partial}{\partial \theta} \ln f(X | \theta)\right)^2\right] = -E\left[\frac{\partial^2}{\partial \theta^2} \ln f(X | \theta)\right]$
+    *   **Set of sample of size n:**
+        $I_n(\theta_0) = E\left[\left(\sum_{i=1}^{n} \frac{\partial}{\partial \theta} \ln f(X_i | \theta)\right)^2\right] = \sum_{i=1}^{n} E\left[\left(\frac{\partial}{\partial \theta} \ln f(X_i | \theta)\right)^2\right]$ (due to iid and zero mean score)
+        $I_n(\theta_0) = n I(\theta_0)$
+        $I_n(\theta_0) = -n E\left[\frac{\partial^2}{\partial \theta^2} \ln f(X | \theta)\right]$
+
+---
+
+### EXAMPLE 10: LECTURE HOMEWORK
+
+Fisher information for Gamma($\alpha, x$) distribution.
+$f(x) = \frac{1}{\Gamma(\alpha)\beta^\alpha} x^{\alpha-1} e^{-x/\beta}$
+Here, the parameters seem to be $\alpha$ and $\beta$. Assuming we are looking for Fisher information with respect to $\beta$.
+Let $\theta = \beta$.
+$f(x|\theta) = \frac{1}{\Gamma(\alpha)\theta^\alpha} x^{\alpha-1} e^{-x/\theta}$
+$\ln f(x|\theta) = -\ln \Gamma(\alpha) - \alpha \ln \theta + (\alpha-1) \ln x - \frac{x}{\theta}$
+$\frac{\partial}{\partial \theta} \ln f(x|\theta) = -\frac{\alpha}{\theta} + \frac{x}{\theta^2}$
+$S(\theta | X_i) = -\frac{\alpha}{\theta} + \frac{X_i}{\theta^2}$
+$I(\theta) = E\left[\left(-\frac{\alpha}{\theta} + \frac{X}{\theta^2}\right)^2\right] = E\left[\frac{\alpha^2}{\theta^2} - \frac{2\alpha X}{\theta^3} + \frac{X^2}{\theta^4}\right]$
+$I(\theta) = \frac{\alpha^2}{\theta^2} - \frac{2\alpha E[X]}{\theta^3} + \frac{E[X^2]}{\theta^4}$
+For Gamma($\alpha, \theta$), $E[X] = \alpha\theta$ and $Var[X] = \alpha\theta^2$.
+$E[X^2] = Var[X] + (E[X])^2 = \alpha\theta^2 + (\alpha\theta)^2 = \alpha\theta^2 + \alpha^2\theta^2$.
+$I(\theta) = \frac{\alpha^2}{\theta^2} - \frac{2\alpha (\alpha\theta)}{\theta^3} + \frac{\alpha\theta^2 + \alpha^2\theta^2}{\theta^4}$
+$I(\theta) = \frac{\alpha^2}{\theta^2} - \frac{2\alpha^2}{\theta^2} + \frac{\alpha}{\theta^2} + \frac{\alpha^2}{\theta^2} = \frac{\alpha}{\theta^2}$.
+
+Fisher information for the sample of size n is $n I(\theta) = \frac{n\alpha}{\theta^2}$.
+
+---
+
+### EXAMPLE 11: LECTURE HOMEWORK
+
+X follows a geometric distribution $P(x=x) = p(1-p)^{x-1}$ for $x = 1, 2, \dots$. Assume iid sample of size $n$. Find the asymptotic variance of the mle.
+
+$L(p) = \prod_{i=1}^{n} p(1-p)^{x_i-1} = p^n (1-p)^{\sum(x_i-1)} = p^n (1-p)^{\sum x_i - n}$
+$\ln L(p) = n \ln p + (\sum x_i - n) \ln(1-p)$
+$\frac{\partial}{\partial p} \ln L(p) = \frac{n}{p} - \frac{\sum x_i - n}{1-p}$
+$\frac{\partial^2}{\partial p^2} \ln L(p) = -\frac{n}{p^2} - \frac{-(\sum x_i - n)}{(1-p)^2} = -\frac{n}{p^2} - \frac{n - \sum x_i}{(1-p)^2}$
+$E[\frac{\partial^2}{\partial p^2} \ln L(p)] = -\frac{n}{p^2} - \frac{n - E[\sum x_i]}{(1-p)^2}$
+$E[X] = \frac{1}{p}$ for geometric distribution.
+$E[\sum x_i] = n E[X] = \frac{n}{p}$.
+$E[\frac{\partial^2}{\partial p^2} \ln L(p)] = -\frac{n}{p^2} - \frac{n - n/p}{(1-p)^2} = -\frac{n}{p^2} - \frac{n(1-1/p)}{(1-p)^2} = -\frac{n}{p^2} - \frac{n(p-1)/p}{(1-p)^2}$
+$= -\frac{n}{p^2} - \frac{n(-(1-p))/p}{(1-p)^2} = -\frac{n}{p^2} + \frac{n}{p(1-p)}$.
+$= \frac{-n(1-p) + np}{p^2(1-p)} = \frac{-n + np + np}{p^2(1-p)} = \frac{-n + 2np}{p^2(1-p)}$. This does not seem right.
+
+Let's use the formula $I(\theta) = -E[\frac{\partial^2}{\partial \theta^2} \ln f(X|\theta)]$.
+$\ln f(x|p) = \ln p + (x-1) \ln(1-p)$
+$\frac{\partial}{\partial p} \ln f(x|p) = \frac{1}{p} + (x-1) \frac{-1}{1-p} = \frac{1}{p} - \frac{x-1}{1-p}$
+$\frac{\partial^2}{\partial p^2} \ln f(x|p) = -\frac{1}{p^2} - \frac{-(x-1)}{(1-p)^2} = -\frac{1}{p^2} + \frac{x-1}{(1-p)^2}$
+$I(p) = -E[-\frac{1}{p^2} + \frac{X-1}{(1-p)^2}] = \frac{1}{p^2} - \frac{E[X]-1}{(1-p)^2}$
+$E[X] = 1/p$.
+$I(p) = \frac{1}{p^2} - \frac{1/p - 1}{(1-p)^2} = \frac{1}{p^2} - \frac{(1-p)/p}{(1-p)^2} = \frac{1}{p^2} - \frac{1}{p(1-p)}$
+$I(p) = \frac{1-p - p}{p^2(1-p)} = \frac{1-2p}{p^2(1-p)}$. Still not right.
+
+Let's recheck the definition of geometric distribution.
+Some define $P(x=k) = p(1-p)^k$ for $k=0, 1, 2, \dots$.
+If $P(x=x) = p(1-p)^{x-1}$ for $x = 1, 2, \dots$.
+$E[X] = 1/p$.
+$Var[X] = (1-p)/p^2$.
+
+Let's re-calculate $\frac{\partial^2}{\partial p^2} \ln L(p)$:
+$\frac{\partial}{\partial p} \ln L(p) = \frac{n}{p} - \frac{\sum x_i - n}{1-p}$
+$\frac{\partial^2}{\partial p^2} \ln L(p) = -\frac{n}{p^2} - \frac{-(\sum x_i - n)}{(1-p)^2} = -\frac{n}{p^2} + \frac{\sum x_i - n}{(1-p)^2}$
+$E[\frac{\partial^2}{\partial p^2} \ln L(p)] = -\frac{n}{p^2} + \frac{E[\sum x_i] - n}{(1-p)^2} = -\frac{n}{p^2} + \frac{n/p - n}{(1-p)^2}$
+$= -\frac{n}{p^2} + \frac{n(1/p - 1)}{(1-p)^2} = -\frac{n}{p^2} + \frac{n(1-p)/p}{(1-p)^2} = -\frac{n}{p^2} + \frac{n}{p(1-p)}$
+$= \frac{-n(1-p) + np}{p^2(1-p)} = \frac{-n + np + np}{p^2(1-p)} = \frac{-n + 2np}{p^2(1-p)}$. Still seems off.
+
+Let's use the likelihood for $x=0, 1, 2, \dots$ for simplicity.
+$P(X=k) = p(1-p)^k$.
+$\ln L(p) = n \ln p + (\sum x_i) \ln(1-p)$.
+$\frac{\partial}{\partial p} \ln L(p) = \frac{n}{p} - \frac{\sum x_i}{1-p}$.
+$\frac{\partial^2}{\partial p^2} \ln L(p) = -\frac{n}{p^2} - \frac{-(\sum x_i)}{(1-p)^2} = -\frac{n}{p^2} + \frac{\sum x_i}{(1-p)^2}$.
+$E[\frac{\partial^2}{\partial p^2} \ln L(p)] = -\frac{n}{p^2} + \frac{E[\sum x_i]}{(1-p)^2} = -\frac{n}{p^2} + \frac{n E[X]}{(1-p)^2}$.
+$E[X] = (1-p)/p$.
+$E[\frac{\partial^2}{\partial p^2} \ln L(p)] = -\frac{n}{p^2} + \frac{n (1-p)/p}{(1-p)^2} = -\frac{n}{p^2} + \frac{n}{p(1-p)}$
+$= \frac{-n(1-p) + np}{p^2(1-p)} = \frac{-n + np + np}{p^2(1-p)} = \frac{-n + 2np}{p^2(1-p)}$.
+
+There might be a typo in the problem statement or my interpretation of the geometric distribution.
+Assuming the formulation $P(x=x) = p(1-p)^{x-1}$ for $x = 1, 2, \dots$ is correct.
+Let's use $I(\theta) = -E[\frac{\partial^2}{\partial \theta^2} \ln f(X|\theta)]$.
+$\ln f(x|p) = \ln p + (x-1)\ln(1-p)$.
+$\frac{\partial}{\partial p} \ln f(x|p) = \frac{1}{p} - \frac{x-1}{1-p}$.
+$\frac{\partial^2}{\partial p^2} \ln f(x|p) = -\frac{1}{p^2} + \frac{x-1}{(1-p)^2}$.
+$I(p) = - E[-\frac{1}{p^2} + \frac{X-1}{(1-p)^2}] = \frac{1}{p^2} - \frac{E[X-1]}{(1-p)^2}$.
+$E[X] = 1/p$.
+$E[X-1] = 1/p - 1 = (1-p)/p$.
+$I(p) = \frac{1}{p^2} - \frac{(1-p)/p}{(1-p)^2} = \frac{1}{p^2} - \frac{1}{p(1-p)} = \frac{1-p-p}{p^2(1-p)} = \frac{1-2p}{p^2(1-p)}$.
+
+Let's assume the distribution is $P(x=x) = p^2(1-p)^x$ for $x=0, 1, 2, \dots$.
+Then $\ln f(x|p) = 2\ln p + x \ln(1-p)$.
+$\frac{\partial}{\partial p} \ln f(x|p) = \frac{2}{p} - \frac{x}{1-p}$.
+$\frac{\partial^2}{\partial p^2} \ln f(x|p) = -\frac{2}{p^2} - \frac{-x}{(1-p)^2} = -\frac{2}{p^2} + \frac{x}{(1-p)^2}$.
+$I(p) = -E[-\frac{2}{p^2} + \frac{X}{(1-p)^2}] = \frac{2}{p^2} - \frac{E[X]}{(1-p)^2}$.
+$E[X] = (1-p)/p$.
+$I(p) = \frac{2}{p^2} - \frac{(1-p)/p}{(1-p)^2} = \frac{2}{p^2} - \frac{1}{p(1-p)} = \frac{2(1-p) - p}{p^2(1-p)} = \frac{2 - 2p - p}{p^2(1-p)} = \frac{2-3p}{p^2(1-p)}$.
+
+Let's try the formulation from the provided calculation: $P(x=x) = p(1-p)^{x-1}$.
+The calculation shows: $L(p) = p^n (1-p)^{\sum x_i - n}$.
+The derivative $\ell'(p) = \frac{n}{p} - \frac{\sum x_i - n}{1-p}$.
+The second derivative $\ell''(p) = -\frac{n}{p^2} - \frac{-(\sum x_i - n)}{(1-p)^2}$.
+$E[\ell''(p)] = -\frac{n}{p^2} - \frac{n E[X] - n}{(1-p)^2} = -\frac{n}{p^2} - \frac{n/p - n}{(1-p)^2} = -\frac{n}{p^2} - \frac{n(1-p)/p}{(1-p)^2} = -\frac{n}{p^2} - \frac{n}{p(1-p)}$.
+This equals $-\frac{n(1-p) - np}{p^2(1-p)} = \frac{-n + np - np}{p^2(1-p)} = \frac{-n}{p^2(1-p)}$.
+The Fisher Information $I(p) = -E[\ell''(p)] = \frac{n}{p^2(1-p)}$.
+
+Asymptotic variance of the MLE is $\frac{1}{nI(p)} = \frac{p^2(1-p)}{n}$.
+
+The calculation in the PDF seems to follow this approach.
+$\ell'(p) = \frac{n}{p} + \frac{\sum x_i - n}{1-p}$. (It seems there's a sign error in the provided text's derivative. It should be minus).
+If $\ell'(p) = \frac{n}{p} - \frac{\sum x_i - n}{1-p}$.
+Then $\ell''(p) = -\frac{n}{p^2} - \frac{-(\sum x_i - n)}{(1-p)^2}$.
+$E[\ell''(p)] = -\frac{n}{p^2} - \frac{n E[X] - n}{(1-p)^2} = -\frac{n}{p^2} - \frac{n/p - n}{(1-p)^2} = -\frac{n}{p^2} - \frac{n(1-p)/p}{(1-p)^2} = -\frac{n}{p^2} - \frac{n}{p(1-p)} = \frac{-n(1-p) - np}{p^2(1-p)} = \frac{-n}{p^2(1-p)}$.
+$I(p) = -E[\ell''(p)] = \frac{n}{p^2(1-p)}$.
+
+The asymptotic variance is $\frac{1}{nI(p)} = \frac{p^2(1-p)}{n}$.
+The provided calculation $Var(\hat{p}) \approx -\frac{n}{p^2(1-p)}$ seems to be the negative Fisher Information, not the variance.
+
+The last line shows $Var(\hat{p}) = \frac{n}{\hat{p}^2(1-\hat{p})}$. This is likely an approximation.
+
+Let's assume the calculation intends to find $I(p) = \frac{n}{p^2(1-p)}$.
+Then the asymptotic variance is $\frac{1}{I(p)} = \frac{p^2(1-p)}{n}$.
+
+### EXAMPLE 12: LECTURE HOMEWORK
+
+Iid sample of RVs. $f(x|\theta) = \frac{\theta^2}{2} e^{-\theta|x|}$. Find the asymptotic variance of the mle.
+
+$\ln f(x|\theta) = \ln(\frac{\theta^2}{2}) - \theta|x| = 2 \ln \theta - \ln 2 - \theta|x|$.
+$L(\theta) = (\frac{\theta^2}{2})^n \exp(-\frac{\theta}{2} \sum |x_i|)$.
+$\ln L(\theta) = n (2 \ln \theta - \ln 2) - \frac{\theta}{2} \sum |x_i|$.
+$\ell'(\theta) = \frac{2n}{\theta} - \frac{1}{2} \sum |x_i|$.
+$\ell''(\theta) = -\frac{2n}{\theta^2}$.
+$E[\ell''(\theta)] = -\frac{2n}{\theta^2}$.
+$I(\theta) = -E[\ell''(\theta)] = \frac{2n}{\theta^2}$.
+The asymptotic variance of the MLE is $\frac{1}{I(\theta)} = \frac{\theta^2}{2n}$.
+
+---
+
+## EFFICIENT
+
+*   **Efficient estimator 定义:**
+    Let $T_\theta$ and $T_{\theta^*}$ be two different estimators of $\theta$.
+    Efficiency of $T_\theta$ relative to $T_{\theta^*}$:
+    $eff(T_{\theta^*}, T_\theta) = \frac{Var_{T_{\theta^*}}(T_{\theta^*})}{Var_{T_\theta}(T_\theta)}$
+*   If $eff(T_{\theta^*}, T_\theta) > 1$, then $T_\theta$ is more efficient than $T_{\theta^*}$.
+*   If $eff(T_{\theta^*}, T_\theta) < 1$, then $T_{\theta^*}$ is more efficient than $T_\theta$.
+
+*   **Cramer-Rao inequality:**
+    Let $X_1, X_2, \dots, X_n$ be iid with density $f(x)$, $T = t(X_1, X_2, \dots, X_n)$ be an unbiased estimator of $\theta$.
+    Then $Var[T] \ge \frac{1}{n I(\theta)}$, where $I(\theta)$ is the Fisher information.
+    $\frac{1}{nI(\theta)}$ is the CRLB (Cramér-Rao Lower Bound).
+    *   CRLB 目的: Lower bound of variance for all unbiased estimators.
+    *   Unbiased estimator 的 variance 小于 CRLB, 那么就是 efficient.
+
+*   **MLE is asymptotically efficient:**
+
+---
+
+### EXAMPLE 13: LECTURE
+
+Calculate CRLB for poisson distribution.
+Fisher information for Poisson($\lambda$):
+$f(x) = \frac{e^{-\lambda} \lambda^x}{x!}$
+$\ln f(x) = -\lambda + x \ln \lambda - \ln x!$
+$\frac{\partial}{\partial \lambda} \ln f(x) = -1 + \frac{x}{\lambda}$
+$\frac{\partial^2}{\partial \lambda^2} \ln f(x) = -\frac{x}{\lambda^2}$
+$I(\lambda) = -E[-\frac{X}{\lambda^2}] = \frac{E[X]}{\lambda^2} = \frac{\lambda}{\lambda^2} = \frac{1}{\lambda}$.
+Fisher information for $n$ samples is $n I(\lambda) = \frac{n}{\lambda}$.
+CRLB = $\frac{1}{n I(\lambda)} = \frac{\lambda}{n}$.
+
+MLE of $\lambda$ is $\bar{X}$.
+$Var(\bar{X}) = \frac{\lambda}{n}$.
+Since $Var(\bar{X})$ equals the CRLB, $\bar{X}$ is an efficient estimator.
+
+$\bar{X}$ efficient.

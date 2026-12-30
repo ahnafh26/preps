@@ -1,0 +1,286 @@
+# Simon Fraser University
+## Computing Science 295
+### Practice Midterm 1
+
+**Time:** 45 minutes
+
+This examination has 7 pages.
+
+Read each question carefully before answering it.
+
+* No textbooks, cheat sheets, calculators, computers, cell phones or other materials may be used.
+* All assembly code must be x86-64 assembly code.
+* Hand in your scrap sheet(s) along with your examination paper. The scrap sheet(s) will not be marked.
+* The marks for each question are given in [ ]. Use this to manage your time:
+    * One (1) mark corresponds to one (1) minute of work.
+    * Do not spend more time on a question than the number of marks assigned to it.
+
+---
+
+**Name** _________________________
+[redacted]
+
+### Part 1 [3 marks each - no part marks - total: 30 marks]
+
+Answer each question in its right column or as otherwise indicated.
+
+Consider the following error-free C program saved in the program file part1.c and answer the questions on the next pages. To answer most of these questions, you will need to hand trace the program.
+
+```c
+#include <stdio.h>
+
+void func(unsigned int x, unsigned short y){
+    if (x > y)
+        printf("Caf\n");
+    if (x > (signed short) y)
+        printf("Decaf\n");
+    return;
+}
+
+void main( ){
+    unsigned int x = 0xDECAF000;
+    unsigned short y = 0xCAFE;
+    
+    func(x, y);
+    
+    char c1 = 116;
+    char c2 = 25;
+    char sumC = c1 + c2;
+    
+    short s1 = 511;
+    char c3 = s1;
+    short s2 = 0xABBB;
+    short sumS = s2 + (short)c3;
+    
+    float aFloatVar = 0.75;
+    printf("%d\n", (int) aFloatVar); // Line A
+    
+    return;
+}
+```
+
+---
+
+Name _________________________
+[redacted]
+
+1) Which of the following is the correct ordering (left-to-right) of the above file's compilation cycle? Note: a filename with no extension is an executable.
+
+a. part1.c -> part1.o -> part1.s -> part1 X
+b. part1.c -> part1.s -> part1 -> part1.o X
+c. part1.c -> part1.o -> part1 -> part1.s X
+d. part1.c -> part1.s -> part1.o -> part1 X
+e. none of the above
+
+2) What does the function func() print on the monitor screen once it has executed?
+
+a. Nothing
+b. Caf X
+c. Decaf
+d. Caf
+Decaf
+
+3) In the function func() , to evaluate the condition of the second conditional statement, the variable y is converted (promoted). To what final value is it converted (promoted)? Write this value as a hexadecimal number.
+
+unsigned short signed short
+???0XCAFE = 1100 1010 1111 1110
+FFFFCAFE
+
+4) What is the value of the variable sumC once it has been declared and initialized? Write this value as a decimal number.
+
+116 + 25 = 141 (char) -> 1 byte
+141
+
+5) What is the value of the variable c3 once it has been declared and initialized? Write this value as a decimal number.
+
+8 bits -> 8 bits
+-1
+
+6) Once the variable sumS has been declared and initialized, what value does it contain? Write this value as a hexadecimal number.
+
+0XABBB
+511
+256
+1010 1011 1011 1011
+X1010 1011 1011 1010
+0X ABBA
+
+---
+
+Page 3 of 7
+
+---
+
+UZB(511) = 111111112
+255 - 128 = 127
+127 - 64 = 63
+63 - 32 = 31
+31 - 16 = 15
+15 - 8 = 7
+7 - 4 = 3
+3 - 2 = 1
+1 - 1 = 0
+
+---
+
+Name _________________________
+[redacted]
+
+7) Below, write down the bit pattern of aFloatVar once this variable has been declared and initialized. Clearly indicate the binary value of s, exp and frac in your answer.
+
+0.75 -> 0.112 -> 1.12 x 2^-1
+s = 0, frac
+bias = 2^(k-1) - 1 = 127
+E = exp - bias
+M = 1.1 -> frac = 0.1
+exp = E + bias = 127 - 1 = 126
+
+8) What is printed on the monitor screen once Line A has executed?
+
+0
+
+9) Give the range of possible decimal values that can be assigned to the variable c1.
+
+1 byte
+[-2^7, 2^7 - 1] = [-128, 127]
+
+10) This question is not related to the C program contained in the file part1.c and displayed on page 2.
+
+Which of the two instructions below accomplishes the following:
+%rax = 5 * %rax?
+
+1. movq (%rax, %rax, 4), %rax
+2. leaq (%rax, %rax, 4), %rax
+
+a. Neither 1 nor 2.
+b. Only 1. X
+c. Only 2.
+d. Both 1 and 2.
+
+---
+
+Page 4 of 7
+
+---
+
+Name _________________________
+[redacted]
+
+### Part 2 [15 marks] Answer the following questions in the space provided.
+
+Consider the following function someFunc written in x86-64 assembly code:
+
+```assembly
+.globl someFunc
+someFunc:
+    xorl %eax, %eax         # initialize
+here:
+    cmpl %esi, %edi
+    jl  there               # if edi < esi, go to there
+    subl %esi, %edi         # edi = edi - esi
+    incl %eax               # increment counter
+    jmp here                # loop
+there:
+    ret
+```
+
+a. [10 marks] Your task is to fill in the missing parts of the C function someFunc below to get a program equivalent to the x86-64 assembly code above. In doing so, you cannot change the code already written below.
+
+```c
+int someFunc( int x, int y ) {
+    int result = 0;
+    while (x >= y){
+        x = x - y;
+        result ++;
+    }
+    return result;
+}
+```
+
+b. [2 marks] Describe what the function someFunc does in 1 word:
+
+division
+
+c. [3 marks] This function someFunc works well with most test cases involving non-negative integers except one test case. Only considering non-negative integers, for which test case would this function fail?
+
+setting y as 0: 9/0 = undefined
+
+---
+
+Page 5 of 7
+
+---
+
+Name _________________________
+[redacted]
+
+### Table of x86-64 Jumps
+
+| Instruction | Condition | Description |
+|---|---|---|
+| jmp | always | Unconditional jump |
+| je / jz | ZF | Jump if equal / zero |
+| jne / jnz | ~ZF | Jump if not equal / not zero |
+| js | SF | Jump if negative |
+| jns | ~SF | Jump if nonnegative |
+| jo | OF | Jump if overflow |
+| jno | ~OF | Jump if not overflow |
+| jg / jnle | ~(SF ^ OF) & ~ZF | Jump if greater (signed >) |
+| jge / jnl | ~(SF ^ OF) | Jump if greater or equal (signed >=) |
+| jl / jnge | SF ^ OF | Jump if less (signed <) |
+| jle / jng | (SF ^ OF) | ZF | Jump if less or equal (signed <=) |
+| ja / jnbe | ~CF & ~ZF | Jump if greater (unsigned >) |
+| jae / jnb | ~CF | Jump if greater or equal (unsigned >=) |
+| jb / jnae / jc | CF | Jump if less (unsigned <) |
+| jbe / jna / jnc | CF | ZF | Jump if less or equal (unsigned <=) |
+
+---
+
+Page 6 of 7
+
+---
+
+Name _________________________
+[redacted]
+
+### Table of x86-64 Registers
+
+| | 64-bit (quad) | 32-bit (double) | 16-bit (word) | 8-bit (byte) | |
+|---|---|---|---|---|---|
+| | 63..0 | 31..0 | 15..0 | 15..8 | 7..0 | |
+| rax | eax | ax | ah | al | Return value |
+| rbx | ebx | bx | bh | bl | Callee saved |
+| rcx | ecx | cx | ch | cl | 4th arg |
+| rdx | edx | dx | dh | dl | 3rd arg |
+| rsi | esi | si | sil | | 2nd arg |
+| rdi | edi | di | dil | | 1st arg |
+| rbp | ebp | bp | bpl | | Callee saved |
+| rsp | esp | sp | spl | | Stack pointer |
+| r8 | r8d | r8w | r8b | | 5th arg |
+| r9 | r9d | r9w | r9b | | 6th arg |
+| r10 | r10d | r10w | r10b | | Caller saved |
+| r11 | r11d | r11w | r11b | | Caller saved |
+| r12 | r12d | r12w | r12b | | Callee saved |
+| r13 | r13d | r13w | r13b | | Callee saved |
+| r14 | r14d | r14w | r14b | | Callee saved |
+| r15 | r15d | r15w | r15b | | Callee saved |
+
+### Table of Powers of 2
+
+| Power - 2^x | Value | | Power - 2^x | Value |
+|---|---|---|---|---|
+| 0 | 1 | | -1 | 1/2 | 0.5 |
+| 1 | 2 | | -2 | 1/4 | 0.25 |
+| 2 | 4 | | -3 | 1/8 | 0.125 |
+| 3 | 8 | | -4 | 1/16 | 0.0625 |
+| 4 | 16 | | -5 | 1/32 | 0.03125 |
+| 5 | 32 | | -6 | 1/64 | 0.015625 |
+| 6 | 64 | | -7 | 1/128 | 0.0078125 |
+| 7 | 128 | | -8 | 1/256 | 0.00390625 |
+| 8 | 256 | | | |
+
+---
+
+Page 7 of 7
+
+---

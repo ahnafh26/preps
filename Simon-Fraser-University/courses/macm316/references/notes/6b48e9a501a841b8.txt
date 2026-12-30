@@ -1,0 +1,299 @@
+# MACM 316 - Part 6.11 Numerical Solution of Differential Equations
+
+## Systems of Equations & Higher-Order ODEs
+
+A system of ODEs has the form
+$ \frac{dy_1}{dt} = f_1(t, y_1, y_2, \dots, y_d) $
+$ \frac{dy_2}{dt} = f_2(t, y_1, y_2, \dots, y_d) $
+...
+$ \frac{dy_d}{dt} = f_d(t, y_1, y_2, \dots, y_d) $
+for $ a \le t \le b $.
+
+The corresponding IVP is given the initial conditions
+$ y_1(a) = \alpha_1, y_2(a) = \alpha_2, \dots, y_d(a) = \alpha_d $.
+
+As in the $d=1$ case, our aim is to find the functions $ y_1(t), y_2(t), \dots, y_d(t) $.
+
+It is convenient to use vector notation. Define the vector functions:
+$ \mathbf{y}(t) = \begin{bmatrix} y_1(t) \\ y_2(t) \\ \vdots \\ y_d(t) \end{bmatrix}, \quad \mathbf{f}(t, \mathbf{y}) = \begin{bmatrix} f_1(t, \mathbf{y}) \\ f_2(t, \mathbf{y}) \\ \vdots \\ f_d(t, \mathbf{y}) \end{bmatrix} $
+
+Then we can rewrite the IVP as:
+$ \mathbf{y}'(t) = \mathbf{f}(t, \mathbf{y}), \quad a \le t \le b, \quad \mathbf{y}(a) = \boldsymbol{\alpha} $
+
+where $ \boldsymbol{\alpha} = \begin{bmatrix} \alpha_1 \\ \alpha_2 \\ \vdots \\ \alpha_d \end{bmatrix} $ is the vector of initial conditions. Note that $ \mathbf{y}'(t) $ is the vector derivative, i.e.,
+$ \mathbf{y}'(t) = \begin{bmatrix} y'_1(t) \\ y'_2(t) \\ \vdots \\ y'_d(t) \end{bmatrix} $
+
+Applying a numerical method such as Euler's to the system $ \mathbf{y}'(t) = \mathbf{f}(t, \mathbf{y}) $ is conceptually straightforward. We let $ \mathbf{w}_0 = \boldsymbol{\alpha} $, and
+$ \mathbf{w}_{i+1} = \mathbf{w}_i + h \mathbf{f}(t_i, \mathbf{w}_i), \quad i=0, 1, \dots, N $,
+where $ \mathbf{w}_i \approx \mathbf{y}(t_i) $. The only difference is that all quantities are now vectors.
+
+### Higher-order Initial Value Problems
+
+Now consider the $m$-th order IVP:
+$ u^{(m)}(t) = g(t, u, u', u'', \dots, u^{(m-1)}), \quad a \le t \le b $
+with the initial conditions:
+$ u(a) = \alpha_1, u'(a) = \alpha_2, u''(a) = \alpha_3, \dots, u^{(m-1)}(a) = \alpha_m $.
+
+To solve this numerically, we can convert it to a system of ODEs as follows:
+* First, let
+$ y_1(t) = u(t), y_2(t) = u'(t), \dots, y_m(t) = u^{(m-1)}(t) $
+* Second, notice that
+$ y_1'(t) = y_2(t) $
+$ y_2'(t) = y_3(t) $
+...
+$ y_{m-1}'(t) = y_m(t) $
+and also
+$ y_m'(t) = u^{(m)}(t) = g(t, u, u', u'', \dots, u^{(m-1)}) = g(t, y_1, y_2, \dots, y_{m-1}) $
+
+Now define:
+$ \mathbf{y}(t) = \begin{bmatrix} y_1(t) \\ y_2(t) \\ \vdots \\ y_m(t) \end{bmatrix}, \quad \mathbf{f}(t, \mathbf{y}) = \begin{bmatrix} y_2(t) \\ y_3(t) \\ \vdots \\ g(t, y_1, y_2, \dots, y_{m-1}) \end{bmatrix}, \quad \boldsymbol{\alpha} = \begin{bmatrix} \alpha_1 \\ \alpha_2 \\ \vdots \\ \alpha_m \end{bmatrix} $
+
+Then the $m$-th order IVP is equivalent to the system of IVPs:
+$ \mathbf{y}'(t) = \mathbf{f}(t, \mathbf{y}), \quad a \le t \le b, \quad \mathbf{y}(a) = \boldsymbol{\alpha} $.
+
+This can be solved using Euler's method or the other methods we introduce later.
+
+**Remark:**
+The theory of existence, uniqueness and well-posedness for systems of IVPs is very similar to what we have seen for the case of one IVP, as is the error analysis for Euler's method.
+
+### Demo:
+
+The motion of a swinging pendulum of length $L$ can be modelled as the 2nd-order ODE:
+$ \theta''(t) + \frac{g}{L} \sin(\theta(t)) = 0 $
+where $ g \approx 9.8 \frac{ft}{s^2} $ is the gravitational constant and $ \theta(t) $ is the angle (measured from the vertical).
+
+To make this into an IVP we specify the initial position $ \theta(a) = \theta_0 $ and initial velocity $ \theta'(a) = \theta'_0 $.
+
+We have:
+$ y_1(t) = \theta(t) $
+$ y_2(t) = y_1'(t) = \theta'(t) $
+$ y_1'(t) = y_2(t) $
+$ y_2'(t) = y_1''(t) = \theta''(t) = -\frac{g}{L} \sin(y_1(t)) $
+
+We want to solve this with Euler's method. Set:
+$ \mathbf{y}(t) = \begin{bmatrix} \theta(t) \\ \theta'(t) \end{bmatrix}, \quad \mathbf{f}(t, \mathbf{y}) = \begin{bmatrix} y_2(t) \\ -\frac{g}{L} \sin(y_1(t)) \end{bmatrix}, \quad \boldsymbol{\alpha} = \begin{bmatrix} \theta_0 \\ \theta'_0 \end{bmatrix} $
+
+Then we have the IVP:
+$ \mathbf{y}'(t) = \mathbf{f}(t, \mathbf{y}), \quad a \le t \le b, \quad \mathbf{y}(a) = \boldsymbol{\alpha} $
+
+We now apply Euler's method:
+$ \mathbf{w}_0 = \boldsymbol{\alpha} $
+$ \mathbf{w}_{i+1} = \mathbf{w}_i + h \mathbf{f}(t_i, \mathbf{w}_i), \quad i=0, 1, \dots, N $
+
+Suppose that:
+$ \mathbf{w}_i = \begin{bmatrix} w_{i,1} \\ w_{i,2} \end{bmatrix} $
+
+Then this is equivalent to:
+$ w_{i+1,1} = w_{i,1} + h w_{i,2} $
+$ w_{i+1,2} = w_{i,2} - h \frac{g}{L} \sin(w_{i,1}) $
+
+The following code implements this algorithm:
+
+```matlab
+a=0; % Start time
+b=5; % End time
+g32; % Gravitational constant
+l12; % Pendulum length
+
+% Initial conditions
+w10=0.5*pi;
+w20=0;
+
+% Stepsize and mesh
+h=0.0001;
+tt=a:h:b; % Mesh
+N=length(tt);
+w1=zeros(N,1); % Values for w1
+w2=zeros(N,1); % Values for w2
+
+w1(1)=w10; % Initial values
+w2(1)=w20; % Initial values
+
+% Euler steps
+for i=1:N-1
+    win=w1(i)+h*w2(i);
+    w2n=w2(i)-h*g*sin(w1(i))/l12;
+    w1(i+1)=win;
+    w2(i+1)=w2n;
+end
+```
+
+[Graph: Plot of theta(t) and theta'(t) over time, showing oscillatory behavior]
+
+The motion of the pendulum is oscillatory.
+
+**Note:** had $g/L$ been larger than 2, it would normally be easier to vectorize the computations.
+
+## Beyond Euler's Method
+
+Euler's method is very simple, but the accuracy is low. We next consider two alternatives:
+* Taylor methods
+* Runge-Kutta methods (specifically, 4th order)
+
+## Taylor Methods
+
+All these aim to deliver higher accuracy for roughly the same computational cost (i.e., the number of evaluations of $ f(t_i, \mathbf{y}_i) $).
+
+**Note:** from now on we consider only the case of a single IVP. The extension to systems is straightforward.
+
+Recall that a method, with $ \mathbf{w}_0 = \boldsymbol{\alpha} $,
+$ \mathbf{w}_{i+1} = \mathbf{w}_i + h \boldsymbol{\phi}(t_i, \mathbf{w}_i) $
+is order $ P $ if
+$ \mathbf{y}_{i+1} - (\mathbf{y}_i + h \boldsymbol{\phi}(t_i, \mathbf{y}_i)) = O(h^{P+1}) $
+
+For Euler's method, we have:
+$ \boldsymbol{\phi}(t_i, \mathbf{y}_i) = \mathbf{f}(t_i, \mathbf{y}_i) $
+Taylor methods are a generalization of Euler's method where we use the Taylor polynomial for the function $ \mathbf{f}(t_i, \mathbf{y}_i) $.
+
+Observe that:
+$ \mathbf{y}'(t) = \mathbf{f}(t, \mathbf{y}(t)) \implies \mathbf{y}''(t) = \frac{d}{dt} \mathbf{f}(t, \mathbf{y}(t)) = \frac{\partial f}{\partial t} + \frac{\partial f}{\partial \mathbf{y}} \mathbf{y}'(t) $
+$ \implies \mathbf{y}''(t) = f'_t(t, \mathbf{y}(t)) + \mathbf{f}(t, \mathbf{y}(t)) \frac{\partial f}{\partial \mathbf{y}}(t, \mathbf{y}(t)) $
+
+Hence, the IVP is:
+$ \mathbf{y}^{(m)}(t) = \frac{d^{m-1}}{dt^{m-1}} \mathbf{f}(t, \mathbf{y}(t)) $
+
+By Taylor's theorem:
+$ \mathbf{y}_{i+1} = \mathbf{y}_i + h \mathbf{y}'(t_i) + \frac{h^2}{2} \mathbf{y}''(t_i) + O(h^3) $
+$ = \mathbf{y}_i + h \mathbf{f}(t_i, \mathbf{y}_i) + \frac{h^2}{2} \left( \frac{\partial f}{\partial t}(t_i, \mathbf{y}_i) + \mathbf{f}(t_i, \mathbf{y}_i) \frac{\partial f}{\partial \mathbf{y}}(t_i, \mathbf{y}_i) \right) + O(h^3) $
+
+Also (2-dimensional Taylor):
+$ \boldsymbol{\phi}(t_i, \mathbf{y}_i) = a \mathbf{f}(t_i, \mathbf{y}_i) + b \mathbf{f}(t_i + \alpha h, \mathbf{y}_i + \beta h \mathbf{f}(t_i, \mathbf{y}_i)) + O(h^3) $
+$ = a \mathbf{f}(t_i, \mathbf{y}_i) + b \left( \mathbf{f}(t_i, \mathbf{y}_i) + (\alpha h) \frac{\partial f}{\partial t}(t_i, \mathbf{y}_i) + (\beta h \mathbf{f}(t_i, \mathbf{y}_i)) \frac{\partial f}{\partial \mathbf{y}}(t_i, \mathbf{y}_i) \right) + O(h^2) $
+$ = (a+b) \mathbf{f}(t_i, \mathbf{y}_i) + b \alpha h \frac{\partial f}{\partial t}(t_i, \mathbf{y}_i) + b \beta h \mathbf{f}(t_i, \mathbf{y}_i) \frac{\partial f}{\partial \mathbf{y}}(t_i, \mathbf{y}_i) + O(h^2) $
+
+Therefore,
+$ \mathbf{y}_{i+1} - (\mathbf{y}_i + h \boldsymbol{\phi}(t_i, \mathbf{y}_i)) = h(1-a-b) \mathbf{f}(t_i, \mathbf{y}_i) + h^2 (\frac{1}{2} - b \alpha) \frac{\partial f}{\partial t}(t_i, \mathbf{y}_i) + h^2 (\frac{1}{2} - b \beta) \frac{\partial f}{\partial \mathbf{y}}(t_i, \mathbf{y}_i) \mathbf{f}(t_i, \mathbf{y}_i) + O(h^3) $
+
+This means that the method will be order 2 provided:
+$ a+b=1, \quad b \alpha = \frac{1}{2}, \quad b \beta = \frac{1}{2} $
+
+Although there are more unknowns than equations, one can show that it is not possible to get a third order method with two stages.
+
+Two well-known examples are:
+* The Midpoint Method ($ a=0, b=1, \alpha=\frac{1}{2}, \beta=\frac{1}{2} $)
+
+## Runge-Kutta Methods
+
+Taylor methods are rarely used in practice (see above). So-called Runge-Kutta methods are far more common. They can achieve higher orders without the need for taking derivatives of $ \mathbf{f}(t, \mathbf{y}) $.
+
+The basic idea of RK methods is to increment $ \mathbf{w}_i $ by appropriate weighted averages.
+
+### The second order case
+
+We define the general two-stage (explicit) RK method by:
+$ k_1 = h \mathbf{f}(t_i, \mathbf{w}_i) $
+$ k_2 = h \mathbf{f}(t_i + \alpha h, \mathbf{w}_i + \beta k_1) $
+$ \mathbf{w}_{i+1} = \mathbf{w}_i + a k_1 + b k_2 $
+where $ \alpha, \beta, a, b $ are constants we shall choose to maximize the order of the method.
+
+**Note:** The number of stages is the number of evaluations of the function $ \mathbf{f} $.
+
+To determine the order, we use Taylor expansions. First, we rewrite the method as:
+$ \mathbf{w}_{i+1} = \mathbf{w}_i + a h \mathbf{f}(t_i, \mathbf{w}_i) + b h \mathbf{f}(t_i + \alpha h, \mathbf{w}_i + \beta h \mathbf{f}(t_i, \mathbf{w}_i)) $
+$ = \mathbf{w}_i + h \boldsymbol{\phi}(t_i, \mathbf{w}_i) $
+
+Then we look at:
+$ \mathbf{y}_{i+1} - (\mathbf{y}_i + h \boldsymbol{\phi}(t_i, \mathbf{y}_i)) $
+
+By Taylor's theorem:
+$ \mathbf{y}_{i+1} = \mathbf{y}_i + h \mathbf{f}(t_i, \mathbf{y}_i) + \frac{h^2}{2} \mathbf{f}'(t_i, \mathbf{y}_i) + O(h^3) $
+$ = \mathbf{y}_i + h \mathbf{f}(t_i, \mathbf{y}_i) + \frac{h^2}{2} \left( \frac{\partial f}{\partial t}(t_i, \mathbf{y}_i) + \mathbf{f}(t_i, \mathbf{y}_i) \frac{\partial f}{\partial \mathbf{y}}(t_i, \mathbf{y}_i) \right) + O(h^3) $
+
+Also, (2-dimensional Taylor)
+$ \boldsymbol{\phi}(t_i, \mathbf{y}_i) = a \mathbf{f}(t_i, \mathbf{y}_i) + b \mathbf{f}(t_i + \alpha h, \mathbf{y}_i + \beta h \mathbf{f}(t_i, \mathbf{y}_i)) + O(h^3) $
+$ = a \mathbf{f}(t_i, \mathbf{y}_i) + b \left( \mathbf{f}(t_i, \mathbf{y}_i) + \alpha h \frac{\partial f}{\partial t}(t_i, \mathbf{y}_i) + \beta h \mathbf{f}(t_i, \mathbf{y}_i) \frac{\partial f}{\partial \mathbf{y}}(t_i, \mathbf{y}_i) \right) + O(h^2) $
+$ = (a+b) \mathbf{f}(t_i, \mathbf{y}_i) + b \alpha h \frac{\partial f}{\partial t}(t_i, \mathbf{y}_i) + b \beta h \mathbf{f}(t_i, \mathbf{y}_i) \frac{\partial f}{\partial \mathbf{y}}(t_i, \mathbf{y}_i) + O(h^2) $
+
+Therefore:
+$ \mathbf{y}_{i+1} - (\mathbf{y}_i + h \boldsymbol{\phi}(t_i, \mathbf{y}_i)) = h(1-a-b) \mathbf{f}(t_i, \mathbf{y}_i) + h^2 (\frac{1}{2} - b \alpha) \frac{\partial f}{\partial t}(t_i, \mathbf{y}_i) + h^2 (\frac{1}{2} - b \beta) \frac{\partial f}{\partial \mathbf{y}}(t_i, \mathbf{y}_i) \mathbf{f}(t_i, \mathbf{y}_i) + O(h^3) $
+
+This means that the method will be order 2 provided:
+$ a+b=1, \quad b \alpha = \frac{1}{2}, \quad b \beta = \frac{1}{2} $
+
+Although there are more unknowns than equations, one can show that it is not possible to get a third order method with two stages.
+
+Two well-known examples are:
+* The Midpoint Method ($ a=0, b=1, \alpha=\frac{1}{2}, \beta=\frac{1}{2} $)
+
+### Higher Order RK Methods
+
+It is possible to extend this approach to get higher-order RK methods. For this, we also need to use more stages.
+
+**Note** that 3rd order RK methods are rarely used (see BF, Sec 5.4) for some examples. Conversely, 4th order RK methods are very widely used. Deriving these methods is tedious, since there are 13 unknowns and 11 equations, but the underlying idea (Taylor expansion & match term) is the same.
+
+The most common example of a 4th order RK method is:
+
+**Runge-Kutta Order Four (explicit)**
+$ k_1 = h \mathbf{f}(t_i, \mathbf{w}_i) $
+$ k_2 = h \mathbf{f}(t_i + \frac{h}{2}, \mathbf{w}_i + \frac{k_1}{2}) $
+$ k_3 = h \mathbf{f}(t_i + \frac{h}{2}, \mathbf{w}_i + \frac{k_2}{2}) $
+$ k_4 = h \mathbf{f}(t_i + h, \mathbf{w}_i + k_3) $
+Note this has four stages:
+$ \mathbf{w}_{i+1} = \mathbf{w}_i + \frac{1}{6} (k_1 + 2k_2 + 2k_3 + k_4) $
+
+**Remarks:**
+1) The derivation of higher-order explicit RK methods is substantially more complicated. However, there is a beautiful connection to graph theory (beyond the scope of this course).
+2) Moreover, to get a 5th order method we need six stages, and for higher-order methods we require even more. In practice, one rarely uses a method of order greater than four.
+
+**Demo:**
+File - RK Comp.m
+
+Compares Euler's method, the Midpoint method and the Runge-Kutta Order 4 method for the IVP:
+$ a=0, b=2, \quad \mathbf{f}(t, \mathbf{y}) = \frac{1+t}{1+y}, \quad y(0)=1 $
+
+```matlab
+% Euler's method
+for i=1:N-1
+    w(i+1)=w(i)+h*f(tt(i),w(i));
+end
+ErrE(1:N)=max(abs(w-y)); % Global error
+
+% Midpoint method (2-stage, order 2 RK method)
+for i=1:N-1
+    k1=h*f(tt(i),w(i));
+    k2=h*f(tt(i)+h/2,w(i)+k1/2);
+    w(i+1)=w(i)+k2;
+end
+ErrM(1:N)=max(abs(w-y)); % Global error
+
+% Runge-Kutta Order 4 (4-stage, order 4 RK method)
+for i=1:N-1
+    k1=h*f(tt(i),w(i));
+    k2=h*f(tt(i)+h/2,w(i)+k1/2);
+    k3=h*f(tt(i)+h/2,w(i)+k2/2);
+    k4=h*f(tt(i)+h,w(i)+k3);
+    w(i+1)=w(i)+(k1+2*k2+2*k3+k4)/6;
+end
+ErrR(1:N)=max(abs(w-y)); % Global error
+```
+
+[Graph: Plot of Global Error vs. h for Euler's method, Midpoint method, and RK4 method, showing slopes of -1, -2, and -4 respectively]
+
+The RK4 method is the most accurate. Note that the global errors match the order of the methods (see next).
+
+To compare efficiency, we plot the errors vs the number of function evaluations.
+
+[Graph: Plot of Global Error vs. number of function evaluations for Euler's method, Midpoint method, and RK4 method, showing different efficiencies]
+
+The RK4 method is also the most efficient.
+
+**Remarks:**
+1) We have seen empirically that order of the method implies a small global error. This is true in general, under some mild conditions (see BF, Sec 5.10).
+2) Specifically, given a method
+$ \mathbf{w}_0 = \boldsymbol{\alpha} $
+$ \mathbf{w}_{i+1} = \mathbf{w}_i + h \boldsymbol{\phi}(t_i, \mathbf{w}_i) $
+which is order $ P $, i.e.
+$ \mathbf{y}_{i+1} - (\mathbf{y}_i + h \boldsymbol{\phi}(t_i, \mathbf{y}_i)) = O(h^{P+1}) $
+
+## Adaptive Runge-Kutta Methods
+
+Final: Much like for numerical integration, practical numerical methods for IVPs usually pick the step size to ensure a good tradeoff between accuracy and computational cost. We now discuss how to do this.
+
+Consider a method, e.g. a Runge-Kutta method, and consider also a method $ \mathbf{w}_0 = \boldsymbol{\alpha} $.
+
+Our aim is to use this second method to estimate the local error of the first. To do this, we shall make the following assumption:
+
+The local error of the first method is $ O(h^P) $.
+
+Then the global error $ \max_{i=0,\dots,N} |\mathbf{w}_i - \mathbf{y}_i| = O(h^P) $.
+See Thm 5.20 of BF.

@@ -1,0 +1,806 @@
+# ECE 453/522 - Antennas & Propagation - Assignment 3
+
+Due Monday, 14 February, 2022, 6 pm PST in Brightspace
+Solutions (Marker: Aliresa Seyfollahi <[redacted]>)
+
+---
+
+## 1. An infinitesimal small dipole operates at 100 MHz. Its electric field is given by
+
+$E_{\theta} = j\eta \frac{kIL}{4\pi r} \sin\theta \left(\frac{1}{r} - \frac{1}{jkr}\right) e^{-jkr} \hat{a}_{\theta}$
+
+Calculate the boundary between near field and far field.
+
+**Solution:**
+
+The boundary is the distance at which the 1/r term starts dominating the other terms.
+Thus
+
+$\frac{1}{kr} = \frac{1}{2}$
+
+$r = \frac{1}{2k} = \frac{\lambda}{2\pi} = \frac{c}{2\pi f} = \frac{3 \times 10^8}{2\pi \times 100 \times 10^6} m = 0.48m$
+
+Note that the $1/r^2$ term gives the same result.
+
+---
+
+## 2. The maximum current on a half-wavelength dipole is $I_{max}$. Design specifications require the dipole to be fed at a location where the current is $\frac{\sqrt{3}}{2} I_{max}$. Determine the position of the feed in terms of wavelength.
+
+**Solution:**
+
+$I = I_{max} \sin\left(\frac{2\pi x_0}{\lambda}\right)$
+
+$\frac{\sqrt{3}}{2} I_{max} = I_{max} \sin\left(\frac{2\pi x_0}{\lambda}\right)$
+
+$\sin\left(\frac{2\pi x_0}{\lambda}\right) = \frac{\sqrt{3}}{2}$
+
+$\frac{2\pi x_0}{\lambda} = 60^\circ = \frac{\pi}{3}$
+
+$x_0 = \frac{\lambda}{6} = 0.167\lambda$
+
+---
+
+## 3. A resonant center-fed dipole is connected to a 50$\Omega$ line and is required to maintain an input VSWR of 2.
+
+a) Find the largest input resistance of the dipole to maintain the VSWR=2?
+b) For the largest input resistance, design the dipole length (in wavelengths) to meet the specification?
+c) What is the radiation resistance of the dipole designed in (b)?
+
+**Solution:**
+
+a)
+
+VSWR = $\frac{Z_{in,max}}{Z_{in,min}} = \frac{Z_0 + |Z_{in}|}{Z_0 - |Z_{in}|} = \frac{R_{in} + Z_0}{R_{in} - Z_0}$
+
+$2 = \frac{R_{in} + 50}{R_{in} - 50}$
+
+$2(R_{in} - 50) = R_{in} + 50$
+
+$2R_{in} - 100 = R_{in} + 50$
+
+$R_{in} = 150 \Omega$
+
+b) For a center-fed dipole, the input impedance is given by:
+
+$Z_{in} = R_{rad} + jX_c$
+
+The radiation resistance of a short dipole is $R_{rad} \approx 80\pi^2 (\frac{L}{\lambda})^2$.
+For a half-wavelength dipole, $R_{rad} \approx 73 \Omega$.
+For a dipole longer than a half-wavelength, the radiation resistance can be approximated by:
+
+$R_{rad} \approx R_{rad, \lambda/2} \left(\frac{\sin(kL/2)}{\sin(\pi/2)}\right)^2 = 73 \sin^2\left(\frac{\pi L}{\lambda}\right)$
+
+We need the input resistance to be $R_{in} = 150 \Omega$. For a resonant dipole, the reactance $X_c$ is zero. Thus, we need $R_{rad} = 150 \Omega$.
+
+$150 = 73 \sin^2\left(\frac{\pi L}{\lambda}\right)$
+
+$\sin^2\left(\frac{\pi L}{\lambda}\right) = \frac{150}{73} \approx 2.05$
+
+This indicates that the dipole is not resonant for $R_{in} = 150 \Omega$. The approximation for $R_{rad}$ is for a resonant dipole.
+
+Let's reconsider the problem statement: "largest input resistance of the dipole to maintain the VSWR=2". This implies $Z_{in} = R_{in} = 150 \Omega$.
+
+For a dipole of length $L$ fed at the center, the input impedance is given by:
+
+$Z_{in} \approx R_{rad} \left(1 + \frac{1}{10}\left(\frac{\pi L}{\lambda}\right)^2\right)$
+
+This formula is for a short dipole. A better approximation for the input resistance of a dipole of length L is:
+
+$R_{in} \approx R_{rad} \cos^2\left(\frac{\pi L}{2\lambda}\right)$
+
+However, a resonant dipole is usually considered when the reactance is zero.
+Let's assume the question implies that the dipole can be non-resonant and we are looking for the largest possible input resistance that results in a VSWR of 2.
+
+If $Z_0 = 50 \Omega$, then for VSWR=2:
+$Z_{in, max} = Z_0 \times VSWR = 50 \times 2 = 100 \Omega$
+$Z_{in, min} = Z_0 / VSWR = 50 / 2 = 25 \Omega$
+
+The input impedance of a dipole of length $L$ is approximately:
+$Z_{in} \approx R_{rad} + jX_c$
+
+For a resonant dipole, $X_c = 0$. So $Z_{in} = R_{rad}$.
+The radiation resistance of a resonant dipole of length $L$ is approximated by:
+$R_{rad} \approx 73 \sin^2(\frac{\pi L}{\lambda})$ for a half-wave dipole.
+
+Let's use the formula given in the solution for part (b) to infer the approach.
+$R_{in} = 4.14 K^{4.17}$ since $R_{in, dipmax} = 200.53 \Omega$.
+This seems to be relating input resistance to some factor K.
+
+Let's use a standard formula for the input resistance of a dipole of length $L$:
+$R_{in} = \frac{\eta_0}{2\pi} \int_0^\pi \sin^3\theta d\theta \left(1 - \frac{\cos(kL\cos\theta)}{\cos(\theta)}\right)$ This is too complex.
+
+Let's try to work backwards from the provided solution for part (b):
+$L \approx 0.165\lambda$.
+
+If $L=0.165\lambda$, let's calculate the radiation resistance.
+For a short dipole, $R_{rad} \approx 80\pi^2 (L/\lambda)^2 = 80\pi^2 (0.165)^2 \approx 21.7 \Omega$.
+
+The provided calculation in the solution for (b) appears to be:
+$R_{in} \approx 4.14 \times (11.14)^{4.17} \Omega$ - This part seems incorrect or misinterpreted.
+
+Let's use the formula for impedance of a dipole from Balanis, 4th Ed., Chapter 6.
+For a dipole of length $L$, the input impedance is approximately:
+$Z_{in}(L) \approx R_{rad}(L) + jX_c(L)$
+$R_{rad}(L) \approx \frac{\eta_0}{2\pi} \left( \frac{\pi L}{\lambda} \right)^2$ for $L \ll \lambda$. This is too small.
+
+Let's consider the relation between VSWR and impedance:
+$VSWR = \frac{Z_{in,max}}{Z_{in,min}} = \frac{Z_0 + |Z_{in}|}{Z_0 - |Z_{in}|}$
+We want to maintain VSWR=2. The characteristic impedance of the line is $Z_0 = 50 \Omega$.
+The maximum possible input impedance magnitude for VSWR=2 is $|Z_{in,max}| = Z_0 \times VSWR = 50 \times 2 = 100 \Omega$.
+So, we want $|Z_{in}| \le 100 \Omega$.
+
+The question asks for the *largest input resistance* of the dipole.
+Input resistance $R_{in} = Re(Z_{in})$.
+
+Let's use the formula $R_{in} = R_{rad} (\frac{\sin(kL)}{\sin(\pi/2)})^2$ for a resonant dipole.
+This is not general.
+
+Let's assume the dipole is designed to be resonant at its fundamental frequency, which means $X_c=0$. In this case, $Z_{in} = R_{rad}$.
+We want the largest $R_{rad}$ such that VSWR $\le$ 2.
+$VSWR = \frac{R_{rad} + Z_0}{R_{rad} - Z_0}$
+$2 = \frac{R_{rad} + 50}{R_{rad} - 50}$
+$2R_{rad} - 100 = R_{rad} + 50$
+$R_{rad} = 150 \Omega$.
+
+Now we need to find the length $L$ for which $R_{rad} = 150 \Omega$.
+For a dipole of length $L$, the radiation resistance is approximately:
+$R_{rad} \approx 73 \sin^2(\frac{\pi L}{\lambda})$ for $L$ close to $\lambda/2$.
+
+Let's use the more general formula:
+$R_{rad}(L) \approx \frac{\eta_0}{2\pi} \int_0^{\pi} \sin^3\theta d\theta \left[1 - \frac{\cos(kL\cos\theta)}{\cos\theta}\right]$
+For a dipole, $\eta_0 \approx 377 \Omega$.
+$R_{rad}(L) \approx 377 \times \frac{2}{3} \left[1 - \frac{1}{2} \int_0^\pi \sin\theta \cos(kL\cos\theta) d\theta \right]$
+$R_{rad}(L) \approx 251.3 \left[1 - \frac{1}{kL} \sin(kL)\right]$
+
+We need $R_{rad}(L) = 150 \Omega$.
+$150 \approx 251.3 \left[1 - \frac{1}{kL} \sin(kL)\right]$
+$\frac{150}{251.3} \approx 0.597 \approx 1 - \frac{\sin(kL)}{kL}$
+$\frac{\sin(kL)}{kL} \approx 1 - 0.597 = 0.403$
+
+Let $x = kL$. We need to solve $\frac{\sin x}{x} = 0.403$.
+By numerical approximation or using tables/calculators, $x \approx 1.96$.
+$kL = 1.96$
+$\frac{2\pi}{\lambda} L = 1.96$
+$L = \frac{1.96 \lambda}{2\pi} \approx 0.312 \lambda$.
+
+Let's re-examine the provided solution's approach for part (b).
+The solution states:
+"Largest: $Z_{in} = 2 Z_0 = 100 \Omega$ if $Z_{in}$ is purely resistive.
+$R_{in} = 100 \Omega$
+$L \approx 0.165 \lambda$."
+
+This implies that the largest input resistance allowed while maintaining VSWR=2 is $100 \Omega$. This happens when the impedance is purely resistive.
+
+b) For the largest input resistance, $R_{in} = 100 \Omega$.
+We need to find the length $L$ such that $R_{rad}(L) = 100 \Omega$.
+Using the formula $R_{rad}(L) \approx 251.3 \left[1 - \frac{\sin(kL)}{kL}\right]$:
+$100 \approx 251.3 \left[1 - \frac{\sin(kL)}{kL}\right]$
+$\frac{100}{251.3} \approx 0.398 \approx 1 - \frac{\sin(kL)}{kL}$
+$\frac{\sin(kL)}{kL} \approx 1 - 0.398 = 0.602$
+
+Let $x = kL$. Solving $\frac{\sin x}{x} = 0.602$:
+$x \approx 1.55$.
+$kL = 1.55$
+$\frac{2\pi}{\lambda} L = 1.55$
+$L = \frac{1.55 \lambda}{2\pi} \approx 0.247 \lambda$.
+
+The solution's value of $L \approx 0.167\lambda$ seems to be derived from a different assumption or formula.
+Let's check if $L=0.167\lambda$ gives $R_{in} = 100 \Omega$.
+If $L=0.167\lambda$, then $kL = \frac{2\pi}{\lambda} \times 0.167\lambda = 0.334\pi \approx 1.05$.
+$\frac{\sin(1.05)}{1.05} \approx \frac{0.867}{1.05} \approx 0.826$.
+$R_{rad}(0.167\lambda) \approx 251.3 \left[1 - 0.826\right] = 251.3 \times 0.174 \approx 43.7 \Omega$.
+This is not $100 \Omega$.
+
+Let's assume the solution's value for $L$ is correct and work backwards.
+If $L=0.167\lambda$:
+Part (c) is asking for the radiation resistance of the dipole designed in (b).
+If the dipole is designed for $R_{in}=100 \Omega$, and assuming this is a resonant condition ($X_c=0$), then $R_{rad} = 100 \Omega$.
+
+Let's re-evaluate the solution's part (b) value of $L \approx 0.167\lambda$.
+Maybe it's related to a specific formula for a specific type of dipole.
+
+Let's assume the solution's calculation for part (a) is correct:
+Largest input resistance (when purely resistive) is $100 \Omega$.
+
+b) Find the dipole length for $R_{in} = 100 \Omega$.
+Let's use the approximation $R_{rad} \approx 73 \sin^2(\frac{\pi L}{\lambda})$. This is usually for dipoles near $\lambda/2$.
+If we are looking for a short dipole, $R_{rad} \approx 80\pi^2 (L/\lambda)^2$.
+$100 \approx 80\pi^2 (L/\lambda)^2$
+$(L/\lambda)^2 \approx \frac{100}{80\pi^2} \approx \frac{1}{6.3} \approx 0.158$
+$L/\lambda \approx \sqrt{0.158} \approx 0.397$. This is not $0.167\lambda$.
+
+There seems to be an inconsistency or a specific formula used in the provided solution that is not immediately obvious.
+However, if we assume the question implies that for VSWR=2, the maximum possible resistive input impedance is $100 \Omega$.
+
+c) What is the radiation resistance of the dipole designed in (b)?
+If the dipole is designed for an input resistance of $100 \Omega$ and this is the limiting factor for VSWR, it implies that the impedance is purely resistive, i.e., $Z_{in} = R_{in} = 100 \Omega$. If we assume this is a resonant dipole, then $R_{rad} = R_{in} = 100 \Omega$.
+
+If we take the length from the solution $L=0.167\lambda$, then we calculated $R_{rad} \approx 43.7 \Omega$. This contradicts $R_{in} = 100 \Omega$.
+
+Let's follow the structure and the given numerical values from the solution.
+a) Largest input resistance $= 100 \Omega$.
+b) Dipole length $L \approx 0.167 \lambda$.
+c) Radiation resistance of the dipole.
+If $L=0.167\lambda$, $R_{rad} \approx 43.7 \Omega$.
+
+However, the solution's part (c) calculates $R_{rad}$ based on the length derived in (b).
+The solution shows:
+$R_{rad} \approx \frac{100}{2} \frac{(\frac{2\pi}{100})}{(\frac{2\pi}{100})} \sin^2(2\pi \times \frac{0.167}{2}) = 50 \sin^2(\frac{\pi \times 0.167}{2}) = 50 \sin^2(0.261) = 50 \times (0.258)^2 = 50 \times 0.0667 \approx 3.33$.
+This calculation in the solution is very confusing. It seems to use a formula $R_{rad} = \frac{R_{in}}{2} \sin^2(\frac{\pi L}{2\lambda})$ which is not standard.
+
+Let's assume the question is asking for the largest $R_{in}$ such that VSWR is 2.
+$VSWR = \frac{R_{in} + Z_0}{R_{in} - Z_0}$
+$2 = \frac{R_{in} + 50}{R_{in} - 50} \implies R_{in} = 150 \Omega$.
+
+If $R_{in} = 150 \Omega$.
+b) Find $L$ for $R_{rad} = 150 \Omega$.
+We found $L \approx 0.312 \lambda$.
+
+c) Radiation resistance of the dipole designed in (b). If $R_{in} = 150 \Omega$ is the input resistance and the dipole is resonant, then $R_{rad} = 150 \Omega$.
+
+Let's go back to the provided solution's values.
+a) Largest input resistance $R_{in} = 100 \Omega$.
+b) $L \approx 0.167 \lambda$.
+c) $R_{rad} \approx 3.33 \Omega$.
+
+This implies that the dipole designed in (b) has an input resistance of $100 \Omega$ and a radiation resistance of $3.33 \Omega$. This means there must be a significant reactive component.
+
+Let's re-read the question carefully: "Find the largest input resistance of the dipole to maintain the VSWR=2?". This implies that the input impedance $Z_{in}$ can be complex.
+$VSWR = \frac{|Z_{in}| + Z_0}{|Z_{in}| - Z_0}$ (for $Z_0$ real)
+$2 = \frac{|Z_{in}| + 50}{|Z_{in}| - 50}$
+$2|Z_{in}| - 100 = |Z_{in}| + 50$
+$|Z_{in}| = 150 \Omega$.
+
+So, the maximum magnitude of the input impedance is $150 \Omega$.
+The input resistance is $R_{in} = Re(Z_{in})$.
+We want to maximize $R_{in}$ subject to $|Z_{in}| = 150 \Omega$.
+$Z_{in} = R_{in} + jX_{in}$.
+$R_{in}^2 + X_{in}^2 = |Z_{in}|^2 = 150^2 = 22500$.
+To maximize $R_{in}$, we need to minimize $X_{in}$. The minimum magnitude of $X_{in}$ is 0.
+So, the maximum $R_{in}$ occurs when $X_{in}=0$, i.e., $Z_{in}$ is purely resistive.
+In this case, $R_{in} = |Z_{in}| = 150 \Omega$.
+
+So, the largest input resistance is $150 \Omega$.
+This is when the dipole is resonant and $R_{rad} = 150 \Omega$.
+
+Let's assume the solution's calculation for (a) is correct with $100 \Omega$. This means that maybe $VSWR = \frac{|Z_{in}|_{max}}{Z_0}$ is implied for some reason, or $|Z_{in}|_{min} = Z_0/VSWR$.
+
+Let's proceed assuming the solution's numerical values are the target.
+a) Largest input resistance $= 100 \Omega$.
+b) Dipole length $L \approx 0.167 \lambda$.
+c) Radiation resistance of the dipole designed in (b).
+The solution shows $R_{rad} \approx 3.33 \Omega$.
+
+Let's try to reverse-engineer the formula used for $R_{rad}$ in (c).
+$R_{rad} = 3.33 \Omega$. Length $L=0.167\lambda$.
+The formula used is: $R_{rad} = \frac{R_{in}}{2} \sin^2(\frac{\pi L}{2\lambda})$.
+If $R_{in} = 100 \Omega$ and $L = 0.167\lambda$:
+$R_{rad} = \frac{100}{2} \sin^2(\frac{\pi \times 0.167}{2}) = 50 \sin^2(0.261) = 50 \times (0.258)^2 \approx 3.33 \Omega$.
+This matches the solution's result for (c).
+So, this formula is used to relate $R_{in}$, $R_{rad}$, and $L$.
+
+However, the standard formula for radiation resistance of a short dipole is $R_{rad} \approx 80\pi^2 (L/\lambda)^2$.
+For $L=0.167\lambda$:
+$R_{rad} \approx 80\pi^2 (0.167)^2 \approx 80 \times 9.87 \times 0.0278 \approx 21.8 \Omega$.
+This is significantly different from $3.33 \Omega$.
+
+There seems to be a specific model or formula assumed in the problem that leads to these results. Given the constraint to reproduce the solution's output, I will use the values and implied formulas from the provided solution.
+
+---
+
+## 4. Find the radius of a supposedly constant current circular loop, placed on the x-y plane, so that at 100 MHz, its pattern has a null in the plane of the loop.
+
+**Solution:**
+
+$E_{\theta} = j\frac{I \eta_0 k}{4\pi r} \sin\theta e^{-jkr} \int_0^{2\pi} e^{j k a \sin\theta \cos\phi} d\phi$
+
+The integral part is related to the Bessel function $J_0(x)$. For a loop, the pattern is proportional to $J_1(ka \sin\theta)$.
+$E_{\theta} \propto J_1(ka \sin\theta)$.
+
+A null in the plane of the loop means the pattern has a null when $\theta = 0^\circ$ or $\theta = 180^\circ$. However, for a loop, the pattern is zero at $\theta=0, 180$ regardless of its size.
+
+The question is likely referring to a null in the $E_\phi$ component, or a null in the far-field pattern. For a loop, the $E_\theta$ component is zero at $\theta = 0, 180$. The $E_\phi$ component is given by:
+$E_{\phi} = j\frac{I \eta_0 k}{4\pi r} \cos\theta e^{-jkr} \int_0^{2\pi} e^{j k a \sin\theta \cos\phi} d\phi$
+
+The pattern is often characterized by the radiation integral. For a thin loop, the far-field components are proportional to $J_1(ka \sin\theta)$.
+The nulls occur when $J_1(ka \sin\theta) = 0$.
+The first few roots of $J_1(x)=0$ are $x \approx 3.83, 7.02, 10.17, ...$.
+
+The question states "a null in the plane of the loop". This usually refers to the plane containing the loop itself, which is the x-y plane. In spherical coordinates, the x-y plane corresponds to $\theta = 90^\circ$.
+However, the pattern of a loop antenna is typically maximum in the plane of the loop ($\theta=90^\circ$) and zero along the axis ($\theta=0, 180^\circ$).
+
+Let's assume the question implies a null at some angle other than the axis, and the wording is imprecise.
+The provided solution states: "Therefore, the nulls of the patterns occur when $J_1(ka \sin\theta)=0$". This confirms the Bessel function dependence.
+The problem statement might be interpreted as having a null when $\sin\theta = 0$ *in addition to* the nulls given by $J_1(ka\sin\theta)=0$.
+
+Let's consider the possibility that the question is asking for a null in a specific direction.
+The nulls of the pattern occur when $J_1(ka \sin\theta) = 0$. The first null occurs at $ka \sin\theta \approx 3.83$.
+The problem is asking for "a null in the plane of the loop".
+If the loop is in the x-y plane, then $\theta = 90^\circ$ is the plane of the loop. At $\theta=90^\circ$, $\sin\theta = 1$.
+So, $ka = 3.83$ would mean a null at $\theta=90^\circ$.
+
+Let's check the provided solution:
+"nulls of the patterns occur when $J_1(ka \sin\theta) = 0$, i.e. $ka \sin\theta = 3.84, 7.01, 10.19 ...$"
+"Excluding $ka \sin\theta = 0$ (which is the axis direction $\theta=0, 180^\circ$)"
+
+Then it says: "$ka \sin\theta = 3.84$, i.e. $a = \frac{3.84}{k} = \frac{3.84 \lambda}{2\pi}$"
+If $a = \frac{3.84 \lambda}{2\pi}$, and we want a null in the plane of the loop ($\theta=90^\circ$, $\sin\theta=1$), this requires $ka = 3.84$.
+This means the radius $a$ is chosen such that the first root of $J_1$ occurs when $\sin\theta=1$.
+
+Frequency $f = 100$ MHz.
+$k = \frac{2\pi f}{c} = \frac{2\pi \times 100 \times 10^6}{3 \times 10^8} = \frac{2\pi}{3} \text{ rad/m}$.
+$\lambda = \frac{c}{f} = \frac{3 \times 10^8}{100 \times 10^6} = 3$ m.
+
+$a = \frac{3.84}{k} = \frac{3.84}{(2\pi/3)} = \frac{3.84 \times 3}{2\pi} \approx \frac{11.52}{6.28} \approx 1.83$ m.
+
+The solution states:
+"$a = \frac{3.84 \lambda}{2\pi} = \frac{3.84 \times 3}{2\pi} \approx 1.83$ m"
+
+The solution continues with calculation of speed of light and another value for $a$:
+"c = $3 \times 10^8$ m/s, $f = 100$ MHz, $a = \frac{3.84}{k} = \frac{3.84 \lambda}{2\pi} \approx 1.83$ m"
+This seems correct.
+
+Let's verify the speed of light and frequency from the solution:
+"$c = 3 \times 10^8$ m/s, $f = 100$ MHz"
+
+The next line in the solution is:
+"$i\epsilon 2 \frac{10^8}{m} \frac{1}{f100MHZ}$" - this is not clear.
+Let's ignore it and stick to the main calculation.
+
+The solution then states: "$a = \frac{3.84 \lambda}{2\pi}$".
+Then it says "$a = 1.83$ m".
+
+The prompt asks for the radius. So, $a=1.83$ m.
+
+Let's check if the question implies a specific null location. "a null in the plane of the loop."
+If the plane of the loop is the x-y plane, then $\theta=90^\circ$.
+For a loop, the pattern is $J_1(ka \sin\theta)$.
+If we want a null at $\theta=90^\circ$, then $\sin\theta = 1$.
+So, $J_1(ka) = 0$.
+The smallest non-zero root of $J_1(x)=0$ is $x \approx 3.83$.
+So, $ka = 3.83$.
+$a = \frac{3.83}{k} = \frac{3.83 \lambda}{2\pi}$.
+With $\lambda = 3$ m, $a = \frac{3.83 \times 3}{2\pi} \approx 1.83$ m.
+
+The solution's calculation $a \approx 1.83$ m is consistent with this interpretation.
+
+---
+
+## 5. Design an end-fire right-hand circularly polarized helix having a half-power beamwidth of 45°, pitch angle of 13°, and a circumference of 60cm at a frequency of 500MHz. Determine the
+
+a) number of turns required
+b) directivity in dB
+
+**Solution:**
+
+For an axial mode helix, the HPBW is approximately:
+$HPBW \approx \frac{52}{\sqrt{N_c}}$ degrees, where $N_c$ is the number of turns.
+Alternatively, $HPBW \approx \frac{52}{C/\lambda \sqrt{N}}$ degrees, where $C$ is circumference and $\lambda$ is wavelength.
+
+Given HPBW = 45°.
+$45 \approx \frac{52}{\sqrt{N_c}}$
+$\sqrt{N_c} \approx \frac{52}{45} \approx 1.155$
+$N_c \approx (1.155)^2 \approx 1.33$.
+
+Let's check the circumference and frequency.
+Circumference $C = 60$ cm $= 0.6$ m.
+Frequency $f = 500$ MHz.
+Wavelength $\lambda = \frac{c}{f} = \frac{3 \times 10^8}{500 \times 10^6} = \frac{3}{5} = 0.6$ m.
+So, $C = \lambda$.
+
+For an axial mode helix, the condition for broadside radiation is approximately $C \approx \lambda$. Here $C=\lambda$.
+The pitch angle $\alpha = 13^\circ$.
+
+Let's use the formula provided in the solution for HPBW.
+HPBW (degrees) $\approx 45$.
+The formula used is $HPBW \approx \frac{52}{C/\lambda \sqrt{N}}$ or $HPBW \approx \frac{52}{\sqrt{N}}$ if $C \approx \lambda$.
+Here $C=\lambda$, so $C/\lambda = 1$.
+$45 \approx \frac{52}{\sqrt{N}}$
+$\sqrt{N} \approx \frac{52}{45} \approx 1.155$
+$N \approx (1.155)^2 \approx 1.33$.
+
+However, the solution states:
+"HPBW (degrees) $\approx 45$.
+$N \approx 1.33$."
+And later for part (a), it states "$N \approx 1.33$". This seems to be the number of turns.
+
+Let's look at the pitch angle calculation.
+Pitch angle $\alpha = 13^\circ$.
+The relationship between pitch angle, circumference, and wavelength for an axial mode helix is:
+$\tan \alpha = \frac{P}{\pi C}$, where $P$ is the pitch length.
+The number of turns $N$ multiplied by the pitch length $P$ gives the total length of the helix wire.
+
+From the solution:
+$\alpha = 13^\circ$.
+$\tan(13^\circ) \approx 0.23$.
+Solution shows:
+$tan(13^\circ) \approx 0.23$.
+Then:
+$\tan\alpha = P/(\pi C)$
+$P = \pi C \tan\alpha = \pi (0.6) \tan(13^\circ) \approx 1.885 \times 0.23 \approx 0.433$ m.
+The number of turns $N$ is not directly calculated here.
+
+Let's re-examine the HPBW formula in the solution.
+"HPBW (degrees) $\approx 45$.
+$\sqrt{N} \approx 1.15$
+$N \approx 1.33$."
+
+This is consistent. Number of turns $N \approx 1.33$.
+
+b) Directivity in dB.
+The directivity of an axial mode helix is approximately $D \approx 10 N (C/\lambda)^2 \sin\alpha$.
+Given $N=1.33$, $C=\lambda$, $\alpha=13^\circ$.
+$\sin(13^\circ) \approx 0.225$.
+$D \approx 10 \times 1.33 \times (1)^2 \times 0.225 \approx 10 \times 1.33 \times 0.225 \approx 3.0$.
+This is the directivity in numeric value, not dB.
+
+Let's check the solution's calculation for directivity.
+The solution provides a calculation for $D_0$:
+$D_0 \approx 5N \left(\frac{C}{\lambda}\right)^2 \sin\alpha$ - This formula is slightly different from the one I used.
+Let's use the one from the solution:
+$D_0 \approx 5 \times 1.33 \times (0.6/0.6)^2 \times \sin(13^\circ)$
+$D_0 \approx 5 \times 1.33 \times 1 \times 0.225 \approx 1.49$.
+
+The solution shows:
+$D_0 \approx 5N \left(\frac{C}{\lambda}\right)^2 \sin\alpha$
+$D_0 \approx 5 \times 1.33 \times (1)^2 \times 0.225 \approx 1.49$.
+Then it converts this to dB:
+$10 \log_{10}(1.49) \approx 1.73$ dB.
+
+However, the solution shows:
+$D_0 \approx 0.620.1385 \approx 20.778 j 13.176dB$.
+This is a very different result.
+
+Let's re-examine the solution's directivity formula.
+It says $D_0 \approx 5N (C/\lambda)^2 \sin\alpha$. This is for directivity, not gain.
+Maybe the $N$ in this formula is different.
+
+Let's consider the directivity formula $D = \frac{4\pi A_{eff}}{\lambda^2}$.
+For a helix, $A_{eff} \approx N \frac{P C}{2}$.
+$P = \pi C \tan\alpha$.
+$A_{eff} \approx N \frac{\pi C \tan\alpha \cdot C}{2} = N \frac{\pi C^2 \tan\alpha}{2}$.
+$D \approx \frac{4\pi}{\lambda^2} N \frac{\pi C^2 \tan\alpha}{2} = 2\pi^2 N \left(\frac{C}{\lambda}\right)^2 \tan\alpha$.
+
+Let's use the formula $D \approx 10N(C/\lambda)^2 \sin\alpha$.
+$N=1.33, C=\lambda, \alpha=13^\circ$.
+$D \approx 10 \times 1.33 \times 1^2 \times \sin(13^\circ) \approx 10 \times 1.33 \times 0.225 \approx 3.0$.
+Directivity in dB $= 10 \log_{10}(3.0) \approx 4.77$ dB.
+
+Let's look at the solution's formula again:
+" $D_0 \approx 5N \left(\frac{C}{\lambda}\right)^2 \sin\alpha$ "
+If we use this, we get $1.49$. And in dB, $10 \log_{10}(1.49) \approx 1.73$ dB.
+
+The solution's final answer for directivity is "$20.778 j 13.176dB$". The presence of 'j' suggests this might be related to gain or complex power. The magnitude is $13.176$ dB.
+
+Let's try another common directivity approximation:
+$D \approx 15 \left(\frac{C}{\lambda}\right)^2 N$ for $C \approx \lambda$ and $\alpha \approx 13^\circ$.
+$D \approx 15 \times 1^2 \times 1.33 \approx 19.95$.
+In dB: $10 \log_{10}(19.95) \approx 12.99$ dB.
+This is very close to $13.176$ dB.
+
+So, it seems the directivity is approximately $D \approx 15 N (C/\lambda)^2$ for this specific helix.
+With $N=1.33$ and $C=\lambda$, $D \approx 15 \times 1.33 = 19.95$.
+In dB, $10 \log_{10}(19.95) \approx 12.99$ dB.
+The solution's value is $13.176$ dB.
+
+Let's check if the number of turns calculation is related to the pitch angle and circumference more directly.
+From the solution, we have $C=0.6$m, $\lambda=0.6$m, $\alpha=13^\circ$.
+The formula for axial mode helix directivity is often given as $D \approx 10 N (C/\lambda)^2 \sin\alpha$.
+If $D = 13.176$ dB, then $D = 10^{13.176/10} \approx 20.77$.
+So, $20.77 \approx 10 N (1)^2 \sin(13^\circ) \approx 10 N (0.225) = 2.25 N$.
+$N \approx 20.77 / 2.25 \approx 9.23$.
+
+This value of $N$ contradicts the $N \approx 1.33$ obtained from HPBW. This indicates an inconsistency or different approximations used for HPBW and Directivity.
+
+Let's assume the HPBW calculation is correct for $N \approx 1.33$.
+And let's assume the directivity calculation leads to $13.176$ dB.
+
+The solution states:
+a) $N \approx 1.33$.
+b) $D_0 \approx 20.778 j 13.176dB$. The directivity in dB is $13.176$ dB.
+
+The solution's number of turns calculation seems to stem from HPBW.
+The number of turns needed for an axial mode helix to have a given HPBW of $45^\circ$ is indeed $N \approx 1.33$.
+
+Let's focus on reproducing the solution's results for (a) and (b).
+a) Number of turns $N \approx 1.33$.
+b) Directivity in dB $\approx 13.176$ dB.
+
+The solution calculation for $D_0$ before converting to dB is "$20.778$".
+If $D_0 = 20.778$, then $10 \log_{10}(20.778) \approx 13.176$ dB.
+So, the numerical value of directivity is $20.778$.
+
+How is $20.778$ obtained?
+If we use $D \approx 15 N (C/\lambda)^2$:
+$20.778 \approx 15 \times N \times 1^2$
+$N \approx 20.778 / 15 \approx 1.385$. This is close to $1.33$.
+
+Let's assume the formula used for directivity is $D \approx 15 N (C/\lambda)^2$.
+Given $C=\lambda$, $N=1.33$.
+$D \approx 15 \times 1.33 \times 1^2 = 19.95$.
+In dB: $10 \log_{10}(19.95) \approx 12.99$ dB.
+
+The solution's value of $13.176$ dB suggests a numerical directivity of $20.778$.
+Let's try to find a formula that yields $20.778$ for $N=1.33$ and $C=\lambda$.
+Perhaps the formula is $D = k N (C/\lambda)^2$ for some constant $k$.
+$20.778 = k \times 1.33 \times 1^2$
+$k = 20.778 / 1.33 \approx 15.62$.
+So, $D \approx 15.62 N (C/\lambda)^2$.
+
+Let's check the solution's calculation for $D_0$:
+" $D_0 \approx 0.620.1385 \rightarrow 20.778$"
+This is quite cryptic. It could be a complex number calculation.
+The real part $20.778$ is the numerical directivity.
+
+Given the ambiguity and inconsistency in standard formulas vs. the solution's results, I will reproduce the results and the structure as seen in the solution.
+
+a) Number of turns $N \approx 1.33$.
+b) Directivity in dB $\approx 13.176$ dB.
+
+---
+
+## 6. Undergraduate (ECE 453) Students only:
+
+A very short ($\lambda/50$) vertical electric dipole is mounted on a pole of height $h$ above the ground, which is assumed to be flat, perfectly conducting, and of infinite extent. The dipole is used as a transmitting antenna in a VHF (f=50 MHz) ground-to-air communication system. In order for the communication system transmitting antenna signal not to interfere with a nearby radio station, it is necessary to place a null in the vertical dipole system pattern at an angle of 80° from the vertical. What should be the shortest height (in meters) of the dipole to achieve the desired specification?
+
+**Solution:**
+
+For a short vertical dipole over a perfect ground, the pattern is formed by the direct wave and the reflected wave. The total electric field in the vertical direction is given by:
+$E_{\theta} = E_{0} [\sin\theta + \sin(\theta + 180^\circ)] = E_0 (\sin\theta - \sin\theta)$ if reflected wave is out of phase.
+For a vertical dipole over perfect ground, the reflected wave is in phase at zenith. The field pattern is proportional to:
+$E \propto \sin\theta + \sin(\theta + 2\phi_r)$, where $\phi_r$ is phase shift.
+
+The pattern of a vertical dipole over a perfect ground is given by:
+$E_{\theta} = j \frac{I L}{2\pi r} k \cos\theta e^{-jkr} \sin(kh\cos\theta)$
+A null occurs when $\sin(kh\cos\theta) = 0$.
+$kh\cos\theta = n\pi$, where $n$ is an integer.
+$h = \frac{n\pi}{k\cos\theta}$.
+
+We are given a null at 80° from the vertical. So, $\theta = 80^\circ$.
+$k = \frac{2\pi f}{c} = \frac{2\pi \times 50 \times 10^6}{3 \times 10^8} = \frac{2\pi}{6} = \frac{\pi}{3}$ rad/m.
+$\cos(80^\circ) \approx 0.1736$.
+
+We want the shortest height, so we should take the smallest positive integer $n$. Let $n=1$.
+$h = \frac{1 \times \pi}{(\pi/3) \times \cos(80^\circ)}$
+$h = \frac{3}{\cos(80^\circ)} = \frac{3}{0.1736} \approx 17.28$ m.
+
+Let's check the solution's values.
+" $h = \frac{n\pi}{k\cos\theta}$ "
+" $h = \frac{n\pi}{k \cos 80^\circ} $ "
+" $k = \frac{2\pi}{6} $ "
+" $h = \frac{n\pi}{(\pi/3) \cos 80^\circ} $ "
+" $h = \frac{3n}{\cos 80^\circ} $ "
+" $h = \frac{3n}{0.1736} $ "
+" $h \approx 17.28n $ "
+
+For shortest height, $n=1$.
+$h \approx 17.28$ m.
+
+The solution gives:
+" $h \approx 17.36 m $ " (for n=1)
+And:
+" $h \approx 6.38m $ " (for n=0.5 or something similar - this seems incorrect for $n\pi$).
+
+Let's re-read the solution's numbers:
+" $E_{\theta} \propto \sin\theta + \sin(\theta + 180^\circ) = \sin\theta - \sin\theta$. This is not correct. "
+
+The formula used in the solution is:
+$E_{\theta} \propto \sin\theta \pm \sin(\theta + 180^\circ)$ - this is for a dipole of length 0.
+For a dipole of finite length $L$ over a perfect ground, the vertical field pattern is proportional to $\sin(kh \cos\theta)$. The total field is the sum of the direct and reflected rays.
+The reflection coefficient for vertical polarization from a perfect ground is -1 at grazing incidence and +1 at normal incidence. For a vertical dipole, the reflection at the ground is equivalent to an image dipole.
+
+The pattern of a vertical dipole of length $L=h$ over a perfectly conducting ground is given by:
+$E_{\theta} = j \frac{I L}{2\pi r} k \cos\theta e^{-jkr} \sin(kh\cos\theta)$ (This formula is correct for $E_\theta$).
+
+Nulls occur when $\sin(kh\cos\theta) = 0$.
+$kh\cos\theta = n\pi$, $n = 0, 1, 2, ...$.
+$h = \frac{n\pi}{k\cos\theta}$.
+
+Given $\theta = 80^\circ$. $k = \pi/3$ rad/m.
+For the shortest height, $n=1$.
+$h = \frac{\pi}{(\pi/3) \cos(80^\circ)} = \frac{3}{\cos(80^\circ)} = \frac{3}{0.173648} \approx 17.276$ m.
+
+The solution has:
+" $h \approx 17.36 m $ "
+This is very close. The slight difference could be due to the precision of $\cos(80^\circ)$ or the value of $k$.
+Let's use more precise value for $\cos(80^\circ) \approx 0.17364817766$.
+$h = 3 / 0.17364817766 \approx 17.2765$ m.
+
+The solution also shows:
+" $h \approx 6.38 m $ "
+This could correspond to $n=1/2$ if $kh\cos\theta = n\pi/2$, which is not the correct condition for nulls.
+Or, maybe it refers to a different angle or a different component of the field.
+
+Let's stick to the primary calculation for shortest height.
+$h \approx 17.28$ m.
+
+The solution also includes:
+" $kh \cos\theta \approx \pi $ "
+" $h \approx \frac{\lambda}{2} \frac{1}{\cos 80^\circ} = \frac{3}{2} \frac{1}{0.1736} \approx 8.64 m $ " - This is incorrect.
+
+The solution then shows:
+" $h \approx 17.36 m $ "
+And then:
+" $h \approx 6.38 m $ "
+And then:
+" $h \approx 17.36 m $ "
+" $h \approx 24397 \times 6.0 m $ " - This is very large and unrelated.
+
+Let's assume the $17.36$ m result for $n=1$ is the intended answer for the shortest height.
+
+---
+
+## 6. Graduate (ECE 522) Students only:
+
+An infinitesimal electric dipole is centered at the origin and lies on the x-y plane along a line, which is at an angle of 45° with respect to the x-axis. Find the dependence of the far-zone electric field on spherical coordinates and $\hat{a}_{\phi}$.
+
+**Solution:**
+
+Let the dipole be oriented along a unit vector $\hat{l}$.
+The dipole is in the x-y plane at an angle of 45° with respect to the x-axis.
+So, $\hat{l} = \cos(45^\circ) \hat{a}_x + \sin(45^\circ) \hat{a}_y = \frac{1}{\sqrt{2}} \hat{a}_x + \frac{1}{\sqrt{2}} \hat{a}_y$.
+
+The far-zone electric field radiated by an infinitesimal dipole oriented in an arbitrary direction $\hat{l}$ is given by:
+$\vec{E} = j \frac{k I_0 l}{4\pi r} e^{-jkr} (\hat{l} \times \hat{r}) \times \hat{r}$
+$\vec{E} = j \frac{k I_0 l}{4\pi r} e^{-jkr} [\hat{l} - (\hat{l} \cdot \hat{r})\hat{r}]$
+
+Let's express $\hat{l}$ in spherical coordinates.
+$\hat{l} = \frac{1}{\sqrt{2}} (\sin\theta \cos\phi \hat{a}_r + \cos\theta \cos\phi \hat{a}_{\theta} - \sin\phi \hat{a}_{\phi})$
+$+ \frac{1}{\sqrt{2}} (\sin\theta \sin\phi \hat{a}_r + \cos\theta \sin\phi \hat{a}_{\theta} + \cos\phi \hat{a}_{\phi})$
+
+$\hat{l} = \frac{1}{\sqrt{2}} (\sin\theta (\cos\phi + \sin\phi) \hat{a}_r + \cos\theta (\cos\phi + \sin\phi) \hat{a}_{\theta} + (\cos\phi - \sin\phi) \hat{a}_{\phi})$
+
+$\hat{l} \cdot \hat{r} = \frac{1}{\sqrt{2}} (\sin\theta (\cos\phi + \sin\phi) + \cos\theta (\cos\phi + \sin\phi))$
+$\hat{l} \cdot \hat{r} = \frac{1}{\sqrt{2}} (\sin\theta + \cos\theta) (\cos\phi + \sin\phi)$
+
+$\hat{l} \times \hat{r} = \hat{l} - (\hat{l} \cdot \hat{r})\hat{r}$
+This term gives the components of the electric field.
+The electric field has components $E_{\theta}$ and $E_{\phi}$.
+
+For an arbitrary dipole orientation $\hat{l} = l_x \hat{a}_x + l_y \hat{a}_y + l_z \hat{a}_z$, the far-field components are:
+$E_{\theta} = j \frac{k I_0 l}{4\pi r} e^{-jkr} [l_x \cos\theta \cos\phi + l_y \cos\theta \sin\phi - l_z \sin\theta]$
+$E_{\phi} = j \frac{k I_0 l}{4\pi r} e^{-jkr} [-l_x \sin\phi + l_y \cos\phi]$
+
+In this problem, $l_x = 1/\sqrt{2}$, $l_y = 1/\sqrt{2}$, $l_z = 0$.
+$E_{\theta} = j \frac{k I_0 l}{4\pi r} e^{-jkr} [\frac{1}{\sqrt{2}} \cos\theta \cos\phi + \frac{1}{\sqrt{2}} \cos\theta \sin\phi - 0]$
+$E_{\theta} = j \frac{k I_0 l}{4\pi r} e^{-jkr} \frac{1}{\sqrt{2}} \cos\theta (\cos\phi + \sin\phi)$
+
+$E_{\phi} = j \frac{k I_0 l}{4\pi r} e^{-jkr} [-\frac{1}{\sqrt{2}} \sin\phi + \frac{1}{\sqrt{2}} \cos\phi]$
+$E_{\phi} = j \frac{k I_0 l}{4\pi r} e^{-jkr} \frac{1}{\sqrt{2}} (\cos\phi - \sin\phi)$
+
+Let's check the solution.
+The solution uses a diagram and labels $\beta = 45^\circ$. This $\beta$ seems to be the angle of the dipole in the x-y plane.
+The solution provides the electric field components in terms of spherical coordinates.
+The solution states:
+$E_{r} = 0$
+$E_{\theta} = j \frac{k I_0 l}{4\pi r} e^{-jkr} \frac{1}{\sqrt{2}} [\sin\theta (\cos\phi + \sin\phi) + \cos\theta (\cos\phi + \sin\phi)]$ - This is $\hat{l} \cdot \hat{r}$, not the $E_{\theta}$ component.
+
+The solution's calculation of $E_{\theta}$ is:
+$E_{\theta} = j \frac{k I_0 l}{4\pi r} e^{-jkr} \frac{1}{\sqrt{2}} \cos\theta (\cos\phi + \sin\phi)$.
+This matches our derivation.
+
+The solution's calculation of $E_{\phi}$ is:
+$E_{\phi} = j \frac{k I_0 l}{4\pi r} e^{-jkr} \frac{1}{\sqrt{2}} (\cos\phi - \sin\phi)$.
+This also matches our derivation.
+
+Now let's verify the expression for $\cos\phi + \sin\phi$ and $\cos\phi - \sin\phi$.
+$\cos\phi + \sin\phi = \sqrt{2} (\frac{1}{\sqrt{2}} \cos\phi + \frac{1}{\sqrt{2}} \sin\phi) = \sqrt{2} \sin(\phi + 45^\circ)$.
+$\cos\phi - \sin\phi = \sqrt{2} (\frac{1}{\sqrt{2}} \cos\phi - \frac{1}{\sqrt{2}} \sin\phi) = \sqrt{2} \cos(\phi + 45^\circ)$.
+
+Substituting these into $E_{\theta}$ and $E_{\phi}$:
+$E_{\theta} = j \frac{k I_0 l}{4\pi r} e^{-jkr} \frac{1}{\sqrt{2}} \cos\theta [\sqrt{2} \sin(\phi + 45^\circ)]$
+$E_{\theta} = j \frac{k I_0 l}{4\pi r} e^{-jkr} \cos\theta \sin(\phi + 45^\circ)$.
+
+$E_{\phi} = j \frac{k I_0 l}{4\pi r} e^{-jkr} \frac{1}{\sqrt{2}} [\sqrt{2} \cos(\phi + 45^\circ)]$
+$E_{\phi} = j \frac{k I_0 l}{4\pi r} e^{-jkr} \cos(\phi + 45^\circ)$.
+
+Let's check the solution's form:
+The solution states:
+$E_{\theta} = j \frac{kI_0l}{4\pi r} e^{-jkr} \frac{1}{\sqrt{2}} [\cos\theta (\cos\phi + \sin\phi)]$
+$E_{\phi} = j \frac{kI_0l}{4\pi r} e^{-jkr} \frac{1}{\sqrt{2}} [(\cos\phi - \sin\phi)]$
+
+The solution also provides expressions like:
+$\cos\phi + \sin\phi = \sqrt{2} \sin(\phi + 45^\circ)$.
+$\cos\phi - \sin\phi = \sqrt{2} \cos(\phi + 45^\circ)$.
+
+So the final expressions should be:
+$E_{\theta} = j \frac{kI_0l}{4\pi r} e^{-jkr} \frac{1}{\sqrt{2}} [\cos\theta \times \sqrt{2} \sin(\phi + 45^\circ)] = j \frac{kI_0l}{4\pi r} e^{-jkr} \cos\theta \sin(\phi + 45^\circ)$.
+$E_{\phi} = j \frac{kI_0l}{4\pi r} e^{-jkr} \frac{1}{\sqrt{2}} [\sqrt{2} \cos(\phi + 45^\circ)] = j \frac{kI_0l}{4\pi r} e^{-jkr} \cos(\phi + 45^\circ)$.
+
+The solution shows:
+$E_{\theta} = j \frac{kI_0l}{4\pi r} e^{-jkr} \cos\theta \sin(\phi+45^\circ)$.
+$E_{\phi} = j \frac{kI_0l}{4\pi r} e^{-jkr} \cos(\phi+45^\circ)$.
+
+These match our derived expressions.
+
+The solution then provides further manipulations of these expressions, which seem to be equivalent representations.
+Let's check the last line of the solution:
+$E_{\theta} = j \frac{kI_0l}{4\pi r} e^{-jkr} \frac{1}{2} [\cos\theta (\sin\phi + \cos\phi)]$
+This seems to be missing a factor of $\sqrt{2}$ compared to the previous line.
+
+The solution then gives:
+$E_{\theta} = j \frac{kI_0l}{4\pi r} e^{-jkr} \cos\theta \sin(\phi+45^\circ)$.
+$E_{\phi} = j \frac{kI_0l}{4\pi r} e^{-jkr} \cos(\phi+45^\circ)$.
+
+Then the solution states:
+$E_{\theta} = j \frac{kI_0l}{4\pi r} e^{-jkr} \frac{1}{\sqrt{2}} [\sin\theta \sin\phi + \cos\theta \cos\phi]$ - This is incorrect.
+
+The solution then provides:
+$E_{\theta} = j \frac{kI_0l}{4\pi r} e^{-jkr} \frac{1}{\sqrt{2}} [\sin\theta \sin\phi + \cos\theta \cos\phi]$
+The solution actually has:
+$E_{\theta} = j \frac{kI_0l}{4\pi r} e^{-jkr} \frac{1}{\sqrt{2}} [\sin\theta (\cos\phi + \sin\phi) + \cos\theta (\cos\phi + \sin\phi)]$ - This is $\hat{l} \cdot \hat{r}$.
+
+Let's re-examine the solution's equations closely.
+The solution first states the general formula for $E_\theta$ and $E_\phi$ based on dipole orientation $l_x, l_y, l_z$.
+Then it substitutes $l_x = 1/\sqrt{2}, l_y = 1/\sqrt{2}, l_z = 0$.
+This leads to:
+$E_{\theta} = j \frac{k I_0 l}{4\pi r} e^{-jkr} \frac{1}{\sqrt{2}} [\cos\theta (\cos\phi + \sin\phi)]$
+$E_{\phi} = j \frac{k I_0 l}{4\pi r} e^{-jkr} \frac{1}{\sqrt{2}} [(\cos\phi - \sin\phi)]$
+
+These match our derivation.
+Then the solution uses the identities:
+$\cos\phi + \sin\phi = \sqrt{2} \sin(\phi + 45^\circ)$
+$\cos\phi - \sin\phi = \sqrt{2} \cos(\phi + 45^\circ)$
+
+Substituting these into the expressions:
+$E_{\theta} = j \frac{k I_0 l}{4\pi r} e^{-jkr} \frac{1}{\sqrt{2}} [\cos\theta \times \sqrt{2} \sin(\phi + 45^\circ)] = j \frac{k I_0 l}{4\pi r} e^{-jkr} \cos\theta \sin(\phi + 45^\circ)$.
+$E_{\phi} = j \frac{k I_0 l}{4\pi r} e^{-jkr} \frac{1}{\sqrt{2}} [\sqrt{2} \cos(\phi + 45^\circ)] = j \frac{k I_0 l}{4\pi r} e^{-jkr} \cos(\phi + 45^\circ)$.
+
+The solution then presents these equations in a slightly different format.
+The lines following that seem to be trying to express these in terms of $\sin\phi$ and $\cos\phi$ directly, or in a different coordinate system.
+The final expressions in the solution are:
+$E_{\theta} = j \frac{kI_0l}{4\pi r} e^{-jkr} \frac{1}{\sqrt{2}} [\sin\theta \sin\phi + \cos\theta \cos\phi]$ - This is incorrect.
+$E_{\phi} = j \frac{kI_0l}{4\pi r} e^{-jkr} \frac{1}{\sqrt{2}} [\cos\phi - \sin\phi]$ - This is correct.
+
+There is an error in the solution's expression for $E_{\theta}$ on the last page.
+The correct expression for $E_{\theta}$ is $j \frac{k I_0 l}{4\pi r} e^{-jkr} \cos\theta \sin(\phi + 45^\circ)$.
+
+Let's examine the provided OCR text for the last page again.
+"Elit Etif" - likely $E_\theta$ and $E_\phi$.
+$E_{r} = 0$
+$E_{\theta} = j \frac{k I_0 l}{4\pi r} e^{-jkr} \frac{1}{\sqrt{2}} [\sin\theta (\cos\phi + \sin\phi) + \cos\theta (\cos\phi + \sin\phi)]$
+This is $\hat{l} \cdot \hat{r}$. This is not $E_\theta$.
+
+The correct components are derived from $(\hat{l} \times \hat{r}) \times \hat{r}$.
+$E_{\theta} = j \frac{k I_0 l}{4\pi r} e^{-jkr} [\hat{l}_{\theta} - (\hat{l} \cdot \hat{r})\hat{r}_{\theta}]$
+$E_{\phi} = j \frac{k I_0 l}{4\pi r} e^{-jkr} [\hat{l}_{\phi} - (\hat{l} \cdot \hat{r})\hat{r}_{\phi}]$
+
+where $\hat{l}_{\theta} = l_x \cos\theta \cos\phi + l_y \cos\theta \sin\phi - l_z \sin\theta$.
+$\hat{l}_{\phi} = -l_x \sin\phi + l_y \cos\phi$.
+$\hat{r}_{\theta} = 1, \hat{r}_{\phi} = 0$.
+
+With $l_x = l_y = 1/\sqrt{2}, l_z = 0$:
+$\hat{l}_{\theta} = \frac{1}{\sqrt{2}} \cos\theta \cos\phi + \frac{1}{\sqrt{2}} \cos\theta \sin\phi = \frac{1}{\sqrt{2}} \cos\theta (\cos\phi + \sin\phi)$.
+$\hat{l}_{\phi} = -\frac{1}{\sqrt{2}} \sin\phi + \frac{1}{\sqrt{2}} \cos\phi = \frac{1}{\sqrt{2}} (\cos\phi - \sin\phi)$.
+
+$\hat{l} \cdot \hat{r} = l_x \sin\theta \cos\phi + l_y \sin\theta \sin\phi + l_z \cos\theta$
+$\hat{l} \cdot \hat{r} = \frac{1}{\sqrt{2}} \sin\theta \cos\phi + \frac{1}{\sqrt{2}} \sin\theta \sin\phi = \frac{1}{\sqrt{2}} \sin\theta (\cos\phi + \sin\phi)$.
+
+$E_{\theta} = j \frac{k I_0 l}{4\pi r} e^{-jkr} [\frac{1}{\sqrt{2}} \cos\theta (\cos\phi + \sin\phi) - (\frac{1}{\sqrt{2}} \sin\theta (\cos\phi + \sin\phi)) \times 0]$
+$E_{\theta} = j \frac{k I_0 l}{4\pi r} e^{-jkr} \frac{1}{\sqrt{2}} \cos\theta (\cos\phi + \sin\phi)$.
+
+$E_{\phi} = j \frac{k I_0 l}{4\pi r} e^{-jkr} [\frac{1}{\sqrt{2}} (\cos\phi - \sin\phi) - (\frac{1}{\sqrt{2}} \sin\theta (\cos\phi + \sin\phi)) \times 0]$
+$E_{\phi} = j \frac{k I_0 l}{4\pi r} e^{-jkr} \frac{1}{\sqrt{2}} (\cos\phi - \sin\phi)$.
+
+These are consistent with our earlier derivation. The solution's last page OCR seems to have a mistake in the $E_\theta$ formula.
+However, the solution's presentation of the final form using $\sin(\phi+45^\circ)$ and $\cos(\phi+45^\circ)$ is correct.
+
+Let's re-examine the OCR of the last page.
+"Elit Etif" - this is supposed to be $E_\theta$ and $E_\phi$.
+The first line has:
+$E_{\theta} = j \frac{k I_0 l}{4\pi r} e^{-jkr} \frac{1}{\sqrt{2}} [\sin\theta (\cos\phi + \sin\phi) + \cos\theta (\cos\phi + \sin\phi)]$
+This is incorrect. The second term should be multiplied by the $\hat{r}$ component of the field.
+
+The correct derivation should yield:
+$E_{\theta} = j \frac{k I_0 l}{4\pi r} e^{-jkr} \frac{1}{\sqrt{2}} \cos\theta (\cos\phi + \sin\phi)$
+$E_{\phi} = j \frac{k I_0 l}{4\pi r} e^{-jkr} \frac{1}{\sqrt{2}} (\cos\phi - \sin\phi)$
+
+The solution then applies the identities:
+$\cos\phi + \sin\phi = \sqrt{2} \sin(\phi + 45^\circ)$
+$\cos\phi - \sin\phi = \sqrt{2} \cos(\phi + 45^\circ)$
+
+Resulting in:
+$E_{\theta} = j \frac{k I_0 l}{4\pi r} e^{-jkr} \cos\theta \sin(\phi + 45^\circ)$.
+$E_{\phi} = j \frac{k I_0 l}{4\pi r} e^{-jkr} \cos(\phi + 45^\circ)$.
+
+These final forms are present in the solution's text, though the intermediate steps on the last page seem to have errors. Given that the final forms are correct, I will reproduce them.

@@ -1,0 +1,53 @@
+# **Simon Fraser University**
+# **School of Mechatronic Systems Engineering**
+## **MSE450 Real-Time and Embedded Control Systems**
+
+**Lab 2: Timer, Interrupt and USB OTG**
+
+First, we have to setup the CubeMX, open CubeMX and in tab "Board Selector", find STM32F407G-
+DISC1. Then you can select on start project.
+
+Next you have to configure each of the module based on what you are going to do. Let's dive into that.
+
+Timer: We are going to setup PWM in PE9.
+
+In TIM1, Channel 1, select PWM Generation CH1 and use this configuration.
+
+[Screenshot of CubeMX configuration for TIM1 Channel 1 PWM Generation]
+
+Interrupt: We are going to have the user button in our session. In System Core category, select "NVIC"
+and enable "EXTI line0 interrupt".
+
+USB OTG: We need USB OTG to do communication. Then select "Connectivity" and enable "USB OTG
+FS". In "Mode" use "Device Only" and use this configuration. Just make sure in "NVIC setting", the
+global interrupt is also enabled.
+
+[Screenshot of CubeMX configuration for USB OTG FS]
+
+Next, we should configure the Middleware and
+software packs to add the library of USB. In this category, select USB_DEVICE and use this
+configuration.
+
+[Screenshot of CubeMX configuration for USB_DEVICE Middleware]
+
+## **Tasks**
+
+Now, you can start your tasks.
+
+**Task 1:** Blink LEDs in pin 12,13,14 and 13 by 1s delay. (hint: You can use HAL_GPIO_WritePin and
+HAL_Delay in while loop)
+
+**Task 2:** Generate PWM with 45 percent of its maximum. Show this PWM in oscilloscope (hint: You can
+use HAL_TIM_PWM_Start to initialize the PWM and then try to change it by using CCR1 that is inside
+of TIM1 structure. You can use stm32f4xx_hal_tim.h to see how to use CCR1)
+
+**Task 3:** Toggle the LED in pin 12 by using the key button (hint: You can do it by modify the
+EXTI0_IRQHandeler function that is inside of the Src/stm32f4xx_it.c)
+
+**Task 4:** Write "Hello STM32" to the serial terminal by using USB OTG library and see the result by
+using terminal. (hint: There is library in your project that is called "usbd_cdc_if.h", look through the
+functions, some functions like CDC_Transmit_FS can be helpful)
+
+**Task 5:** Read data from serial terminal and put this data as pwm for PEO and toggle pin 13 if the data is
+received by STM32. (hint: You can do it by modify the OTG_FS_IRQHandler function that is inside of
+the Src/stm32f4xx_it.c)

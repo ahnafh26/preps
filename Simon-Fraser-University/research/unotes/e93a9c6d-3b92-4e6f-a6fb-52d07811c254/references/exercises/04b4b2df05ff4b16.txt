@@ -1,0 +1,154 @@
+# Ensc 252 Fall 2017 PS02 Problem Set 02
+
+**Please Submit Solutions to the following question from the textbook.**
+
+1.  Give a reasonably detailed explanations with each solution. The questions are extremely simple and there are only three questions.
+2.  Once again, in order to provide you with the opportunity to enhance your ability to produce professional quality technical drawings. You should use visio to create your submission. I have provided a template file, PS02-252-1167-xxxxx.vsd . You should enter your solutions in this file and then rename the file.
+[redacted]
+4.  Submit a pdf file, generated from your visio document.
+    filename: PS02-252-1167-xxxxx.pdf where
+[redacted]
+5.  Submit the file electronically to the Canvas LMS.
+
+**Quick Start Videos on YouTube.**
+
+*   VisioHelp1 (12 minutes) <https://www.youtube.com/watch?v=7tvs3BUyZPU>
+*   VisioHelp2 (17 minutes) <https://www.youtube.com/watch?v=79YDeSEPXtg>
+
+**Week #3:**
+
+## Chapter 4:
+Problems
+4.10, 4.13, 4.19, 4.22,
+4.49, and 4.51.
+
+## Chapter 6:
+Problems
+6.4, and 6.6.
+
+**Marking Notes.**
+
+*   score 4.10 and 4.22 both out of 5/5.
+*   Content score, 10/10
+*   5/5 for Technical drawing - if visually is high quality. If there are any visually amateur then remove ONE point.
+*   5/5 - Problem 4.19 - quickly skim and decide whether it is worth 5, 4, or 3 points.
+*   Record a total 20/20 on the Scorebox on the front page.
+
+page 1 of 3
+
+---
+
+# Ensc 252 Fall 2017 PS02 Problem Set 02
+
+4.10. SOP form: $f = \sum m(2, 3, 5, 6, 7) + d(1, 4)$
+POS form: $f = \prod M(0, 1, 4, 7, 9, 10, 11, 12, 13, 14, 15)$
+The POS form has lower cost.
+
+4.13. If each circuit is implemented separately:
+$f_1 = x_1x_2x_3x_4 + x_1'x_2x_3x_4 + x_1x_2'x_3'x_4$
+$f_2 = x_1'x_2'x_3'x_4 + x_1'x_2x_3x_4$
+Cost: 22
+$f_3 = x_1x_2x_3'x_4 + x_1x_2x_3x_4$
+Cost: 24
+
+In a combined circuit:
+$f = x_1x_2x_3x_4 + x_1'x_2x_3x_4 + x_1x_2'x_3'x_4 + x_1'x_2'x_3'x_4$
+
+The first 4 product terms are shared, hence the total cost is 31. Note that in this implementation $f \subset g$, thus
+$g$ can be realized as $g = f \vee x_3'x_5$, in which case the total cost is lowered to 28.
+
+4.19. $f = x_1x_3x_4 + x_2x_3x_4 + x_1'x_2x_3x_4 + (x_1+x_2)x_3x_4$
+This requires 2 OR and 2 AND gates.
+
+4.22. Let $D(0,20)$ be 0 and $D(15, 26)$ be 1. Then decomposition yields:
+$g(x_0, x_1, x_2, x_3, x_4) = x_0 \oplus x_1 x_2$
+$h(x_0, x_1, x_2, x_3, x_4) = x_0 x_1 x_2 x_3$
+Cost = 9 + 18 = 27
+
+The optimal SOP form is:
+$f = x_1'x_2'x_3x_4 + x_1'x_2x_3x_4 + x_1x_2'x_3x_4 + x_1x_2x_3'x_4 + x_1x_2x_3x_4'$
+Cost = 7 + 29 + 36
+
+4.49. The simplest expression is
+$f = x_1 + x_2\bar{x_3} + \bar{x_1}x_4$
+which can be implemented using the code
+
+```vhdl
+LIBRARY ieee;
+USE ieee.std_logic_1164.all;
+
+ENTITY prob39 IS
+PORT (x1, x2, x3, x4
+    : IN STD_LOGIC;
+    f
+    : OUT STD_LOGIC);
+END prob39;
+
+ARCHITECTURE LogicFunc OF prob39 IS
+BEGIN
+    f <= (NOT x1 AND NOT x3) OR ((x2 AND x3) AND (x1 OR x4));
+END LogicFunc;
+```
+
+page 2 of 3
+
+---
+
+# Ensc 252 Fall 2017 PS02 Problem Set 02
+
+4.51. The simplest expression is
+$f = (\bar{x_1} \vee \bar{x_2}) (\bar{x_3} \vee \bar{x_4}) (x_1 \vee \bar{x_3})$
+which can be implemented using the code
+
+```vhdl
+LIBRARY ieee;
+USE ieee.std_logic_1164.all;
+
+ENTITY prob41 IS
+PORT (x1, x2, x3, x4 : IN STD_LOGIC;
+    f             : OUT STD_LOGIC);
+END prob41;
+
+ARCHITECTURE LogicFunc OF prob41 IS
+BEGIN
+    f <= (x2 OR NOT x3) AND (NOT x1 OR NOT x3 OR x4);
+END LogicFunc;
+```
+
+## 6.4.
+
+| $x_1$ | $x_2$ | $x_3$ | $x_4$ | $f$ |
+| :---- | :---- | :---- | :---- | :-- |
+| 0     | 0     | 0     | 0     | 1   |
+| 0     | 0     | 0     | 1     | 0   |
+| 0     | 0     | 1     | 0     | 0   |
+| 0     | 0     | 1     | 1     | 0   |
+| 0     | 1     | 0     | 0     | 1   |
+| 0     | 1     | 0     | 1     | 0   |
+| 0     | 1     | 1     | 0     | 1   |
+| 0     | 1     | 1     | 1     | 1   |
+| 1     | 0     | 0     | 0     | 1   |
+| 1     | 0     | 0     | 1     | 0   |
+| 1     | 0     | 1     | 0     | 0   |
+| 1     | 0     | 1     | 1     | 0   |
+| 1     | 1     | 0     | 0     | 1   |
+| 1     | 1     | 0     | 1     | 1   |
+| 1     | 1     | 1     | 0     | 1   |
+| 1     | 1     | 1     | 1     | 1   |
+
+$W_2 = x_2$
+$f = W_2 + x_2 \bar{W_3}$
+
+[Circuit diagram with inputs W1, W2 and outputs f, W1]
+
+## 6.6.
+
+The function $f$ can be expressed as
+$f = x_1'x_2'x_3'x_4 + x_1'x_2'x_3x_4' + x_1'x_2x_3x_4'$
+Expansion in terms of $x_2$ produces
+$f = x_1'x_4 (x_2'x_3' + x_2'x_3 + x_2x_3')$
+The corresponding circuit is
+
+[Circuit diagram with inputs W1, W2 and output f]
+
+page 3 of 3

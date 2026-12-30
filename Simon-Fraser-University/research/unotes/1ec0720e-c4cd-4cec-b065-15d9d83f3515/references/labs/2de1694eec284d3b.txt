@@ -1,0 +1,1403 @@
+# **Chapter 3: Data Understanding**
+
+## **Contents**
+
+3.0 Basic Tools for Data Understanding . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 1
+3.1 Measurement Scales . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 2
+3.2 Software Tools . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 5
+3.3 Reading Data into R tutorial . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 6
+3.4 Creating Simple Summary Statistics Tutorial . . . . . . . . . . . . . . . . . . . . . . . . . . . . 13
+3.5 Frequency Distributions and Histograms Tutorial . . . . . . . . . . . . . . . . . . . . . . . . . 18
+3.6 Contingency Tables Tutorial . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 23
+
+Copyright by R.E. Krider, D.S. Putler and R.P Tavakol 2018
+
+---
+
+## **3.0 Basic Tools for Data Understanding**
+
+This chapter has two objectives. First, to present summary and visualization tools that are
+useful for the data understanding phase of the CRISP-DM process. Additional visualization
+tools will be presented in later chapters. The second objective of this chapter is to introduce
+you to R and RStudio.
+
+It turns out that the appropriate tools for understanding or analyzing any data depend on the
+kind of variable we are inspecting. Different variable types require different tools. Before we can
+successfully apply any tools it is essential to have a good understanding of variable data types.
+Measurement scales is the term used to describe different variable types. This chapter begins
+with an introduction to measurement scales and variable types.
+
+Following that are four tutorials on basic tools for understanding data. The first tutorial shows
+you how to load data contained in an Excel file (the file format used to hold a remarkably high
+percentage of many organizations' data, often inappropriately) into R by converting it to the
+common .csv file format. The second tutorial covers simple summary statistics about a data set,
+and about individual variables within that data set. The third tutorial covers univariate tools
+to examine the distribution across records of a single variable, while the fourth tutorial looks at
+a simple and useful multivariate analysis tool known as a contingency table used to look at the
+relationship(s) between two or more variables. For the last three tutorials, the tutorial will both
+describe tools, and show you how to apply these tools using example data.
+
+1
+
+---
+
+## **3.1 Measurement Scales**
+
+Customers, products, companies, and any other "objects" are described by their attributes, such
+as eye colour, gigabytes, or revenues. Attributes may vary from one object to another or from
+one time to another.
+
+To measure attributes, we assign numbers or symbols to them. The attribute of "eye color" of
+the object "customer" can be assigned the value blue, brown, or green. The attribute of "age"
+of the object "customer" can be assigned values such as 23 or 76 years. Age will vary over
+customers and over time, while eye color only varies over customers (natural eye color, at least,
+is time-invariant).
+
+A useful and simple way to specify the type of attribute is to identify how any two values of
+the attribute can be related. It makes sense, for an attribute like age, to compare and order
+customers by age, as well as to talk about differences in age, or the ratio of ages of two different
+customers (e.g., a customer who is 25 is half the age of a customer who is 50). On the other
+hand, ratios or difference in the values assigned to eye colour do not make sense.
+
+The following properties of pairs of numbers or values are typically used to describe attributes:
+1. Distinctness (equal or not equal) = or != ("!" means "not")
+2. Order (greater or less than) > or <
+3. Addition (and subtraction) + and -
+4. Multiplication (and division) x and /
+
+With these properties, we can define four types of attributes: nominal, ordinal, interval, and
+ratio. Each type possesses all of the properties of the preceding type. That is, if you can divide
+two numbers, you can also determine if they are equal or not. The reverse is not necessarily true.
+It is meaningful to say blue is not equal to brown, but blue divided by brown makes no sense.
+Thus, nominal variables only have the property of distinctness; ordinal variables also have the
+property of distinctness, but they possess the property of order as well; interval variables have
+the first two properties and the property of addition, so that we can meaningfully measure the
+difference between different values of an interval variable; and ratio variables possess all four
+properties.
+
+Each variable type also has certain statistical operations that are valid for it. For example, it
+makes sense to talk about the average age of all of our customers, but average eye color would
+be difficult to define.
+
+Table 3.1 summarizes attribute measurement scale types. Nominal and ordinal variables are also
+typically referred to as categorical, while interval and ratio variables are referred to as numeric,
+or quantitative.
+
+Two more bits of jargon used to describe attributes that an analyst needs to be comfortable
+with in order to have a conversation with other analysts are the terms discrete and continuous.
+Continuous attributes can take on any real number values, such as 36.293 years old. Discrete
+attributes do not take on these sorts of intermediate values. Brown and blue are discrete, as
+are first, second, and third. "Purchased" or "did-not-purchase", a customer's purchase outcome
+measure, which only has two levels, is known as a binary discrete variable (or simply a binary
+
+2
+
+variable). Usually, numeric variables are continuous, and categorical variables discrete, but not
+always. For example, count data (such as the number of separate purchase occasions a customer
+has in a particular store in a given year) is discrete, since the number of trips for any particular
+customer will always be an integer value, but is not categorical. It is ratio-scaled: a customer
+with 5 purchase occasions has, meaningfully, half as many occasions as a customer with 10
+purchase occasions.
+
+**Table 3.1.: A Summary of Attribute Measurement Scale Types**
+
+| Attribute Type | Description | Examples | Operations |
+|---|---|---|---|
+| **Categorical** | **Nominal** | Values are just different names. They provide only enough information to distinguish one object from the other (= or ≠). | Zip/postal codes, employee ID, eye color, gender | Mode, contingency table, chi-squared |
+| | **Ordinal** | Values provide enough information to order objects as first, second, third, and so on (≤,≥,≠). | Hardness of minerals, grades, street numbers, gold-silver-bronze | Median, percentile, rank correlation |
+| **Numeric** | **Interval** | The differences between values are meaningful (+, -). | Calendar data, temperature in Celcius or Fahrenheit | Mean, standard deviation, Pearson's correlation, T-test |
+| | **Ratio** | Both differences and ratios are meaningful | Money, age, height; temperature in Kelvin | Geometric mean, percent variation or elasticity |
+
+The natural measurement scale of an attribute, and the scale at which it is actually
+measured, may not be the same. In most cases any attribute that we wish to measure has
+a natural or obvious intrinsic measurement level. If we wish to measure an individual's income,
+we would think in terms of income as being ratio scaled, meaning ratios make sense: one million
+dollars is half as much as two million dollars. If we think of a student's rank in the class on an
+exam, we would think of the rank as being ordinal, meaning we can put them in order. Second
+place is after first, but it doesn't make sense to say second is half as good as first. If we are
+
+3
+
+interested in capturing which brand of smartphone an individual chooses, we would naturally
+think of the attribute "brand" as a nominal measure.
+
+### **MEASURING AT A LOWER LEVEL THAN THE NATURAL SCALE**
+
+The scale that we choose to measure an attribute at, however, does not have to be the same as
+the obvious or natural measure, and quite often is not the same. This can cause some confusion,
+or worse, incorrect results in our analyses. A common example is income in a survey. We
+often ask the respondent not how much they earn, but provide ordered categories of income
+ranges (labeled, for example, with the string of characters "$50K to $75K") to choose from.
+The resulting data is categorical, and specifically ordinal, not ratio as the respondent's income
+actually is! We then have to be careful how we use those categories. Remember, addition,
+subtraction, multiplication, and division should not be done on categorical variables (or at least
+only with great care in interpreting the result). What we typically do in this particular case
+is assign to each category its midpoint value, converting it back to ratio-scaled. For example,
+each individual in the income category which has the value "$50K to $75K" is reassigned a
+new income variable with the numeric value 62.5, and now we can do arithmetic, like calculate
+averages. We do not, however, have information on precisely what each individual's income is.
+Measuring at a lower level always loses information. (Question: what do you gain by measuring
+income with an ordinal measure?).
+
+### **MEASURING AT A HIGHER LEVEL THAN THE NATURAL SCALE**
+
+We often assign numbers to intrinsically ordinal attributes (e.g., 1,2,3 for gold, silver, bronze)
+and then go ahead and do arithmetic on them as if they were ratio scaled. A common example
+is a ranking question on a survey, as in "Rank the following beers from your most preferred
+to least preferred". You end up with an integer (1,2,3,4,5...) assigned to each beer, and it
+becomes very tempting to start using those numbers to calculate "average ranks". As soon as
+we do that we are assuming ratio data, and that the beer ranked "2" is disliked twice as much
+as the beer ranked "1". That assumption is highly unlikely to be true, and hence the "average
+rank" is rather useless. One conclusion from this is that you should avoid RANKING questions
+on surveys, as they are easy to misuse! Better to use RATINGS: "Rate each of these beers on
+a scale of 1 to 10". Among other advantages, this allows respondents to assign a single value,
+like 10, to more than one beer. Such measures are much more likely to behave like ratio scaled
+measures, and you should not go too far wrong treating them as such for example, calculating
+averages, which implies a beer rated 10 is twice as good as a beer rated at 5.
+
+### **CONVERTING A HIGHER LEVEL TO A LOWER LEVEL MEASURE**
+
+Sometimes we may deliberately take a ratio measure and develop a new measure from it that is
+ordinal or nominal (ie, categorical). The most common reason to do that is to apply statistical or
+graphical visualizations methods that only work with categorical data. For example, contingency
+tables, or "cross tabs", are one method that only uses categorical variables. Contingency tables
+tend to be simple to use and interpret, and are probably the most common statistical tool used
+in market research. The gain in simplicity may be worth the loss of information that results from
+the conversion. The conversion process is called "binning" — all individuals within a certain
+range of the ratio scaled variable are put into an ordinal "bin" or category. When binning a
+variable, it's a good idea to NOT lable the categories with numbers, like 1,2,3., so that you don't
+forget that it is categorical. For example, income categories might be binned so that anyone
+earning over $100,000 is assigned to the bin labled "high"; those earning between $30,000 and
+
+4
+
+$100,000 are put in the " medium" bin, and those earning less than $30,000 into the" low" bin.
+You can't forget that the new variable is ordinal, because you can't add, subtract, or multiply
+"high", "medium" and "low" 1.
+
+[Diagram showing the relationship between natural scale of attribute and measured scale, with a grid indicating where measurements are valid or problematic.]
+
+**Figure 3.1:** Measuring at a different scale the the natural scale
+
+---
+
+## **3.2 Software Tools**
+
+The software tools used with this book are written in R, a language and system for computational
+statistics. R is open source software, developed by a large, worldwide team of developers. The
+software consists of a base system and thousands of add-on packages. To assist in writing R code
+and developing analytics solutions, an Integrated Development Environment (IDE) is essential.
+The most common IDE for R is RStudio. We will use both R and RStudio.
+
+Download R from https://cran.r-project.org/. From the home page, select the Download for
+your operating system. If you select Windows, installation is straightforward. Choose only the
+"base" installer. Download and run the installer. If you wish to install on a MAC, you will find
+links on the bottom of the "R for Mac OS X" to FAQ's that cover installation.
+
+Download the free version of RStudio from https://www.rstudio.com/products/rstudio/
+download/. Again, select the installer for your operating system.
+
+Start a script file Launch RStudio by double-clicking its icon. From the top menu, select File
+-> New File -> R Script. This will open a new script window, with "Untitled" as the filename on
+
+1The average of a nominal variable can be meaningful, if not very useful: A research assistant codes the eye
+colour variable for analysis as: 1=blue, 2= brown, 3= green 4= black and calculates the mean eye colour in the
+data set as 2.34. How would you interpret that mean? IF there were equal numbers of individuals with each eye
+colour (say n) the average would be (n +2n+3n+4n)/4n = 2.5. In order for the average to be 2.34, there have
+to be a few more people coded "1" and "2" than are coded "3" and "4". So all we can say is that there are a few
+more people with blue and brown eyes than with green and black.
+
+5
+
+the tab. We will want to save the code we generate in this script for future reference and use, so
+save it with File -> Save as which will open browse window, where you can save to a directory.
+Name the file "Chapter 3" and save it. Note that the extension indicating it is an R script file
+is automatically appended, so that it will be named "Chapter3.R"
+
+---
+
+## **3.3 Reading Data into R tutorial**
+
+R is able to directly read a variety of data formats. Even if you have data in a format that
+R Commander does not recognize, you should be able to convert it using the application that
+generated it to export it in a format that R does recognize. In this lab you will learn how to
+convert an outside file into a common format and import it. For this example, we will convert
+an Excel file to a "comma separated values" or CSV file and import that file. (R can read an
+Excel file directly, but it may take a bit of extra work and care). We will begin by converting
+and importing the Jack and Jill Clothing Company children's apparel spending data from an
+Excel workbook into a folder that we will use as our working directory.
+
+1.  **Set up working directory**
+
+    When we need to tell R where a data file sits in our computer, we can avoid having to type out
+    the full path name by first specifying that a particular folder is the "working directory". Then
+    you simply have to give R the name of the file and it will look in the working directory. Create
+    a new folder with a name like "WorkDir" in a convenient location on your machine. Then do
+    the following:
+
+    Under the "Files Plots Packages Help Viewer" window, usually on the bottom right window of
+    RStudio, click "Files" tab if "Files" tab is not chosen. If "Files" tab is selected, browse to the
+    location where you wish to store scripts and data. Last, click "More" button, which is just above
+    your course folder line, and select the option "Set As Working Directory". This will write and
+    execute the following command, which you should see appear in the Console, something like
+    "setwd("~/Courses/1-445 2020/WorkDir")"
+
+    You can always check the folder you are using as the working directory with the following
+    command:
+
+    ```R
+    # Check which directory is the working directory
+    getwd()
+    ```
+
+2.  **Get data from the web:** Use a web browser and go to http://www.customeranalyticsbook.
+    com/jackjill.xls, and you will then be asked whether you want to open or save this file. Choose
+    Save to download the file to your local drive.
+
+6
+
+After the file "jackjill.xls" has been downloaded, locate and open it Excel and Enable Editing.
+You should see the file shown in Figure 3.2. This file contains children's apparel spending and
+household socioeconomic information for 557 households for the year 1992. Look through the
+file. You will notice that most of the columns contain text as opposed to numbers. Most of the
+variables in this data set are categorical (some nominal and some ordinal), and the text is the
+values of the category. If R cannot read a particular file format, often changing to a different
+file type will solve the problem. To illustrate this first trick in your tool kit, we will convert the
+.xls file to a comma separated value file, with the file extension csv.
+
+[Screenshot of an Excel spreadsheet showing columns like HHID, Spending, Children, Income, Employment, Age, Education, Occupation, Birth Country.]
+
+**Figure 3.2:** The children's clothing purchases data in Excel
+
+4.  **Convert to CSV format:** Use the pull-down menu command File -> Save As, which will bring
+    up the "Save As" dialog box. Use the Browse button to navigate to the working directory you
+    set up in step 1, and, as shown in Figure 3.3, use the drop-down menu to select CSV (Comma
+    delimited)(\*.csv) and save the file. By default, the file will have the name jackjill.csv.
+
+5.  **Get a bunch of useful software:** As noted earlier, R contains thousands of packages, each
+    with many functions. We will need three of these packages, and we can get them from one of
+    the CRAN websites with the "install.packages(. . . )" command. Type the following lines into
+    the RStudio script window. The "#"" signals that non-executable text follows in the line. Use
+    it to document your code, and to liberally insert blank lines to make it more readable. You will
+    want to save your scripts, so that when you are writing more code later on that needs to use
+
+7
+
+[Screenshot of the "Save As" dialog box in Windows Explorer, showing file type options including "CSV (Comma delimited) (*.csv)".]
+
+**Figure 3.3:** Exporting the Excel file as a comma separated values file
+
+code you have already written, you can go back to the saved scripts and quickly see the correct
+syntax.
+
+```R
+# Chapter 3 Tutorial
+#
+install.packages("dplyr") # for select() function
+install.packages("forcats")
+install.packages("gmodels") # for recode_factor()
+# for CrossTab() function
+```
+
+Run all of these commands by clicking on the Source button in the upper right hand corner.
+Note: the Source button runs the entire code in the script window. The ->Run button only runs
+the line at which the curser is currently located, or a highlighted selection of lines.
+
+You will get a lot of output in the Console window as R connects with the CRAN mirror and
+downloads the package, as well as any related packages that these three depend on.
+
+"Installing" means copying the packages into a directory on your machine. These packages will
+be available for any future work on a machine you own (not necessarily lab machines, which get
+purged after logout) so you will not need to install them again. If you wish to see the library
+(or libraries, in some cases) and the packages in it on your machine, type library() and Enter in
+the Console in the bottom RSTudio window.
+
+6.  As you would checkout a book from a library, you need to checkout the required packages
+    from the library, making it available to our current R session. The following commands will
+
+8
+
+do that. Type them into the script window, highlight the commands, and click on the ->Run
+button. You may see warning messages about packages being built under an earlier version.
+Don't worry, they just mean that you are using a newer version of R it gets updated regularly.
+Again, the extra "#" provides separation of your code parts for easier reading. You can always
+format and comment your code as you like, but providing white space regularly greatly increases
+readability.
+
+```R
+#
+# Load required R packages
+library("dplyr")
+library("forcats")
+library("gmodels")
+```
+
+7.  **Get non-public (but free) software:** We will also use some very handy functions not on
+    CRAN, written by Dan Putler and modified by Ryan Tavakol. These functions are in a file
+    named BCA_functions_source_file.R, which you must first download from your course
+    website into your working directory. To make functions available which are notin R packages on
+    the CRAN website, a slightly different command is required. We will "source" this file, which
+    means execute the R script in the file. First we have to tell R where it is located on your
+    computer. Now we can load the BCA functions
+
+    ```R
+    # Load R functions from local file:
+    source("BCA_functions_source_file.R")
+    ```
+
+8.  **Read the data:**
+    The read.csv(". . . ") function will read a csv file from a location specified
+    between the quotes and store it in the format (a "data frame") internally that R likes. To be
+    able to easily access this internal data set, we will create a new name, let's say jack.jill and
+    assign the data set to that name. R will look for this file in your working directoy.
+
+    ```R
+    # Read the CSV file and assign to variable 'jack.jill'
+    jack.jill <- read.csv("jackjill.csv", stringsAsFactors = TRUE)
+    ```
+
+    The argument "stringsAsFactors = TRUE" tells R that we want to treat the names of levels not
+    merely as names, but as factor (categorical) variables.
+
+10. **Check for a successful read and inspect the data:**
+    Let's take a look at the data from
+    within R to confirm we actually have what we think we have... always a good idea:
+
+    ```R
+    #
+    # View the entire data set
+    View(jack.jill)
+    ```
+
+9
+
+You will see a new tab with a portion of the data. We can get a bit more information on the
+data using the glimpse command. Go back to the Chapter3.R tab and run:
+
+```R
+#
+# View snapshot of data set
+glimpse(jack.jill)
+```
+
+```
+## Rows: 557
+## Columns: 9
+## $ HH.ID     <int> 7650, 7651, 7653, 7608, 7643, 7655, 7663, 7678, 7684, 7687,~
+## $ Spending  <int> 411, 330, 61, 949, 197, 115, 920, 645, 1086, 100, 1755, 243~
+## $ Children  <fct> 1 Child, 1 Child, 1 Child, 2 Children, 1 Child, 1 Child, 2
+## $ Income    <fct> $0-$20k, $0-$20k, $0-$20k, $0-$20k, $0-$20k, $0-$20k, $0-$2~
+## $ Employment <fct> No female head, Unemployed, Part-time, Part-time, Unemploye~
+## $ Age       <fct> No female head, 29 and under, 60 and over, 40 to 49, 60 and~
+## $ Education <fct> No female head, Some or completed secondary, Some or comple~
+## $ Occupation <fct> No female head, Non-working or retired, No female head, No
+## $ BrthCntry <fct> "No female head", "Canada", "Canada", "Canada", "Canada",
+```
+
+This output also gives the number of rows (observations) and columns (variables). It is followed
+by ""andalistofthevariablesinthedata.Notethat"" indicates that what immedieately follows is a
+variable name. Following that is the variable type (closely related to the attribute measurement
+scales) enclosed in "< >".
+1~
+*   <int> means integer, which is a discrete numeric scale
+*   <fct> means factor. "Factor" is the term that R uses for a categorical scale.
+*   <dbl> stands for double precision, which means it is a continuous numeric scale (none in
+    this data, there will be some in the next data set)
+
+Glimpse provides the first few values of each variable.
+
+R makes guesses as to how variables should be stored when reading data sets, unless we specify
+variable types. When we read in this data, we specified "stringsAsFactors = TRUE", which
+forced any character values to stored as categorical, that is, assigned the type <fct>. It's always
+a good idea to check on these guesses R has made as soon as you read in data.
+
+Finally, as a very handy reference for data understanding, all data sets should come with a
+detailed dictionary listing the attribute names and their values, which is a very handy reference
+when working with the data. Following is the dictionary for jack.jill:
+
+SPENDING: Dollars spent on children's apparel over a one-year period.
+CHILDREN: Number of children in the household given as a factor with levels:
+
+10
+
+1
+2
+3
+4+
+
+INCOME: Pre-tax income given as a factor with levels:
+$0k-$20k
+$20k-$30k
+$30k-$40k
+$40k-$50k
+$50k-$60k $60k-$75k
+$75k-$100k
+$100k+
+
+EMPLOYMENT: The employment status of the female head of household with levels:
+No female head
+Unemployed
+Part-time
+Full-time
+
+AGE: Age of the female head of household given as a factor with levels:
+No female head
+29 and under
+30 to 39
+40 to 49
+50 to 59
+60 and over
+
+EDUCATION: The educational attainment of the female head of household given as a factor
+with levels:
+No female head
+Not stated
+Elementary or less
+Some or completed secondary
+Some post-secondary
+Post-secondary diploma
+University degree
+
+OCCUPATION: The occupation group of the female head of household with levels
+No female head
+Blue collar
+Pink collar
+White collar
+Other
+Non-working or retired
+
+BIRTHCNTRY: The birth country of the female head of household with levels:
+
+11
+
+No female head
+Canada
+US, N&W Europe
+S&E Europe
+Asia and Oceania
+Other (Caribbean, Middle East, and Africa)
+
+Source: Statistics Canada
+
+11. **On your own:** Later we will also use the data in the file CCS_data.csv, which you can
+    download from your course website. To help fix the above data input process in your head, right
+    now, download and read in the CCS_data.csv file. Name the new internal data set CCS. View
+    and glimpse it. Note that to execute a single line in the script window, you can use ctrl-Enter,
+    rather than the run button, which is more convenient when running a single command.
+
+    If you've done that right, you will see the following output. You may take a moment to feel the
+    satisfaction that comes from making numbers dance.
+
+    ```R
+    ## Rows: 1,600
+    ## Columns: 20
+    ## $ MonthGive   <chr> "Yes", "Yes", "Yes", "Yes", "Yes", "Yes", "Yes", "Yes", "Ye~
+    ## $ Region      <chr> "R1", "R1", "R2", "R2", "R2", "R4", "R3", "R3", "R2", "R1",~
+    ## $ YearsGive   <int> 5, 9, 1, 12, 2, 3, 9, 8, 2, 1, 6, 4, 6, 2, 8, 10, 9, 1, 0, ~
+    ## $ AveDonAmt   <dbl> 31.25000, 25.00000, 25.00000, 25.00000, 25.00000, 35.00000,~
+    ## $ LastDonAmt  <dbl> 25, 25, 25, 25, 25, 50, 50, 20, 35, 100, 25, 25, 50, 25, 28~
+    ## $ DonPerYear  <dbl> 0.8000000, 0.1111111, 2.0000000, 0.5833333, 0.5000000, 0.66~
+    ## $ NewDonor    <chr> "No", "No", "No", "No", "No", "No", "No", "No", "No", "No",~
+    ## $ Age20t29    <dbl> 0.07792208, 0.14925373, 0.32110092, 0.20000000, 0.22000000,~
+    ## $ Age20t39    <dbl> 0.2012987, 0.2885572, 0.5871560, 0.4000000, 0.5400000, 0.30~
+    ## $ Age60pls    <dbl> 0.14285714, 0.15422886, 0.12844037, 0.22857143, 0.23000000,~
+    ## $ Age70pls    <dbl> 0.058441558, 0.084577114, 0.091743119, 0.142857143, 0.16000~
+    ## $ Age80pls    <dbl> 0.000000000, 0.019900498, 0.036697248, 0.066666667, 0.07000~
+    ## $ AdultAge    <dbl> 47.27523, 45.54000, 39.52000, 46.20879, 44.47917, 40.78378,~
+    ## $ SomeUnivP   <dbl> 0.4173913, 0.5367647, 0.4347826, 0.2777778, 0.6395349, 0.19~
+    ## $ FinUnivP    <dbl> 0.15652174, 0.32352941, 0.26086957, 0.09722222, 0.46511628,~
+    ## $ hh1t2mem    <dbl> 0.4800000, 0.4428571, 0.8360656, 0.8965517, 0.9577465, 0.29~
+    ## $ hh1mem      <dbl> 0.08000000, 0.12857143, 0.47540984, 0.44827586, 0.67605634,~
+    ## $ AveIncEA    <dbl> 71703, 70120, 28662, 35419, 34228, 73443, 43597, 47208,576~
+    ## $ DwelValEA   <dbl> 222017, 263469, 0, 183521, 262905, 162157, 137733, 310859,
+    ## $ EngPrmLang  <dbl> 1.0000000, 0.8663366, 0.7927928, 0.8613861, 0.8469388, 0.97~
+    ```
+
+12.
+
+---
+
+## **3.4 Creating Simple Summary Statistics Tutorial**
+
+In this tutorial you will see how to use several different tools that will allow you to quickly get
+an initial understanding of the data you are examining. If you are continuing from the last
+tutorial, you should be ready to go. If you are on the same machine, simply opening RStudio
+will load the .RData file. The packages will still be "installed" but you will have to issue the
+libary commands again. On a new machine, you can open the copied .RData file. Alternatively,
+you can source the copied script file (Chapter 3.R). If you are on the same machine, the script
+file will re-install the packages, which is unnecessary but harmless.
+
+1.  There is one "data cleaning" chore that should be done for most data sets. The jack.jill data set
+    contains the variable HH.ID, and is an example of a case identifier (or observation identifier).
+    For the jack.jill data set, it is a household identification number. Since these "variables" are
+    merely identifiers, they will not actually be used in any analyses that we will do. However, we
+    need to keep them as they are needed to merge with any outside data, such as personal contact
+    information. We can ensure that we will never accidentally use HH.ID as an analysis variable
+    by setting it as a record-name data type, or "row name", now. This step should ALWAYS be
+    taken with a new data set that has identification variables and most will. The following code
+    assigns HH.ID as the rownames, deletes the original variable, and checks that the operation was
+
+13
+
+performed as desired. Note that jack.jill$HH.ID tells R to look for the variable HH.ID in the
+data set jack.jill. As well, note that as soon as you type the $ sign after a data frame name, a
+dropdown list of variables appears, from which you can select the variable you want.
+
+```R
+# Set variable "HH.ID" as row names
+rownames(jack.jill) <- jack.jill$HH.ID
+# Verify changes
+View(jack.jill)
+```
+
+If you see that the first column, the row names column, is the same as the HH.ID column, you
+can now delete HH.ID from the data to avoid accidentally using it.
+
+```R
+# Delete variable "HH.ID"
+jack.jill$HH.ID <- NULL
+```
+
+Check by Viewing again to see that HH.ID has vanished.
+
+2.  **A most useful summary of the data** To get information on all of the variables in this data
+    set we will use one of the functions in the BCA_functions_source_file.R, which you sourced
+    and made available at the beginning of section 3.3.
+
+    ```R
+    # Summarise all variables
+    variable.summary(jack.jill)
+    ```
+
+    ```
+    ## Class %. NA Levels Min. Level.size Mean SD
+    ## Spending integer 0 NA 784.[redacted]
+    ## Children factor 0 4 15 NA NA
+    ## Income factor 0 8 42 NA NA
+    ## Employment factor 0 4 5 NA NA
+    ## Age factor 0 6 NA NA
+    ## Education factor 0 7 NA NA
+    ## Occupation factor 0 6 NA NA
+    ## BrthCntry factor 0 6 NA NA
+    ```
+
+    Data preparation is invariably the most time-consuming task in analytic work. The first step is
+    understanding what you have to work with. This table lists a characteristics of all variables in
+    the data set. Inspecting this table is a critical part of the data understanding phase, and helps
+    with identifying data problems, and hence identifying the data preparation steps necessary to
+    fix them. We will work through it slowly.
+
+    The variable names appear in the first column. The second column, Class, gives the class of each
+    variable, which incorporates both the measurement scale and the internal computer coding used
+    for the variables. The combination of scales and coding can initially be confusing, but there are
+    only four classes, and getting comfortable with them is essential for data analysis. The possible
+    classes of variables are numeric, integer, factor, and character.
+
+14
+
+*   Numeric and integer variables are ratio-scaled numbers (integer variables do not have
+    fractional values, or are "discrete").
+*   A factor is a categorical variable. The summary table does not distinguish between ordered
+    (ordinal-scaled) and unordered (nominal-scaled) factors, but we will usually treat them as
+    nominal.
+*   A character variable only contains text as labels. This is fine if the variables are merely
+    record identifiers, but if they are variables that need to be used in a quantitative analysis,
+    we will need to convert them. Many of these were initially character strings in the csv file,
+    but we converted them to factors when we read them in.
+
+From this, you can conclude that we will be working primarily with ratio and nominal variables.
+The third column, %.NA gives the percentage of values that are coded as "NA", the R code
+for missing values. None of the variables have this indicator. However, as we shall see later,
+this data set has other labels that mean there is no data, but which R takes as a real value.
+In most marketing applications you will encounter variables with many missing values. We will
+deal with the essential step of cleaning up missing values later in the course.
+
+The fourth and fifth columns, Levels and Min.Level.Size provide information for factor variables
+only (thus Spending has no information,
+    NA in this column). The Levels column indicates
+the number of categories or "levels" for a factor variable. For example, a factor "gender" would
+probably have two levels, male and female. Min.Level.Size indicates the number of records for
+the category or "level" that has the fewest records. A data set consisting of 14 records, with
+11 males and 3 females, would have the a minimum level size of 3 for gender. These columns
+are provided because factors with many levels and levels with too few records can cause problems
+during the model building phase. Moreover, any observed effects associated with levels with
+few records are statistically unreliable. What qualifies as too few levels depends on the analysis
+details, but as a start we should at least note that Employment, Age, Education, Occupation, and
+Birthcntry are all likely cases. A common fix is to combine two or more factor levels into one
+level, which thus has more records and increases the minimum level size, and, conveniently, also
+decreases the number of factor levels. In the next tutorial you will see exactly how to do this.
+
+Exercise 3.4.2: How many categories for Age are defined in these data? The age category with
+the fewest households has how many households?
+
+The sixth and seventh columns, Mean and SD contain the mean and standard deviation for each
+numeric variable in the data set (the values are missing for factor and character variables). The
+mean is useful as an indication of the magnitude of a variable (in the tens, hundreds, thousands,
+etc.). The standard deviation provides a measure of the spread or range of the data. One thing
+to be on the lookout for is a variable with a standard deviation equal to zero. A variable that
+has a standard deviation of zero is not a variable - -it doesn't vary - it is a constant (i.e., it
+only has one single value in all records), and the inclusion of this variable as input to a number
+of methods can result in problems. Generally, we either delete constants from the data set, or
+determine why the variable is a constant since it suggests that there may have been a problem
+in prior processing of the data.
+
+3.  In the next tutorial we will see a number of tools to get descriptive statistics for factor variables.
+    For the remainder of this tutorial we will look at simple summary statistics for numeric variables.
+
+15
+
+We can gain some additional information about the Spending variable with the following function:
+
+```R
+# Summarise numerical "Spending" variable
+numSummary(jack.jill$Spending)
+```
+
+```
+## mean sd IQR 0% 25% 50% 75% 100%
+## 784.[redacted] 656 13 309 [redacted]
+```
+
+As well as the mean and standard deviation ("sd" in the new output) that we saw previously, the
+output shows the values of the variables at each of its quartiles. The 0% quartile is the minimum
+value of Spending in the data set ($13), the 50% quartile is the median value of Spending ($585),
+and the 100% quartile is the maximum value of Spending ($5940) in the data set. The large
+gap between the 75% and 100% quartiles (relative to the other inter-quartile gaps) indicates
+that the distribution of Spending is likely to be highly skewed, with a very small percentage of
+households having extremely high spending levels. The fact that the mean is much higher than
+the median is also a result of such skewing.
+
+Redo the summary, but this time tell R to summarize by groups, where the groups are the four
+number-of-children categories.
+
+```R
+# Summarise "Spending" variable by "Children" categories
+numSummary(jack.jill$Spending, groups = jack.jill$Children)
+```
+
+```
+## Group Statistic mean sd IQR 25% 50% 75% 100%
+## 1 Child 488.0695 503.0901 455.5 20 187.00 377 642.50 4496
+## 2 Children 839.8407 758.2162 645.5 13 366.25 656 1011.75 5940
+## 3 Children 1153.1765 813.1510 930.0 160 600.00 949 1530.00 4830
+## 4+ Children 1390.1333 1487.0220 695.5 250 714.50 789 1410.00 5409
+```
+
+Exercise 3.4.3: In one sentence, summarize how spending varies with the number of children
+in a family. Compare this output with the previous output: Which group is responsible for the
+overall minimum and maximum spending that appears in the previous (non-group) output?
+
+4.  To this point we have been investigating our data one variable at a time, calculating univariate
+    statistics. The next step is to look at relations between two ratio scaled variables with a bivariate
+    summary statistic, correlation. Because there is only one ratio variable (Spending) in the jack.jill
+    data set, we will use the CCS data set that you read into R earlier and which has several numeric
+    variables. For now it is important to know that this data set relates to fundraising activities
+    undertaken by a Canadian Charitable Society (or CCS). Some of the variables in the data set
+    capture past behavior on the part of individuals with respect to their giving to the CCS, while
+    other variables are derived from census data and are averages of demographic attributes in the
+    individual's neighborhood.
+
+16
+
+5.  First, identify the numeric variables in the data:
+
+    ```R
+    # Summarise CCS data set
+    variable.summary(CCS)
+    ```
+
+    ```
+    ## class %. NA Levels Min. Level.size Mean SD
+    ## MonthGive factor 0 2 800 NA NA
+    ## Region factor 0 6 61 NA NA
+    ## YearsGive integer 0 NA NA 4.859375e+00 3.171693e+00
+    ## AveDonAmt numeric 0 NA NA 3.050621e+01 3.538125+01
+    ## LastDonAmt numeric 0 NA NA 3.141111e+01 4.135760e+01
+    ## DonPerYear numeric 0 NA NA 6.157976e-01 5.0080120-01
+    ## NewDonor factor 0 2 NA NA NA
+    ## Age20t29 numeric 0 NA NA 1.242338e-01 5.537499e-02
+    ## Age20t39 numeric 0 NA NA 2.866773e-01 9.396959e-02
+    ## Age60p1s numeric 0 NA NA 1.944353e-01 1.326767e-01
+    ## Age70p1s numeric 0 NA NA 1.046630e-01 9.665065e-02
+    ## Age80p1s numeric 0 NA NA 3.270618e-02 4.212085e-02
+    ## AdultAge numeric 0 NA NA 4.702765e+01 5.772080e+00
+    ## SomeUnivP numeric 0 NA NA 3.038574e-01 1.507360e-01
+    ## FinUnivP numeric 0 NA NA 1.663352e-01 1.1987222-01
+    ## hh1t2mem numeric 0 NA NA 5.713575e-01 1.858003e-01
+    ## hh1mem numeric 0 NA NA 2.190589e-01 1.495654e-01
+    ## AveIncEA numeric 0 NA NA 5.613817e+04 2.027372e+04
+    ## DwelValEA numeric 0 NA NA 2.3574696+05 1.418094e+05
+    ## EngPrmLang numeric 0 NA NA 8.951682e-01 1.3562900-01
+    ```
+
+The cor() function below generates the correlation matrix. Within it, the select() function
+specifies the data set CCS and YearsGive:DonPerYear specifies all of the variables between
+and including those two in the data set. If you look at the variable summary above, which lists
+the variables in the order they appear in the data set, you can see that there should be four
+variables in the correlation matrix.
+
+```R
+# Create a Correlation Matrix across variables:
+#
+AveDonAmt, DonPerYear, LastDonAmt, and YearsGive
+cor(select(CCS, YearsGive:DonPerYear))
+```
+
+```
+## YearsGive AveDonAmt LastDonAmt DonPerYear
+## YearsGive 1.00000000 0.03632848 0.05135673 -0.4515364
+## AveDonAmt 0.03632848 1.00000000 0.86586622 0.1262545
+## LastDonAmt 0.05135673 0.86586622 1.00000000 0.0988688
+## DonPerYear -0.45153640 0.12625451 0.09886880 1.0000000
+```
+
+6.  **Correlations:** The four numerical variables that capture past giving behavior are AveDonAmt
+    (the average amount given per donation to the CCS by donor), DonPerYear (the average number
+
+17
+
+of donations per year over the lifetime of a donor), LastDonAmt (the amount of a donor's last
+donation), and YearsGive (the number of years since the donor's first donation to the CCS).
+
+The correlation matrix indicates that AveDonAmt and LastDonAmt have a correlation of 0.86,
+which is high (correlation coefficients are bounded between 0 and 1). It is not surprising that
+the higher the average donation amount, the higher the last donation amount. In subsequent
+tutorials we will see that using two highly correlated (either postively or negatively) variables as
+predictors of a target variable can cause problems, and that we need to manage those problems.
+The other two variables that are somewhat (negatively) correlated are DonPerYear (average
+number of donations per year during the time they have been donating) and YearsGive, (the
+number of years since their first donation) with correlation -0.45: the more donations per year,
+the less time the individual has been a donor. (Would you expect that?) This correlation is
+probably not strong enough to cause problems for predictive models using both of these variables
+as predictors.
+
+Exercise 3.4.6: Over their lifetime as donors, Mr. White donates to the society, on average,
+three times each year and Mrs. Brown donates twice each year on average. Who is more likely
+to have donated first?
+
+At this point you can either quit from R or go directly to the next tutorial. If you quit, save
+your script, (Chapter 3.R)
+
+---
+
+## **3.5 Frequency Distributions and Histograms Tutorial**
+
+In this tutorial you will learn two more univariate analysis methods, frequency distributions
+and histograms. We will also learn a handy tool for converting between variable types, as
+discussed at the beginning of this chapter. Histograms are for continuous numeric variable
+— the numeric variable is binned to a categorical variable and plotted. Frequency distributions are
+for categorical ("factor") variables.
+
+The example used in this tutorial is the amount of money spent on children's apparel by 557
+households for a one-year period, a ratio-scaled continuous variable that we will first use in a
+histogram, and then manually convert into a categorical variable for the frequency distribution.
+This conversion will be very useful in the future as there is often a need to break up the range of
+a continuous variable into a number of discrete categories. This is often referred to as "binning"
+or "bucketing" a continuous variable.
+
+1.  If you quit RStudio in the last tutorial, load it, open your Chapter 3.R file, and source it. If you
+    did not quit RStudio, continue with the next step.
+2.  The function to create a histogram is hist(..., ..., ...), where a number of arguments can be passed
+    within the brackets. At least one argument, the variable to be plotted, must be specified here.
+    We want to generate a histogram for the Spending variable, the only continuous variable in the
+    jack.jill data. The first argument specifies the data set and the variable within the data set.
+
+18
+
+Note the formatting, where the data name comes first, followed by "$", followed by the variable.
+The next argument, breaks =, specifies the number of bins (or "buckets") to use in breaking
+up the range of the Spending variable. The values for this variable range from $13 to nearly
+$6000, thus entering a value of 60 in this field will break the range into roughly $100 increments,
+and since we have 557 records, will give an average of about 9 records in each bin. This will
+give us a pretty good visual display of the distribution of children's apparel spending across the
+households in our sample.
+
+At this point we can also introduce the Help function in Rstudio. In the lower right pane, select
+the Help tab. In the search field, enter "hist", to bring up the detailed description of the
+function. All of the possible arguments are described, although the desription is terse. We will
+use three of the possible arguments: the variable to plot, the number of breaks of the continuous
+range and thus the number of bins into which to put the individuals between those breaks, and
+the plotting color.
+
+```R
+# Create a histogram
+# To save the histogram plot, in the plots plane right click
+# "Export" -> "Save as Image"
+# or to copy without saving, "Copy Image"
+hist(jack.jill$Spending, breaks = 60, col = "orange")
+```
+
+[Histogram showing the distribution of children's apparel spending, with frequency on the y-axis and spending amount on the x-axis. The bars are orange.]
+
+**Histogram of jack.jill$Spending**
+
+Exercise 3.5.2: By inspecting the histogram, predict whether the average or the median of
+spending will be higher, and why. Plot another histogram of Spending, this time with 20 bins,
+
+19
+
+purple fill, and red borders. See the argument border = in the hist Help file. Copy both of your
+histograms to a Word document.
+
+Note that all of your plots are saved in the RStudio session, and can be accessed by using the
+back arrow in the plot pane. This will be quite useful for comparing plots later on.
+
+3.  The histogram tool bins a continuous variable into discrete categories before plotting. Binning by
+    itself is useful when you have a continuous (numeric) variable and wish to use analysis methods
+    that are designed for categorical (factor) variables. The binVariable function (contained in the
+    BCA_functions_source_file.R, sourced previously) does the job.
+
+    As in the hist() function, the first argument is the data and variable to be binned. The second
+    argument, bins =, is the same as the breaks = argument in the hist() function. The method =
+    argument requires some explanation, coming up. The argument labels = passes a vector of labels
+    for each of the bins.
+
+    Here is the complete command, with the result assigned to a new categorical variable, Spend.Cat,
+    in the jack.jill data set. As always we also verify the change with one or more of our inspection
+    tools. View() is a handy way to check that the new variable has been added to the data set.
+
+    ```R
+    # Binning
+    jack.jill$Spend.Cat <-
+    binVariable(jack.jill$Spending,
+    # variable to be binned
+    bins = 3,
+    # number of desired bins
+    method = "proportions", # other method options:
+    #"intervals", "natural"
+    # labels for each bin
+    labels = c("Low", "Medium", "High"))
+    # Verify change
+    View(jack.jill)
+    ```
+
+4.  **Binning Methods:** The binning tool offers three different methods of dividing a continuous
+    variable into a fixed number of categories.
+    *   interval method uses the same binning method as the histogram. It divides variable values
+        into a set of equal size ranges. For example, if the minimum value of a variable is 0, the
+        maximum value is 100, and 10 categories are specified, then the first level of the binned
+        factor corresponds to values between 0 and 10 of the original variable, the second level of
+        the binned factor corresponds to values between 10 and 20 of the original variable, and so
+        on. There will, of course, be different numbers of cases, or individuals, in each bin.
+    *   proportions divides the data into equal proportions, with approximately the same number
+        of cases, or individuals, in each bin. Ties can prevent the categories from being exactly
+        equal in size. Of course, unlike the "interval" method used for a histogram, the width of
+        the bins can no longer be constant.
+
+20
+
+*   natural creates breaks (from K-mean clustering) and attempts to find a specified number of
+    clusters in the data such that the members of each cluster are similar to one another, but
+    are as different as possible from the members of other clusters. To illustrate this, consider
+    a situation in which we have the following 10 values for a variable (1.05, 5.63, 5.71, 3.45,
+    3.47, 3.50, 1.10, 1.11, 5.75, 5.73), and we ask R Commander to create three groups based
+    on the natural breaks method. In this instance 1.05, 1.10, and 1.11 would be in group 1,
+    3.45, 3.47, and 3.50 would be in group 2, and 5.63, 5.71, 5.73, and 5.75 would be in group
+    3.
+
+Since we used the proportions method, the three groups of values for Spend.Cat will have roughly
+the same number of households in each. We can create a frequency distribution of Spend.Cat
+to see just how "roughly" equal the sizes are.
+
+```R
+# Frequency distribution
+summary(jack.jill$Spend.Cat)
+```
+
+```
+## Low Medium High
+## 188 183 186
+```
+
+The table shows the number of households in each of the three groups.
+
+Exercise 3.5.4: Redo the binning with equal intervals. Call the new variable "Spend.Cat.Interval",
+and show the frequency distribution of this variable. Approximately where is the break between
+the Low and Medium bins? Between the medium and high bins?
+
+5.  The final tool to be introduced in this section allows you to take an existing categorical variable
+    and "re-label" factor levels. Keep in mind that the values of these categorical variables are just
+    character names, and any "level" is all the households with the same name for that variable.
+    Assigning new names allows us not only to change the names, but to combine levels, thereby
+    reducing the total number of levels. There are a number of reasons why we might want to do
+    this, one of which we have already discussed. Specifically, fewer levels means more observations
+    in each level. If there are too few observations in a level, statistical tests of relations between
+    variables become unreliable. For example, chi squared tests need to have at least five observations
+    in a level.
+
+    One variable that seems likely to be related to household spending on children's clothes is the
+    number of children in a household.
+    The current Children variable has four levels: 1 child, 2
+    children, 3 children, and 4+ children.
+    Creating a bar graph of Children illustrates the potential
+    problem with this variable.
+
+    The plot command uses the class of the variable in this case a factor to decide what type
+    of plot to produce in this case a bar plot.
+
+21
+
+```R
+# Recoding and Reordering factors
+# Barplot of "Children" factor variable has 4 levels
+plot(jack.jill$Children)
+```
+
+[Bar plot showing the number of households for each number of children category: 1 Child, 2 Children, 3 Children, 4+ Children.]
+
+# note: what happens if you add 'col = "lightblue"' argument?
+
+Exercise3.5.5: Copy the plot into a your document.
+
+6.  The bar graph reveals that there are very few households in our sample with four or more
+    children, causing any generalization about this group's behavior to the entire population to
+    be suspect and statistical measures unreliable - and of limited usefulness for decision making.
+    Therefore, it makes sense to combine the last two levels so that Children has only three levels
+    (i.e., 1 child, 2 children, and 3+ children). Create a new variable, New.Children, and use the
+    recode_factor(...) function as shown below. The variable that is to be recoded is Children, and
+    the recode directives follow as arguments. We simply rename the values of the last two categories
+    to the same new category.
+
+    ```R
+    # Recode "Children" into "New.Children" with 3 factor levels
+    jack.jill$New.Children <-
+    recode_factor(jack.jill$Children,
+    `3 Children` = "3+ Children",
+    `4+ Children` = "3+ Children")
+    ```
+
+    View the data set to confirm that the new variable has been created.
+
+    Exercise 3.5.6: Plot the graph of New.Children. Copy the plot into your document. Comparing
+    with the previous plot, approximately how many more households are there with 3+ Children in
+    the New.Children variable than there are households with 3 Children in the Children variable?
+
+    You may continue directly to the next tutorial. If you are done for now, you will need to save
+    your script and your workspace (R.Data file), to continue later. If you will be working on a
+    different machine next time, keep them elsewhere, such as a USB drive or the cloud.
+
+---
+
+## **3.6 Contingency Tables Tutorial**
+
+The purpose of this tutorial is to show you how to produce contingency tables. Contingency
+tables are also called 'crosstabulations' and 'cross-tabs.' They are the simplest type of multi-
+variate analysis (i.e., methods for studying the relationships among multiple variables) and are
+common in market research. This tutorial will only consider two-way (two variable) contingency
+tables. Interpreting three-way tables is often difficult, and four-way or higher-order tables are
+essentially impossible to interpret. R will calculate a chi-square test statistic to help you evaluate
+the statistical independence of the two variables under study. You will also learn how to change
+the level order in a factor variable, to create more easily interpreted and presentation-friendly
+contingency tables.
+
+1.  If you are continuing directly from the last tutorial without exiting R, go to the next step of
+    this tutorial. Otherwise load RStudio, and open your previous .RData file. It should contain all
+    the work you did in the last session. If not, try opening and sourcing your previous script file
+    (Chapter 3.R) to regenerate your work.
+
+    The first thing we will examine is the relationship between spending on children's apparel and
+    the number of children present in the household. We should, of course, have some rough idea
+    (i.e., "theory") about how these variables should be related!
+
+2.  The table is generated with the xtabs(...) function. Recall that contingency tables only work
+    with categorical variables, therefore we will use the binned version of spending we created in
+    the last tutorial, Spend.Cat. We also want to use the version of the Children variable that has
+    sufficient cases in each level, therefore we will use the combined variable New.Children.
+
+    ```R
+    # Crosstabs
+    ```
+
+23
+
+```R
+# Observed counts showing the relation between the variables
+Tbl.NC <- xtabs(~Spend.Cat + New.Children, data = jack.jill)
+Tbl.NC
+```
+
+```
+## New.Children
+## Spend.Cat 3+ Children 1 Child 2 Children
+## Low 11 99 78
+## Medium 32 62 89
+## High 57 26 103
+```
+
+Note that
+*   If there was no relationship between the variables, each family size household would then
+    be expected to have exactly the same distributions across the spending categories (LOW,
+    MEDIUM, HIGH) as the total household distribution, which in this case is equal thirds.
+    We can show "no-relation" expected counts by running the chi-squared command, which
+    returns a variety of values into the variable Test.NC, including the expected counts:
+
+    ```R
+    Test.NC <-chisq.test(Tbl.NC) #generate the test and the expected counts
+    ```
+
+    Once the above command has been run, when you now type Test.NC$, as soon as you type the
+    $ sign, a drop down menu appears that tells you all of the items that have been calculated and
+    returned to Test.NC by chisq.test(). First, let's look at the expected counts:
+
+    ## Expected counts if no relation between Spending and Children
+    Test.NC$expected
+
+    ```R
+    ## New.Children
+    ## Spend.Cat 3+ Children 1 Child 2 Children
+    ## Low 33.75224 63.11670 91.13106
+    ## Medium 32.85458 61.43806 88.70736
+    ## High 33.39318 62.44524 90.16158
+    ```
+
+*   For any number of children, the no-relation expected counts are nearly the same - one third
+    in each spending level - for each household (not exactly recall that the totals in each
+    spending category are not exactly the same).
+*   A quick inspection of the difference between the actual counts and the no-relation expected
+    counts suggests that there is a strong relation between the two variables.
+*   Create the proportions in each row, across columns, to see the differences from the null
+    case in more detail
+
+24
+
+```R
+prop.table(Tbl.NC, margin = 2)
+```
+
+```
+## New.Children
+## Spend.Cat 3+ Children 1 Child 2 Children
+## Low 0.1100000 0.5294118 0.2888889
+## Medium 0.3200000 0.3315508 0.3296296
+## High 0.5700000 0.1390374 0.3814815
+```
+
+*   Some sources of differences
+*   52.9% of households with only one child present are in the lowest spending category,
+    while only 13.9% are in the highest spending category.
+*   In contrast, only 11% of households with three or more children are in the lowest
+    spending category, while 57% are in the highest spending category.
+*   Note that these are column percentages: if you add the column proportions for each
+    spending category, for any number of children, the total is 1.
+*   If you ask for test.NC without a $ specification, R will return the first value in the list,
+    which is the chi-square statistic.
+
+    ```R
+    # print the previously calculated chi-square value
+    Test.NC
+    ```
+
+    ```
+    ##
+    ## Pearson's Chi-squared test
+    ##
+    ## data: Tbl.NC
+    ## X-squared = 77.445, df = 4, p-value = 6.053e-16
+    ```
+
+*   The Chi-square test gives a p-value nearly zero.There is a better chance of being struck
+    by lightning than there is of this sample occurring if there really was no relation in the
+    overall population. Much better, actually.
+
+    In sum, it is safe to conclude that households with a greater number of children present tend to
+    spend more on children's apparel compared with those with fewer households. Of course, from
+    a common sense view, if we did not find that this was the case, we would begin to question the
+    validity of our sample!
+
+    Exercise 3.6.2: Highlight and copy the tables with observed counts and proportions, and the
+    chi-square test, into your document.
+
+3.  Create a second contingency table, but this time use Income as the column variable. Remember
+    to change the name of the table to something indicating the column variable. You should see
+    the following output. You can widen the Console window before executing to avoid text wrap
+    around.
+
+25
+
+```R
+##
+Income
+## Spend.Cat $0-$20k $100k+ $20k-$30k $30k-$40k $40k-$50k $50k-$60k $60k-$75k $75k-$100k
+##
+Low 31 5 23 34 33 26 25 11
+## Medium 21 14 15 32 24 26 29
+## High 17 23 10 22 21 28 23 42
+```
+
+4.  Notice that the column for the highest income group ($100k+) is out of place, falling second,
+    rather than last, which can make interpreting and presenting the table more complicated than
+    need be. The problem is due to the fact that, by default, R orders and prints the levels of a
+    factor alphabetically, and "$100k+" comes before "$20k-$30k." However, it is easy to solve this
+    problem by reordering the factor levels,using fct_relevel() command to move "$100K" to the
+    end. Below, we also use the levels() command to confirm the current ordering, and then check
+    that the levels are reordered.
+
+    ```R
+    #
+    levels(jack.jill$Income) # current order of factor levels
+    ```
+
+    ```R
+    ## [1] "$0-$20k" "$100k+" "$20k-$30k" "$30k-$40k" "$40k-$50k" "$50k-$60k" "$60k-$75k" "$75k-$100k"
+    ```
+
+    ```R
+    # Reorder factor levels for "Income"
+    jack.jill$Income <- fct_relevel(jack.jill$Income, "$100k+",
+    after = Inf) # moves level from front to end
+    levels(jack.jill$Income) # factor levels are logically ordered
+    ```
+
+    ```R
+    ## [1] "$0-$20k" "$20k-$30k" "$30k-$40k" "$40k-$50k" "$50k-$60k" "$60k-$75k"
+    ## [7] "$75k-$100k" "$100k+"
+    ```
+
+5.  Re-create the Spend. Cat vs Income contingency table using the reordered Income variable and ex-
+    amine the relationship between children's apparel spending and household income. Also generate
+    the column proportions tabel and the chi-squared test.
+
+    Exercise 3.6.5: Highlight and copy the counts table, the proportions table, and the chi-squared
+    test and paste into a word processing document.
+
+6.  Next we explore three additional relations with Spending: (1) Spend. Cat and Education; (2)
+    Spend. Cat and Age; and (3) Spend. Cat and BrthCntry. First explore these three variables indi-
+    vidually using frequency distributions. As a reminder, the command to do this (for Education)
+    is:
+
+26
+
+```R
+summary(jack.jill$Education)
+```
+
+```
+## Elementary or less No female head Not stated
+## 19 9 2
+## Post-secondary diploma Some or completed secondary Some post-secondary
+## 139 239 64
+## Unirvesity degree
+## 85
+```
+
+Note that there are levels with values that indicate missing data. Usually missing values are
+indicated by "NA" which makes them easy to identify and if not dealt with causes problems
+later on. Later we will deal with missing values in more detail. For now, note that this data
+uses labels other than the default "NA". One value is Not stated, implying two respondents did
+not report the result, a very common reason for missing values in surveys. There are only two,
+so we can justify removing these two households from the contingency table before proceeding.
+Also, if you go back and look a the data dictionary, you will see that age, education, and birth
+country are the characteristics of the female head of the household. Of course, households with
+children and no female head do exist! Therefore there can be no data for these three variables in
+those households. This missingness is indicated by the value No female head for those households.
+The frequency distribution shows that this occurs 9-10 times, also small enough that we will
+simply remove those households.
+
+The xtabs() command allows an argument exclude = that excludes levels when the contingency
+table is created. It requires a vector of levels to exclude. The function c(...,...,...) generates a
+vector with the levels in the list:
+
+```R
+# create a table, excluding households with missing values
+#
+Tbl.Ed <- xtabs(~Spend.Cat+Education, data=jack.jill,
+exclude = c("No female head", "Not stated"))
+Tbl. Ed
+```
+
+```
+## Education
+## Spend.Cat Elementary or less Post-secondary diploma Some or completed secondary
+## Low 10 45 84
+## Medium 3 47 47
+## High 6 47 74
+## Education
+## Spend.Cat Some post-secondary Unirvesity degree
+## Low 18 26
+## Medium 22 27
+## High 24 32
+```
+
+27
+
+Note that the offending levels have been removed.
+Generate the proportions (noting how they differ from equal thirds) and chi-square test:
+
+```R
+prop.table(Tbl.Ed, margin = 2)
+```
+
+```
+## Education
+## Spend.Cat Elementary or less Post-secondary diploma Some or completed secondary
+## Low 0.5263158 0.3237410 0.3514644
+## Medium 0.1578947 0.3381295 0.3389121
+## High 0.3157895 0.3381295 0.3096234
+## Education
+## Spend.Cat Some post-secondary Unirvesity degree
+## Low 0.2812500 0.3058824
+## Medium 0.3437500 0.3176471
+## High 0.3750000 0.3764706
+```
+
+```R
+Test.Ed <- chisq.test(Tbl.Ed)
+Test. Ed
+```
+
+```
+## Pearson's Chi-squared test
+##
+## data: Tbl. Ed
+## X-squared = 6.1817, df = 8, p-value = 0.6269
+```
+
+Now, we might expect that Age and \textsf{BrthCntry would have the same missing value
+patterns, so let's take a look:
+
+```R
+# check Age and Brthcountry
+summary(jack.jill$Age)
+```
+
+```
+## 29 and under 30 to 39 40 to 49 50 to 59 60 and over No female he
+## 125 301 110 5 6
+```
+
+```R
+summary(jack.jill$BrthCntry )
+```
+
+```
+## Asia and Oceania Canada No female head Other S&E Europe
+## 38 442 9 13 7
+## US, N&W Europe
+## 48
+```
+
+28
+
+That expectation is partially true. We stil have the No female head category, but not the Not
+stated category. Generate the contingency tables excluding these values. As we only need one
+excluded level for these tables we do not need to specify the c(...,...,...) function.
+
+```R
+Tbl. Age <-xtabs(~Spend.Cat+Age, data =
+jack.jill,exclude = "No female head")
+Tbl. Age
+```
+
+```R
+## Age
+## Spend.Cat 29 and under 30 to 39 40 to 49 50 to 59 60 and over
+## Low 67 90 20 2 5
+## Medium 37 95 45 2 1
+## High 21 116 45 1 0
+```
+
+```R
+prop.table(Tbl. Age, margin = 2)
+```
+
+```R
+## Age
+## Spend.Cat 29 and under 30 to 39 40 to 49 50 to 59 60 and over
+## Low 0.5360000 0.2990033 0.1818182 0.4000000 0.8333333
+## Medium 0.2960000 0.3156146 0.4090909 0.4000000 0.1666667
+## High 0.1680000 0.3853821 0.4090909 0.2000000 0.0000000
+```
+
+```R
+Test. Age <- chisq.test(Tbl.Age)
+## Warning in chisq.test(Tbl.Age): Chi-squared approximation may be incorrect
+Test. Age
+```
+
+```R
+## Pearson's Chi-squared test
+##
+## data: Tbl. Age
+## X-squared = 48.408, df = 8, p-value = 8.256e-08
+```
+
+The warning message is generated when expected counts (if no relation) in any cell is less than
+5. Inspecting the expected counts confirms this. Note that there are very few older people
+in the data. The expected distribution for the six over sixty, would be three equal groups of
+(approximately!) two.
+
+# Expected counts under independence
+Test.Age$expected
+
+29
+
+```R
+## Age
+## Spend.Cat 29 and under 30 to 39 40 to 49 50 to 59 60 and over
+## Low 42.04753 101.25046 37.00183 1.681901 2.018282
+## Medium 41.13346 99.04936 36.19744 1.645338 1.974406
+## High 41.81901 100.70018 36.80073 1.672761 2.007313
+```
+
+To get a valid p-value, we can combine the last three categories using the recode function
+introduced previously to get more than 5 expected counts in a cell.
+
+```R
+# Recode "Age" into "New.Age" with 3 factor levels
+# and rerun the Contingency table and tests
+jack.jill$New.Age <-
+recode_factor(jack.jill$Age,
+`40 to 49` = "40 and over",
+`50 to 59` = "40 and over",
+`60 and over` = "40 and over")
+Tbl.NewAge <-xtabs(~Spend.Cat+New.Age, data = jack.jill,exclude = "No female head")
+Tbl.NewAge
+```
+
+```R
+## New.Age
+## Spend.Cat 40 and over 29 and under 30 to 39
+## Low 27 67 90
+## Medium 48 37 95
+## High 46 21 116
+```
+
+```R
+Test.NewAge <- chisq.test(Tbl.NewAge)
+Test.NewAge
+```
+
+```R
+## Pearson's Chi-squared test
+##
+## data: Tbl.NewAge
+## X-squared = 36.375, df = 4, p-value = 2.423e-07
+```
+
+That did the trick no warning message. Let's also look at the expected counts.
+
+```R
+Test.NewAge$expected # Confirm no small expected counts
+```
+
+```R
+## New.Age
+## Spend.Cat 40 and over 29 and under 30 to 39
+## Low 40.70201 42.04753 101.25046
+## Medium 39.81718 41.13346 99.04936
+## High 40.48080 41.81901 100.70018
+```
+
+30
+
+Exercise 3.6.6 Repeat the analysis for BrthCntry. Copy and paste the results for education,
+age, and birthCountry into a Word document.
+
+7.  Now that we have crunched the numbers, we have to explain to management what it all means.
+    Exercise 3.6.7: Based on the five contingency tables you have done, and the chi-square statis-
+    tic, which demographic and socioeconomic factors have an impact on household spending for
+    children's apparel? Select some detail from the tables that give some managerially simple im-
+    pressions of the strength of the impact. Which factors appear to have no impact? Note which
+    you find unsurprising, and which, if any, you find surprising, and why.
+
+31

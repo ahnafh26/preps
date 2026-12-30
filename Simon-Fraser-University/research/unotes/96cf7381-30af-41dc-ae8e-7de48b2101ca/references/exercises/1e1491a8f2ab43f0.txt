@@ -1,0 +1,125 @@
+# Arc Length
+
+[Image: Cartoon depicting Noah being told to build an "arc" and he is building a bridge-like structure instead of a boat, with rain and lightning in the background.]
+
+[Image: Graph showing a parabola y = (x-1)^2 with a line segment connecting two points on the parabola. An arc is highlighted on the parabola. The y-axis is labeled from 1 to 4, and the x-axis is labeled from 1 to 4. A dashed circle indicates the curvature at one of the points.]
+
+## 1. Problem.
+
+Find the length of the arc of the parabola $y = (x - 1)^2$ between the points (0, 1) and (3, 4).
+
+*   The formulas are important, but the integrals often cannot be evaluated an-
+    alytically (because of the square root), and must be computed numerically.
+*   Here we talk about curves which are the graphs of a function $y = f(x)$.
+*   Parametric curves come later.
+
+## 2. The Arc Length Formula.
+
+If $f'$ is continuous on $[a, b]$, then the length of the curve $y = f(x)$, $a \le x \le b$ is
+
+$$L = \int_{a}^{b} \sqrt{1 + [f'(x)]^2} dx.$$
+
+[Image: A curve segment with a small rectangle showing $\Delta x$ and $\Delta y$. A line segment connects the two points on the curve. Below this, a right triangle is drawn with legs $\Delta x$ and $\Delta y$, and hypotenuse labeled $\sqrt{(\Delta x)^2 + (\Delta y)^2}$.]
+
+*   $\Delta y \approx f'(x) \Delta x$
+*   $(\Delta x)^2 + (\Delta y)^2 \approx (\Delta x)^2 + (f'(x))^2 (\Delta x)^2 = (\Delta x)^2 (1 + [f'(x)]^2)$
+*   $\sqrt{(\Delta x)^2 + (\Delta y)^2} \approx \Delta x \sqrt{1 + [f'(x)]^2}$
+*   $\Delta x \to 0$: $\sqrt{dx^2 + dy^2} = \sqrt{1 + [f'(x)]^2} dx$
+
+## 3. Example.
+
+Find the length of the following arcs. $f'(x) = 2(x-1)$.
+$L = \int_{0}^{3} \sqrt{1 + [2(x-1)]^2} dx$.
+
+(a) $y = (x - 1)^2$ between the points (0, 1) and (3, 4).
+
+*   Let $u = 2(x-1)$, $du = 2dx$.
+*   $L = \frac{1}{2} \int_{-2}^{4} \sqrt{1+u^2} du$.
+
+[Diagram illustrating a right triangle with an angle $\theta$. One leg is labeled 1, the hypotenuse is labeled $\sqrt{1+u^2}$, and the other leg is labeled $u$. This is related to the trigonometric substitution $u = \tan \theta$.]
+
+*   $\sqrt{1+u^2} = \sec \theta$
+*   $\int \sqrt{1+u^2} du = \int \sec^3 \theta d\theta$
+*   $\int \sec^3 \theta d\theta = \int (1+\tan^2 \theta) \sec \theta d\theta = \int \sec \theta d\theta + \int \tan^2 \theta \sec \theta d\theta$
+*   $\int \sec \theta d\theta = \ln|\tan \theta + \sec \theta|$
+*   $\int \tan^2 \theta \sec \theta d\theta$ (using integration by parts with $w' = \sec^2 \theta$, $w = \tan \theta$ and $v = \sec \theta$, $v' = \sec \theta \tan \theta$)
+    *   $\int \tan \theta (\sec \theta \tan \theta) d\theta = \tan \theta \sec \theta - \int \sec \theta (\sec^2 \theta) d\theta$
+    *   $\int \sec^3 \theta d\theta = \ln|\tan \theta + \sec \theta| + \tan \theta \sec \theta - \int \sec^3 \theta d\theta$
+    *   $2 \int \sec^3 \theta d\theta = \ln|\tan \theta + \sec \theta| + \tan \theta \sec \theta$
+    *   $\int \sec^3 \theta d\theta = \frac{1}{2} (\ln|\tan \theta + \sec \theta| + \tan \theta \sec \theta)$
+
+*   Substituting back $u = \tan \theta$, $\sec \theta = \sqrt{1+u^2}$:
+    $\int \sqrt{1+u^2} du = \frac{1}{2} (\ln|u + \sqrt{1+u^2}| + u\sqrt{1+u^2}) + C$
+
+*   $L = \frac{1}{2} \left[ \frac{1}{2} (\ln|u + \sqrt{1+u^2}| + u\sqrt{1+u^2}) \right]_{-2}^{4}$
+*   $L = \frac{1}{4} \left[ \ln|u + \sqrt{1+u^2}| + u\sqrt{1+u^2} \right]_{-2}^{4}$
+*   $L = \frac{1}{4} \left[ (\ln(4+\sqrt{17}) + 4\sqrt{17}) - (\ln(-2+\sqrt{5}) + (-2)\sqrt{5}) \right]$
+*   $L \approx 6.125$
+
+(b) $x = \frac{1}{6}y^3 + \frac{1}{2y}$, $1 \le y \le 2$
+    $x = g(y)$
+    $g'(y) = \frac{1}{2}y^2 - \frac{1}{2y^2}$
+    $[g'(y)]^2 = (\frac{1}{2}y^2 - \frac{1}{2y^2})^2 = \frac{1}{4}y^4 - \frac{1}{2} + \frac{1}{4y^4}$
+    $1 + [g'(y)]^2 = 1 + \frac{1}{4}y^4 - \frac{1}{2} + \frac{1}{4y^4} = \frac{1}{4}y^4 + \frac{1}{2} + \frac{1}{4y^4} = (\frac{1}{2}y^2 + \frac{1}{2y^2})^2$
+    $\sqrt{1 + [g'(y)]^2} = \frac{1}{2}y^2 + \frac{1}{2y^2}$
+    $L = \int_{1}^{2} (\frac{1}{2}y^2 + \frac{1}{2y^2}) dy = \left[ \frac{1}{6}y^3 - \frac{1}{2y} \right]_{1}^{2}$
+    $L = (\frac{8}{6} - \frac{1}{4}) - (\frac{1}{6} - \frac{1}{2}) = (\frac{4}{3} - \frac{1}{4}) - (\frac{1}{6} - \frac{3}{6}) = \frac{16-3}{12} - (-\frac{2}{6}) = \frac{13}{12} + \frac{1}{3} = \frac{13+4}{12} = \frac{17}{12}$
+
+(c) $y = x^3$, $0 \le x \le 5$. $y' = 3x^2$.
+    $L = \int_{0}^{5} \sqrt{1 + (3x^2)^2} dx = \int_{0}^{5} \sqrt{1 + 9x^4} dx$.
+    [Numerical result: 125.68]
+
+[Image: A sketch of a curve, possibly representing $y=x^3$, with axes labeled 0 to 5 and 0 to 125.]
+
+(d) $y = x^{\frac{3}{2}}$, from (0, 0) to (4, 8).
+
+## 4. Revisit approximate integration
+
+What is the length of the arch of the cosine function form $-\frac{\pi}{2}$ to $\frac{\pi}{2}$?
+
+[Image: Graph of the cosine function from $-\frac{\pi}{2}$ to $\frac{\pi}{2}$ with the x-axis labeled and the y-axis showing values from -1 to 1. The arc of the function is highlighted.]
+
+$y = \cos x$
+$f'(x) = -\sin x$
+$L = \int_{-\pi/2}^{\pi/2} \sqrt{1 + (-\sin x)^2} dx = \int_{-\pi/2}^{\pi/2} \sqrt{1 + \sin^2 x} dx$.
+
+Cannot be evaluated with elementary functions!
+
+[Table showing numerical integration results for the arc length of the cosine function using Trapezoidal rule and Simpson's rule for $n = 1, 2, 4, 8, 16, 32, 64$.]
+
+*   Trapezoidal rule is optimal for periodic functions when integrating over a period.
+
+*   All digits exact for $n=16$.
+*   All digits except the last two for $n=8$.
+
+## 5. The Arc Length Function.
+
+Let C be a smooth curve determined by the equation $y = f(x)$, $a \le x \le b$.
+Let $s(x)$ be the distance along C from the initial point $P_0(a, f(a))$ to the point $Q(x, f(x))$.
+
+(a) Find the formula for $s(x)$.
+$s(x) = \int_{a}^{x} \sqrt{1 + [f'(t)]^2} dt$.
+
+(b) Find $\frac{ds}{dx}$ as well as the differential $ds$.
+
+[Image: A curve segment from $a$ to $x$ on the x-y plane. A point $(x, f(x))$ is marked. A segment along the curve represents $ds$. A small right triangle is shown with $\Delta x$ along the x-axis, $\Delta y$ parallel to the y-axis, and the hypotenuse $\Delta s$ along the tangent to the curve.]
+
+*   $\frac{ds}{dx} = \sqrt{1 + [f'(x)]^2} = \sqrt{1 + (\frac{dy}{dx})^2}$ (arc length differential)
+*   $ds^2 = dx^2 + dy^2$
+*   $(\frac{ds}{dx})^2 = 1 + (\frac{dy}{dx})^2$
+
+## 6. Example.
+
+Find the arc length function for the curve $y = 2x^{3/2}$ with starting point $P_0(1, 2)$.
+
+$f(x) = 2x^{3/2}$
+$f'(x) = 2 \cdot \frac{3}{2} x^{1/2} = 3x^{1/2}$
+$S(x) = \int_{1}^{x} \sqrt{1 + [f'(t)]^2} dt = \int_{1}^{x} \sqrt{1 + (3t^{1/2})^2} dt$
+$S(x) = \int_{1}^{x} \sqrt{1 + 9t} dt$
+
+Let $u = 1 + 9t$, $du = 9 dt$.
+$\int \sqrt{1+9t} dt = \int \sqrt{u} \frac{1}{9} du = \frac{1}{9} \int u^{1/2} du = \frac{1}{9} \cdot \frac{2}{3} u^{3/2} = \frac{2}{27} (1+9t)^{3/2}$.
+
+$S(x) = \left[ \frac{2}{27} (1+9t)^{3/2} \right]_{1}^{x}$
+$S(x) = \frac{2}{27} \left[ (1+9x)^{3/2} - (1+9(1))^{3/2} \right]$
+$S(x) = \frac{2}{27} \left[ (1+9x)^{3/2} - 10^{3/2} \right]$

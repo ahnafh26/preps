@@ -1,0 +1,98 @@
+# **Practice Assignment C: Magnetic flux, EMF, Lenz's law, EM waves, photons**
+
+**Phys 102, Fall 2022, SFU**
+
+This is just a practice assignment. Do not hand anything in.
+Due: A solution will be posted on Tuesday November 15th at 11:59 pm
+
+To get full credit for solving problems, you must show your work.
+
+**Topics:** Test 3 - Magnetic flux, EMF, Lenz's law, EM waves, photons
+
+---
+
+## **1. Tobenna is a fan of campus radio stations¹. He has a particularly fancy radio that displays the signal power in picowatts. In the data sheet it says the receiving area is equivalent to 1cm². While listening to CJSF 90.1 FM the radio displays 15 picowatts. The total transmitter power for CJSF is 450 watts².**
+
+a) Neglecting any power losses in the antenna and air, determine how far Tobenna is from the transmitter on top of the W.A.C. Bennett Library.
+
+Assuming the tower radiates spherically, the intensity at a distance R is the total power divided by the surface area of a sphere of radius R.
+
+$A_s = 4\pi R^2$
+$I = P_{tower}/A_s$
+
+While the power captured by his antenna is the intensity multiplied by the effective area: $P_{radio} = I \cdot A_{radio}$
+
+Putting this all together we can solve for $R = \sqrt{P_{tower}/P_{radio} \cdot A_{radio}/4\pi} = 15451m$.
+
+b) How far is this distance when counted as radio wavelengths?
+
+CJSF transmits at $f = 90.1$ MHz, the corresponding wavelength is $\lambda = c/f$.So the distance in wavelengths is $N = R/\lambda = Rf/c = 4640$.
+
+c) How long ago was the signal transmitted, when it is received by Tobenna?
+
+Radio waves travel at the speed of light (which in air is almost the same as in vacuum), so $T = R/c = 5.15 \times 10^{-5}s$.
+
+d) How much energy is in each transmitted photon (in Joules)?
+
+The energy in a photon with a given frequency is $E = hf$, so with 90.1 MHz we have $E = 5.97 \times 10^{-26}$ J.
+
+---
+¹A radio station like a streaming music service but without the internet.
+²https://en.wikipedia.org/wiki/CJSF-FM
+
+e) How many such photons are emitted by the radio station each second, and what fraction are detected by the radio?
+
+The rate from the tower is $r_{tower} = P_{tower}/E = 7.53 \times 10^{27}$ photons/s.
+The rate at the radio is $r_{radio} = P_{radio}/E$, so the fraction received is $r_{radio}/r_{tower} = 3.33 \times 10^{-14}$.
+
+f) How much power would Tobenna's radio detect if he was sitting on the square knoll in the Academic Quadrangle ($49^\circ16'43.3"N$ $122^\circ54'59.1"W$)?
+
+I calculated the distance from the tower to the AQ knoll to be $d = 188m$ using http://edwilliams.org/gccalc.htm.
+
+Thus $P_{knoll} = A_{radio}P_{tower}/(4\pi d^2) = 1.01 \times 10^{-7}$ W.
+
+---
+
+## **2. An alien civilization has sent a single wavelength of an intense electromagnetic plane-wave towards the earth. The intensity is a whopping S = 1 TW/m². Fortunately the duration is very brief: only long enough for a single $\lambda = 1$m wavelength to pass. Mahira is an alien-searcher; she has a system for detecting such signals.**
+
+The detector is a loop of wire with $p = 3$m circumference and $N = 100$ turns of wire, connected in series with an $R = 100\Omega$ resistor. A voltmeter continuously records the voltage V across the resistor. The coil has its normal vector horizontal.
+
+Mahira is lucky that her lab is located directly in line with the alien signal, such that the wave travels straight down vertically. She doesn't know this, but the magnetic field of the wave is oriented $\hat{I}_x = 12^\circ$ from the coil's normal vector.
+
+As the wave passes the detector, what voltage is recorded? Make a graph of this voltage vs time.
+
+**Steps:**
+
+i. Determine the amplitude of the magnetic field $B_0$ in the wave.
+ii. Determine the angular frequency $\omega$ of the wave.
+iii. Write an expression for the magnetic flux in the coil as a function of time, such that $\Phi_B(t=0) = 0$.
+iv. Use Faraday's law and your experience with rotating coils (or some calculus) to write an expression for the rate of change of magnetic flux and thus the EMF.
+v. Use the EMF from iv. to determine the voltage across the resistor in series with the coil. Graph this.
+vi. (Bonus): How much total energy is dissipated in the resistor as the wave passes through?
+
+---
+i. $B_0 = \sqrt{2S/\epsilon_0 c} = \sqrt{2S/c} = 9.15 \times 10^{-9}T$
+ii. $\omega = 2\pi c/\lambda = 1.88 \times 10^9$ radians/s
+iii. $B(t) = B_0 \sin(\omega t)$ (use sin instead of cos so that $B(t=0)=0T$)
+iv. First do some circle stuff:
+diameter $d = p/\pi$
+radius $r = d/2$
+
+area $A = \pi r^2 = \pi (d/2)^2 = \pi (p/2\pi)^2 = \pi p^2 / 4\pi^2 = p^2/4\pi$
+
+Only $B(t)$ is changing, not $A$ or $\hat{I}_x$. So we just use $\Phi_B = A B \sin(\hat{I}_x)$ to get:
+$\Phi_B(t) = A B(t) \sin(\hat{I}_x) = A B_0 \sin(\omega t) \sin(\hat{I}_x)$
+
+The EMF is the rate of change of the flux, and we know $d/dt(\sin(\omega t))$ becomes $\omega \cos(\omega t)$, so we get:
+$\mathcal{E} = \frac{d\Phi_B}{dt} = A B_0 \omega \sin(\hat{I}_x) \cos(\omega t)$
+$V_0 = A B_0 \omega \sin(\hat{I}_x)$
+and $V(t) = V_0 \cos(\omega t)$ such that $V(0)$ is maximum.
+
+v. I used python and matplotlib to make this graph over one wavelength:
+
+[Figure: A plot titled "Detecting Aliens" showing voltage in the resistor (R) on the y-axis against time on the x-axis. The plot shows a sinusoidal wave starting at a peak of approximately 2000, decreasing to a minimum of approximately -2000, and returning to a peak. The x-axis ranges from 0.0 to 3.5 x 10⁻⁹.]
+
+vi. The power dissipated in an oscillating circuit uses the RMS value of the wave.
+$V_{rms} = V_0/\sqrt{2}$
+
+The power dissipated in a resistor is $P = V^2/R$, and the energy $E = PT = 9.0 \times 10^{-5}$ J.

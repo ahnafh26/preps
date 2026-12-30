@@ -1,0 +1,107 @@
+```markdown
+/* 1) Reading csv */
+
+data trans_data;
+infile 'C:\Users\pulin\OneDrive\Desktop\Stat342_Fall2020\Labs\Tutorial 6\Tutorial_6.txt' firstobs=2;
+input @1 Customer_No $ 7. +1 Date yymmdd10. +1 Time time5. Section $ Quantity Unit_Price; /* Note last two variables were imported as list input*/
+format Date yymmdd10. Time time5. Unit_Price dollar4. ;
+run;
+
+title 'Transaction Data';
+proc print data=trans_data noobs;
+run;
+
+/* Q2: Compute Total Amount */
+
+data Q2;
+set trans_data;
+Total_Amount = Unit_Price * Quantity;
+format Total_Amount dollar4.;
+run;
+
+title 'Total Amount by Section with Total Amount';
+proc print data=Q2 noobs;
+var Customer_No -- Total_Amount;
+run;
+
+/* Q3 and Q4: Mean amount of Quantity and Total Amount */
+title 'Mean Quantity and Total Amount';
+proc means data=Q2 maxdec=2;
+var Quantity Total_Amount;
+run;
+
+/* Q5: Mean Quantity for each of the 4 sections */
+title 'Mean Quantity by Section';
+proc means data=Q2 nway maxdec=2;
+class Section;
+var Quantity;
+run;
+
+/* Q6: Mean Total Amount for each of the 4 sections */
+title 'Total Amount by Section';
+proc means data=Q2 nway maxdec=2;
+class Section;
+var Total_Amount;
+run;
+
+/* Q7: Find the cusmtomers visited store during weekdays and weekends */
+data Q7;
+set Q2;
+
+WeekDay_No = WEEKDAY(Date);
+
+if WeekDay_No=1 | WeekDay_No=7 then WeekDay_Ind="WeekEnd";
+else WeekDay_Ind="WeekDay";
+run;
+
+title 'Transaction Data with Weekday or Weekend indicator';
+proc print data=Q7;
+var Customer_No WeekDay_No WeekDay_Ind;
+run;
+
+title 'Number of Customers by Weekday and Weekend';
+proc freq data=Q7;
+tables WeekDay_Ind;
+run;
+
+/* Q8: Find the cusmtomers visited store during between 7am-12noon, 12noon-6pm and 6pm-11pm. */
+data Q8;
+set Q7;
+
+length Time_Ind $ 9;
+
+if Hour(Time)>=7 & Hour(Time) <12 then Time_Ind="Morning";
+else if Hour(Time)>=12 & Hour(Time)<18 then Time_Ind="Afternoon";
+else Time_Ind="Evening";
+run;
+
+title 'Transaction Data with Time indicator';
+proc print data=Q8;
+var Customer_No Time_Ind;
+run;
+
+title 'Number of Customers by Time Period';
+proc freq data=Q8;
+tables Time_Ind;
+run;
+
+/* Q9: Mean Total Amount for each of the weekdays and Weekends */
+title 'Total Amount by Weekday and Weekend';
+proc means data=Q8 nway maxdec=2;
+class WeekDay_Ind;
+var Total_Amount;
+run;
+
+/* Q10: Mean Total Amount for each of the Time Periods */
+title 'Total Amount by Time Period';
+proc means data=Q8 nway maxdec=2;
+class Time_ind;
+var Total_Amount;
+run;
+
+/* Q11: Predicited Mean amount for December in Toys section */
+data _null_;
+meanToyAmt_Dec = 74.61**2;
+put meanToyAmt_Dec;
+run;
+```

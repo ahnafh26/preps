@@ -1,0 +1,142 @@
+# CMPT 214: Programming Principles and Practice
+
+**Assignment 5**
+
+October 6, 2023
+
+Due Date: Friday, October 13th, 6:00 pm - late submissions will not be accepted
+Total points: 100
+
+## Instructions
+
+All source files (Makefile, .c, .sh, ...) should be bundled in a single tarball (named 'a5.tar') by running the following command:
+
+```bash
+tar -cvf a5.tar my file1 my file2 ...
+```
+
+Verify that your tar file is not corrupted (can happen sometimes when updating the contents of an existing tarball in an incorrect manner) by extracting it (using 'tar -xvf a5.tar') in a different directory and checking its contents before submitting. Do not submit binaries; i.e. no 'o' or executable object files of any kind (either in the repository or the tar file). You should always run 'make clean' before running 'tar' to clean all binaries.
+
+To submit your work, you should add, commit (with the commit message "a5 hand-in"), and push the tarball to your git repository before the deadline to receive credit. You can always resubmit by updating the tarball, adding, committing, and pushing again with the same commit message ("a5 hand-in"). The most recent commit (before the deadline) with the message "a5 hand-in" will be the one considered.
+
+Your code must include comments describing what it does, and how. Code with syntax errors will receive little or no credit. You should always develop your solutions incrementally on Git and show your progress as you are developing your solutions; i.e., you should commit every single change you make as you work on your solution, not just the final tarball.
+
+***
+
+## Git repository setup
+
+We will start by creating a new a5 branch, branching out of the master branch, using the following commands:
+
+```bash
+git checkout master
+git checkout -b a5
+```
+
+## Question 1
+
+[10 points]
+
+Write a Makefile that builds a C program list.c and produces the executable object file list. Your Makefile should use the compiler flags discussed in class, and have the 'all' and 'clean' targets as shown previously.
+
+## Question 2
+
+[70 points]
+
+In this question, you are going to extend the functionality of the provided list.c program (located at /student/cmpt214/starter/a5/list.c) and write a main function.
+
+**(a) (20 points)** Write a `list_append` function that takes 2 arguments: (1) a pointer to a `struct list`, and (2) an integer value. The function then adds a node to the end of the list (by removing a node from the free list and using it, like in `list_prepend`) and copies the integer to the newly added node. Finally, the function should update the list size. The function returns the integer 0 if the operation is successful, and -1 otherwise.
+
+**(b) (10 points)** Modify the `list_find` function and rename it to `list_search`. Instead of returning an integer value indicating whether the value was found in the list, the function `list_search` will now return a pointer to the first (starting from the head) `struct node` in the list containing a value matching the value given, or a NULL pointer if the value is not found.
+
+**(c) (20 points)** Write a `list_remove` function that takes 2 arguments: (1) a pointer to a `struct list`, and (2) a pointer to a `struct node` that is part of the node chain (possibly obtained from a previous call to `list_search`). The function then removes the node from the list and prepends it to the free list. Finally, the function should update the list size. The function should return the integer 0 if the operation is successful, and -1 otherwise.
+
+**(d) (20 points)** Write a `main` function that initializes a `struct list` using `list_init` and then run a loop that accepts from `stdin` a line containing a single character that corresponds to the desired operation, followed by zero or more lines containing the arguments for the operation (depending on the operation). The `main` function should also keep a "cursor" pointer variable of the type `struct node *`, and initialize it to NULL. The allowed list operations are as follows:
+
+**(i) 'A' to prepend to the list; e.g.,**
+
+```
+stdin:
+A
+500
+stdout:
+success
+```
+
+This should prepend the value '500' to the beginning of the list using `list_prepend` and display the the message "success" if the operation is successful, or "fail" if the operation fails.
+
+**(ii) 'a' to append to the list; e.g.,**
+
+```
+stdin:
+a
+2
+stdout:
+success
+```
+
+This should append the value '2' to the end of the list using `list_append` and display the the message "success" if the operation is successful, or "fail" if the operation fails.
+
+**(iii) 's' to search the list; e.g.,**
+
+```
+stdin:
+s
+2
+stdout:
+found
+```
+
+This should search for the value '2' using `list_search`. The program then displays the message "found" or "not found", depending on the whether the value was found in the list or not. The program should retain the `struct node` pointer in the "cursor" pointer variable for future operations (e.g., remove or print).
+
+**(iv) 'r' to remove the node at the cursor; e.g.,**
+
+```
+stdin:
+r
+stdout:
+success
+```
+
+This removes the node that the "cursor" is pointing to (using `list_remove`) and display the the message "success" if the operation is successful, or "fail" if the operation fails or if the cursor is equal to NULL. The "cursor" pointer variable should be set to NULL if the node was removed.
+
+**(v) 'p' to print the value at the cursor; e.g.,**
+
+```
+stdin:
+p
+stdout:
+500
+```
+
+If the cursor is not equal to NULL, the value inside the `struct node` that the cursor is pointing to is printed. If the cursor is equal to NULL, the program should print "null" on `stdout`.
+
+**(vi) 'P' to print the entire list; e.g.,**
+
+```
+stdin:
+P
+stdout:
+1, 2, 3
+```
+
+This should print the entire list using `list_print`.
+
+**(vii) 'q' to quit the program.**
+
+## Question 3
+
+[20 points]
+
+In this part, you will test your list program and document the process in a `list-test.txt` file. You will construct test cases comprised of a short description (what the test case is supposed to test and why), input data (`stdin` input), expected `stdout` output, the actual output from the program, and (if needed) the debugging and modifications that you needed to make to the source code `list.c` to fix the bug.
+
+When constructing test cases, think about edge cases; e.g. a list containing the maximum number of nodes, searching for and removing a value that does not exist, etc. You may construct as many test cases as you would like, but at least 5 are required to receive full marks.
+
+***
+
+## Files to hand in
+
+All source files must be on git. The following files are to be packaged into a tarball (`a5.tar`) (located at the root of the repository; i.e., not in any subdirectories) and committed to git with the commit message "a5 hand-in":
+
+*   Makefile
+*   list.c
+*   list-test.txt

@@ -1,0 +1,89 @@
+# Normal-Form Games
+
+CSCI 1440/2440
+2023-01-25
+
+We describe (complete-information) normal-form games (formally; no examples), and corresponding equilibrium concepts.
+
+## 1 Introduction
+
+Decision theory is a theory about how individuals—often called agents—make decisions. It relies on an underlying model of an agent's knowledge and beliefs about the world, including their available actions, and on an agent's preferences over the consequences of their actions. Von Neumann and Morgenstern's classic expected util-ity theory¹ argues that certain (reasonable: e.g., non-contradictory) preferences can be represented as utility functions, so that deci-sion makers can be viewed as "expected² utility maximizers." This point of view is taken in this class, where utilities are associated with agents' actions, and more utility is preferred to less. Game theory might better be named "multiagent decision theory."
+
+¹ J. Von Neumann and O. Morgenstern. Theory of Games and Economic Behavior. Princeton University Press, 1947
+² This expectation can be with respect to randomness in the agents' strategies, or uncertain beliefs about the world.
+
+## 2 A Model of Interaction
+
+A game is a setting in which a set of players³ interact, after which they receive some utility. In a normal-form game (NFG), each player $i \in [n]$ selects an action $a_i$ from a set of actions $A_i$. Together, these actions form an action profile (i.e., a vector) $a = (a_1, ..., a_n)$, which is an element of the space of all possible action profiles $A = \Pi_{i \in [n]} A_i$. Finally, each player $i \in [n]$ is equipped with a utility function $u_i: A \to \mathbb{R}$, which depends on the action profile taken.
+
+One key assumption is that all of the above is common knowl-edge among the players. This means that all players know what they know; they know what they don't know; they don't know anything that isn't true; and they know all implications of what they know. One such implication might be "I know that you know that I know that you know that . . . are the details of the game we are playing."
+
+A strategy $s_i$ in a NFG is either pure, meaning simply an action, or mixed, meaning a probability distribution over actions. Define $S_i$ as player i's set of mixed strategies.⁴ Assuming players employ mixed strategies, they reason about their expected utility, where the expectation is w.r.t. to said probability distribution.
+
+Rational players are those who maximize their expected utility. For today (at least), we assume rationality on the part of the players.
+
+³ We tend to use the terms players and agents interchangeably.
+⁴ Note that pure strategies are degener-ate mixed strategies.
+
+Let $s \in S = \Pi_{i \in [n]} S_i$ denote a strategy profile for all players; and let $s_{-i} = (s_1, \dots, s_{i-1}, s_{i+1}, \dots, s_n) \in S_{-i} = \Pi_{j \neq i \in [n]} S_j$ denote the strategies of all players except player $i$. We use corresponding notation for action and other profiles throughout.
+
+A strategy $s_i \in S_i$ for player $i \in [n]$ is dominant if it is (weakly) optimal, regardless of the other players' actions: i.e.,
+
+$$ u_i(s_i, a_{-i}) \ge u_i(s'_i, a_{-i}), \forall s'_i \in S_i, \forall a_{-i} \in A_{-i} $$ (1)
+
+A strategy vector $s \in S$ is a dominant strategy equilibrium (DSE) if all players play dominant strategies. DSE is a worst-case concept; it does not rely on the assumption that the other players are rational.
+
+Remark 2.1. If a strategy is dominant regardless of other players' ac-tions, it is also dominant regardless of other players' mixed strategies.
+
+Proof. Fix an arbitrary player $i$ and an action profile $a_{-i}$, and assume $s_i \in S_i$ is a dominant strategy for $i$. Letting $\pi(a_{-i}) = \Pi_{j \neq i} S_j(a_j)$ denote the joint probability of $a_{-i}$ over the strategies $S_{-i}$, we have:
+
+$$ u_i(s_i, S_{-i}) = \sum_{a_{-i} \in A_{-i}} u_i(s_i, a_{-i})\pi(a_{-i}) $$
+$$ \ge \sum_{a_{-i} \in A_{-i}} u_i(s'_i, a_{-i})\pi(a_{-i}), \forall s'_i \in S_i $$
+$$ = u_i(s'_i, S_{-i}) $$
+
+The inequality follows from the definition of dominant strategy.
+
+A strategy $s^*_i \in S_i$ (mixed or pure) is a best response for player $i$ to a fixed other-player strategy profile $s_{-i} \in S_{-i}$ if it is expected-utility maximizing for $i$:
+
+$$ s^*_i \in \arg \max_{s_i \in S_i} u_i(s_i, s_{-i}) $$ (2)
+
+A strategy vector $s = (s_i, s_{-i}) \in S$ is a Nash equilibrium (NE) if all players' strategies are best responses to one another. In other words, no player can increase their expected utility by unilaterally changing their strategy: i.e.,
+
+$$ u_i(s_i, s_{-i}) \ge u_i(s'_i, s_{-i}), \forall i \in [n], \forall s'_i \in S_i $$ (3)
+
+It turns out that not all normal-form games have a pure strategy Nash equilibrium. Consider the childhood game of Rochambeau (i.e., rock-paper-scissors). Rock is preferred to (i.e., a best-response to) scissors, which in turn is preferred to paper, which in turn is pre-ferred to rock. This game does, however, have a mixed strategy Nash equilibrium, which is to play all three actions uniformly at random.
+
+Perhaps the most important feature of the Nash equilibrium is its guaranteed existence (in mixed strategies) in finite games, which was established by Nobel laureate John Nash in 1951.
+
+## Normal-Form Games 3
+
+Theorem 2.2 (Nash, 1951). Every finite game⁵ has a mixed strategy Nash equilibrium.
+
+Unfortunately, despite their guaranteed existence, Nash equilibria are hard to compute. It turns out that their computation is complete for a complexity class called PPAD.
+
+The PPAD complexity class differs from other well-known com-plexity classes such as P and NP in that it concerns function prob-lems, rather than decision problems: i.e., given a (total) function $P(x, y)$ s.t. for all $x$ there exists a $y$ s.t. $P(x, y)$ holds, and given a par-ticular $x$, find $y$ s.t. $P(x, y)$ holds. Problems in the PPAD class all share one commonality: at their core lies a fixed point computation.
+
+Analogous to NP-completeness, a problem in the PPAD class is called PPAD-complete if all problems in PPAD can be reduced to that problem. In other words, a PPAD-complete problem is a problem that is at least as hard to solve as every other problem in the PPAD class.
+
+Theorem 2.3 (2000s). (Chen et al. 2007; Daskalakis et al. 2009) Comput-ing a Nash equilibrium in two-player, finite-action games is PPAD-complete.
+
+A von Neumann & Morgenstern's Expected Utility Theory
+
+It is natural to express preferences as comparisons: e.g., "I prefer apples to bananas." We can also compare lotteries (i.e., randomized outcomes): "I prefer a banana with probability 90% to an apple with probability 50%." Let $\Omega$ denote an outcome space, and let $\mathcal{L}$ denote lotteries. We write $\sigma \succ \tau$ to indicate that $\sigma$ is preferred to $\tau$.
+
+Theorem A.1 (vNM, 1944). Assuming an agent's preferences over lotteries satisfy certain axioms, there exists a unique⁷ utility function $u : \Omega \to \mathbb{R}$ s.t. $\sigma \succ \tau$ iff $E [u(\sigma)] > E[u(\tau)]$. The axioms are completeness, transitivity, continuity, and independence of irrelevant attributes (IIA).
+
+Completeness means all lotteries are comparable ($\sigma \succ \tau$ or $\tau \succ \sigma$), though, as the notation suggests, the agent may be indifferent between lotteries. Transitivity means: if $\sigma \succ \tau$ and $\tau \succ \nu$, then $\sigma \succ \nu$. Continuity is defined as follows: if $\sigma \succ \tau$ and $\tau \succ \nu$, then there exists $p \in [0,1]$ s.t. the agent is indifferent between the outcome $\tau$ and the lottery $\sigma$ with probability $p$ and $\nu$ with probability $1-p$.
+
+IIA can be understood as follows: if $\sigma$ is the preferred outcome among a set of outcomes $\mathcal{T}$, and if $\sigma \in S \subseteq \mathcal{T}$, then $\sigma$ should be the preferred outcome in $S$ as well. In other words, removing outcomes from a set that are not preferred should not change the preferred outcome. On the surface, IIA sounds innocuous enough. But No-bel Laureate Daniel McFadden's example with three transportation alternatives, a car, a red bus, and a blue bus, shows that it does not properly account for perfect substitutes.
+
+⁵ A finite game has a finite number of players and actions.
+⁶ Technically, a predicate.
+⁷ up to affine transformations
+
+## References
+
+[1] J.F. Nash. Non-cooperative games. Annals of Mathematics, 54(2):286-295, 1951.
+[2] J. Von Neumann and O. Morgenstern. Theory of Games and Eco-nomic Behavior. Princeton University Press, 1947.
+
+normal -form games 4

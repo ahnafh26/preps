@@ -1,0 +1,67 @@
+# 2.) 4-27 from book:
+
+| Number of acres | Wheat SE | Wheat N | Wheat NW | Wheat W | Wheat SW | Alfalfa SE | Alfalfa N | Alfalfa NW | Alfalfa SW | Barley SE | Barley N | Barley NW | Barley W | Barley SW | Total |
+| :-------------- | :------- | :------ | :------- | :------ | :------- | :--------- | :-------- | :--------- | :--------- | :-------- | :------- | :-------- | :------- | :-------- | :---- |
+| Profit          | $100     | $100    | $100     | $100    | $100     | $60        | $60       | $60        | $60        | $110      | $110     | $110      | $110     | $110      | $339,931.03 |
+|                 |          |         |          |         |          |            |           | 165.52     |            | 0.00      | 880.00   | 91.43     | 28.57    |           |       |
+
+**Constraints:**
+
+|             | SE acreage | N acreage | NW acreage | W acreage | SW acreage | Wheat acreage | Alfalfa acreage | Barley acreage | SE water | N water | NW water | W water | SW water | Total water | LHS | Sign | RHS  |
+| :---------- | :--------- | :-------- | :--------- | :-------- | :--------- | :------------ | :-------------- | :------------- | :------- | :------ | :------- | :------ | :------- | :---------- | :-- | :--- | :--- |
+|             | 1          |           |            |           |            |               |                 |                |          |         |          |         |          |             | 2000.00 | <=   | 2000 |
+|             |            | 1         |            |           |            |               |                 |                |          |         |          |         |          |             | 1080.00 | <=   | 2300 |
+|             |            |           | 1          |           |            |               |                 |                |          |         |          |         |          |             | 256.95  | <=   | 600  |
+|             |            |           |            | 1         |            |               |                 |                |          |         |          |         |          |             | 28.57   | <=   | 1100 |
+|             |            |           |            |           | 1          |               |                 |                |          |         |          |         |          |             | 0.00    | <=   | 500  |
+| Wheat       |            |           |            |           |            | 1             | 1               | 1              |          |         |          |         |          |             | 2200.00 | <=   | 2200 |
+| Alfalfa     |            |           |            |           |            |               | 1               | 1              |          |         |          |         |          |             | 165.52  | <=   | 1200 |
+| Barley      |            |           |            |           |            |               |                 | 1              |          |         |          |         |          |             | 1000.00 | <=   | 1000 |
+| SE water    |            |           |            |           |            |               |                 |                | 1.6      |         |          |         |          |             | 3200.00 | <=   | 3200 |
+| N water     |            |           |            |           |            |               |                 |                |          | 1.6     |          |         |          |             | 3400.00 | <=   | 3400 |
+| NW water    |            |           |            |           |            |               |                 |                |          |         | 1.6      |         |          |             | 800.00  | <=   | 800  |
+| W water     |            |           |            |           |            |               |                 |                |          |         |          | 1.6     |          |             | 100.00  | <=   | 500  |
+| SW water    |            |           |            |           |            |               |                 |                |          |         |          |         | 1.6      |             | 0.00    | <=   | 600  |
+| Total water | 1.6        | 1.6       | 1.6        | 1.6       | 1.6        | 2.9           | 2.9             | 2.9            | 2.9      | 2.9     | 3.5      | 3.5     | 3.5      | 3.5         | 7500.00 | <=   | 7500 |
+
+Wheat: 2,200.00
+Alfalfa: 165.52
+Barley: 1,000.00
+
+Note: Your homework report must also include a written formulation, i.e. mathematical expressions corresponding to the constraints and objective as seen in the above table.
+
+***
+
+# 3.) 4-44 from book.
+
+In this question you must define a variable for each different way of cutting 14 or 20 feet papers. For example, you can cut 14-inch paper as 9-4-1, then you would have 1 ft waste and 1 piece each from 9 and 4 ft papers. Then, your model on excel solver would look like: (RHS values of demand constraints are divided to the length of each roll, i.e. the decision unit is number of rolls, every other scalar is converted to that unit)
+
+## a.) Min cost:
+
+|                                    | **Cutting pattern (number x width)** |                 |                 |                 |                      |                      |
+| :--------------------------------- | :----------------------------------- | :-------------- | :-------------- | :-------------- | :------------------- | :------------------- |
+|                                    | **14-feet rolls**                    |                 |                 | **20-feet rolls** |                      |                      |
+|                                    | 3 x 4                                | 1 x 4 + 1 x 9   | 1 x 12          | 5 x 4           | 2 x 4 + 1 x 9        | 2 x 4 + 1 x 12       | 2 x 9                |
+| **Number of rolls**                | 0.00                                 | 500.00          | 1000.00         | 0.00            | 0.00                 | 0.00                 | 750.00               |
+| **Cost**                           | $600                                 | $600            | $600            | $1,100          | $1,100               | $1,100               | $1,725,000           |
+| **Constraints**                    |                                      |                 |                 |                 |                      |                      |                      |
+| 4-feet rolls needed                | 3                                    | 1               | 5               | 2               | 2                    |                      | 500 >= 500           |
+| 9-feet rolls needed                |                                      | 1               |                 |                 | 1                    | 2                    | 2,000 >= 2000        |
+| 12-feet roll needed                |                                      |                 | 1               |                 |                      | 1                    | 1,000 >= 1000        |
+|                                    | LHS                                  | Sign            | RHS             |                 |                      |                      |                      |
+
+## b.) Min waste:
+
+|                                    | **Cutting pattern (number x width)** |                 |                 |                 |                      |                      |
+| :--------------------------------- | :----------------------------------- | :-------------- | :-------------- | :-------------- | :------------------- | :------------------- |
+|                                    | **14-inch rolls**                    |                 |                 | **20-inch rolls** |                      |                      |
+|                                    | 1 x 4 + 1 x 9                        | 3 x 4           | 1 x 12          | 5 x 4           | 2 x 4 + 1 x 9        | 2 x 4 + 1 x 12       | 2 x 9                |
+| **Number of rolls**                | 0.00                                 | 0.00            | 750.00          | 0.00            | 0.00                 | 250.00               | 1000.00              |
+| **Wastage**                        | 2                                    | 1               | 2               | 0               | 3                    | 0                    | 2                    | 3,500 |
+| **Constraints**                    |                                      |                 |                 |                 |                      |                      |                      |
+| 4-feet rolls needed                | 3                                    | 1               | 5               | 2               | 2                    |                      | 500 = 500            |
+| 9-feet rolls needed                |                                      | 1               |                 |                 | 1                    | 2                    | 2,000 = 2000         |
+| 12-feet roll needed                |                                      |                 | 1               |                 |                      | 1                    | 1,000 = 1000         |
+|                                    | LHS                                  | Sign            | RHS             |                 |                      |                      |                      |
+| **Cost per roll =**                | $600                                 | $600            | $600            | $1,100          | $1,100               | $1,100               | $1,100               |
+| **Total cost =**                   | $1,825,000                           |                 |                 |                 |                      |                      |                      |

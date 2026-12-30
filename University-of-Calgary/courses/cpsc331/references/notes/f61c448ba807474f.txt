@@ -1,0 +1,244 @@
+**Loop Invariants, Partial Correctness, and Bound Functions in Computer Science 331**
+
+## Computer Science 331
+### Introduction to the Correctness of Algorithms II:
+### Simple Algorithms with a While Loop
+
+Instructor: Wayne Eberly
+Department of Computer Science
+University of Calgary
+
+Lecture #3
+
+## Plans for Today
+
+1. Understand the definition of the **partial correctness** of an algorithm.
+2. Understand the definition of a **loop invariant** for a while loop.
+3. Learn at least one method to **prove** that an assertion is a loop invariant for a given while loop.
+4. Understand the definition of a **bound function** for a while loop.
+5. Learn a method to **prove** that a given function is a bound function for a given while loop.
+6. Learn a method to **prove** that a given algorithm (with a while loop) terminates, whenever it is executed when the precondition for a problem is satisfied.
+7. Understand the relationship between correctness, partial correctness, and termination.
+
+## Example Problem
+
+Recall the definition of the nth Fibonacci number Fn: If n is a nonnegative integer then
+
+$F_n = \begin{cases} 0 & \text{if } n = 0, \\ 1 & \text{if } n = 1, \\ F_{n-2} + F_{n-1} & \text{if } n \geq 2. \end{cases}$
+
+Consider the following computational problem, defined during the previous lecture, and the algorithm on the following slide.
+
+**Fibonacci Number Computation**
+Precondition: A nonnegative integer n is given as input.
+Postcondition: The nth Fibonacci number, Fn, is returned as output.
+
+## Example Algorithm
+
+```c
+integer fibLoop (integer n) {
+1. if (n == 0)
+{
+2.   return 0
+} else {
+3.   integer[] F := new integer[n+1]
+4.   F[0] := 0
+5.   F[1] := 1
+6.   integer i := 1
+7.   while (i < n)
+{
+8.     F[i+1] := F[i - 1] + F[i]
+9.     i:=i+1
+}
+10.  return F[n]
+}
+}
+```
+
+## Loop Invariants
+
+**Definition:** Consider an algorithm, including a while loop, for a given computational problem. An assertion is a **loop invariant** for this while loop if it is satisfied at the following times, whenever the algorithm is executed with the problem's precondition satisfied:
+
+(a) At the **beginning** of every execution of the while loop.
+(b) At the **beginning** of every execution of the body of the while loop.
+(c) At the **end** of every execution of the body of the while loop.
+(d) At the **end** of every execution of the while loop.
+
+* The computing literature seems to include references to at least **three** similar — but different — kinds of literature that have been called "loop invariants".
+* The definition of a "loop invariant" on the previous slide is **the one that will be used in this course**.
+
+## Establishing a Loop Invariant
+
+**Claim #1:** Consider the algorithm fibLoop for the "Fibonacci Number Computation" problem, and the while loop included in this algorithm. The following is a loop invariant for this while loop.
+
+**Loop Invariant:**
+1. n is an input integer such that n > 1.
+2. F is a (variable) integer array with length n + 1.
+3. i is an integer variable such that 1 ≤ i ≤ n.
+4. F[j] = Fj for every integer j such that 0 ≤ j ≤ i.
+
+It will be useful to state and prove two other claims before proving Claim #1.
+
+**Claim #2:** Consider the algorithm fibLoop for the "Fibonacci Number Computation" problem, the while loop included this algorithm, and the assertion called the "loop invariant" in Claim #1.
+If the algorithm is executed when the precondition for the "Fibonacci Number Computation" problem is satisfied, and the loop is reached during this execution of the algorithm, then this assertion is satisfied when the loop is reached.
+
+**How To Prove This:**
+
+* Please see whether you could prove this yourself — by inspecting the "Fibonacci Number Computation" problem, inspecting the details of the FibLoop algorithm, and considering the conditions in the claim.
+* **Note:** Since there is only one loop in the algorithm, the loop is only reached and executed **once**, if it is ever executed at all. Thus it is sufficient to consider a **first** execution of the while loop when proving this claim.
+* A **proof** of the claim is included, along with proofs of other claims used in examples in this lecture, in a supplemental document that is also available.
+
+**Claim #3:** Consider the algorithm fibLoop for the "Fibonacci Number Computation" problem, the while loop included this algorithm, and the assertion claimed to be the "loop invariant" in Claim #1.
+If this assertion is satisfied at the beginning of an execution of the body of this while loop then it also satisfied at the end of this execution of the body of the loop.
+
+**How To Prove This:**
+
+* **Note:** The proof of this is complicated by the fact that the value of the variable i is changed when the loop body is executed — the value for "i" at the beginning of the execution of the body of the loop is not the same as the value of for this variable at the end.
+* When considering part 3 of the proposed "loop invariant" it is helpful to notice that the loop test at line 7 must have been checked and **passed** before the execution of the loop body begins — so that more is known about the initial value of i.
+
+**How To Prove This:**
+
+* Establishing part 4 is also complicated by the fact that the value of i is changing: You need to establish a little bit **more** than what is being claimed, for the state of the computation after the step at line 8 is executed but before the step at line 9 is. Please see the supplemental document for details!
+
+**Establishing a Loop Invariant:**
+
+The proof of Claim #1 also includes a statement and proof of the following:
+
+**Subclaim:** Consider the algorithm fibLoop for the "Fibonacci Number Computation" problem, and the while loop included in this algorithm. Suppose that this algorithm is executed when the precondition for this problem is satisfied.
+If ℓ is a positive integer such that the body of the while loop is executed at least ℓ times when the while loop is being executed, then the assertion claimed to be the "loop Invariant" in Claim #1 is satisfied at both the beginning and end of this execution of the loop body.
+
+**How To Prove This:**
+
+* This is proved using induction on ℓ — with Claim #2 used in the proof of the **basis** and with Claim #3 used in the **inductive step**, along with the fact that an execution of the loop test (at line 7) has no side-effects — it does not change values of any variables (or create or destroy any).
+* It is reasonably easy to prove Claim #1 once Claims #2, #3, and the Subclaim are available.
+
+## Establishing the Loop Invariant: A Simpler Proof
+
+The following can be used to simplify the above process:
+
+**Loop Theorem #1:** Consider an algorithm, for a given computational problem, with a while loop
+
+```
+while(t) {
+  S
+}
+```
+
+and an assertion A. If
+
+(a) an execution of the loop test t has no side-effects — that is, does not change the value of any inputs, variables, or global data,
+(b) A is satisfied whenever the loop is reached, during an execution of the algorithm starting with the problem's precondition being satisfied, and
+
+(c) if A is satisfied at the beginning of any execution of the loop body S (when the problem's precondition was satisfied when execution of the algorithm started) then A is satisfied, once again, when this execution of the loop body ends,
+
+then A is a loop invariant for this while loop.
+The **proof** of this is a generalization of the proof of Claim #1. Another supplementary document, including a proof of this theorem, is available on the course web site.
+
+This theorem makes it easier to prove Claim #1: All that is necessary, now, is to do the following:
+
+(a) Note that the loop test, at step 7, does not change the value of any inputs, variables, or global data.
+(b) State and prove Claim #2 — which establishes that the second condition, mentioned in the above Loop Theorem, is satisfied.
+(c) State and prove Claim #3 — which establishes that the third condition, mentioned in the above Loop Theorem, is satisfied as well.
+
+One can then apply the theorem and conclude that Claim #1, and the stated loop invariant, are both correct — **the proof of Claim #1, included in the supplemental document, is no longer needed.**
+
+## Partial Correctness
+
+**Definition:** An algorithm for a given computational problem is **partially correct** if one, or the other, of the following properties is satisfied whenever this algorithm is executed with the problem's precondition initially satisfied: Either
+
+(a) this execution of the algorithm eventually ends with the problem's postcondition satisfied — and with no undocumented inputs or global data accessed, and no undocumented data being modified, or
+(b) this execution of the algorithm never ends, at all.
+
+Well chosen and **complete** loop invariants are useful because they can be used to establish the partial correctness of algorithms — as the proof of the following should suggest.
+
+**Claim #4:** The fibLoop algorithm is partially correct, when considered as an algorithm for the "Fibonacci Number Computation" problem.
+The (first) supplemental document for this lecture also includes a proof of claim.
+
+**Things to Notice:**
+
+* As noted in the proof, it is sufficient to examine the statements in the program, that is, "inspect the code" to check that the algorithms' execution has no "undocumented side-effects": No additional inputs or global data are accessed, and no additional data (including inputs) are modified.
+
+**Things to Notice:**
+
+* It is easy to prove the desired result for executions when the loop is not reached at all — because n = 0 in this case, and a fixed (and very short) sequence of steps are executed, with F₀ = Fn returned.
+* The case that the execution of the loop never ends is also easy to deal with — because it is easy to show that the conditions needed to establish "partial correctness" have been satisfied.
+* In the only other case — the execution of the loop ends — it is easy to use to **the fact that the loop invariant holds, when the loop's execution ends, to complete the proof** — by noticing that the execution ends, almost immediately after this, with Fn returned as output.
+
+* It follows from the definitions in these notes that if an algorithm for a given computational problem is correct, then it is also partially correct.
+* It suffices to consider the algorithm on the following slide to see that the converse does not always hold — sometimes an algorithm is partially correct but not correct.
+
+```c
+integer badFibLoop (integer n) {
+1. if (n == 0)
+{
+2.   return 0
+} else {
+3.   integer[] F := new integer[n+1]
+4.   F[0] := 0
+5.   F[1] := 1
+6.   integer i := 1
+7.   while (i < n) {
+8.     i := i
+}
+9.   return F [n]
+}
+}
+```
+
+**Exercises:**
+
+1. Modify the proof of Claim #1 in order to show that the loop invariant, given in that claim, is also a loop invariant for the while loop in the badFibLoop algorithm (when this is considered as an algorithm for the "Fibonacci Number Computation" problem).
+2. Modify the proof of Claim #4 in order to show that the badFibLoop algorithm is also **partially correct**.¹
+3. Confirm that an execution of this algorithm does not halt when the problem's precondition is satisfied, but n ≥ 2 — so that this algorithm is not correct.
+
+¹ You find that there is not much that you need to do!
+
+## Bound Functions for While Loops
+
+**Definition:** A bound function for a while loop is an integer-valued, total function of some of the inputs, variables and global data that are accessed and modified when the loop is executed — specifically, some of the inputs, variables and global data that are defined when the loop is reached — and that satisfies the following additional properties, if the computational problem's precondition was satisfied when execution of the algorithm began:
+
+(a) When the loop body is executed, the value of this function is decreased by **at least** one before the loop's test is checked again (if it is reached again, at all).
+(b) If the value of this function is less than or equal to zero and the loop's test is checked then the test fails (ending this execution of the loop).
+
+**Note:** This is sometimes called a "loop variant."
+
+## A Bound Function for the While Loop in the Example Algorithm
+
+**Claim #5:** The function $f(n, i) = n - i$ is a bound function for the while loop in the fibLoop algorithm.
+A proof of this claim is also found in the first supplemental document for this lecture.
+
+* It is sufficient to observe that $f$ is a function of the right type — a well-defined total function of (some of) the algorithm's inputs, local variables and accessed global data (that all have values defined before the while loop is reached — so that $f$ has a well-defined "initial value") — and to examine the statements in the loop to confirm that it satisfies the properties included in the definition of a "bound function for a while loop".
+
+## Proving Termination
+
+**Loop Theorem #2:** Consider a while loop
+
+```
+while (t) do {S}
+```
+
+with a loop test $t$ and a loop body $S$. Suppose that the following properties are satisfied.
+
+(a) an execution of the loop test $t$ has no side-effects — that is, it does not change the value of any inputs, variables, or global data. Furthermore, every execution of this test (included in an execution of the algorithm, when the precondition for its problem is initially satisfied) halts.
+(b) If the problem's precondition is satisfied when an execution of the algorithm including this loop begins, then every execution of the loop body (that is part of this execution of the algorithm) ends.
+(c) A bound function for this while loop exists.
+
+Then every execution of this while loop, included in an execution of the algorithm beginning with the problem's precondition being satisfied, ends.
+Furthermore, the value of the bound function immediately before the beginning of an execution of this loop is an **upper** bound for the number of times that the loop body is executed before this execution of the loop ends.
+
+The supplemental document for this lecture includes a proof of this claim.
+
+**Claim #6:** If the algorithm fibLoop is executed when the precondition for the "Fibonacci Number Computation" problem is satisfied then this execution of the algorithm eventually terminates.
+Once again, the first supplemental document includes a proof of this claim. It is easy to prove what is needed when $n = 0$ because the while loop is never reached when the algorithm is executed with this input. In the case $n \geq 0$ it is sufficient to examine the code and apply Claim #5, to show that the conditions in "Loop Theorem #2" are satisfied, and then apply this result to establish that the execution of the while loop terminates — the algorithm then terminates, shortly after that.
+
+## Proving Correctness
+
+**Claim #7:** If an algorithm, for a given computational problem, is both partially correct and terminates, whenever it is executed when its problem's precondition initially satisfied, then this algorithm is correct.
+**Proof:** This is a straightforward consequence of the definitions of "partial correctness", "termination", and "correctness".
+
+**Corollary #8:** The fibLoop algorithm is correct — that is, it correctly solves the "Fibonacci Number Computation" problem.
+
+## Coming Up...
+
+* Tutorial Exercise #4 concerns the tasks discussed in today's lecture.
+* The first reading assignment concerns the **testing** of programs — a complementary practice that should be considered along with "proving the correctness of algorithms".
+* The next lecture concerns techniques that can be used to bound the number of steps used during an execution of an algorithm on a given input (or with a given "input size").

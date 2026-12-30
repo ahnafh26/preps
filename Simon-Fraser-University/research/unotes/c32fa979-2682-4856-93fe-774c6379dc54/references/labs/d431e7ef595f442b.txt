@@ -1,0 +1,108 @@
+# Relationship Between Birthweight and IQ Scores at Age 5
+
+## 3)
+
+### a
+
+Response Variable (Yi): IQ scores at age 5 of the ith baby
+Predictor Variable (Xi): Birthweight of the ith baby
+εi: the error associated with the IQ of the ith baby
+Model: Yi= β0+(β1 * Xi)+εi
+Assume that εi~N(0,variance) and that the εi's are independent
+
+### b
+
+β0 is the intercept. It is mean IQ of a baby with 0 birthweight.
+β1 is the slope. A 1 gram increase in birthweight is associated with a change of in mean IQ.
+
+### c
+
+Model: Yi=87.015672+(0.008974*xi)
+
+```r
+## ## Call:
+## lm(formula = IQ ~ birthweight, data = data)
+## ##
+## ## Residuals:
+## ##     Min       1Q   Median       3Q      Max
+## ## -37.705  -8.993  -0.635   8.046   33.411
+## ##
+## ## Coefficients:
+## ##             Estimate Std. Error t value Pr(>|t|)    
+## ## (Intercept) 87.015672   3.988953   21.814  < 2e-16 ***
+## ## birthweight  0.008974   0.003927    2.286   0.0238 *  
+## ## ---
+## ## Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+## ##
+## ## Residual standard error: 12.59 on 136 degrees of freedom
+## ## Multiple R-squared:  0.03699,	Adjusted R-squared:  0.02991
+## ## F-statistic: 5.224 on 1 and 136 DF,  p-value: 0.02383
+```
+
+### d
+
+[Scatterplot of IQ vs. Birthweight with a regression line]
+
+### e
+
+To provide a 99% confidence interval for the effect of birthweight:
+
+```r
+## ##          0.5 %     99.5 %
+## ## (Intercept) 76.594681753 97.43666267
+## ## birthweight -0.001283697  0.01923205
+```
+
+### f
+
+If we were to repeat this study an infinite number of times, each time collecting a different sample of 138 babies from the study population, 99% of the samples would lead to a 99% CI for β1 that contains β1.
+
+### g
+
+```r
+## ## $fit        lwr       upr
+## ## 1 93.74631 90.09397 97.39864
+## ##
+## ## $se.fit
+## ## [1] 1.398044
+## ##
+## ## $df
+## ## [1] 136
+## ##
+## ## $residual.scale
+## ## [1] 12.59428
+```
+
+### h
+
+If we were to repeat this study an infinite number of times, each time collecting a different sample of 138 the babies with a birthweight of 750 g from the study population, 99% of the samples would lead to a 99% CI for µy|x that contains µy|x.
+
+### i
+
+If birthweights are non-normally distributed and violate the assumptions of the model, it can affect the validity of the inference in (e) and (g). The model assumes normality of residuals, and if this assumption is not met, the confidence intervals and hypothesis tests may not be accurate.
+
+### j
+
+Birthweight is a fixed variable in the way the data were collected.
+
+### k
+
+In the model in (a), birthweight is treated as a fixed variable. It is used as a predictor variable to explain the variation in IQ scores, and its values are not randomly assigned.
+
+### l
+
+The validity of the model in (a) does not depend on whether birthweight is a fixed or random variable in terms of the way the data were collected. The model itself is designed to analyze the relationship between the variables as they are, regardless of whether they are fixed or random.
+
+### code
+
+```r
+data = read.table("/Users/yangjian/Downloads/sfu/STAT 350/ass/asstl/IQ.txt",header = T)
+model <- lm(IQ ~ birthweight, data = data)
+summary(model)
+plot(data$birthweight, data$IQ, xlab = "Birthweight (g)", ylab = "IQ", main = "Scatterpl
+ot of IQ vs. Birthweight")
+abline (model, col = "red")
+confint(model, level = 0.99)
+predict(model, newdata = data.frame(birthweight = 750),se.fit = T, interval = "confidenc
+e", level = 0.99)
+```

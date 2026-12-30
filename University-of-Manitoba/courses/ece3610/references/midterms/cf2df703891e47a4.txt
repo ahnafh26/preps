@@ -1,0 +1,163 @@
+# **ECE 3610 Test 2**
+
+## **University of Manitoba**
+**Department of Electrical and Computer Engineering**
+**ECE 3610: MICROPROCESSING SYSTEMS**
+**TEST 2 SOLUTION**
+**6:00 - 8:00 PM, 14 MARCH 2018.**
+
+This is a closed book test. Electronic devices (includes calculators) are not allowed.
+Answer all questions in the space provided.
+
+By signing this page (above), the student agrees to not discuss the contents of this test with anyone writing the
+deferred test on March 15. Also, students that are writing the deferred test on March 15 agree to not discuss the
+contents of this test with anyone who has written the test on March 14. Countermeasures will be activated.
+
+**62**
+
+---
+
+## **Page 2 of 4**
+
+1. The following program is the multiple precision unsigned addition program of Lab #3, but some parts of some
+instructions are missing. For this problem, the memory map is as follows: A 32 Byte FLASH memory, starting
+at $1200; a 16 Byte RAM memory, starting at $0000; and a 32 Byte ROM memory ending at $FFFF. A stack is
+not needed for this problem. Answer the following questions:
+
+|   |   |   |   |
+|---|---|---|---|
+|   | ORG | $1200 |   |
+| 1 | Entry | NOP |   |
+| 2 | CLC |   |   |
+| 3 | LDAB | $100F |   |
+| 4 | LDX | #$1003 |   |
+| 5 | NEXT | LDAA | $00,X |
+| 6 |   | ADCA | $04, X |
+| 7 |   | STAA | $0B,X |
+| 8 |   | DEX |   |
+| 9 |   | DECB |   |
+| 10 |   | BNE | NEXT |
+| 11 |   | ADCB | #$00 |
+| 12 |   | STAB | $0B,X |
+| 13 | HERE | BRA | HERE |
+| 14 |   |   |   |
+
+[Memory Map Diagram]
+
+### **2.1 (4 Marks)** What is the maximum precision (p) this system can handle?
+
+The precision must be stored. I chose to store it at $100F.
+The result needs to have space one more than the
+precision of the numbers to be added. There are 15
+locations available for the numbers to be added and to
+store the result: 2p + p+1 <= 15: Therefore the highest
+possible value for p is 4.
+
+### **2.2 (4 Marks)** Write down the representations of +1 and -1,
+using the maximum precision you obtained in Q2.1, in the
+space provided below this question:
+
+-1 = FFFFFFFF
++1 = 00000001
+
+### **2.3 (2 Marks)** Add the two example numbers you obtained from Q2.2, in the space provided below this question:
+
+FFFFFFFF + 00000001 = 0100000000
+
+### **2.4 (8 Marks)** In the space provided in the figure to the right of the given program, choose a memory chip and
+populate its memory cells with the numbers you obtained in Q2.2; the result of the addition you obtained in
+Q2.3; and the precision for the numbers you obtained in Q2.2. Use the Big-endian format.
+
+[Memory Diagram with populated values]
+
+### **2.5 (7 Marks)** Assume you are adding numbers which have the maximum precision you obtained in Q2.1 In the
+space provided in given program above, add the missing information in lines 1, 4, 5, 6, 7, 8, and 13.
+
+### **2.6 (10 Marks)** In the space provided in the figure to the right of the given program, choose a memory chip and
+populate its memory cells with the machine code of the program (you must assemble the program). Also,
+
+---
+
+## **Page 3 of 4**
+
+choose a memory chip and populate its memory cells with the reset vector (i.e., the starting address of your
+program.
+
+### **2.7 (7 Marks)** In the space provided below this question, write down the assembler-directives to populate the
+memory chip with:
+
+*   the numbers you specified in Q2.2,
+*   the precision you specified in Q2.1,
+*   the starting address of your program you specified in Q2.6.
+
+Also, write assembler directives to reserve space for the program's result of the addition.
+
+```assembly
+RAMStart EQU $1000
+FLASHStart EQU $1200
+ROMEnd EQU $FFFF
+
+ORG RAMStart
+DC.B $FF,$FF,$FF,$FF, $00,$00,$00,$00
+Precision DC.B 4
+
+ORG RAMStart + 10
+DS.B 5
+
+ORG ROMEnd-1
+DC.W Entry
+```
+
+---
+
+## **Page 4 of 4**
+
+2. **(20 Marks)** Write an assembly language program
+that counts the number of times the temperature of a
+room exceeds 30Â° C, for the system shown to the
+right.
+
+[Diagram: Temperature Sensor, Threshold Detector, Microprocessor, Memory with ABUS, CBUS, DBUS]
+
+Each time the Threshold Detector detects the
+temperature rises above 30Â° C, it applies 5 V to bit-3,
+continuously, waits for the temperature to drop
+below 30Â° C, and then applies 0 V to bit-3,
+continuously. The clock Ï†2 triggers the Memory for
+the write operation at the rate of 1 MHz.
+
+The count should be stored in memory starting at
+location $1401. You cannot assume that any memory
+location, which is intended to hold the result of the
+count, is zero prior to your program running. Your
+program should run continuously until the count
+reaches 16 M (224 = 16*1,047,576), at which point
+your program should stop counting.
+
+We cannot use A or B as a >30Â° C counter; they can count to 255 maximum; nor can we use X; it can count
+to 65,535 maximum.
+
+However, we can use X to count, and store X at locations $1401 and $1402; each time X increments from
+$FFFF to $0000, we can increment the following location $1403. When location increments from $FF to
+$00, this represents a total count of 224 = 16 M, at which point the program stops counting.
+
+We must clear memory location $1403, since that location will be incremented each time our counter X
+"rolls over" (CLR $1403).
+
+Next we must detect that the temperature exceeds 30Â° C. This can be done by waiting for the voltage on
+bit-3 to become 5 V.
+
+Then, we must wait until the temperature falls below 30Â° in order to avoid counting more than once.
+
+```assembly
+LDX #$0000
+CLR $1403
+W1 BRCLR $1400, %00000100, W1
+W2 BRSET $1400, %00000100, W2
+INX
+STX $1401
+BNE W1
+INC $1403
+BNE W1
+DONE BRA DONE
+```

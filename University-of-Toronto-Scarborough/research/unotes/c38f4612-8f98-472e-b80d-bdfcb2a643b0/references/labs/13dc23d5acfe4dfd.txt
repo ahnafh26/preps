@@ -1,0 +1,242 @@
+# CSCC43 UTSC Fall 2021
+## Tutorial Week 12 - XML and DTD
+
+**1. Give an alternative representation of university information containing the same data as following but using attributes instead of sub elements.**
+
+```xml
+<university>
+<department>
+<dept name> Comp. Sci. </dept name>
+<building> Taylor </building>
+<budget> 100000 </budget>
+</department>
+<department>
+<dept name> Biology </dept name>
+<building> Watson </building> <budget> 90000 </budget>
+</department>
+<course>
+<course id> CS-101 </course id>
+<title> Intro. to Computer Science </title>
+<dept name> Comp. Sci </dept name>
+<credits> 4 </credits>
+</course>
+<course>
+<course id> BIO-301 </course id>
+<title> Genetics </title>
+<dept name> Biology </dept name>
+<credits> 4 </credits>
+</course>
+<instructor>
+<IID> 10101 </IID>
+<name> Srinivasan </name>
+<dept name> Comp. Sci. </dept name>
+<salary> 65000 </salary>
+</instructor>
+<instructor>
+<IID> 83821 </IID>
+<name> Brandt </name>
+<dept name> Comp. Sci. </dept name>
+<salary> 92000 </salary>
+</instructor>
+<instructor>
+<IID> 76766 </IID>
+<name> Crick </name>
+<dept name> Biology </dept name>
+<salary> 72000 </salary>
+</instructor>
+<teaches>
+<IID> 10101 </IID>
+<course id> CS-101 </course id>
+</teaches>
+<teaches>
+<IID> 83821 </IID>
+<course id> CS-101 </course id>
+</teaches>
+<teaches>
+<IID> 76766 </IID>
+<course id> BIO-301 </course id>
+</teaches>
+</university>
+```
+
+### Solution:
+
+```xml
+<university>
+<department dept name="Comp. Sci." building="Taylor"budget="100000">
+</department>
+<department dept name="Biology" building="Watson"budget="90000">
+</department>
+<course course id="CS-101" title="Intro. to Computer Science"dept name="Comp.Sci credits="4">
+</course>
+<course course id="BIO-301" title="Genetics" dept name="Biology." credits="4">
+</course>
+<instructor IID="10101" name="Srinivasan"dept name="Comp. Sci." salary="65000">
+</instructor>
+<instructor IID="83821" name="Brandt"dept name="Comp. Sci" salary="92000">
+</instructor>
+<instructor IID="76766" name="Crick"dept name="Biology" salary="72000">
+</instructor>
+<teaches IID="10101" course id="CS101">
+</teaches>
+<teaches IID="83821" course id="CS-101">
+</teaches>
+<teaches IID="76766" course id="BIO301">
+</teaches>
+</university>
+```
+
+**2. Give the DTD for the updated XML in question 1.**
+
+### Solution:
+
+```dtd
+<!DOCTYPE university [
+<!ELEMENT department >
+<!ATTLIST department
+dept name ID #REQUIRED
+building CDATA #REQUIRED
+budget CDATA #REQUIRED >
+<!ELEMENT instructor >
+<!ATTLIST instructor
+IID ID #REQUIRED
+name CDATA #REQUIRED
+dept name IDREF #REQUIRED >
+salary CDATA #REQUIRED >
+<!ELEMENT course >
+<!ATTLIST course
+course id ID #REQUIRED
+title CDATA #REQUIRED
+dept name IDREF #REQUIRED >
+credits CDATA #REQUIRED >
+<!ELEMENT teaches >
+<!ATTLIST teaches
+IID IDREF #REQUIRED >
+course id IDREF #REQUIRED
+]>
+```
+
+**3. Give the DTD for an XML representation of the following nested-relational schema:**
+
+`Emp = (ename, ChildrenSet setof(Children), SkillsSet setof(Skills))`
+`Children = (name, Birthday)`
+`Birthday = (day, month, year)`
+`Skills = (type, ExamsSet setof(Exams))`
+`Exams = (year, city)`
+
+### Solution:
+
+```dtd
+<!DOCTYPE db [
+<!ELEMENT emp (ename, children*, skills*)>
+<!ELEMENT children (name, birthday)>
+<!ELEMENT birthday (day, month, year)>
+<!ELEMENT skills (type, exams+)>
+<!ELEMENT exams (year, city)>
+<!ELEMENT ename(#PCDATA )>
+<!ELEMENT name( #PCDATA )>
+<!ELEMENT day( #PCDATA )>
+<!ELEMENT month(#PCDATA )>
+<!ELEMENT year( #PCDATA )>
+<!ELEMENT type(#PCDATA )>
+<!ELEMENT city(#PCDATA )>
+]>
+```
+
+**4. Reconsider the diagram in lecture notes representing semi structured model of stars in movies.**
+
+Modify this diagram to add information about Empire Strikes Back and Return of the Jedi, including the facts that Carrie Fisher and Mark Hamill appeared in these movies. Also add information about the studio (Fox) for these movies and the address of the studio (Hollywood).
+
+[Figure: A semi-structured model showing a hierarchy of data related to movies and actors. The original diagram includes "Star Wars" with actors Carrie Fisher and Mark Hamill, and their addresses. The modified diagram adds "Empire Strikes Back" and "Return of the Jedi" linked to the actors, and information about the studio "Fox" with its address "Hollywood".]
+
+### Solution:
+
+[Figure: A modified semi-structured model with the following structure:
+- Root
+  - cf (actor)
+    - name: Carrie Fisher
+    - address
+      - street: Maple H'wood
+      - city: Locust
+    - starOf (relationship to movie)
+      - Star Wars (movie)
+        - title: Star Wars
+        - year: 1977
+      - Empire Strikes Back (movie)
+        - title: Empire Strikes Back
+        - studio: Fox
+          - name: Fox
+          - address: Hollywood
+      - Return of the Jedi (movie)
+        - title: Return of the Jedi
+        - studio: Fox
+          - name: Fox
+          - address: Hollywood
+  - mb (actor)
+    - name: Mark Hamill
+    - address
+      - street: B'wood
+      - city: Malibu
+    - starOf (relationship to movie)
+      - Star Wars (movie)
+        - title: Star Wars
+        - year: 1977
+      - Empire Strikes Back (movie)
+        - title: Empire Strikes Back
+        - studio: Fox
+          - name: Fox
+          - address: Hollywood
+      - Return of the Jedi (movie)
+        - title: Return of the Jedi
+        - studio: Fox
+          - name: Fox
+          - address: Hollywood
+]
+
+**5. Suppose you are hired to design a database for a bank, including information about customers and their accounts. Information about a customer includes their name, address, phone, and Social Security number. Accounts have numbers, types (e.g., savings, checking) and balances. Also record the customer(s) who own an account.**
+
+a) Represent this information using semi structured model.
+
+b) Represent this data using DTD.
+
+### Solution:
+
+a) Semi-structured model:
+
+[Figure: A semi-structured model representing a bank database. The root element is "bank".
+- Under "bank", there are multiple "customer" elements.
+  - Each "customer" has:
+    - "name" (e.g., Jane Smith, John)
+    - "phone" (e.g., (123)123-1234)
+    - "son" (Social Security Number, e.g., 123-12-1235, 123-12-1234)
+    - "address" (e.g., 123 Oak, B'wood)
+    - "owns" (relationship to accounts)
+- Under "bank", there are also multiple "account" elements.
+  - Each "account" has:
+    - "acct #" (account number, e.g., 1234)
+    - "type" (e.g., saving)
+    - "balance" (e.g., 2000)
+    - "ownedBy" (relationship to customers)]
+
+b) DTD:
+
+```dtd
+<!DOCTYPE Bank [
+<!ELEMENT BANK (CUSTOMER*, ACCOUNT*)>
+<!ELEMENT CUSTOMER (NAME, ADDRESS, PHONE, SSNO)>
+<!ATTLIST CUSTOMER
+custld ID
+owns IDREFS>
+<!ELEMENT NAME (#PCDATA)>
+<!ELEMENT ADDRESS (#PCDATA)>
+<!ELEMENT PHONE (#PCDATA)>
+<!ELEMENT SSNO (#PCDATA)>
+<!ELEMENT ACCOUNT (NUMBER, TYPE, BALANCE)>
+<!ATTLIST ACCOUNT
+acctld ID
+ownedBy IDREFS>
+<!ELEMENT NUMBER (#PCDATA)>
+<!ELEMENT TYPE (#PCDATA)>
+<!ELEMENT BALANCE (#PCDATA)>
+]>
+```

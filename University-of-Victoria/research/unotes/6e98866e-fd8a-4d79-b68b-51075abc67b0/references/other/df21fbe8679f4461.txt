@@ -1,0 +1,191 @@
+# MECH 458: Mechatronics
+## Assignment 1
+Due: 10PM, Feb. 8, 2023 Thursday
+
+## Question 1 (5 marks)
+
+In the following questions, please show the steps involved in your work.
+
+(a) What is the representation of 554D in binary?
+Answer: 1000101010(B) (2 marks)
+
+(b) What is the representation of 554D in hexadecimal?
+Answer: 22A(H) (2 marks)
+
+(c) Using the ATmega2560 board that you used in your lab, how many bytes would it take to represent the number in (b) in memory as an unsigned number?
+Answer: 2 bytes (1 mark)
+
+## Question 2 (5 marks)
+
+Represent a 3125.3125 in 32-bit IEEE-754 floating point format as shown in the following format discussed in class.
+
+| Sign Bit | Exponent   | Mantissa                               |
+| :------- | :--------- | :------------------------------------- |
+| 1        | 10001010   | 10000110101010100000000                |
+| BYTE 3 + 1 bit | 7 Bits     | BYTE 1              BYTE 0 |
+
+Converting 3125D to 110000110101B - 1 mark
+Converting 0.3125D to 0.0101B - 1 mark
+Determining the exponent 11+127=138D - 1 mark
+Converting 138D to 10001010B - 1 mark
+Result - 1 mark
+
+## Question 3 (12 marks)
+
+Compute the following equation using 8-bit, two's complement binary addition, and then decide the values of the OVERFLOW and the CARRY bit.
+
+a)
+```
+  1 1  1  0  1  0  0  1
++ 0 1  0  1  1  1  0  0
+---------------------
+  0 0  1  1  0  1  0  1
+```
+Carry bit value= 1, Overflow bit value= 0.
+
+b)
+```
+  1 1 0 1 0 0 0 0
++ 0 0 1 0 1 1 0 1
+-----------------
+  1 0 0 1 0 1 0 1
+```
+Carry bit value= 0, Overflow bit value= 1.
+
+c)
+```
+  1 1 0 1 0 1 1 1
++ 0 0 1 1 1 0 1 1
+-----------------
+  1 1 1 1 0 0 0 0
+```
+Carry bit value= 0, Overflow bit value= 0.
+
+d)
+```
+  0 1 1 0 0 1 0 1
++ 1 0 1 1 1 0 1 1
+-----------------
+  0 1 0 1 0 1 0 0
+```
+Carry bit value= 1, Overflow bit value= 1.
+
+## Question 4 (8 marks)
+
+Read the following function mTimer(), evaluate the period when it works as a timer. How many seconds are delayed in the function main () ? Assume the frequency of the system clock is 1MHz.
+
+```c
+void main()
+{
+  mTimer(500);
+  return;
+}
+
+void mTimer (int count)
+{
+  int i,k;
+  TCCR1B = _BV(CS12); /* set the prescale to be (1/256)*/
+  TCCR1B |= _BV(WGM12); /*CTC mode*/
+  OCR1A = 0x01E4;
+  TCNT1 = 0x0000;
+  TIMSK1 = TIMSK1 | 0b00000010;
+  TIFR1 = _BV (OCF1A);
+  for (k=1;k<=1000;k++)
+  {
+    i = 0;
+    while (i < count)
+    {
+      if ((TIFR1 & 0x02) == 0x02)
+      {
+        TIFR1 |= _BV(OCF1A);
+        i++;
+      }
+    }
+  }
+}
+```
+
+**Answer:**
+The frequency of the system clock is 1MHz. After prescaling by 1/256, the new frequency is
+$f = \frac{1}{256}$ MHz,
+and the corresponding period is
+$T = \frac{1}{f} \frac{256}{10^6}$ Sec.
+
+Output Compare Register 1 A: OCR1A = 0x01E4=484D.
+The time in one counting loop is
+$T_1 = 484 \times \frac{256}{10^6}$ Sec=123.904ms
+
+Consider the value of K in mTimer(), from 1 to 1000.
+$T_2 = 1000 T_1 = 123.904$ Sec
+
+The delay in the function main() is
+$T_d = 500 T_2 = 61952$ Sec
+
+## Question 5 (10 marks)
+
+In the code below, 2 char pointers and 3 char types have been declared.
+
+5.1 Using a simple memory diagram like the one used in class and draw several diagram(s) to describe the resulting effect in memory. Use arrows to indicate where pointers are pointing to. The actual numerical address of each memory location is not relevant.
+
+5.2 what does result equal to just before the return (0) statement is executed.
+
+```c
+int main() {
+  char x;
+  char y;
+  char result;
+  char *aPtr;
+  char *bPtr;
+
+  x = 0x05;
+  y = 0x10;
+
+  aPtr = &x;
+  bPtr = aPtr;
+  *bPtr = y;
+
+  result = *bPtr + *aPtr;
+
+  return(0);
+}
+```
+
+| ADDRESS | DATA | VARIABLE         |
+| :------ | :--- | :--------------- |
+| ...     |      |                  |
+| 0x0059  |      |                  |
+| 0x005A  |      |                  |
+| 0x005B  |      |                  |
+| 0x005C  |      |                  |
+| 0x005D  |      | result           |
+| 0x005E  | 0x10 | y                |
+| 0x005F  | 0x05 | x                |
+| ...     |      |                  |
+
+| ADDRESS | DATA | VARIABLE         |
+| :------ | :--- | :--------------- |
+| 0x0059  | 0x5F | aPtrLSB          |
+| 0x005A  | 0x00 | aPtrMsB          |
+| 0x005B  | 0x5F | bPtrLSB          |
+| 0x005C  | 0x00 | bPtrMsB          |
+| 0x005D  | ?    | result           |
+| 0x005E  | 0x10 | y                |
+| 0x005F  | 0x05 | x, *aPtr, *bPtr |
+
+(8 marks)
+
+| ADDRESS | DATA | VARIABLE         |
+| :------ | :--- | :--------------- |
+| 0x0059  | 0x5F | aPtrLSB          |
+| 0x005A  | 0x00 | aPtrMsB          |
+| 0x005B  | 0x5F | bPtrLSB          |
+| 0x005C  | 0x00 | bPtrMsB          |
+| 0x005D  | ?    | result           |
+| 0x005E  | 0x10 | y                |
+| 0x005F  | 0x10 | x, *aPtr, *bPtr |
+
+(1 mark)
+
+Note: The changes to the value of a variable are also reflected on the value of the other variables pointing to the same memory address.
+
+So, result = 0x20 (1 mark)

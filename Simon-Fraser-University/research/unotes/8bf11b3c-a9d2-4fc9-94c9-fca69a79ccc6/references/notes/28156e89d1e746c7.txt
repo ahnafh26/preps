@@ -1,0 +1,433 @@
+# Lec 5 - Advanced Collision Detection, Linear Search Algorithm
+
+## REVIEW: Simple Collision Method
+
+*   Create bounding boxes using this formula:
+
+    ```java
+    if (Math.abs(bugX - otherBug.bugX) < ((BODY_WIDTH/2 + HEAD_WIDTH) * scale + (BODY_WIDTH/2 + HEAD_WIDTH) * otherBug.scale) && Math.abs (bugY - otherBug.bugY) < (BUG_HEIGHT/2 * scale + BUG_HEIGHT/2 * otherBug.scale)) {
+        // do something
+    }
+    ```
+
+*   Know they have collided when the distance between the objects' origin positions is less than their combined radius
+*   Unable to change with object transformations (i.e. rotation)
+*   Would have to use many complex computations sin() and cos()
+
+## ADVANCED COLLISION DETECTION
+
+*   Dynamic bounding box detection - bounding box changes along with transformations
+
+To create bounding boxes, we use from the `java.awt` package:
+
+*   **Shape Interface** - declare `intersects`, `contains` methods
+*   **Area Object** - used to create outlines and bounding boxes for complex figures
+
+---
+
+## STEPS / PSEUDOCODE PPP (colour-coded elaborated steps further down):
+
+1.  Create an Area figure outline
+2.  Transform the outline the same as the figure
+3.  Use outline to create a Rectangle2D bounding box object
+    *   Accommodates the outline (and whole figure) dynamically
+4.  Uses outline and bounding box for collision detection using Shape / Area
+
+---
+
+*   -> Shape Interface
+    Declared methods:
+    *   `boolean contains(Rectangle2D rect)`, `contains(double x, double y)`
+    *   `boolean intersects(Rectangle2D rect)`
+    *   `Rectangle2D getBounds2D()` - used to return the bounding box
+
+*   `contains()` checks if a given rectangle / point is fully within the shape's outline
+*   `intersects()` checks if a rectangle (bounding box) intersects w/ the shape's outline (fully or partly)
+
+Note: we know shape cannot be instantiated as an object b/c it's an interface~~ so we use Area to create Shape objects and implement Shape's methods~~!
+NOTE: `java.awt.geom` classes all implement the shape interface~!! They can use shape's intersection and containment methods~~~!!
+
+HOW TO: Create the figure outline for the compound figure (composition of multiple shapes)
+
+*   Create an Area object as the outline
+*   Call `add(Area a)` to add a shape (typecasted to an Area object) to the outline
+*   Repeat until all shapes are added
+
+NOTE: only need to add shapes that contribute to the overall "shape" / outline! (i.e. don't need to add nose unless it's sticking out)
+
+i.e.
+
+```java
+private void setShapeAttributes() {
+    head = new Arc2D.Double(0, -dimension.height/2, dimension.width/2, dimension.height, 38, 308, Arc2D.PIE);
+    eye = new Ellipse2D.Double(dimension.width/4, -dimension.height/4, dimension.width/20, dimension.width/20);
+    int[] px = {dimension.width/4, -dimension.width/2, -dimension.width/5, -dimension.width/2};
+    int[] py = {0, -dimension.height/2, 0, dimension.height/2};
+    tail = new Polygon(px, py, px.length);
+
+    bBox = new Area(head);
+    bBox.add(new Area(tail));
+}
+```
+
+## AFFINE TRANSFORM METHODS:
+
+*   `translate(double tx, double ty)`
+*   `rotate(double angle)`
+*   `scale(double sx, double sy)`
+
+REVIEW: Graphics2D's has an internal copy of an Affine Transform object, and calls its AffineTransform methods~
+*   `g2.translate()`
+*   `g2.rotate()`
+*   `g2.scale()`
+
+## HOW TO: Use AffineTransform on an outline object
+
+[Image: Diagram showing a shape transforming with a series of arrows indicating translation, rotation, and scaling.]
+
+*   Uses Inclusion Polymorphism - learned in IAT167 that we can group a parent class's subclasses together by calling the parent class
+*   **NOTE: We still can't technically initialize a Shape interface, but we can use it as a variable/return type to store/return different objects that implement the Shape interface!! (Returns OBJECTS USING INTERFACE, NOT THE SHAPE INTERFACE ITSELF)**
+*   Returns a `Path2D.Double` object - a geom class for building polygons (does it make sense~? Outline is represented as a polygon object!)
+
+In-code Usage:
+
+```java
+public Shape getTransformedOutline() {
+    AffineTransform bf = new AffineTransform();
+    bf.translate(bugX,bugY);
+    bf.rotate(angle);
+    bf.scale(scale, scale);
+    return bf.createTransformedShape(outline);
+}
+```
+
+*   Returns a transformed outline that dynamically uses the same transformations as the figure!
+*   The returned Shape interface includes all objects that implement itself!
+
+**STEP-BY-STEP EXPLANATION:**
+
+*   `getTransformedOutline()` is called by the figure
+*   An AffineTransform object is created to store the current figure's translations
+*   The AffineTransform object calls its method `createTransformedShape(outline)` to take in the Shape outline and apply then return it with those transformations
+*   Transformed outline is returned to the wherever it was called
+
+Note: THIS IS ONLY USED FOR OUTLINE TRANSFORMATIONS (where transformations are stored, not rendered) !!! For regular rendering (drawing) purposes, use Graphics2D to render transformations to the display ( ▂▄▆ ) -!!
+
+*   When testing / demoing, use Graphics2D alongside to render to the screen~
+
+## -> Using Area Class
+
+HOW TO: Create the bounding box (static)
+
+*   Use the Area method: `getBounds2D()`
+*   Return the bounding box that holds the outline (the whole figure)
+*   Has this method b/c Area implements Shape !!!!
+
+### Example: complex shape
+
+[Image: A green rectangle and a red cross shape, both enclosed within blue bounding boxes.]
+
+```java
+shap = new Ellipse2D.Double(-10,-10,100,20);
+shap1 = new Ellipse2D.Double(-50,-10,20,120);
+
+//compose its outline
+Area outline = new Area();
+outline.add(new Area(shap));
+outline.add(new Area(shap1));
+
+//return its bounding box*
+outline.getBounds2D();
+```
+
+* Please note bounding box generated here is a static one as no transformation is involved yet
+
+```java
+private void setOutline() {
+    outline = new Area();
+    outline.add(new Area(body));
+    outline.add(new Area(head));
+    outline.add(new Area(upAntenna));
+    outline.add(new Area(dnAntenna));
+}
+```
+
+[Image: A green circular shape with two red antennae, enclosed in a blue bounding box, with a smaller green circle inside the main shape.]
+
+*   No animations yet~
+
+HOW TO: Dynamic Bounding Box (combined creation of figure outline + bounding box)
+
+*   Create the outline as an Area object
+*   Transform the outline the same way as the figure
+*   Use an AffineTransform object to do outline transformations (used by the object's figure to transform the drawing space of the graphics pen Graphics2D !!)
+*   NOTE: Able to use the graphics pen (Graphics2D) to display (render) the outline for testing and demo purposes~ remember to remove
+*   Use the outline to generate the bounding box as a Rectangle2D object
+*   Use outline and bounding box for collision detection using Shape / Area's methods
+
+HOW TO: Convert the Dynamic Outline to a Dynamic Bounding Box
+
+*   (From prev step) get the transformed outline
+*   (From prev above) Call the `getBounds2D()` method to get the dynamic bounding box
+
+```java
+Shape outline = getTransformedOutline();
+Rectangle2D bbox = outline.getBounds2D();
+```
+
+HOW TO: Check Collision with the Outline and Bounding Box
+
+*   (From top of page) Call Area's `intersects()` or `contains()` method
+
+*   Below are the most commonly used, check for collision b/w objects or a point and the object
+
+    ```java
+    boolean intersects(Rectangle2D rect)
+    contains(double x, double y)
+    ```
+
+    USAGE:
+
+    ```java
+    if (outline.intersects(otherOutline.getBounds2D())) {
+        //resolve collision
+    }
+    ```
+
+[Image: A green rectangle and a red cross shape overlapping each other, both enclosed in blue bounding boxes.]
+
+[Image: A green rectangle and a red cross shape overlapping each other.]
+
+```java
+if (green.intersects(red.getBounds2D()) &&
+    red.intersects(green.getBounds2D())) {
+    //collision
+}
+```
+
+*   Need to call BOTH OBJECTS to get the most accurate collision!!
+
+**Importance of calling both objects**
+
+*   Calling one - one object's outline is on the other's bounding box, but they're aren't touching !! (And we don't have a method to compare outlines...)
+
+[Image: A small green rectangle is partially inside the bounding box of a larger red cross shape. The red cross shape is also partially inside the bounding box of the green rectangle.]
+
+*   **SOLUTION**: Calling both - both outlines on the opposing object's bounding box intersection!
+
+[Image: A green rectangle and a red cross shape are shown. The green rectangle's bounding box encloses a portion of the red cross, and the red cross's bounding box encloses a portion of the green rectangle.]
+
+*   Green's outline is on red's bounding box AND red's outline is on green's bounding box
+
+MORE EXAMPLES (look at outline touching bounding box for both shapes):
+
+[Image: A green rectangle overlaps with a red cross shape. Blue bounding boxes are drawn around both shapes, showing that the bounding boxes also overlap.]
+
+---
+
+## LINEAR SEARCH ALGORITHM
+
+*   Search for smallest, largest, closest,... etc
+
+**Case Study: Bug Chasing Seeds**
+
+*   Want the bug to be able to chase and eat the seed closest to itself
+
+**NEW CONCEPTS:**
+
+*   Collision detection b/w bug and seed using outline-bound intersections
+*   Bug - find the closest seed in a collection and approach it
+*   Collision detection b/w bug and window edges using outline-bound intersections
+
+---
+
+## HOW TO: Collision Detection Bug vs Seed
+
+```java
+class Bug {
+    //Fields for Ladybug attributes
+    private Area outline;
+
+    private void createOutline(){
+        outline = new Area(new Area(body));
+        outline.add(new Area(head));
+        outline.add(new Area(upAntenna));
+        outline.add(new Area(dnAntenna));
+    }
+
+    private Shape getTFOutline(){
+        AffineTransform at = new AffineTransform();
+        at.translate(pos.x, pos.y);
+        at.rotate(vel.heading());
+        at.scale(scale, scale);
+        return at.createTransformedShape(outline);
+    }
+
+    public boolean detectCollision(Seed seed) {
+        boolean hit = false;
+        if(getTFOutline().intersects (seed.
+                                   getTFOutline().getBounds2D())
+           && seed.getTFOutline().intersects (
+                                             getTFOutline().getBounds2D())) {
+            hit = true;
+        }
+        return hit;
+    }
+}
+
+Then in BugPanel:
+for (int i = 0; i < seeds.size(); i++) {
+    if (bug.detectCollision(seeds.get(i))) {
+        seeds.remove(i);
+    }
+}
+```
+
+## HOW TO: Search in a Collection for the closest seed
+
+*   Want to search in a list for the seed that has the smallest distance from the bug
+*   Use a **search algorithm** - about finding an item in a list according to a criteria
+    *   i.e. largest, smallest, matches a target value (==)
+    *   i.e. find the smallest number in this array:
+
+    | 12 | 5 | 31 | 62 | 9 | 4 | 26 | 15 |
+
+**Linear Search Algorithm Steps:**
+
+1.  Declare a variable `s` to hold the index of the smallest num and initialize as the first element
+2.  Iterate through the rest of the elements and do a comparison
+    *   Compare `s` with the current element
+    *   If the current element is smaller, update `s` to the new element
+3.  When it finishes the search, `s` holds the smallest number
+
+```java
+int findSmallestNumber(int arr) {
+    int smallest = arr[0];
+    for(int i=1; i<arr.length; i++) {
+        if(arr[i] < smallest)
+            smallest = arr[i];
+    }
+    return smallest;
+}
+```
+
+**Pseudocode for Case Study:**
+
+*   set `closestSeed` = 1st seed in the list;
+*   calculate `closestDist` = distance(bug, `closestSeed`)
+*   for each `seed` (starting at index 1) in the list
+    *   if distance(bug, `seed`) < `closestDist`
+        *   set `closestSeed` = `seed`;
+        *   re-calc `closestDist` = distance(bug, `closestSeed`);
+*   At the end `closestSeed` holds the real closest seed
+
+Code for an ArrayList of Seed Objects:
+
+```java
+class Bug {
+    //Fields for Ladybug attributes
+
+    public Seed searchClosestSeed(ArrayList<Seed> seeds){
+        if (seeds.size() == 0) //if list empty
+            return null;
+
+        Seed closestSeed = seeds.get(0);
+        float closestDist = PVector.dist(this.getPos(),
+                                        closestSeed.getPos());
+
+        for (Seed s : seeds) { //for-each loop
+            if (PVector.dist(this.getPos(), s.getPos()) < closestDist) {
+                closestSeed = s;
+                closestDist = PVector.dist(this.getPos(),
+                                           closestSeed.getPos());
+            }
+        }
+        return closestSeed;
+    }
+}
+
+Then in BugPanel:
+Seed target = bug.searchClosestSeed(seeds);
+if (target != null) {
+    target.setColor(Util.randomColor());
+    bug.chase(target);
+}
+```
+
+HOW TO: Collision Detection Bug vs Edges
+
+*   Using outline-bound intersects, we check for intersection of the bug outline w/ the 4 thin Rectangle2D objects (invisible) on the edges!
+
+[Image: A green rectangle representing the game area, with a red bug-like object in the bottom right corner. The edges of the game area are highlighted with thin blue rectangles, and the bug has a blue bounding box.]
+
+```java
+class Bug {
+    //All others the same as before
+    public void edgeCollision (Dimension panelSize) {
+        Rectangle2D.Double left = new Rectangle2D.Double (40, 50, 10,
+                                                       panelSize.height - 100);
+        Rectangle2D.Double right = new Rectangle2D.Double (panelSize.width
+                                                        - 100, 50, 10, panelsize.height - 150);
+        Rectangle2D.Double top = new Rectangle2D.Double (50, 40,
+                                                       panelSize.width, 10);
+        Rectangle2D.Double bottom = new Rectangle2D.Double (50,
+                                                          panelSize.height - 100, panelSize.width, 10);
+
+        if (getTFOutline().intersects(left) && vel.x < 0)
+            vel.x *= -1;
+        if (getTFOutline().intersects(right) && vel.x > 0)
+            vel.x *= -1;
+        if (getTFOutline().intersects(top) && vel.y < 0)
+            vel.y *= -1;
+        if (getTFOutline().intersects (bottom) && vel.y > 0)
+            vel.y *= -1;
+    }
+```
+
+*   We check that velocity is less / greater than 0 BECAUSE that means this code only works if the bug is moving TOWARDS that certain direction (i.e. moving left, velocity is negative; moving right, velocity is positive) and hasn't been flipped yet!!
+*   Necessary to use when the object is big b/c it overlaps with the drawing display edges, and when flipped, it's still overlapped and can take a while to move back inside the screen
+*   The object will keep switching directions and just be stuck there!!
+
+---
+
+(Looks like it's shaking—)
+
+## Extra Content:
+
+Q: why does this code work if scale is private??
+
+[Image: A screenshot of Java code with multiple tabs for different classes like BugPanel, Bug, Pacwoman, PacmanPanel, and PacmanJava. A specific method `checkCollision` is highlighted.]
+
+```java
+public void checkCollision(Dimension panelsize) {
+    if ((pos.x < size/2 * scale) || (pos.x > panelsize.width - size/2 * scale)) speed.x *= -1;
+    if ((pos.y < size/2* scale) || (pos.y> panelsize.height - size/2 * scale)) speed.y *= -1;
+}
+
+public void select() {
+    this.selected = true;
+}
+
+public void deselect() {
+    this.selected = false;
+}
+
+public void enlarge() {
+    scale *= 1.1;
+}
+
+public void shrink() {
+    scale *= .9;
+}
+
+public void setScale(double s) {
+    scale = s;
+}
+
+public void setToOtherPacmanScale(Pacman p) {
+    scale = p.scale;
+}
+```
+
+A: Loophole in Java where accessing another object's private variable works if it's called in the same class, even if they are 2 different objects!
+Note: this only works internally in the class, not on the client side (i.e. panel...)

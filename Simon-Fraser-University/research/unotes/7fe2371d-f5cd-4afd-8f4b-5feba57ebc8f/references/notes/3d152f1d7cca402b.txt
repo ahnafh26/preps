@@ -1,0 +1,282 @@
+# MSE 210: Eng. Meas. and Data Analysis (Week 09)
+
+## MSE 210: Eng. Meas. and Data Analysis (Week 09)
+
+**Learning objectives:**
+* Solving problems in confidence interval
+* Solving problems to T-distribution
+
+**Topics of the day**
+1. Confidence interval of point estimate
+2. Student's T-distribution
+
+### 1. Confidence interval of point estimate
+
+#### 1.A. Background
+
+In the example in the previous section, we were given the population mean ("true mean") and the
+population standard deviation, and were able to determine the probability distribution of sample mean.
+
+[Figure: Illustration showing a large group of stick figures, a bell curve representing a normal distribution, and then a smaller group of stick figures with another bell curve labeled "sample" and "SD = 6"]
+
+1 of 8 (top)
+
+1 of 8 (bot)
+
+### 1.B. Introduction
+
+So if the true/population mean was 90, and the sampling distribution has standard deviation $\sigma = 1$, we can
+say sample mean $\bar{x} = \mu \pm 2 \sigma \approx 95\%$ (95.44%);
+sample mean - $\mu$ =
+$ \bar{x}_n - \mu \sim N(0, \sigma) $
+
+In practice, we DONOT know true mean. We would take a small sample, calculate sample mean (eg. 90).
+We would like to make some inference (part of statistics is called inferential statistics) about the true mean
+of the population
+* The population mean is unknown
+* We have taken n samples and determined the sample mean
+* The population standard deviation is assumed to be known (for now),
+How close are we to the population mean.
+
+Eg: We estimate the mean to be 90 (without knowing), with a standard
+deviation of 1, we can say with 95% confidence that
+
+It is 95% likely that $ |\bar{x}_n - \mu| \leq 2\sigma \approx 95\% (88,92) \rightarrow \mu \rightarrow $
+True mean would be between $ 90 \pm 2 \times (86,94) $
+$99.7\%$ prob $ |\bar{x}_n - \mu| \leq 3\sigma $
+
+[Figure: Illustration of a number line with points 87, 90, 93, 100. Below it, another number line with points -3, 0, 3, 10 and the label $ \bar{x}_n - \mu $. The top number line likely represents the sample mean and potential true mean, while the bottom line represents the distribution of the difference between the sample mean and the true mean.]
+
+2 of 8 (top)
+
+$\bar{x}$: Mean of your sample
+
+In effect we are reporting 2 things:
+i. An estimated error of (or error bound on) our estimate
+ii. The probability that the population mean is within this bound.
+
+If we increase our error bound, the probability increases
+
+$ \bar{x}_{min} \quad \bar{x}_{max} $
+EBM
+The error bound on population mean is abbreviated as EBM, and all confidence interval have the form
+$ (\bar{x} - EBM, \bar{x} + EBM) $. $ (\bar{x}_{min}, \bar{x}_{max}) $: previous eg: $ 88, 92 \rightarrow 90 \pm 2 $
+
+There is no set standard for the confidence level – typically we choose a confidence level (CL) of 90%
+
+To calculate EBM given confidence level CL:
+* Calculate the probability that the interval does not contain
+the population mean. This is denoted by $\alpha$, $\alpha = 1 - CL$.
+* The probability that the true mean is below $ \bar{x}_{min} $ =
+probability its above $ \bar{x}_{max} = \alpha/2 $.
+* Calculate the z-score such that $ z_{\alpha/2} = \Phi^{-1}(\alpha/2) $.
+$ z_{\alpha/2} = z_{min} $
+$ EBM = -z_{\alpha/2} \times (\sigma/\sqrt{n}) $.
+
+[Figure: A bell curve representing the distribution of the population mean ($\mu$) relative to the sample mean ($\bar{x}$). The shaded areas in the tails represent $\alpha/2$, and the central unshaded area represents the confidence level (CL). The range $ \bar{x} - EBM $ to $ \bar{x} + EBM $ is indicated.]
+
+$ \sigma $: SD of population; $ n $: sample size
+$ \Phi $: CDF function $ \rightarrow \Phi^{-1} $ its inverse
+
+2 of 8 (bot)
+
+### Eg 8.2: Suppose scores on exams in statistics are normally distributed with an unknown population mean
+and a population standard deviation of 3 (points). A random sample of 36 scores is taken and gives a
+sample mean (sample mean score) of 68 (points). Find a confidence interval estimate for the population
+mean exam score (the mean score on all exams) for 90% confidence level. CL
+
+We are given sample mean $ \bar{x} = 68 $, sample size $ n = 36 $ and population SD $ \sigma = 3 $.
+Hence $ \bar{x}_n \sim N(\mu, \sigma/\sqrt{n}) $. $ \Rightarrow \bar{x} - \mu \sim N(0, \sigma/\sqrt{n}) $
+
+EBM = Find for CL=0.9
+$ \alpha = 1 - CL = 1 - 0.9 = 0.1 $
+$ \alpha/2 = 0.1/2 = 0.05 $
+$ z_{\alpha/2} $ on $ Z_{0.05} = -1.6 + \frac{0.0446-0.0548}{-1.7 - (-1.6)} * (0.05-0.0548) $
+= $ -1.6471 $
+
+[Table showing Z-scores and their corresponding cumulative probabilities $\Phi(z)$.]
+
+3 of 8 (top)
+
+$ EBM = (-z_{\alpha/2}) \times (\sigma/\sqrt{n}) = 1.6471 \times (3/\sqrt{36}) $
+$ = 0.8236 $
+
+Range = $ \bar{x} \pm EBM \rightarrow (67.1764, 68.8236) $
+$ = (67.2, 68.8) $ [4 decimal is looks "weird"]
+
+#### 1.C. Calculating confidence interval from EMB
+
+Conversely, to calculate CL given the EBM: $ EBM = (\bar{x}_{max} - \bar{x}_{min})/2; \bar{x} = (\bar{x}_{max} + \bar{x}_{min})/2 $
+
+Recall $ \bar{x} \sim N(\mu, \sigma/\sqrt{n}) $, $ \alpha = 1 - CL $, $ z_{\alpha/2} = \Phi^{-1}(\alpha/2) $ and $ EBM = |z_{\alpha/2}| \times (\sigma/\sqrt{n}) $.
+
+* Rearranging EBM formulae, we find $ z_{\alpha/2} = -EBM \div (\sigma/\sqrt{n}) $.
+* Calculate the probability that the interval does not contain the population mean:
+$ \alpha = 2 \times \Phi(z_{\alpha/2}) \rightarrow \Phi $ is CDF
+
+* Calculate the CL = $ 1 - \alpha $
+
+Eg 8.6 (modified): Suppose we know that a confidence interval is (67.18, 68.82) for a sample size of 36 with
+a known population standard deviation of 3. Find the confidence level.
+$ n=36, \sigma=3; $
+
+3 of 8 (bot)
+
+$ EBM = (68.82 - 67.18)/2 = 0.82 $
+$ [\bar{x} = 68] $
+$ z_{\alpha/2} = EBM \div (\sigma/\sqrt{n}) = -0.82 / (3/\sqrt{36}) = -1.64 $
+$ \Phi(z_{\alpha/2}) = \Phi(-1.64) = $
+$ 0.0548 + \frac{0.0446-0.0548}{-1.7 - (-1.6)} * (-1.64 - (-1.6)) $
+$ = 0.0548 + \frac{-0.0102}{-0.1} * (-0.04) $
+$ = 0.0548 + 0.102 * (-0.04) $
+$ = 0.0548 - 0.00408 $
+$ = 0.0507 $
+
+$ \alpha = 2 \times 0.0507 = 0.1014 $
+$ CL = 1 - \alpha = 1 - 0.1014 = 0.8986 \rightarrow 89.9\% $
+
+4 of 8 (top)
+
+#### 1.E. Calculating sample size for confidence
+
+Given CL and EBM, we can calculate the required sample size:
+Recall $ \bar{x} \sim N(\mu, \sigma/\sqrt{n}) $, $ \alpha = 1 - CL $, $ z_{\alpha/2} = \Phi(a/2) $ and $ EBM = |z_{\alpha/2}| \times (\sigma/\sqrt{n}) $.
+
+* Calculate the probability that the interval does not contain the population mean: by $\alpha$, $ \alpha = 1 - CL $.
+* Since the normal distribution is symmetric about the mean, the probability that the true mean is
+below lower threshold = probability its above the upper threshold. Hence calculate the z-score for
+either of the probability as $ z_{\alpha/2} = \Phi^{-1}(\alpha/2) $.
+* $ n \geq [-z_{\alpha/2} \times (\sigma/EBM)]^2 $
+
+Round the answer UP to the next higher integer to ensure that the sample size is large enough.
+$ n = 99.001 \rightarrow 100 $
+
+Eg 8.7:
+CL
+The population standard deviation for the age of Foothill College students is 15 years. If we want to be 95%
+confident that the sample mean age is within $ \pm 2 $ years of the true population mean age of Foothill College
+students, how many randomly selected Foothill College students must be surveyed?
+
+4 of 8 (bot)
+
+$ \sigma = 15 $ years; Confidence level = 95% confident; sample mean within $ \pm 2 $
+$ \alpha = 1 - CL = 0.05 \Rightarrow \alpha/2 = 0.025 $
+$ z_{\alpha/2} = \Phi^{-1}(0.025) $
+$ \approx -1.9481 $
+
+$ n = [z_{\alpha/2} \times (\sigma/EBM)]^2 = [1.9481 \times (15/2)]^2 = 213.47 $
+
+ROUND UP $ \Rightarrow n = 214 $
+
+$ \Phi^{-1} $ = inverse of CDF
+
+[Table showing Z-scores and their corresponding cumulative probabilities $\Phi(z)$.]
+
+5 of 8 (top)
+
+## Section Summary:
+
+Why do we need a confidence interval ?
+Our estimate of mean has statistical spread $ \Rightarrow $ we cannot be 100% sure that our
+sample mean = population mean.
+
+We would state that our point estimate of the mean is in a interval $ (\bar{x}_{min}, \bar{x}_{max}) $ with a confidence of CL %.
+Confidence interval – the interval where we think the true mean lies
+CL: Confidence level – the probability our mean is within our confidence interval
+
+We may calculate the sample mean $ \bar{x} $ and EBM: Error bound on population mean and state that our estimate is
+$ \bar{x} \pm EBM $.
+$ (\bar{x}_{min}, \bar{x}_{max}) = (\bar{x} - EBM, \bar{x} + EBM) $ OR $ \bar{x} = (\bar{x}_{max} + \bar{x}_{min})/2 $ and $ EBM = (\bar{x}_{max} - \bar{x}_{min})/2 $.
+
+**Relation between the terms**
+* Probability that the interval does not contain the population mean $ \alpha = 1 - CL $.
+* The probability that the true mean is below $ \bar{x}_{min} $ = probability the true mean is above $ \bar{x}_{max} = \alpha/2 $.
+* Z-score of $ \bar{x} - EBM $ = z-score of area= $ \alpha/2 $, $ z_{\alpha/2} = \Phi^{-1}(\alpha/2) $ (would be negative)
+* $ EBM = -z_{\alpha/2} \times (\sigma/\sqrt{n}) $.
+
+5 of 8 (bot)
+
+### 2. Student's T-distribution
+
+#### 2.A. Introduction
+
+CLT: $ \bar{x}_n \sim N(\mu, \sigma/\sqrt{n}) $
+
+Previously we calculated an the confidence interval when we knew the population standard deviation.
+In practice we rarely know the population standard deviation. If sample size (n) is "large", the sample
+standard deviation s is a good estimate of the true $ \sigma $. This doesn't work for small sample size.
+
+Recall that when true $ \sigma $ is known the central limit theorem states that
+
+When $ \sigma $ is replaced with s we get
+$ s $: Sample SD
+
+$ \frac{\bar{x}_n - \mu}{s/\sqrt{n}} \sim T_{n-1}(0,1) $ [Book uses $ t_{df} $ instead of $ T_{n-1} $]
+Where
+$ s^2 = \frac{1}{n-1} \sum(x_i - \bar{x})^2 = \frac{1}{n-1} (\sum x_i^2 - n\bar{x}^2) $
+
+This distribution depends on the number of degrees of freedom = $ n-1 = df $
+This distribution is a Student's t-distribution of $ n-1 $.
+
+6 of 8 (top)
+
+t-scores follow a Student's t-distribution with $ n-1 $ degrees of freedom. The t-
+score has the same interpretation as the z-score. It measures how far $ \bar{x} $ is from its
+mean $ \mu $. For each sample size n, there is a different Student's t-distribution.
+
+**Properties of T-distribution**
+* The graph for the Student's t-distribution is similar to the standard normal curve.
+* The mean for the Student's t-distribution is zero and the distribution is symmetric about zero.
+* The Student's t-distribution has more probability in its tails than the standard normal distribution
+because the spread of the t-distribution is greater than the spread of the standard normal. So the
+graph of the Student's t-distribution will be thicker in the tails and shorter in the center than the
+graph of the standard normal distribution.
+* The exact shape of the Student's t-distribution depends on the degrees of freedom. As the degrees
+of freedom increases, the graph of Student's t-distribution becomes more like the graph of the
+standard normal distribution.
+* The underlying population of individual observations is assumed to be normally distributed with
+unknown population mean $ \mu $ and unknown population standard deviation $ \sigma $. The size of the
+underlying population is generally not relevant unless it is very small. If it is bell shaped (normal)
+then the assumption is met and doesn't need discussion. Random sampling is assumed, but that is
+a completely separate assumption from normality.
+
+6 of 8 (bot)
+
+### 2.B. Critical value table
+
+[Figure: Two plots showing the probability density function (PDF) and cumulative distribution function (CDF) of the Student's t-distribution for different degrees of freedom (df). The PDF plots show how the tails become thinner and the center becomes taller as df increases. The CDF plots show how the curves approach the standard normal CDF as df increases.]
+
+7 of 8 (top)
+
+[Figure: Two more plots, similar to the ones above, showing the PDF and CDF of the Student's t-distribution. The lower left plot highlights a "thicker tail" characteristic of the t-distribution. The lower right plot shows the CDF.]
+
+To get confidence interval, we are interest in seeing how likely the population is
+in the tail.
+
+We can look at values of 'x' that would cause cumulative prob distribution to
+have specific value
+
+7 of 8 (bot)
+
+[Table showing critical t-values for different probabilities (1-α) and degrees of freedom (v = n-1). The probabilities range from 0.9 to 0.999.]
+
+[Figure: A plot showing the relationship between the critical t-value (t) and the degrees of freedom (v). The plot shows that as v increases, the critical t-value decreases for a given probability.]
+
+8 of 8 (top)
+
+**Problem1:** From the Student's t-distribution, determine the critical value of $ t_{cr} $ for n=5 that will ensure less
+than 10% of the population have a t-value $ > t_{cr} $.
+$ df=4, \alpha=0.1 \rightarrow $ From table $ t_{cr} = 1.533 $
+
+**Problem2:** From the Student's t-distribution, determine the percentage of population that have t-value $ > 2.5 $ for n=7. $ df=6 $.
+$ \alpha = 0.05 + \frac{0.01 - 0.025}{3.143 - 2.447} \times (2.5 - 2.447) = 0.02386 $
+
+**Problem3:** From the Student's t-distribution, determine the critical value of $ t_{cr} $ for n=2 that will ensure less
+than 90% of the population have a t-value $ |t| < t_{cr} $.
+$ \alpha = $ area not between $ -t_{cr} $ and $ +t_{cr} $.
+$ \alpha = 1 - 0.90 = 0.1 $
+$ \alpha/2 = 0.05 \Rightarrow t_{cr} = 6.314 $
+
+[Diagram illustrating the t-distribution with shaded tails representing alpha ($\alpha$) and the central area representing the confidence level (1-α). It shows how $ \alpha $ is split into $ \alpha/2 $ in each tail. The problem asks for the critical t-value that defines these tails.]
+
+8 of 8 (bot)

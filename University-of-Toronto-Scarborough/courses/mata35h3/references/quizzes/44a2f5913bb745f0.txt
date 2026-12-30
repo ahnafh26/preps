@@ -1,0 +1,119 @@
+# **Quiz 4 - Thursday - Solutions**
+
+tags: MATA35-2021
+
+## **Problem 1: Classifying differential equations [16pts]**
+
+Classify the following differential equations. Is it a partial differential equation, or just an ordinary differential equation?
+If it is an ODE, answer the following: What is the order? Is it linear? Is it autonomous?
+
+1. $y''' + 3y' - \pi y = 4e^x$
+   ODE, 3rd order, linear, nonautonomous
+
+2. $y' = 4y^2 + 2x$
+   ODE, 1st order, nonlinear, nonautonomous
+
+3. $\frac{\partial z}{\partial x} - \frac{\partial z}{\partial y} = 4z - x + y$
+   PDE
+
+4. $4\dot{x} - 4x = 0$, where $\dot{x} = \frac{dx}{dt}$
+   ODE, 1st order, linear, autonomous
+
+Marking notes: 4pts each.
+
+## **Problem 2: Solving an exact equation [14pts]**
+
+Solve the following ODE. Make sure that in addition to finding an appropriate $f(x, y)$ such that the left hand side is the total differential, you also give your answer as an implicit equation of $x$ and $y$.
+
+$d x (y \cos(xy) - 2x) + d y (x \cos(xy) + 2) = 0$
+
+$f(x, y) = \sin(xy)$
+$x^2 + 2y + C$
+
+## **Problem 3: Substitutions and integrating factors [20pts]**
+
+It is straight-forward to solve first-order ODEs in two cases: (1) when they are separable, or (2) when they are exact differentials. In each of the following cases, find an appropriate substitution(s) or integrating factor to make the equation either separable or exact.
+
+You do NOT need to solve the equations. You may state any change of variables as multiple substitutions. Integrating factors should be simplified as much as possible.
+
+**Integrating factor for linear 1st order:**
+* Given $y' + p(x)y = q(x)$
+* $I(x) = \exp(\int p(x)dx)$
+* If you multiply both sides by $I(x)dx$, and integrate both sides, you get $I(x)y = \int q(x)I(x)dx$, and can solve for $y$.
+
+**Common Substitution Guesses:**
+* $P(x,y)dx + Q(x,y)dy = 0$, where $P(tx, ty) = t^n P(x, y)$ and $Q(tx, ty) = t^n Q(x, y)$ for some integer $n$. Let $u = x/y$. Will get separable ODE.
+* $(a_1x + b_1y + c_1)dx + (a_2x + b_2y + c_2)dy = 0$.
+    * If the two lines are intersecting, then let $u = a_1x + b_1y + c_1$ and $v = a_2x + b_2y + c_2$. Will get case above, and need another substitution $z = u/v$ to get to separable.
+    * If the two lines are parallel, then let $u = ax + by + C_1$. Will get separable ODE.
+* Bernoulli ODE: $y' + P(x)y = Q(x)y^n$. Multiply by $(1-n)y^{-n}$. Then let $u = y^{1-n}$. Will get 1st-order linear ODE. Then need to use Integrating Factor to make exact.
+
+1. $y' - 4x^3y = \exp(x^4)$
+   1st-order linear. Integrating factor $I(x) = e^{-x^4}$.
+
+2. $(2x-y-10)dx + (x-2y+1)dy = 0$
+   Two intersecting lines. Let $u = 2x-y-10$ and $v = x-2y+1$. Then let $z = u/v$ to make separable.
+
+## **Problem 4: phase line and autonomous equation [15pts]**
+
+Let $y' = y(y+1)(y+2)$.
+
+Find the equilibria of this autonomous system.
+Determine whether those equilibria are asymptotically stable, unstable, or semi-stable.
+
+[Diagram: Phase line showing equilibria at -2, -1, and 0 with arrows indicating direction of change. Arrow pointing upwards at -2, upwards at -1, and downwards at 0. Labels indicating unstable at -2, asymptotically stable at -1, and unstable at 0.]
+
+## **Problem 5: Compartmentalized model [20pts]**
+
+A tank contains 100 gallons of water. You accidentally dissolved 200 pounds of salt in that water, turning it into brine with 2 pounds salt / gallon water. You open up the drain at the bottom of the tank, which lets out 10 gallons of water per minute from the tank, and simultaneously replace it with 10 gallons of fresh water per minute.
+
+1. [5pts] Draw this as a one-compartment model.
+   [Diagram: A single box representing the tank. An inflow arrow labeled "10 gal/min fresh water" and an outflow arrow labeled "10 gal/min brine" exiting the box.]
+
+2. [5pts] Write this as a differential equation.
+   Let $A(t)$ be the amount of salt (in pounds) in the tank at time $t$ (in minutes).
+   $\frac{dA}{dt} = \text{Rate in} - \text{Rate out}$
+   Rate in: 0 (fresh water)
+   Rate out: $(\frac{A(t)}{100} \text{ lb/gal}) \times (10 \text{ gal/min}) = \frac{A(t)}{10} \text{ lb/min}$
+   Therefore, the differential equation is:
+   $\frac{dA}{dt} = 0 - \frac{A(t)}{10} = -\frac{A(t)}{10}$
+
+3. [10pts] How long does it take to remove half the salt from the tank? (you may find it useful to know that $\ln 2 = 0.693$ and $\ln \frac{1}{2} = -0.693$)
+
+   The differential equation is $\frac{dA}{dt} = -\frac{A}{10}$.
+   This is a separable first-order linear ODE.
+   Separating variables: $\frac{dA}{A} = -\frac{1}{10} dt$
+   Integrating both sides: $\int \frac{dA}{A} = \int -\frac{1}{10} dt$
+   $\ln|A| = -\frac{1}{10}t + C$
+   $A(t) = e^{-\frac{1}{10}t + C} = e^C e^{-\frac{1}{10}t}$
+   Let $K = e^C$. So, $A(t) = K e^{-\frac{1}{10}t}$.
+
+   We are given that initially, there are 200 pounds of salt. So, $A(0) = 200$.
+   $200 = K e^{-\frac{1}{10}(0)} \Rightarrow K = 200$.
+   The equation for the amount of salt is $A(t) = 200 e^{-\frac{1}{10}t}$.
+
+   We want to find the time $t$ when half the salt is removed, which means $A(t) = \frac{1}{2} \times 200 = 100$ pounds.
+   $100 = 200 e^{-\frac{1}{10}t}$
+   $\frac{1}{2} = e^{-\frac{1}{10}t}$
+   Taking the natural logarithm of both sides:
+   $\ln(\frac{1}{2}) = -\frac{1}{10}t$
+   $-0.693 \approx -\frac{1}{10}t$
+   $t \approx 10 \times 0.693 = 6.93$ minutes.
+
+## **Problem 6: Euler's method [15pts]**
+
+Let $y' = f(x,y) = x - y^2$. Suppose you have initial conditions $y(0)=1$. Use Euler's method to approximate the value at $y(3)$ with a step size of $\Delta x = 1$.
+
+$x_0 = 0$, $y_0 = 1$, $f(0,1) = 0 - 1^2 = -1$
+$y_1 = y_0 + f(x_0, y_0)\Delta x = 1 + (-1)(1) = 0$
+$x_1 = 1$
+
+$f(x_1, y_1) = f(1,0) = 1 - 0^2 = 1$
+$y_2 = y_1 + f(x_1, y_1)\Delta x = 0 + (1)(1) = 1$
+$x_2 = 2$
+
+$f(x_2, y_2) = f(2,1) = 2 - 1^2 = 1$
+$y_3 = y_2 + f(x_2, y_2)\Delta x = 1 + (1)(1) = 2$
+$x_3 = 3$
+
+Thus, $y(3) \approx 2$.

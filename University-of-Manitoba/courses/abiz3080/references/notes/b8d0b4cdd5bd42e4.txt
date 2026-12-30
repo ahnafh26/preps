@@ -1,0 +1,297 @@
+# ABIZ 3080 LECTURE 12
+
+## Lecture 12
+## Autocorrelation
+
+ABIZ 3080
+Introduction to Econometrics
+Dr. J.G. Carlberg
+
+---
+
+### Topics Covered in this Lecture
+
+*   nature of autocorrelation (what is it?)
+*   consequences of autocorrelation (what problems does it cause?)
+*   detecting autocorrelation
+*   correcting autocorrelation
+
+---
+
+## The Nature of Autocorrelation
+
+◆ recall our important LS assumptions about the error term:
+
+$E(e_t) = 0$
+
+$var(e_t) = \sigma^2$ (no heteroskedasticity)
+
+$cov(e_i, e_j) = 0$ for all $i \neq j$ (no autocorrelation)
+
+---
+
+◆ if our assumption $cov(e_i, e_j) = 0$ is violated, we have **autocorrelation**
+    - sometimes called **serial correlation**
+
+◆ usually we encounter this problem in **time series data**
+    - when we have observations on an economic unit over a period of time
+        *   unlike cross-sectional data (like our HI-FE model)
+    - this type of data tends to be closely related to **"lagged" values**
+        *   i.e. a variable in the current period tends to be close to the value it took last period
+        *   tends to result in **"patterns" in the data**
+
+---
+
+◆ suppose we estimate an acreage response model for rice in Bangladesh
+    - 34 annual observations
+
+$ln(A_t) = \beta_1 + \beta_2 ln(P_t) + e_t$
+
+and we obtain the following results:
+$b_1 = 6.111; se(b_1) = 0.169$
+$b_2 = 0.971; se(b_2) = 0.111$
+$R^2 = 0.706$
+
+---
+
+◆ in the presence of autocorrelation, we can often see a pattern in a plot of our residuals
+    - in this case positive residuals tend to follow positive residuals; same is seen for negatives
+        *   creates a visible "wave" pattern in the data
+
+[Figure: Scatter plot of residuals (e) against time (t), showing a wave-like pattern.]
+```
+0.8
+0.6
+0.4
+0.2
+e 0
+-0.2
+-0.4
+-0.6
+-0.8
+        5       10      15      20      25      30      35
+                                t
+```
+
+---
+
+◆ so it is easy to see that there is a correlation between **adjacent** error terms
+    - e.g. looks like $cov(e_t, e_{t+1}) \neq 0$ so we would then have **first-order autocorrelation**
+    - note: there can be **higher order autocorrelation** where $cov(e_t, e_s) \neq 0$
+        *   but first-order autocorrelation is the most common type
+
+---
+
+## Consequences of Autocorrelation
+
+◆ same as for heteroskedasticity, LS estimators are no longer **"best"** with autocorrelation
+    - they are still **unbiased**
+
+◆ this means our estimated variances are **not correct**
+    - so our t-ratios and confidence intervals are again **messed up**
+    - must fix this problem for our models to be any good!
+
+---
+
+## First-Order Autoregressive Models
+
+◆ we said previously that first-order A/C is the most common type
+    - that is, the covariance between adjacent error terms does not equal zero
+
+◆ in this case we say we have an **AR(1) error structure**
+    - AR(1) stands for "first-order autoregressive"
+
+---
+
+◆ in an AR(1) model, $e_t$ depends on its lagged value, $e_{t-1}$ plus a random component
+    - we write it like this: $e_t = \rho e_{t-1} + v_t$
+    - where $\rho$, pronounced "rho" (another of our Greek letters) is the **autocorrelation coefficient**
+    - the $v_t$ have the following properties:
+        $E(v_t) = 0$
+        $var(v_t) = \sigma_v^2$ (no heteroskedasticity)
+        $cov(v_t, v_s) = 0$ (no autocorrelation)
+
+---
+
+◆ the greater the correlation between successive error terms, the larger is $\rho$
+
+◆ note $-1 < \rho < 1$: if this is not the case, the $e_t$ could approach infinity
+    - which is not consistent with what we observe
+    - since $-1 < \rho < 1$, $\rho^2$, $\rho^3$, etc. are declining over time
+        *   this means the correlation between errors closer together is greater than for those further apart
+
+---
+
+◆ the error terms in an AR(1) model have the following structure:
+$E(e_t) = 0$
+
+$var(e_t) = \sigma_e^2 = \frac{\sigma_v^2}{1-\rho^2}$
+
+$cov(e_t, e_{t-k}) = \sigma_e^2 \rho^k; k > 0$
+
+◆ where $k$ is the time between observations
+
+---
+
+## Correcting Autocorrelation
+
+◆ always check for A/C in time series data & correct for it whenever we find it
+    - otherwise our results are unreliable, just like with heteroskedasticity
+
+◆ we often use **generalized least squares** for this purpose
+    - once again we transform our data so that it no longer has autocorrelated errors
+
+---
+
+◆ suppose our usual model $y_t = \beta_1 + \beta_2 x_t + e_t$ is found to have an AR(1) error structure
+
+◆ we then need to transform it into a model with no autocorrelation, such as
+
+$y_t = \beta_1 + \beta_2 x_t + \rho e_{t-1} + v_t$
+
+◆ note that $e_{t-1}$ can be written
+
+$e_{t-1} = y_{t-1} - \beta_1 - \beta_2 x_{t-1}$
+
+---
+
+◆ and if we multiply both sides of this by $\rho$, we get
+
+$\rho e_{t-1} = \rho y_{t-1} - \rho \beta_1 - \rho \beta_2 x_{t-1}$
+
+◆ now substituting $\rho e_{t-1}$ back in;
+
+$y_t = \rho y_{t-1} + \beta_1 - \rho \beta_1 + \beta_2 x_t - \rho \beta_2 x_{t-1} + v_t$
+
+◆ which can be rewritten as
+
+$y_t - \rho y_{t-1} = \beta_1 (1 - \rho) + \beta_2 (x_t - \rho x_{t-1}) + v_t$
+
+---
+
+◆ if we define our transformed variables as
+
+$\tilde{y}_t = y_t - \rho y_{t-1}$
+$\tilde{\beta}_1 = \beta_1 (1 - \rho)$
+$\tilde{x}_t = x_t - \rho x_{t-1}$
+
+◆ note t goes from 2 to T instead of 1 to T in this case
+    - this is because we have lagged our dependent variable, so we lose an observation
+
+◆ so now our transformed model is
+
+$\tilde{y}_t = \tilde{\beta}_1 + \beta_2 \tilde{x}_t + v_t$
+
+where $v_t \sim N(0, \sigma_v^2)$ are spherical errors
+
+---
+
+◆ so now we have a model with no A/C that we can estimate
+    - but we have two other issues to deal with:
+        1.  we lost an observation when we lagged our variables
+            - one way to deal with this is to simply forget about the observation
+                *   if T is large our estimates will still be close, though the estimators are no longer strictly BLUE
+            - a better option is to transform the first observation so its error has the same variance as the other $v_t$
+
+---
+
+◆ note the first observation is
+$y_1 = \beta_1 + \beta_2 x_1 + e_1$ with $var(e_1) = \sigma_e^2 = \frac{\sigma_v^2}{1-\rho^2}$
+
+◆ so to get an error variance of $\sigma_v^2$ for that observation, we multiply by $\sqrt{1-\rho^2}$
+
+◆ this yields
+$\sqrt{1-\rho^2} \times y_1 = \sqrt{1-\rho^2} \times \beta_1 + \sqrt{1-\rho^2} \times \beta_2 x_1 + \sqrt{1-\rho^2} \times e_1$
+or $\tilde{y}_1 = \beta_1 \tilde{x}_1 + \tilde{e}_1$
+where $var(\tilde{e}_1) = (1-\rho^2) var(e_1) = (1-\rho^2) \frac{\sigma_v^2}{1-\rho^2} = \sigma_v^2$
+
+◆ so we can apply OLS to all T observations to get BLUE estimates of our parameters
+
+---
+
+2.  our second issue is that we need to get an estimate of $\rho$ to use for GLS
+    - we said $e_t = \rho e_{t-1} + v_t$ but of course our $e_t$ are unobservable
+        *   so we use the residuals $\hat{e}_t$ instead
+
+◆ we formulate the LS estimator of $\rho$ as
+
+$\hat{\rho} = \frac{\sum_{t=2}^{T} \hat{e}_t \hat{e}_{t-1}}{\sum_{t=1}^{T} \hat{e}_t^2}$
+
+◆ so now we can carry out GLS using our estimate of rho
+
+---
+
+## Detecting Autocorrelation
+
+◆ it is possible to visually ascertain A/C when it is very obvious
+    - but as usual, we prefer to have a formal test
+
+◆ there are a couple of ways to test for A/C
+    - **bounds test using Durbin-Watson (DW) statistic**
+    - **Lagrange Multiplier (LM) test**
+
+---
+
+## Durbin-Watson (DW) Statistic
+
+◆ a commonly-used way to find autocorrelation is by using the DW statistic
+
+◆ the Durbin-Watson d-statistic is
+
+$d = \frac{\sum_{t=2}^{T} (\hat{e}_t - \hat{e}_{t-1})^2}{\sum_{t=1}^{T} \hat{e}_t^2}$
+
+◆ if the null hypothesis of no autocorrelation is true, then $d \approx 2(1-\hat{\rho})$ or $d \approx 2$
+    - so if we calculate a value for the d-stat of about two, we say there is no autocorrelation
+
+---
+
+◆ but how close to a value of two is "close enough" for our d-statistic?
+    - normally we would compare our test statistic to the critical value from some distribution
+        *   often use the Chi-squared distn. or F-distn.
+    - but in this case we don't have a critical value
+        *   so we have to use a different type of test
+
+---
+
+## The Bounds Test
+
+◆ makes use of lower and upper bounds $d_L$ and $d_U$ where $d_L < d < d_U$
+    - the probability distributions of these bounds do not depend on the values of the indep. variables
+
+◆ Table 5 at the back of our text gives these bounds for various values of T and K
+
+---
+
+◆ now our decision rule to test $H_0: \rho = 0$ (no autocorrelation) is:
+    - if $d < d_L$: reject $H_0$ in favour of $H_A: \rho > 0$
+    - if $d > d_U$: fail to reject $H_0: \rho = 0$
+    - if $d_L < d < d_U$: test is **inconclusive**
+
+◆ this tests works fairly well for our purposes, but there are areas of inconclusiveness
+    - note we cannot use this test when we have lagged dependent variables
+        *   i.e. when we have $y_{t-1}$ as an independent variable
+
+---
+
+## Lagrange Multiplier (LM) Test
+
+◆ the LM is a **class of tests**, not just a test for autocorrelation
+    - nevertheless we can use this type of test for autocorrelation
+
+◆ to use this test we would estimate the model
+$y_t = \beta_1 + \beta_2 x_t + \rho e_{t-1} + v_t$
+then test $H_0: \rho = 0$ with a t-test
+    - of course we must use our residuals in place of the unobservable $e_t$
+    - and we need to either assume $e_0 = 0$ or omit the first observation: doesn't really matter which
+
+---
+
+## Next Lecture
+
+◆ Ch.16: Regression with Time Series Data
+    - what is "time series econometrics?"
+    - stationarity
+        *   the AR(1) process revisited
+    - testing for stationarity
+        *   unit root tests
+    - cointegration

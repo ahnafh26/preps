@@ -1,0 +1,1879 @@
+# ENGG407
+page 1 of 18
+Name_______________
+[redacted]
+
+University of Calgary
+Faculty of Engineering
+Final Examination
+
+ENGG407
+Numerical Methods
+
+Friday December 15, 2006, RED GYM
+3:30-6:30 pm
+
+1. Examination is closed book. However, a single aid sheet is allowed which is
+provided by the student.
+2. Programmable calculator with storage and text display features may be used
+during examinations.
+3. Final exam counts for 45% of overall course grade.
+4. It is necessary to earn a passing grade on the final exam in order to pass the
+course as a whole.
+5. Exam consists of 10 questions. Write answers in the space provided below each
+question.
+6. Total marks for the exam is 111. Marks value of each question is indicated.
+
+| question | value | Mark |
+|---|---|---|
+| 1 | 10 |  |
+| 2 | 8 |  |
+| 3 | 14 |  |
+| 4 | 10 |  |
+| 5 | 10 |  |
+| 6 | 10 |  |
+| 7 | 10 |  |
+| 8 | 10 |  |
+| 9 | 13 |  |
+| 10 | 16 |  |
+| total | 111 |  |
+
+ENGG407
+page 2 of 18
+EXAMINATION RULES AND REGULATIONS
+
+[redacted]
+Each candidate must sign the Seating List confirming presence at the examination. All
+candidates for final examinations are required to place their University of Calgary I.D.
+cards on their desks for the duration of the examination. (Students writing mid-term
+tests can also be asked to provide identity proof.) Students without an I.D. card who
+can produce an acceptable alternative I.D., e.g., one with a printed name and photograph,
+are allowed to write the examination.
+
+A student without acceptable I.D. will be required to complete an Identification Form.
+The form indicates that there is no guarantee that the examination paper will be graded
+if any discrepancies in identification are discovered after verification with the
+student's file. A Student who refuses to produce identification or who refuses to
+complete and sign the Identification Form is not permitted to write the examination.
+
+EXAMINATION RULES
+
+(1) Students late in arriving will not normally be admitted after one-half hour of the
+examination time has passed.
+(2) No candidate will be permitted to leave the examination room until one-half hour has
+elapsed after the opening of the examination, nor during the last 15 minutes of the
+examination. All candidates remaining during the last 15 minutes of the examination
+period must remain at their desks until their papers have been collected by an
+invigilator.
+(3) All inquiries and requests must be addressed to supervisors only.
+(4) Candidates are strictly cautioned against:
+(a) speaking to other candidates or communicating with them under
+any circumstances whatsoever;
+(b) bringing into the examination room any textbook, notebook or
+memoranda not authorized by the examiner;
+(c) making use of calculators and/or portable computing machines
+not authorized by the instructor;
+(d) leaving answer papers exposed to view;
+(e) attempting to read other student's examination papers.
+
+The penalty for violation of these rules is suspension or expulsion or such other
+penalty as may be determined.
+(5) Candidates are requested to write on both sides of the page, unless the examiner has
+asked that the left hand page be reserved for rough drafts or calculations.
+(6) Discarded matter is to be struck out and not removed by mutilation of the examination
+answer book.
+(7) Candidates are cautioned against writing in their answer book any matter extraneous
+to the actual answering of the question set.
+(8) The candidate is to write his/her name on each answer book as directed and is to
+number each book.
+(9) A candidate must report to a supervisor before leaving the examination room.
+(10) Answer books must be handed to the supervisor-in-charge promptly when the signal is
+given. Failure to comply with this regulation will be cause for rejection of an
+answer paper.
+(11) If during the course of an examination a student becomes ill or receives word of a
+domestic affliction, the student should report at once to the supervisor, hand in
+the unfinished paper and request that it be cancelled. If physical and/or emotional
+ill health is the cause, the student must report at once to a physician/counsellor
+
+ENGG407
+page 3 of 18
+so that subsequent application for a deferred examination is supported by a
+completed Physician/Counsellor Statement form. Students can consult professionals
+at University Health Services or University Counselling Services during normal
+working hours or consult their physician/counsellor in the community.
+
+Should a student write an examination, hand in the paper for marking, and later
+report extenuating circumstances to support a request for cancellation of the paper
+and for another examination, such a request will be denied.
+
+(12) Smoking during examinations is strictly prohibited.
+RO 94-01
+
+ENGG407
+page 4 of 18
+1)(10) Consider a specific numerical algorithm that uses a range of -100 to 100 to
+represent general numbers used in computation. Assume that the algorithm uses 8 bits to
+represent the numbers. A uniform distribution of numbers is used.
+
+a)(3) What is the interval between successive numbers represented by this format?
+State your assumptions.
+$$ \frac{200}{2^8-1} $$
+[Figure: Diagram illustrating the range of numbers from -100 to 100, with divisions for 'start', 'end', and 'symbols']
+Start ..... end
+-100 100
+0, 255
+254 in levels
+
+$$ \Delta x = 0.7843 $$
+
+b)(3) What is the representation for a number x = √10? State your assumptions.
+$$ \frac{\sqrt{10} - (-100)}{\Delta x} = \frac{103.1623}{0.7843} = 131.5 \text{ intervals} $$
+rounded up is 132.
+$$ 132 = 128 + 4 $$
+MSB 150
+10000100
+
+c)(4) Now consider using floating point numbers instead. Assume a floating point format
+that uses r bits for the exponent and n bits for the mantissa. Determine appropriate values
+for r and n such that the range of -100 to 100 is covered with maximum resolution.
+Assume that the total number of bits for the floating point representation is 12 including
+the sign bits of the mantissa and exponent. Explain your answer.
+
+$$ 100 < 128 = 2^7 $$
+maximum value of exponent is 7
+$$ \therefore r = 3 $$
+$$ n = 12-2-3 = 7 $$
+Since $$ 2^{r-1} \geq 7 $$
+
+ENGG407
+page 5 of 18
+2)(8) Consider a two dimensional Gaussian function given as
+$$ f(x, y) = 10e^{-5x^2+2xy-10y^2} $$
+
+a)(6) Determine the first order two dimensional Taylor expansion of f(x, y) expanded
+about the point x=0.1 and y=0.2.
+$$ f(x,y) = f(0.1, 0.2) + \frac{\partial f}{\partial x} \Delta x + \frac{\partial f}{\partial y} \Delta y $$
+$$ = f_0 (1 + (-10x + 2y) \Delta x + (2x - 20y) \Delta y) $$
+$$ f_0 = 10 e^{-5(0.1)^2 + 2(0.1)(0.2) - 10(0.2)^2} = 6.63 $$
+$$ f(x,y) = 6.63(1 + (-10(0.1)+2(0.2))\Delta x + (2(0.1)-20(0.2))\Delta y) $$
+$$ f(x,y) = 6.63(1 + (-1+0.4)\Delta x + (0.2-4)\Delta y) $$
+$$ f(x,y) = 6.63(1 - 0.6\Delta x - 3.8\Delta y) $$
+$$ f(x,y) = 6.63 - 3.978\Delta x - 25.194\Delta y $$
+$$ \Delta x = x - 0.1 $$
+$$ \Delta y = y - 0.2 $$
+
+b)(2) Evaluate the Taylor expansion at a point x=0.11 and y=0.19.
+$$ \Delta x = 0.01 $$
+$$ \Delta y = -0.01 $$
+$$ f(x,y) = 6.63 - 3.978(0.01) - 25.194(-0.01) $$
+$$ f(x,y) = 6.63 - 0.03978 + 0.25194 $$
+$$ f(x,y) = 6.84216 \approx 6.84 $$
+
+ENGG407
+page 6 of 18
+3)(14) Consider a sensor whose outputs y = f(x) and z = f' (x) depend on a single
+independent variable x. From these outputs it is desired to obtain an estimate of
+$$ \frac{d^3 f(x)}{dx^3} \bigg|_{x=x_0} $$
+The specific inputs into this estimate are the following measurements
+$$ \{f(x_0), f(x_0-h), f(x_0-3h), f'(x_0), f'(x_0-h), f'(x_0-3h)\} $$
+
+a)(5) List all the possible equations that can be used which are functions of
+$$ \frac{d^3 f(x)}{dx^3} \bigg|_{x=x_0} $$
+and the data values.
+
+Using Taylor series expansion around $x_0$:
+$$ f(x_0-h) = f(x_0) - h f^{(1)}(x_0) + \frac{h^2}{2} f^{(2)}(x_0) - \frac{h^3}{6} f^{(3)}(x_0) + ... $$
+$$ f(x_0-3h) = f(x_0) - 3h f^{(1)}(x_0) + \frac{(3h)^2}{2} f^{(2)}(x_0) - \frac{(3h)^3}{6} f^{(3)}(x_0) + ... $$
+$$ f'(x_0-h) = f'(x_0) - h f''(x_0) + \frac{h^2}{2} f'''(x_0) - ... $$
+$$ f'(x_0-3h) = f'(x_0) - 3h f''(x_0) + \frac{(3h)^2}{2} f'''(x_0) - ... $$
+
+From the above, we can derive equations for $f'''(x_0)$. Considering approximations up to the third derivative:
+Using the measurements for $f$:
+$$ f(x_0-h) \approx f(x_0) - h f^{(1)}(x_0) + \frac{h^2}{2} f^{(2)}(x_0) - \frac{h^3}{6} f^{(3)}(x_0) $$
+$$ f(x_0-3h) \approx f(x_0) - 3h f^{(1)}(x_0) + \frac{9h^2}{2} f^{(2)}(x_0) - \frac{27h^3}{6} f^{(3)}(x_0) $$
+
+Using the measurements for $f'$:
+$$ f'(x_0-h) \approx f'(x_0) - h f''(x_0) + \frac{h^2}{2} f'''(x_0) $$
+$$ f'(x_0-3h) \approx f'(x_0) - 3h f''(x_0) + \frac{9h^2}{2} f'''(x_0) $$
+
+We can also use combinations of these, for example, to express $f'''(x_0)$ from the $f'$ measurements:
+$$ f'''(x_0) \approx \frac{2}{h^2} \left( f'(x_0-h) - f'(x_0) + hf''(x_0) \right) $$
+$$ f'''(x_0) \approx \frac{2}{h^2} \left( f'(x_0-3h) - f'(x_0) + 3hf''(x_0) \right) $$
+
+And using the $f$ measurements to find $f'''(x_0)$:
+$$ f'''(x_0) \approx \frac{6}{h^3} \left( f(x_0) - f(x_0-h) - hf'(x_0) + \frac{h^2}{2}f''(x_0) \right) $$
+$$ f'''(x_0) \approx \frac{6}{27h^3} \left( f(x_0) - f(x_0-3h) - 3hf'(x_0) + \frac{9h^2}{2}f''(x_0) \right) $$
+
+[Figure: Graph showing function f(x) and its derivative f'(x) with points x0, x0-h, x0-3h, and a line indicating 2h]
+
+b) (4) Devise an algorithm to approximate $$ \frac{d^3 f(x)}{dx^3} \bigg|_{x=x_0} $$ based on a subset of these
+equations. Justify your selection of equations.
+
+Take the samples closest to $x_0$ as these give the lowest truncation error.
+For example, using $f(x_0)$, $f(x_0-h)$, $f'(x_0)$, $f'(x_0-h)$ and assuming $f''(x_0)$ can be approximated.
+
+Using the first two equations from $f'$ measurements:
+$$ f'(x_0-h) - f'(x_0) = - h f''(x_0) + \frac{h^2}{2} f'''(x_0) $$
+$$ f'(x_0) - f'(x_0-h) = h f''(x_0) - \frac{h^2}{2} f'''(x_0) $$
+
+Using the first two equations from $f$ measurements:
+$$ f(x_0) - f(x_0-h) = h f'(x_0) - \frac{h^2}{2} f''(x_0) + \frac{h^3}{6} f'''(x_0) $$
+
+We have three equations and three unknowns ($f''(x_0)$, $f'''(x_0)$, and $f'(x_0)$ if we don't use the given $f'(x_0)$ value directly):
+1. $f(x_0) - f(x_0-h) - h f'(x_0) = - \frac{h^2}{2} f''(x_0) + \frac{h^3}{6} f'''(x_0)$
+2. $f'(x_0) - f'(x_0-h) = h f''(x_0) - \frac{h^2}{2} f'''(x_0)$
+
+Let's consider using points $x_0$ and $x_0-h$. We have measurements for $f$ and $f'$.
+We need to estimate $f'''(x_0)$. We can use the values $f(x_0)$, $f(x_0-h)$, $f'(x_0)$, $f'(x_0-h)$.
+From $f'(x_0-h) \approx f'(x_0) - h f''(x_0) + \frac{h^2}{2} f'''(x_0)$
+From $f(x_0-h) \approx f(x_0) - h f'(x_0) + \frac{h^2}{2} f''(x_0) - \frac{h^3}{6} f'''(x_0)$
+
+A common finite difference formula for the third derivative is:
+$$ f'''(x_0) \approx \frac{1}{2h^3} [ f(x_0+2h) - 2f(x_0+h) + 2f(x_0-h) - f(x_0-2h) ] $$
+However, we don't have $f(x_0+2h)$ or $f(x_0-2h)$.
+
+Using the provided measurements:
+Consider the measurements $f(x_0)$, $f(x_0-h)$, $f'(x_0)$, $f'(x_0-h)$.
+We can write a system of equations:
+Let $y_0 = f(x_0)$, $y_{-h} = f(x_0-h)$, $z_0 = f'(x_0)$, $z_{-h} = f'(x_0-h)$.
+Taylor expansion of $f(x_0-h)$:
+$y_{-h} = y_0 - h z_0 + \frac{h^2}{2} f''(x_0) - \frac{h^3}{6} f'''(x_0)$
+Taylor expansion of $f'(x_0-h)$:
+$z_{-h} = z_0 - h f''(x_0) + \frac{h^2}{2} f'''(x_0)$
+
+From the second equation:
+$h f''(x_0) = z_0 - z_{-h} + \frac{h^2}{2} f'''(x_0)$
+$f''(x_0) = \frac{z_0 - z_{-h}}{h} + \frac{h}{2} f'''(x_0)$
+
+Substitute this into the first equation:
+$y_{-h} = y_0 - h z_0 + \frac{h^2}{2} \left( \frac{z_0 - z_{-h}}{h} + \frac{h}{2} f'''(x_0) \right) - \frac{h^3}{6} f'''(x_0)$
+$y_{-h} = y_0 - h z_0 + \frac{h}{2}(z_0 - z_{-h}) + \frac{h^2}{4} f'''(x_0) - \frac{h^3}{6} f'''(x_0)$
+$y_{-h} - y_0 + h z_0 = -\frac{h}{2} z_{-h} + \left(\frac{h^2}{4} - \frac{h^3}{6}\right) f'''(x_0)$
+$f'''(x_0) \left(\frac{h^2}{4} - \frac{h^3}{6}\right) = y_{-h} - y_0 + h z_0 + \frac{h}{2} z_{-h}$
+$f'''(x_0) = \frac{y_{-h} - y_0 + h z_0 + \frac{h}{2} z_{-h}}{\frac{h^2}{4} - \frac{h^3}{6}}$
+
+This formula is complex and likely not the intended solution. A more direct approach using a finite difference formula that uses the available points would be more appropriate.
+
+Let's re-examine the given measurements: $f(x_0), f(x_0-h), f(x_0-3h), f'(x_0), f'(x_0-h), f'(x_0-3h)$.
+We want to estimate $f'''(x_0)$.
+
+Consider the central difference for the third derivative (if we had more points symmetrically placed).
+A possible algorithm would be to use a subset of these measurements to construct a polynomial and then find its third derivative. However, the question asks to use a subset of the *equations*.
+
+Let's use the Taylor expansions again.
+$$ f(x_0-h) = f(x_0) - h f'(x_0) + \frac{h^2}{2} f''(x_0) - \frac{h^3}{6} f'''(x_0) $$
+$$ f(x_0-3h) = f(x_0) - 3h f'(x_0) + \frac{9h^2}{2} f''(x_0) - \frac{27h^3}{6} f'''(x_0) $$
+$$ f'(x_0-h) = f'(x_0) - h f''(x_0) + \frac{h^2}{2} f'''(x_0) $$
+$$ f'(x_0-3h) = f'(x_0) - 3h f''(x_0) + \frac{9h^2}{2} f'''(x_0) $$
+
+We have 4 unknowns: $f'(x_0)$, $f''(x_0)$, $f'''(x_0)$ (assuming $f(x_0)$ is known). Wait, $f'(x_0)$ is also given. So unknowns are $f''(x_0)$, $f'''(x_0)$.
+We have 4 equations and 2 unknowns. This suggests overdetermined system.
+
+Let's use the two equations involving $f'(x_0-h)$ and $f'(x_0-3h)$ to solve for $f''(x_0)$ and $f'''(x_0)$.
+1. $f'(x_0-h) - f'(x_0) = -h f''(x_0) + \frac{h^2}{2} f'''(x_0)$
+2. $f'(x_0-3h) - f'(x_0) = -3h f''(x_0) + \frac{9h^2}{2} f'''(x_0)$
+
+Multiply equation (1) by 3:
+$3(f'(x_0-h) - f'(x_0)) = -3h f''(x_0) + \frac{3h^2}{2} f'''(x_0)$
+
+Subtract this from equation (2):
+$(f'(x_0-3h) - f'(x_0)) - 3(f'(x_0-h) - f'(x_0)) = (\frac{9h^2}{2} - \frac{3h^2}{2}) f'''(x_0)$
+$f'(x_0-3h) - f'(x_0) - 3f'(x_0-h) + 3f'(x_0) = \frac{6h^2}{2} f'''(x_0)$
+$f'(x_0-3h) + 2f'(x_0) - 3f'(x_0-h) = 3h^2 f'''(x_0)$
+
+$$ f'''(x_0) = \frac{f'(x_0-3h) + 2f'(x_0) - 3f'(x_0-h)}{3h^2} $$
+
+This uses $f'(x_0)$, $f'(x_0-h)$, $f'(x_0-3h)$. This is one possible equation.
+
+Another approach, using $f(x_0), f(x_0-h), f(x_0-3h)$:
+$$ f(x_0) - f(x_0-h) = h f'(x_0) - \frac{h^2}{2} f''(x_0) + \frac{h^3}{6} f'''(x_0) $$
+$$ f(x_0) - f(x_0-3h) = 3h f'(x_0) - \frac{9h^2}{2} f''(x_0) + \frac{27h^3}{6} f'''(x_0) $$
+
+We also need $f'(x_0)$ for these.
+Let $y_0 = f(x_0)$, $y_{-h} = f(x_0-h)$, $y_{-3h} = f(x_0-3h)$, $z_0 = f'(x_0)$.
+1. $y_0 - y_{-h} = h z_0 - \frac{h^2}{2} f''(x_0) + \frac{h^3}{6} f'''(x_0)$
+2. $y_0 - y_{-3h} = 3h z_0 - \frac{9h^2}{2} f''(x_0) + \frac{27h^3}{6} f'''(x_0)$
+
+Multiply equation (1) by 9:
+$9(y_0 - y_{-h}) = 9h z_0 - \frac{9h^2}{2} f''(x_0) + \frac{9h^3}{6} f'''(x_0)$
+
+Subtract this from equation (2):
+$(y_0 - y_{-3h}) - 9(y_0 - y_{-h}) = (3h - 9h) z_0 + (\frac{27h^3}{6} - \frac{9h^3}{6}) f'''(x_0)$
+$y_0 - y_{-3h} - 9y_0 + 9y_{-h} = -6h z_0 + \frac{18h^3}{6} f'''(x_0)$
+$9y_{-h} - 8y_0 - y_{-3h} = -6h z_0 + 3h^3 f'''(x_0)$
+
+$$ f'''(x_0) = \frac{9y_{-h} - 8y_0 - y_{-3h} + 6h z_0}{3h^3} $$
+
+This uses $f(x_0)$, $f(x_0-h)$, $f(x_0-3h)$, $f'(x_0)$.
+
+A possible algorithm could use the measurements $f'(x_0), f'(x_0-h), f'(x_0-3h)$ to find $f'''(x_0)$ as derived above.
+Justification: This approach uses the derivative measurements directly, which are related to higher derivatives. By selecting points closer to $x_0$ (i.e., $x_0-h$ and $x_0-3h$), we aim to minimize truncation error. The chosen formula eliminates $f''(x_0)$, directly yielding $f'''(x_0)$.
+
+ENGG407
+page 7 of 18
+$$ f(x_1) = f(x_0) + h f'(x_0) = \left[ -\frac{h^2}{2} \quad -\frac{h^3}{6} \right] \begin{bmatrix} f^{(2)}(x_0) \\ f^{(3)}(x_0) \end{bmatrix} $$
+$$ f^{(n)}(x_1) - f^{(n)}(x_0) = \left[ -h \quad -\frac{h^2}{2} \right] \begin{bmatrix} f^{(2)}(x_0) \\ f^{(3)}(x_0) \end{bmatrix} $$
+$$ f(x_1) - f(x_0) + h f'(x_0) = \left[ -\frac{h^2}{2} \quad -\frac{h^3}{6} \right] \begin{bmatrix} f^{(2)}(x_0) \\ f^{(3)}(x_0) \end{bmatrix} $$
+$$ f'(x_1) - f'(x_0) = \left[ -h \quad -\frac{h^2}{2} \right] \begin{bmatrix} f^{(2)}(x_0) \\ f^{(3)}(x_0) \end{bmatrix} $$
+
+Let's assume $x_1$ is $x_0-h$.
+$$ f(x_0-h) = f(x_0) - h f'(x_0) + \frac{h^2}{2} f''(x_0) - \frac{h^3}{6} f'''(x_0) $$
+$$ f'(x_0-h) = f'(x_0) - h f''(x_0) + \frac{h^2}{2} f'''(x_0) $$
+
+Rearranging these to form a system for $f''(x_0)$ and $f'''(x_0)$:
+$$ f(x_0-h) - f(x_0) + h f'(x_0) = \frac{h^2}{2} f''(x_0) - \frac{h^3}{6} f'''(x_0) $$
+$$ f'(x_0-h) - f'(x_0) = -h f''(x_0) + \frac{h^2}{2} f'''(x_0) $$
+
+This is a system of two linear equations in two unknowns ($f''(x_0)$ and $f'''(x_0)$). Let:
+$Y_1 = f(x_0-h) - f(x_0) + h f'(x_0)$
+$Y_2 = f'(x_0-h) - f'(x_0)$
+
+The system becomes:
+$$ \begin{bmatrix} \frac{h^2}{2} & -\frac{h^3}{6} \\ -h & \frac{h^2}{2} \end{bmatrix} \begin{bmatrix} f''(x_0) \\ f'''(x_0) \end{bmatrix} = \begin{bmatrix} Y_1 \\ Y_2 \end{bmatrix} $$
+
+Solving for $f''(x_0)$ and $f'''(x_0)$ using matrix inversion or Cramer's rule.
+Determinant of the matrix $A = (\frac{h^2}{2})(\frac{h^2}{2}) - (-\frac{h^3}{6})(-h) = \frac{h^4}{4} - \frac{h^4}{6} = \frac{3h^4 - 2h^4}{12} = \frac{h^4}{12}$.
+
+Using Cramer's rule for $f'''(x_0)$:
+$$ f'''(x_0) = \frac{\det \begin{bmatrix} \frac{h^2}{2} & Y_1 \\ -h & Y_2 \end{bmatrix}}{\det A} = \frac{\frac{h^2}{2} Y_2 - (-h) Y_1}{\frac{h^4}{12}} = \frac{\frac{h^2}{2} Y_2 + h Y_1}{\frac{h^4}{12}} $$
+$$ f'''(x_0) = \frac{12}{h^4} \left( \frac{h^2}{2} Y_2 + h Y_1 \right) = \frac{6}{h^2} Y_2 + \frac{12}{h^3} Y_1 $$
+$$ f'''(x_0) = \frac{6}{h^2} (f'(x_0-h) - f'(x_0)) + \frac{12}{h^3} (f(x_0-h) - f(x_0) + h f'(x_0)) $$
+
+This is one possible equation for $f'''(x_0)$.
+
+We can also use $f(x_0-3h)$ and $f'(x_0-3h)$.
+$$ f(x_0-3h) - f(x_0) + 3h f'(x_0) = \frac{(3h)^2}{2} f''(x_0) - \frac{(3h)^3}{6} f'''(x_0) $$
+$$ f'(x_0-3h) - f'(x_0) = -3h f''(x_0) + \frac{(3h)^2}{2} f'''(x_0) $$
+
+Let $Y_3 = f(x_0-3h) - f(x_0) + 3h f'(x_0)$
+Let $Y_4 = f'(x_0-3h) - f'(x_0)$
+
+The system becomes:
+$$ \begin{bmatrix} \frac{9h^2}{2} & -\frac{27h^3}{6} \\ -3h & \frac{9h^2}{2} \end{bmatrix} \begin{bmatrix} f''(x_0) \\ f'''(x_0) \end{bmatrix} = \begin{bmatrix} Y_3 \\ Y_4 \end{bmatrix} $$
+Determinant $D = (\frac{9h^2}{2})(\frac{9h^2}{2}) - (-\frac{27h^3}{6})(-3h) = \frac{81h^4}{4} - \frac{81h^4}{6} = \frac{243h^4 - 162h^4}{12} = \frac{81h^4}{12} = \frac{27h^4}{4}$.
+
+Solving for $f'''(x_0)$:
+$$ f'''(x_0) = \frac{\det \begin{bmatrix} \frac{9h^2}{2} & Y_3 \\ -3h & Y_4 \end{bmatrix}}{D} = \frac{\frac{9h^2}{2} Y_4 - (-3h) Y_3}{\frac{27h^4}{4}} = \frac{\frac{9h^2}{2} Y_4 + 3h Y_3}{\frac{27h^4}{4}} $$
+$$ f'''(x_0) = \frac{4}{27h^4} \left( \frac{9h^2}{2} Y_4 + 3h Y_3 \right) = \frac{2}{3h^2} Y_4 + \frac{4}{9h^3} Y_3 $$
+$$ f'''(x_0) = \frac{2}{3h^2} (f'(x_0-3h) - f'(x_0)) + \frac{4}{9h^3} (f(x_0-3h) - f(x_0) + 3h f'(x_0)) $$
+
+These are two possible equations for $f'''(x_0)$.
+The question asks for *all* possible equations. This implies using different combinations of the given data points.
+
+We can also use the measurements $f(x_0), f(x_0-h), f'(x_0), f'(x_0-h)$.
+From the system:
+$$ \begin{bmatrix} \frac{h^2}{2} & -\frac{h^3}{6} \\ -h & \frac{h^2}{2} \end{bmatrix} \begin{bmatrix} f''(x_0) \\ f'''(x_0) \end{bmatrix} = \begin{bmatrix} f(x_0-h) - f(x_0) + h f'(x_0) \\ f'(x_0-h) - f'(x_0) \end{bmatrix} $$
+This is one set of equations.
+
+Let's use $f(x_0), f(x_0-3h), f'(x_0), f'(x_0-3h)$.
+$$ \begin{bmatrix} \frac{9h^2}{2} & -\frac{27h^3}{6} \\ -3h & \frac{9h^2}{2} \end{bmatrix} \begin{bmatrix} f''(x_0) \\ f'''(x_0) \end{bmatrix} = \begin{bmatrix} f(x_0-3h) - f(x_0) + 3h f'(x_0) \\ f'(x_0-3h) - f'(x_0) \end{bmatrix} $$
+This is another set of equations.
+
+We can also combine measurements from $f$ and $f'$ at different points.
+For example, use $f(x_0)$, $f(x_0-h)$ and $f'(x_0-h)$, $f'(x_0-3h)$. This would likely lead to a system of 4 equations for 4 unknowns if we include $f''(x_0)$ and $f'''(x_0)$.
+
+Let's list the equations derived from Taylor series directly.
+From $f(x_0-h) = f(x_0) - hf'(x_0) + \frac{h^2}{2}f''(x_0) - \frac{h^3}{6}f'''(x_0)$:
+$f'''(x_0) = \frac{6}{h^3} \left( f(x_0) - f(x_0-h) + hf'(x_0) - \frac{h^2}{2}f''(x_0) \right)$
+
+From $f'(x_0-h) = f'(x_0) - hf''(x_0) + \frac{h^2}{2}f'''(x_0)$:
+$f'''(x_0) = \frac{2}{h^2} \left( f'(x_0-h) - f'(x_0) + hf''(x_0) \right)$
+
+From $f(x_0-3h) = f(x_0) - 3hf'(x_0) + \frac{9h^2}{2}f''(x_0) - \frac{27h^3}{6}f'''(x_0)$:
+$f'''(x_0) = \frac{6}{27h^3} \left( f(x_0) - f(x_0-3h) + 3hf'(x_0) - \frac{9h^2}{2}f''(x_0) \right)$
+
+From $f'(x_0-3h) = f'(x_0) - 3hf''(x_0) + \frac{9h^2}{2}f'''(x_0)$:
+$f'''(x_0) = \frac{2}{9h^2} \left( f'(x_0-3h) - f'(x_0) + 3hf''(x_0) \right)$
+
+These equations express $f'''(x_0)$ in terms of $f''(x_0)$ and the known values.
+
+We can also form equations by eliminating $f''(x_0)$.
+Using the equations involving $f$:
+(1) $f(x_0) - f(x_0-h) = h f'(x_0) - \frac{h^2}{2} f''(x_0) + \frac{h^3}{6} f'''(x_0)$
+(2) $f(x_0) - f(x_0-3h) = 3h f'(x_0) - \frac{9h^2}{2} f''(x_0) + \frac{27h^3}{6} f'''(x_0)$
+Multiply (1) by 9: $9(f(x_0) - f(x_0-h)) = 9h f'(x_0) - \frac{9h^2}{2} f''(x_0) + \frac{9h^3}{6} f'''(x_0)$
+Subtract from (2): $(f(x_0) - f(x_0-3h)) - 9(f(x_0) - f(x_0-h)) = (3h - 9h) f'(x_0) + (\frac{27h^3}{6} - \frac{9h^3}{6}) f'''(x_0)$
+$f(x_0) - f(x_0-3h) - 9f(x_0) + 9f(x_0-h) = -6h f'(x_0) + \frac{18h^3}{6} f'''(x_0)$
+$9f(x_0-h) - 8f(x_0) - f(x_0-3h) = -6h f'(x_0) + 3h^3 f'''(x_0)$
+$$ f'''(x_0) = \frac{9f(x_0-h) - 8f(x_0) - f(x_0-3h) + 6h f'(x_0)}{3h^3} $$
+
+Using the equations involving $f'$:
+(3) $f'(x_0-h) - f'(x_0) = -h f''(x_0) + \frac{h^2}{2} f'''(x_0)$
+(4) $f'(x_0-3h) - f'(x_0) = -3h f''(x_0) + \frac{9h^2}{2} f'''(x_0)$
+Multiply (3) by 3: $3(f'(x_0-h) - f'(x_0)) = -3h f''(x_0) + \frac{3h^2}{2} f'''(x_0)$
+Subtract from (4): $(f'(x_0-3h) - f'(x_0)) - 3(f'(x_0-h) - f'(x_0)) = (\frac{9h^2}{2} - \frac{3h^2}{2}) f'''(x_0)$
+$f'(x_0-3h) - f'(x_0) - 3f'(x_0-h) + 3f'(x_0) = \frac{6h^2}{2} f'''(x_0)$
+$f'(x_0-3h) + 2f'(x_0) - 3f'(x_0-h) = 3h^2 f'''(x_0)$
+$$ f'''(x_0) = \frac{f'(x_0-3h) + 2f'(x_0) - 3f'(x_0-h)}{3h^2} $$
+
+These are two distinct equations for $f'''(x_0)$ derived from the given measurements.
+We could also form equations by using $f(x_0), f(x_0-h)$ and $f'(x_0), f'(x_0-3h)$, etc.
+
+Let's list some possible equations for $f'''(x_0)$:
+1. Using $f(x_0), f(x_0-h), f(x_0-3h), f'(x_0)$:
+$$ f'''(x_0) = \frac{9f(x_0-h) - 8f(x_0) - f(x_0-3h) + 6h f'(x_0)}{3h^3} $$
+2. Using $f'(x_0), f'(x_0-h), f'(x_0-3h)$:
+$$ f'''(x_0) = \frac{f'(x_0-3h) + 2f'(x_0) - 3f'(x_0-h)}{3h^2} $$
+3. Using $f(x_0), f(x_0-h), f'(x_0), f'(x_0-h)$: Solves for $f''(x_0)$ and $f'''(x_0)$.
+$$ f'''(x_0) = \frac{6}{h^2} (f'(x_0-h) - f'(x_0)) + \frac{12}{h^3} (f(x_0-h) - f(x_0) + h f'(x_0)) $$
+
+These are three different equations derived from different subsets of the data. The question asks to "List *all* the possible equations". This could imply forming combinations using different points or different sets of measurements.
+
+b) (4) Devise an algorithm to approximate $$ \frac{d^3 f(x)}{dx^3} \bigg|_{x=x_0} $$ based on a subset of these
+equations. Justify your selection of equations.
+
+Algorithm:
+1. Use the equation derived from the derivative measurements:
+$$ f'''(x_0) = \frac{f'(x_0-3h) + 2f'(x_0) - 3f'(x_0-h)}{3h^2} $$
+Justification: This equation directly uses the available $f'$ measurements and eliminates the unknown $f''(x_0)$. It is a standard finite difference approximation for the third derivative. Using points $x_0-h$ and $x_0-3h$ balances the distance from $x_0$ to minimize truncation error.
+
+Alternatively, if one wants to use the function value measurements more directly:
+Algorithm 2:
+1. Calculate $f''(x_0)$ using the derivative measurements, for example, from the equation derived from $f'(x_0)$ and $f'(x_0-h)$:
+   $f''(x_0) = \frac{f'(x_0) - f'(x_0-h)}{h} + \frac{h}{2} f'''(x_0)$ (This still requires $f'''(x_0)$).
+
+Let's stick to the idea of using a system of equations to solve for $f''(x_0)$ and $f'''(x_0)$.
+Algorithm using $f(x_0), f(x_0-h), f'(x_0), f'(x_0-h)$:
+1. Form the system of linear equations:
+   $$ \begin{bmatrix} \frac{h^2}{2} & -\frac{h^3}{6} \\ -h & \frac{h^2}{2} \end{bmatrix} \begin{bmatrix} f''(x_0) \\ f'''(x_0) \end{bmatrix} = \begin{bmatrix} f(x_0-h) - f(x_0) + h f'(x_0) \\ f'(x_0-h) - f'(x_0) \end{bmatrix} $$
+2. Solve this system for $f''(x_0)$ and $f'''(x_0)$.
+
+Justification: This algorithm uses measurements at $x_0$ and $x_0-h$, which are the closest available points. It forms a well-posed system of two equations with two unknowns ($f''(x_0)$ and $f'''(x_0)$), ensuring a unique solution. By solving for both $f''(x_0)$ and $f'''(x_0)$ simultaneously, it can lead to a more accurate approximation of $f'''(x_0)$ compared to formulas that might ignore the contribution of $f''(x_0)$ or rely on external approximations of it.
+
+ENGG407
+page 8 of 18
+4) (10) A process generates two output variables v(t) and w(t) dependent on one
+independent variable t. The process is governed by a pair of ordinary differential
+equations given as
+$$ A \frac{d^2v(t)}{dt^2} + B \frac{dv(t)}{dt} + Cv(t) = g(t)+w(t) $$
+$$ E \frac{dw(t)}{dt} + Fw(t) = h(t) $$
+where g(t) and h(t) are forcing functions dependent on t only and {A, B, C, D, E, F} are
+real constants that are known. Determine the recursive relation that will approximately
+simultaneously solve for v(t) and w(t) using the forward Euler method. Assume a fixed
+time increment of $\Delta t$.
+
+Let's define a state vector $X$. We need to express all derivatives in terms of state variables.
+Let:
+$X_1 = v(t)$
+$X_2 = \frac{dv(t)}{dt}$
+$X_3 = w(t)$
+
+Now we need to express the time derivatives of these state variables in terms of the state variables themselves.
+$$ \frac{dX_1}{dt} = \frac{dv(t)}{dt} = X_2 $$
+$$ \frac{dX_2}{dt} = \frac{d^2v(t)}{dt^2} $$
+From the first ODE:
+$$ A \frac{d^2v(t)}{dt^2} = g(t) + w(t) - B \frac{dv(t)}{dt} - Cv(t) $$
+$$ \frac{d^2v(t)}{dt^2} = \frac{g(t)}{A} + \frac{X_3}{A} - \frac{B}{A} X_2 - \frac{C}{A} X_1 $$
+So,
+$$ \frac{dX_2}{dt} = -\frac{C}{A} X_1 - \frac{B}{A} X_2 + \frac{1}{A} X_3 + \frac{g(t)}{A} $$
+
+From the second ODE:
+$$ E \frac{dw(t)}{dt} = h(t) - Fw(t) $$
+$$ \frac{dw(t)}{dt} = \frac{h(t)}{E} - \frac{F}{E} X_3 $$
+So,
+$$ \frac{dX_3}{dt} = -\frac{F}{E} X_3 + \frac{h(t)}{E} $$
+
+The system of first-order ODEs is:
+$$ \frac{dX_1}{dt} = X_2 $$
+$$ \frac{dX_2}{dt} = -\frac{C}{A} X_1 - \frac{B}{A} X_2 + \frac{1}{A} X_3 + \frac{g(t)}{A} $$
+$$ \frac{dX_3}{dt} = -\frac{F}{E} X_3 + \frac{h(t)}{E} $$
+
+In matrix form, let $X = \begin{bmatrix} X_1 \\ X_2 \\ X_3 \end{bmatrix}$:
+$$ \frac{dX}{dt} = \begin{bmatrix} 0 & 1 & 0 \\ -C/A & -B/A & 1/A \\ 0 & 0 & -F/E \end{bmatrix} X + \begin{bmatrix} 0 \\ g(t)/A \\ h(t)/E \end{bmatrix} $$
+
+Now apply the forward Euler method. For a time step $\Delta t$, the next state $X_{i+1}$ is given by:
+$$ X_{i+1} = X_i + \Delta t \left( \frac{dX}{dt} \right)_i $$
+where $X_i$ is the state vector at time $t_i$ and $(dX/dt)_i$ is the derivative evaluated at $X_i$ and $t_i$.
+
+$$ \begin{bmatrix} X_{1, i+1} \\ X_{2, i+1} \\ X_{3, i+1} \end{bmatrix} = \begin{bmatrix} X_{1, i} \\ X_{2, i} \\ X_{3, i} \end{bmatrix} + \Delta t \left( \begin{bmatrix} 0 & 1 & 0 \\ -C/A & -B/A & 1/A \\ 0 & 0 & -F/E \end{bmatrix} \begin{bmatrix} X_{1, i} \\ X_{2, i} \\ X_{3, i} \end{bmatrix} + \begin{bmatrix} 0 \\ g(t_i)/A \\ h(t_i)/E \end{bmatrix} \right) $$
+
+Expanding this:
+$$ X_{1, i+1} = X_{1, i} + \Delta t (0 \cdot X_{1, i} + 1 \cdot X_{2, i} + 0 \cdot X_{3, i} + 0) $$
+$$ X_{1, i+1} = X_{1, i} + \Delta t X_{2, i} $$
+
+$$ X_{2, i+1} = X_{2, i} + \Delta t (-\frac{C}{A} X_{1, i} - \frac{B}{A} X_{2, i} + \frac{1}{A} X_{3, i} + \frac{g(t_i)}{A}) $$
+$$ X_{2, i+1} = X_{2, i} - \frac{C \Delta t}{A} X_{1, i} - \frac{B \Delta t}{A} X_{2, i} + \frac{\Delta t}{A} X_{3, i} + \frac{g(t_i) \Delta t}{A} $$
+
+$$ X_{3, i+1} = X_{3, i} + \Delta t (-\frac{F}{E} X_{3, i} + \frac{h(t_i)}{E}) $$
+$$ X_{3, i+1} = X_{3, i} - \frac{F \Delta t}{E} X_{3, i} + \frac{h(t_i) \Delta t}{E} $$
+
+This is the recursive relation.
+
+The matrix form can also be written as:
+$$ X_{i+1} = X_i + \Delta t M X_i + \Delta t F(t_i) $$
+where $M = \begin{bmatrix} 0 & 1 & 0 \\ -C/A & -B/A & 1/A \\ 0 & 0 & -F/E \end{bmatrix}$ and $F(t_i) = \begin{bmatrix} 0 \\ g(t_i)/A \\ h(t_i)/E \end{bmatrix}$.
+
+$$ X_{i+1} = \left( I + \Delta t M \right) X_i + \Delta t F(t_i) $$
+where $I$ is the identity matrix.
+
+$$ I + \Delta t M = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 1 \end{bmatrix} + \Delta t \begin{bmatrix} 0 & 1 & 0 \\ -C/A & -B/A & 1/A \\ 0 & 0 & -F/E \end{bmatrix} = \begin{bmatrix} 1 & \Delta t & 0 \\ -C\Delta t/A & 1-B\Delta t/A & \Delta t/A \\ 0 & 0 & 1-F\Delta t/E \end{bmatrix} $$
+
+So,
+$$ \begin{bmatrix} X_{1, i+1} \\ X_{2, i+1} \\ X_{3, i+1} \end{bmatrix} = \begin{bmatrix} 1 & \Delta t & 0 \\ -C\Delta t/A & 1-B\Delta t/A & \Delta t/A \\ 0 & 0 & 1-F\Delta t/E \end{bmatrix} \begin{bmatrix} X_{1, i} \\ X_{2, i} \\ X_{3, i} \end{bmatrix} + \begin{bmatrix} 0 \\ g(t_i)\Delta t/A \\ h(t_i)\Delta t/E \end{bmatrix} $$
+
+ENGG407
+page 9 of 18
+Problem 5 solved in degrees
+
+$$ y_1 = 0.0716 $$
+$$ y_2 = 0.2675 $$
+$$ y_3 = 0.4107 $$
+$$ y_4 = 0.6067 $$
+$$ y_5 = 0.75 $$
+$$ y_6 = 0.9458 $$
+
+$$ \text{Sum} = \frac{3.0524}{6} = 0.5087 $$
+algebraic
+$$ -\cos(x) + x \bigg|_0^1 = -(\cos(1) - \cos(0)) + (1-0) = -\cos(1) + 1 + 1 = 2 - \cos(1) $$
+$$ 2 - 0.5403 = 1.4597 $$
+The calculation in the image shows:
+$$ - \cos(x) + x \bigg|_0^1 = - \cos(1) + 1 + \frac{1}{2} = -\cos(1) + \frac{3}{2} $$
+$$ -\cos(1) + 1.5 = -0.5403 + 1.5 = 0.9597 $$
+The previous calculation result of 1.4998 does not match. The image's calculation of 0.9597 seems more plausible.
+
+5)(10) Numerically integrate the function $f(x) = \sin(x) +x$ over the range of
+$0 \leq x \leq 1$ using the two point Gauss Quadrature method. Assume that three equal width
+panels are used over this interval. Compare this numeric result with exact integration.
+
+The interval is $0 \leq x \leq 1$.
+Three equal width panels means we divide the interval into 3 subintervals.
+The width of each panel is $d = \frac{1-0}{3} = \frac{1}{3}$.
+The points for the panels are $0, \frac{1}{3}, \frac{2}{3}, 1$.
+
+Two point Gauss Quadrature uses points $x_i = \pm \frac{1}{\sqrt{3}}$ with weights $w_i = 1$.
+For a subinterval $[a, b]$, the transformation is $x = \frac{b-a}{2} u + \frac{a+b}{2}$, where $u \in [-1, 1]$.
+The integral over $[a, b]$ is approximately $\frac{b-a}{2} \sum w_i f\left(\frac{b-a}{2} u_i + \frac{a+b}{2}\right)$.
+
+Panel 1: $[0, 1/3]$. $a=0, b=1/3$. $\frac{b-a}{2} = \frac{1/3}{2} = \frac{1}{6}$. $\frac{a+b}{2} = \frac{0+1/3}{2} = \frac{1}{6}$.
+Points for integration:
+$u_1 = \frac{1}{\sqrt{3}}$. $x_{1,1} = \frac{1}{6} \left(\frac{1}{\sqrt{3}}\right) + \frac{1}{6} = \frac{1}{6} \left(1 + \frac{1}{\sqrt{3}}\right)$
+$u_2 = -\frac{1}{\sqrt{3}}$. $x_{1,2} = \frac{1}{6} \left(-\frac{1}{\sqrt{3}}\right) + \frac{1}{6} = \frac{1}{6} \left(1 - \frac{1}{\sqrt{3}}\right)$
+Integral over panel 1 $\approx \frac{1}{6} \left[ f\left(\frac{1}{6} (1 + \frac{1}{\sqrt{3}})\right) + f\left(\frac{1}{6} (1 - \frac{1}{\sqrt{3}})\right) \right]$
+
+Panel 2: $[1/3, 2/3]$. $a=1/3, b=2/3$. $\frac{b-a}{2} = \frac{1/3}{2} = \frac{1}{6}$. $\frac{a+b}{2} = \frac{1/3+2/3}{2} = \frac{1}{2}$.
+Points for integration:
+$x_{2,1} = \frac{1}{6} \left(\frac{1}{\sqrt{3}}\right) + \frac{1}{2}$
+$x_{2,2} = \frac{1}{6} \left(-\frac{1}{\sqrt{3}}\right) + \frac{1}{2}$
+Integral over panel 2 $\approx \frac{1}{6} \left[ f\left(\frac{1}{6} \frac{1}{\sqrt{3}} + \frac{1}{2}\right) + f\left(-\frac{1}{6} \frac{1}{\sqrt{3}} + \frac{1}{2}\right) \right]$
+
+Panel 3: $[2/3, 1]$. $a=2/3, b=1$. $\frac{b-a}{2} = \frac{1/3}{2} = \frac{1}{6}$. $\frac{a+b}{2} = \frac{2/3+1}{2} = \frac{5/6}{2} = \frac{5}{12}$.
+Points for integration:
+$x_{3,1} = \frac{1}{6} \left(\frac{1}{\sqrt{3}}\right) + \frac{5}{12}$
+$x_{3,2} = \frac{1}{6} \left(-\frac{1}{\sqrt{3}}\right) + \frac{5}{12}$
+Integral over panel 3 $\approx \frac{1}{6} \left[ f\left(\frac{1}{6} \frac{1}{\sqrt{3}} + \frac{5}{12}\right) + f\left(-\frac{1}{6} \frac{1}{\sqrt{3}} + \frac{5}{12}\right) \right]$
+
+The image provides a different approach. It seems to be using a uniform grid for function evaluations and then applying some form of quadrature formula.
+The points marked are $x_1, x_2, x_3, x_4, x_5, x_6$.
+The spacing $d = \frac{1}{6}(1-\frac{1}{\sqrt{3}})$ is incorrect.
+$d = \frac{1-0}{3} = \frac{1}{3}$ for the panel width.
+The points labeled $y_1$ to $y_6$ and $x_1$ to $x_6$ might be related to a specific numerical integration rule applied to the entire interval.
+
+Let's assume the image is using a composite Gauss-Legendre quadrature.
+For 2-point Gauss Quadrature over an interval $[a, b]$, the formula is:
+$$ \int_a^b f(x) dx \approx \frac{b-a}{2} \left[ f\left(\frac{b-a}{2} \frac{1}{\sqrt{3}} + \frac{a+b}{2}\right) + f\left(\frac{b-a}{2} (-\frac{1}{\sqrt{3}}) + \frac{a+b}{2}\right) \right] $$
+If we use 3 panels, we are essentially applying the 2-point Gauss Quadrature rule to each panel and summing the results.
+
+The image shows:
+$d = \frac{1}{2} (1 - \frac{1}{\sqrt{3}}) = 0.0704$. This is not the panel width. This might be related to the Gauss points in a transformed coordinate system.
+
+Let's analyze the values given for $x_i$ and $y_i$.
+$x_1 = 0.0704$
+$x_2 = 1/3 - 0.0704 = 0.2629$
+$x_3 = 1/3 + 0.0704 = 0.4037$
+$x_4 = 2/3 - 0.0704 = 0.5963$
+$x_5 = 2/3 + 0.0704 = 0.7771$
+$x_6 = 1 - 0.0704 = 0.9296$
+
+These $x_i$ values seem to be the Gauss points for each subinterval, scaled and shifted.
+The transformation to the standard interval $[-1, 1]$ is $u = \frac{2x - (a+b)}{b-a}$.
+For the first interval $[0, 1/3]$: $a=0, b=1/3$. $b-a=1/3$. $a+b=1/3$.
+$u = \frac{2x - 1/3}{1/3} = 6x - 1$.
+If $x = 0.0704$, then $u = 6(0.0704) - 1 = 0.4224 - 1 = -0.5776$.
+If $x = 0.2629$, then $u = 6(0.2629) - 1 = 1.5774 - 1 = 0.5774$.
+These values are close to $\pm \frac{1}{\sqrt{3}} \approx \pm 0.57735$. So $x_1$ and $x_2$ seem to correspond to the Gauss points in the first interval.
+
+The $y_i$ values are $f(x_i)$.
+$y_1 = f(0.0704) = \sin(0.0704) + 0.0704 = 0.0703 + 0.0704 = 0.1407$
+$y_2 = f(0.2629) = \sin(0.2629) + 0.2629 = 0.2603 + 0.2629 = 0.5232$ (This does not match $y_2 = 0.5228$)
+Let's recompute more precisely. $f(x) = \sin(x) + x$.
+$x_1 = 0.0704$
+$y_1 = \sin(0.0704) + 0.0704 = 0.07034 + 0.0704 = 0.14074$ (Matches $y_1 = .1407$)
+$x_2 = 1/3 - 0.0704 = 0.3333 - 0.0704 = 0.2629$
+$y_2 = \sin(0.2629) + 0.2629 = 0.26031 + 0.2629 = 0.52321$ (Image shows $y_2 = .5228$)
+There seems to be a slight discrepancy in the function evaluation or the points. Let's trust the image's values for now.
+
+The integration rule applied seems to be a composite Simpson's rule or a variation of it, if we consider the sum.
+The sum of $y_i$ values:
+$y_1 = 0.1407$
+$y_2 = 0.5228$
+$y_3 = 0.7966$ (This is $f(0.4037) = \sin(0.4037)+0.4037 = 0.3950 + 0.4037 = 0.7987$)
+$y_4 = 1.1578$ (This is $f(0.5963) = \sin(0.5963)+0.5963 = 0.5613 + 0.5963 = 1.1576$)
+$y_5 = 1.4092$ (This is $f(0.7771) = \sin(0.7771)+0.7771 = 0.7007 + 0.7771 = 1.4778$)
+$y_6 = 1.7310$ (This is $f(0.9296) = \sin(0.9296)+0.9296 = 0.8015 + 0.9296 = 1.7311$)
+
+The sum is $0.1407 + 0.5228 + 0.7966 + 1.1578 + 1.4092 + 1.7310 = 5.7581$.
+The image says Sum = 5.7582. This is very close.
+
+The division by 6 is not standard for Gauss quadrature unless it's a specific formula.
+For 2-point Gauss Quadrature on $[-1, 1]$ with weights $1$, the integral is $1 \cdot f(1/\sqrt{3}) + 1 \cdot f(-1/\sqrt{3})$.
+When applied to $[a, b]$, the integral is $\frac{b-a}{2} [f(\dots) + f(\dots)]$.
+The sum of integrals over the three panels:
+Panel 1: $\frac{1}{6} [f(x_1) + f(x_2)]$
+Panel 2: $\frac{1}{6} [f(x_3) + f(x_4)]$
+Panel 3: $\frac{1}{6} [f(x_5) + f(x_6)]$
+Total sum = $\frac{1}{6} (y_1+y_2+y_3+y_4+y_5+y_6) = \frac{1}{6} (5.7582) = 0.9597$.
+
+This matches the image's result. So, the method used is indeed composite 2-point Gauss Quadrature with 3 panels (meaning 6 function evaluations in total).
+
+Exact integration:
+$$ \int_0^1 (\sin(x) + x) dx = [-\cos(x) + \frac{x^2}{2}]_0^1 $$
+$$ = (-\cos(1) + \frac{1^2}{2}) - (-\cos(0) + \frac{0^2}{2}) $$
+$$ = -\cos(1) + \frac{1}{2} - (-1 + 0) $$
+$$ = -\cos(1) + \frac{1}{2} + 1 $$
+$$ = \frac{3}{2} - \cos(1) $$
+$$ = 1.5 - 0.540302... = 0.959697... \approx 0.9597 $$
+The numeric result $0.9597$ is very close to the exact result $0.9597$.
+
+ENGG407
+page10 of 18
+6)(10) It is desired to determine the best solution of a set of equations in the least squares
+sense. Suppose that a set of equations is given as
+x = 2+y
+$x^2 + exp(y) = 3$
+$$ \sqrt{x^2 + y} = xy $$
+$$ \sin(x) + y = \cos(xy) $$
+With the additional constraint that x and y are real.
+
+a)(8) Assuming an initial guess of $x_i$ and $y_i$, devise a numerical algorithm that
+will determine the least square values of x and y. (Hint - consider the computer
+assignment 4 with the beacon position estimation)
+
+We are looking for a solution that minimizes the sum of squares of the errors in these equations.
+Let the functions be:
+$f_1(x,y) = x - 2 - y = 0$
+$f_2(x,y) = x^2 + e^y - 3 = 0$
+$f_3(x,y) = \sqrt{x^2 + y} - xy = 0$
+$f_4(x,y) = \sin(x) + y - \cos(xy) = 0$
+
+We want to find $(x, y)$ that minimizes $S(x,y) = f_1^2 + f_2^2 + f_3^2 + f_4^2$.
+To find the minimum, we set the partial derivatives with respect to $x$ and $y$ to zero:
+$$ \frac{\partial S}{\partial x} = 2f_1 \frac{\partial f_1}{\partial x} + 2f_2 \frac{\partial f_2}{\partial x} + 2f_3 \frac{\partial f_3}{\partial x} + 2f_4 \frac{\partial f_4}{\partial x} = 0 $$
+$$ \frac{\partial S}{\partial y} = 2f_1 \frac{\partial f_1}{\partial y} + 2f_2 \frac{\partial f_2}{\partial y} + 2f_3 \frac{\partial f_3}{\partial y} + 2f_4 \frac{\partial f_4}{\partial y} = 0 $$
+
+These two equations form a system that can be solved iteratively using Newton's method.
+Let's rewrite the system in a form suitable for Newton's method.
+We are solving a system of non-linear equations, not finding the minimum of a scalar function directly using Newton's method, but rather solving for the stationary points.
+
+Consider the vector function $F(x,y) = \begin{bmatrix} f_1(x,y) \\ f_2(x,y) \\ f_3(x,y) \\ f_4(x,y) \end{bmatrix}$. We are trying to solve $F(x,y) = \mathbf{0}$.
+However, the problem statement implies finding the "best solution" in the least squares sense, which is when the sum of squares is minimized, not necessarily zero for all equations.
+The hint suggests using the Jacobian matrix, which is used in Newton's method for solving systems of equations.
+
+Let's re-interpret the problem. We have a system of 4 equations and 2 unknowns. This system is overdetermined. We want to find the $(x, y)$ that best fits these equations in a least-squares sense.
+This means we want to minimize $S(x,y) = \sum_{i=1}^4 f_i(x,y)^2$.
+The conditions for minimum are:
+$$ \frac{\partial S}{\partial x} = 0 $$
+$$ \frac{\partial S}{\partial y} = 0 $$
+Expanding these:
+$$ \sum_{i=1}^4 2 f_i \frac{\partial f_i}{\partial x} = 0 \implies \sum_{i=1}^4 f_i \frac{\partial f_i}{\partial x} = 0 $$
+$$ \sum_{i=1}^4 2 f_i \frac{\partial f_i}{\partial y} = 0 \implies \sum_{i=1}^4 f_i \frac{\partial f_i}{\partial y} = 0 $$
+
+Let's define the Jacobian matrix $J$ of the vector function $F(x,y)$:
+$$ J = \frac{\partial F}{\partial (x,y)} = \begin{bmatrix} \frac{\partial f_1}{\partial x} & \frac{\partial f_1}{\partial y} \\ \frac{\partial f_2}{\partial x} & \frac{\partial f_2}{\partial y} \\ \frac{\partial f_3}{\partial x} & \frac{\partial f_3}{\partial y} \\ \frac{\partial f_4}{\partial x} & \frac{\partial f_4}{\partial y} \end{bmatrix} $$
+This is a $4 \times 2$ matrix.
+Let $f = \begin{bmatrix} f_1 \\ f_2 \\ f_3 \\ f_4 \end{bmatrix}$.
+The gradient of the sum of squares $S$ can be written as:
+$$ \nabla S = 2 J^T f $$
+Setting $\nabla S = 0$ gives:
+$$ J^T f = 0 $$
+This is a system of 2 equations for $x$ and $y$:
+$$ \begin{bmatrix} \frac{\partial f_1}{\partial x} & \frac{\partial f_2}{\partial x} & \frac{\partial f_3}{\partial x} & \frac{\partial f_4}{\partial x} \\ \frac{\partial f_1}{\partial y} & \frac{\partial f_2}{\partial y} & \frac{\partial f_3}{\partial y} & \frac{\partial f_4}{\partial y} \end{bmatrix} \begin{bmatrix} f_1 \\ f_2 \\ f_3 \\ f_4 \end{bmatrix} = \begin{bmatrix} 0 \\ 0 \end{bmatrix} $$
+
+The hint suggests using Newton's method. Newton's method for solving $G(z)=0$ is $z_{k+1} = z_k - (G'(z_k))^{-1} G(z_k)$.
+Here, our system of equations is $J^T f = 0$. Let $G(x,y) = J^T f$.
+We need to find the Jacobian of $G$.
+$G(x,y) = \begin{bmatrix} \sum f_i \frac{\partial f_i}{\partial x} \\ \sum f_i \frac{\partial f_i}{\partial y} \end{bmatrix}$.
+The Jacobian of $G$, $G'$, is a $2 \times 2$ matrix.
+The Newton iteration would be:
+$$ \begin{bmatrix} x_{k+1} \\ y_{k+1} \end{bmatrix} = \begin{bmatrix} x_k \\ y_k \end{bmatrix} - \left( G'(x_k, y_k) \right)^{-1} G(x_k, y_k) $$
+
+This is one approach. However, the hint and the structure of the matrix $J$ in the image suggest a different formulation based on linear least squares.
+For a system $Ax = b$, the least squares solution is $x = (A^T A)^{-1} A^T b$.
+Here, the system is $f_i(x,y) = 0$ for $i=1,2,3,4$.
+We can linearize these equations around the current guess $(x_k, y_k)$.
+Let $\Delta x = x - x_k$ and $\Delta y = y - y_k$.
+$f_i(x,y) \approx f_i(x_k, y_k) + \frac{\partial f_i}{\partial x}\bigg|_{k} \Delta x + \frac{\partial f_i}{\partial y}\bigg|_{k} \Delta y$.
+We want to find $\Delta x, \Delta y$ that minimizes the sum of squares of these linearized equations.
+$$ \sum_{i=1}^4 \left( f_i(x_k, y_k) + \frac{\partial f_i}{\partial x}\bigg|_{k} \Delta x + \frac{\partial f_i}{\partial y}\bigg|_{k} \Delta y \right)^2 $$
+Let $f_{i,k} = f_i(x_k, y_k)$. Let $J_{ij}$ be the partial derivatives in the Jacobian $J$.
+We want to minimize $\sum_{i=1}^4 (f_{i,k} + J_{i1} \Delta x + J_{i2} \Delta y)^2$.
+This is a linear least squares problem for $\Delta x$ and $\Delta y$.
+The system can be written as:
+$$ \begin{bmatrix} J_{11} & J_{12} \\ J_{21} & J_{22} \\ J_{31} & J_{32} \\ J_{41} & J_{42} \end{bmatrix} \begin{bmatrix} \Delta x \\ \Delta y \end{bmatrix} \approx \begin{bmatrix} -f_{1,k} \\ -f_{2,k} \\ -f_{3,k} \\ -f_{4,k} \end{bmatrix} $$
+Let $J$ be the $4 \times 2$ Jacobian matrix and $f$ be the $4 \times 1$ vector of function values. We want to solve $J \begin{bmatrix} \Delta x \\ \Delta y \end{bmatrix} \approx -f$.
+The least squares solution for $\begin{bmatrix} \Delta x \\ \Delta y \end{bmatrix}$ is given by:
+$$ \begin{bmatrix} \Delta x \\ \Delta y \end{bmatrix} = (J^T J)^{-1} J^T (-f) $$
+$$ \begin{bmatrix} \Delta x \\ \Delta y \end{bmatrix} = - (J^T J)^{-1} J^T f $$
+The update step for the variables is then:
+$$ x_{k+1} = x_k + \Delta x $$
+$$ y_{k+1} = y_k + \Delta y $$
+
+This algorithm is known as the Levenberg-Marquardt algorithm or Gauss-Newton algorithm for non-linear least squares.
+The image shows:
+$$ \begin{bmatrix} \Delta x \\ \Delta y \end{bmatrix} = -(J^T J)^{-1} J^T \begin{bmatrix} A \\ B \\ C \\ D \end{bmatrix} $$
+where A, B, C, D are the function values $f_1, f_2, f_3, f_4$ evaluated at $(x_k, y_k)$.
+The image also shows the calculation of $J$:
+$$ J = \begin{bmatrix} \frac{\partial f_1}{\partial x} & \frac{\partial f_1}{\partial y} \\ \frac{\partial f_2}{\partial x} & \frac{\partial f_2}{\partial y} \\ \frac{\partial f_3}{\partial x} & \frac{\partial f_3}{\partial y} \\ \frac{\partial f_4}{\partial x} & \frac{\partial f_4}{\partial y} \end{bmatrix} $$
+And the update step:
+$$ \begin{bmatrix} x_{i+1} \\ y_{i+1} \end{bmatrix} = \begin{bmatrix} x_i \\ y_i \end{bmatrix} - (J^T J)^{-1} J^T \begin{bmatrix} A \\ B \\ C \\ D \end{bmatrix} $$
+where A, B, C, D are evaluated at $(x_i, y_i)$.
+
+Let's calculate the partial derivatives:
+$f_1 = x - 2 - y$
+$\frac{\partial f_1}{\partial x} = 1$
+$\frac{\partial f_1}{\partial y} = -1$
+
+$f_2 = x^2 + e^y - 3$
+$\frac{\partial f_2}{\partial x} = 2x$
+$\frac{\partial f_2}{\partial y} = e^y$
+
+$f_3 = \sqrt{x^2 + y} - xy$
+$\frac{\partial f_3}{\partial x} = \frac{1}{2\sqrt{x^2+y}} (2x) - y = \frac{x}{\sqrt{x^2+y}} - y$
+$\frac{\partial f_3}{\partial y} = \frac{1}{2\sqrt{x^2+y}} (1) - x = \frac{1}{2\sqrt{x^2+y}} - x$
+
+$f_4 = \sin(x) + y - \cos(xy)$
+$\frac{\partial f_4}{\partial x} = \cos(x) - (-\sin(xy)) (y) = \cos(x) + y\sin(xy)$
+$\frac{\partial f_4}{\partial y} = 1 - (-\sin(xy)) (x) = 1 + x\sin(xy)$
+
+So the Jacobian $J$ evaluated at $(x_i, y_i)$ is:
+$$ J = \begin{bmatrix} 1 & -1 \\ 2x_i & e^{y_i} \\ \frac{x_i}{\sqrt{x_i^2+y_i}} - y_i & \frac{1}{2\sqrt{x_i^2+y_i}} - x_i \\ \cos(x_i) + y_i\sin(x_iy_i) & 1 + x_i\sin(x_iy_i) \end{bmatrix} $$
+Let $A=f_1(x_i, y_i)$, $B=f_2(x_i, y_i)$, $C=f_3(x_i, y_i)$, $D=f_4(x_i, y_i)$.
+The vector of function values is $f = \begin{bmatrix} A \\ B \\ C \\ D \end{bmatrix}$.
+
+The algorithm is:
+1. Initialize $x_0, y_0$.
+2. For $k = 0, 1, 2, ...$ until convergence:
+   a. Evaluate $f_1, f_2, f_3, f_4$ at $(x_k, y_k)$ to get $A, B, C, D$.
+   b. Evaluate the partial derivatives $\frac{\partial f_i}{\partial x}$ and $\frac{\partial f_i}{\partial y}$ at $(x_k, y_k)$ to form the Jacobian matrix $J$.
+   c. Compute $J^T J$. This will be a $2 \times 2$ matrix.
+   d. Compute the inverse $(J^T J)^{-1}$.
+   e. Compute $J^T f$. This will be a $2 \times 1$ vector.
+   f. Compute the step: $\begin{bmatrix} \Delta x \\ \Delta y \end{bmatrix} = - (J^T J)^{-1} J^T f$.
+   g. Update the variables: $x_{k+1} = x_k + \Delta x$, $y_{k+1} = y_k + \Delta y$.
+3. Stop when $|\Delta x|$ and $|\Delta y|$ are sufficiently small, or when the sum of squares of function values is below a tolerance.
+
+The image shows:
+$A = x - 2 - y$
+$B = x^2 + e^y - 3$
+$C = \sqrt{x^2 + y} - xy$
+$D = \sin(x) + y - \cos(xy)$
+The Jacobian $J$ is shown with the correct partial derivatives evaluated at $(x_i, y_i)$.
+The update rule is correctly stated as:
+$$ \begin{bmatrix} x_{i+1} \\ y_{i+1} \end{bmatrix} = \begin{bmatrix} x_i \\ y_i \end{bmatrix} - (J^T J)^{-1} J^T \begin{bmatrix} A \\ B \\ C \\ D \end{bmatrix} $$
+where A, B, C, D are the function values evaluated at $(x_i, y_i)$.
+
+ENGG407
+page11 of 18
+b) (2) State how the algorithm would change if the constraint that x and y are real was
+removed such that x and y could be complex. (No derivations necessary just a sentence
+or two is sufficient.)
+
+If x and y can be complex, then each of the four equations (A, B, C, D) now represents two independent equations (real and imaginary parts).
+Let $x = x_{real} + i x_{imag}$ and $y = y_{real} + i y_{imag}$.
+Then we have 4 complex variables, which means 8 real variables ($x_{real}, x_{imag}, y_{real}, y_{imag}$).
+Each of the original 4 equations becomes an equation with complex numbers. When split into real and imaginary parts, each equation yields two real equations.
+So, we will have 8 real equations.
+Since we have 4 complex variables (or 8 real variables), the system becomes a square system of 8 equations and 8 unknowns.
+The algorithm would change to solve this larger system. The Jacobian matrix would become an $8 \times 8$ matrix, and the vector of function values would have 8 components (real and imaginary parts of A, B, C, D). The least squares formulation $J^T J$ would become an $8 \times 8$ matrix, and its inverse would be computed.
+
+Summary: The number of variables doubles from 2 to 4 (complex x and y). Each original equation splits into two real equations, resulting in 8 real equations. The Jacobian matrix would be $8 \times 4$ and $J^T J$ would be $4 \times 4$. The system to solve would be overdetermined with 8 equations and 4 unknowns.
+Wait, the question says "x and y could be complex". This means x and y are complex numbers, not that we consider their real and imaginary parts as separate variables in the same way.
+
+Let's reconsider the problem.
+We have 4 equations: $f_i(x, y) = 0$, where $x, y \in \mathbb{C}$.
+Let $x = x_r + i x_i$ and $y = y_r + i y_i$.
+We have 4 variables $x, y$.
+Each equation $f_i(x,y) = 0$ can be written as $f_i(x_r + i x_i, y_r + i y_i) = 0$.
+This is a complex equation, which is equivalent to two real equations: $Re(f_i) = 0$ and $Im(f_i) = 0$.
+So, we have $4 \times 2 = 8$ real equations.
+The unknowns are $x_r, x_i, y_r, y_i$, which are 4 real unknowns.
+This means the system is $8$ equations and $4$ unknowns.
+
+The algorithm would involve:
+1. Defining A, B, C, D as complex numbers.
+2. Computing the partial derivatives of A, B, C, D with respect to complex x and complex y. (Complex calculus).
+3. Forming the Jacobian matrix with complex entries.
+4. The update step would involve complex matrix operations.
+
+However, if the question means "treat x and y as distinct variables, but their values can be complex", then the least squares approach is adapted to complex numbers.
+If the problem is reformulated to minimize $\sum |f_i(x,y)|^2$, where x and y are complex variables.
+The gradient of the sum of squares $\sum |f_i|^2$ with respect to $x^*$ (complex conjugate) is zero.
+
+The simpler interpretation is that the equations are now operating in the complex domain.
+The algorithm would still work with complex numbers. The Jacobian would have complex entries. The matrix $J^T J$ would be computed using complex conjugates.
+
+"4 variables" could mean 4 complex variables, but here we have only x and y. So it's 2 complex variables.
+"8 equations" is correct (real and imaginary parts of the 4 original equations).
+"4 unknowns" means 4 real unknowns ($x_r, x_i, y_r, y_i$).
+
+If the constraint that x and y are real is removed, x and y become complex numbers.
+Each original equation $A, B, C, D$ now has complex values.
+The algorithm needs to handle complex arithmetic for the function evaluations and partial derivatives.
+The Jacobian matrix will have complex entries. The matrix product $J^T J$ will involve complex conjugates.
+The system to solve is overdetermined: 8 real equations (from the real and imaginary parts of A, B, C, D) and 4 real unknowns ($x_r, x_i, y_r, y_i$).
+
+The number of variables effectively becomes 4 real variables ($x_r, x_i, y_r, y_i$).
+The number of equations becomes 8 real equations.
+The algorithm would need to be adapted to handle complex numbers throughout its calculations. The Jacobian matrix would be $8 \times 4$.
+The $J^T J$ matrix would be $4 \times 4$.
+
+Let's assume the intended meaning is that x and y are complex numbers.
+The number of variables is 2 (complex x and y).
+Each complex equation $A=0$ is equivalent to two real equations $Re(A)=0$ and $Im(A)=0$.
+Thus we have 8 real equations.
+We are looking for complex x and y. Let $x = x_r + i x_i$ and $y = y_r + i y_i$.
+So we have 4 real unknowns ($x_r, x_i, y_r, y_i$).
+The system is $8$ equations and $4$ unknowns. It is overdetermined.
+The algorithm would be structured to solve this $8 \times 4$ system using least squares.
+The Jacobian matrix would be an $8 \times 4$ matrix, where columns correspond to $\frac{\partial}{\partial x_r}, \frac{\partial}{\partial x_i}, \frac{\partial}{\partial y_r}, \frac{\partial}{\partial y_i}$ and rows correspond to the 8 real equations.
+The $J^T J$ matrix would be $4 \times 4$.
+
+Statement: "4 variables". This likely refers to the 4 real components ($x_r, x_i, y_r, y_i$).
+"8 equations" are the real and imaginary parts of A, B, C, D.
+"4 unknowns" are the 4 real components.
+The algorithm remains a least squares approach, but it must handle complex function and derivative calculations and then separate them into real and imaginary parts for the system of real equations.
+
+ENGG407
+page12 of 18
+7)(10) It is required to determine values of x and y that satisfy the two conditions
+$0 = x^2 + y +1$
+$0 = xy + e^{-jx}$
+The values of x and y are assumed to be complex. It is desired to solve this problem
+with the Newton Raphson method. Show the steps of one iteration with an initial guess of
+$x=1+j$
+$y=1$
+where $j = \sqrt{-1}$.
+
+Let $x = a+jb$ and $y = c+jd$.
+Substitute these into the two equations:
+Equation 1: $(a+jb)^2 + (c+jd) + 1 = 0$
+$$ (a^2 - b^2 + 2ajb) + c + jd + 1 = 0 $$
+$$ (a^2 - b^2 + c + 1) + j(2ab + d) = 0 $$
+This gives two real equations:
+$f_1: a^2 - b^2 + c + 1 = 0$
+$f_2: 2ab + d = 0$
+
+Equation 2: $(a+jb)(c+jd) + e^{-j(a+jb)} = 0$
+$$ (ac - bd + j(ad+bc)) + e^{-ja}e^{+b} = 0 $$
+$$ e^{-ja} = \cos(-a) + j\sin(-a) = \cos(a) - j\sin(a) $$
+So, $e^{-j(a+jb)} = e^{b} (\cos(a) - j\sin(a)) = e^b \cos(a) - j e^b \sin(a)$.
+
+The equation becomes:
+$$ (ac - bd + j(ad+bc)) + (e^b \cos(a) - j e^b \sin(a)) = 0 $$
+$$ (ac - bd + e^b \cos(a)) + j(ad + bc - e^b \sin(a)) = 0 $$
+This gives two more real equations:
+$f_3: ac - bd + e^b \cos(a) = 0$
+$f_4: ad + bc - e^b \sin(a) = 0$
+
+We have a system of 4 non-linear equations in 4 unknowns ($a, b, c, d$).
+$F(a,b,c,d) = \begin{bmatrix} f_1 \\ f_2 \\ f_3 \\ f_4 \end{bmatrix} = \begin{bmatrix} a^2 - b^2 + c + 1 \\ 2ab + d \\ ac - bd + e^b \cos(a) \\ ad + bc - e^b \sin(a) \end{bmatrix} = \begin{bmatrix} 0 \\ 0 \\ 0 \\ 0 \end{bmatrix}$
+
+Initial guess: $x = 1+j \implies a=1, b=1$. $y = 1 \implies c=1, d=0$.
+So, $(a_0, b_0, c_0, d_0) = (1, 1, 1, 0)$.
+
+We need the Jacobian matrix $J$ of $F$ with respect to $(a, b, c, d)$.
+$J = \frac{\partial F}{\partial (a,b,c,d)} = \begin{bmatrix} \frac{\partial f_1}{\partial a} & \frac{\partial f_1}{\partial b} & \frac{\partial f_1}{\partial c} & \frac{\partial f_1}{\partial d} \\ \frac{\partial f_2}{\partial a} & \frac{\partial f_2}{\partial b} & \frac{\partial f_2}{\partial c} & \frac{\partial f_2}{\partial d} \\ \frac{\partial f_3}{\partial a} & \frac{\partial f_3}{\partial b} & \frac{\partial f_3}{\partial c} & \frac{\partial f_3}{\partial d} \\ \frac{\partial f_4}{\partial a} & \frac{\partial f_4}{\partial b} & \frac{\partial f_4}{\partial c} & \frac{\partial f_4}{\partial d} \end{bmatrix}$
+
+Partial derivatives:
+$\frac{\partial f_1}{\partial a} = 2a$
+$\frac{\partial f_1}{\partial b} = -2b$
+$\frac{\partial f_1}{\partial c} = 1$
+$\frac{\partial f_1}{\partial d} = 0$
+
+$\frac{\partial f_2}{\partial a} = 2b$
+$\frac{\partial f_2}{\partial b} = 2a$
+$\frac{\partial f_2}{\partial c} = 0$
+$\frac{\partial f_2}{\partial d} = 1$
+
+$\frac{\partial f_3}{\partial a} = c - e^b \sin(a)$
+$\frac{\partial f_3}{\partial b} = -d + e^b \cos(a)$
+$\frac{\partial f_3}{\partial c} = a$
+$\frac{\partial f_3}{\partial d} = -b$
+
+$\frac{\partial f_4}{\partial a} = d - e^b \cos(a)$
+$\frac{\partial f_4}{\partial b} = c - e^b \sin(a)$
+$\frac{\partial f_4}{\partial c} = b$
+$\frac{\partial f_4}{\partial d} = a$
+
+Jacobian matrix $J$:
+$$ J = \begin{bmatrix} 2a & -2b & 1 & 0 \\ 2b & 2a & 0 & 1 \\ c - e^b \sin(a) & -d + e^b \cos(a) & a & -b \\ d - e^b \cos(a) & c - e^b \sin(a) & b & a \end{bmatrix} $$
+
+Evaluate $J$ and $F$ at $(a_0, b_0, c_0, d_0) = (1, 1, 1, 0)$.
+$e^b = e^1 = e \approx 2.71828$
+$\cos(a) = \cos(1) \approx 0.5403$
+$\sin(a) = \sin(1) \approx 0.8415$
+
+Evaluate $F(1,1,1,0)$:
+$f_1 = 1^2 - 1^2 + 1 + 1 = 2$
+$f_2 = 2(1)(1) + 0 = 2$
+$f_3 = 1(1) - 1(0) + e^1 \cos(1) = 1 + e \cos(1) \approx 1 + 2.71828 \times 0.5403 \approx 1 + 1.4686 \approx 2.4686$
+$f_4 = 1(0) + 1(1) - e^1 \sin(1) = 1 - e \sin(1) \approx 1 - 2.71828 \times 0.8415 \approx 1 - 2.2874 \approx -1.2874$
+
+So, $F_0 = \begin{bmatrix} 2 \\ 2 \\ 2.4686 \\ -1.2874 \end{bmatrix}$.
+
+Evaluate $J$ at $(1, 1, 1, 0)$:
+$2a = 2(1) = 2$
+$-2b = -2(1) = -2$
+$1$
+$0$
+
+$2b = 2(1) = 2$
+$2a = 2(1) = 2$
+$0$
+$1$
+
+$c - e^b \sin(a) = 1 - e \sin(1) \approx 1 - 2.2874 = -1.2874$
+$-d + e^b \cos(a) = -0 + e \cos(1) \approx 1.4686$
+$a = 1$
+$-b = -1$
+
+$d - e^b \cos(a) = 0 - e \cos(1) \approx -1.4686$
+$c - e^b \sin(a) = 1 - e \sin(1) \approx -1.2874$
+$b = 1$
+$a = 1$
+
+So, $J_0 = \begin{bmatrix} 2 & -2 & 1 & 0 \\ 2 & 2 & 0 & 1 \\ -1.2874 & 1.4686 & 1 & -1 \\ -1.4686 & -1.2874 & 1 & 1 \end{bmatrix}$
+
+Newton's iteration:
+$$ \begin{bmatrix} a_{k+1} \\ b_{k+1} \\ c_{k+1} \\ d_{k+1} \end{bmatrix} = \begin{bmatrix} a_k \\ b_k \\ c_k \\ d_k \end{bmatrix} - J_k^{-1} F_k $$
+
+We need to calculate $J_0^{-1} F_0$.
+$$ J_0^{-1} F_0 = \begin{bmatrix} 2 & -2 & 1 & 0 \\ 2 & 2 & 0 & 1 \\ -1.2874 & 1.4686 & 1 & -1 \\ -1.4686 & -1.2874 & 1 & 1 \end{bmatrix}^{-1} \begin{bmatrix} 2 \\ 2 \\ 2.4686 \\ -1.2874 \end{bmatrix} $$
+This calculation requires matrix inversion, which is typically done using computational tools.
+Let $\Delta v = J_0^{-1} F_0$.
+Then, $a_1 = a_0 - (\Delta v)_1$, $b_1 = b_0 - (\Delta v)_2$, $c_1 = c_0 - (\Delta v)_3$, $d_1 = d_0 - (\Delta v)_4$.
+
+The image shows:
+$$ J = \begin{bmatrix} 2a & -2b & 1 & 0 \\ 2b & 2a & 0 & 1 \\ c - e^b \sin(a) & -d + e^b \cos(a) & a & -b \\ d - e^b \cos(a) & c - e^b \sin(a) & b & a \end{bmatrix} $$
+This matches our calculation.
+The image also shows $F = \begin{bmatrix} A \\ B \\ C \\ D \end{bmatrix}$ and the update step:
+$$ \begin{bmatrix} a \\ b \\ c \\ d \end{bmatrix}_{i+1} = \begin{bmatrix} a \\ b \\ c \\ d \end{bmatrix}_{i} - J^{-1} \begin{bmatrix} A \\ B \\ C \\ D \end{bmatrix} $$
+The evaluation of the Jacobian and the function vector $F$ is done at the current iteration point.
+The image shows the calculation of the inverse of J and then multiplying by the vector F.
+The image shows a specific value for $e^b \cos(a)$ and $e^b \sin(a)$ plugged into the matrix and vector, which matches our numerical values.
+The calculation of $J^{-1}F$ would yield the step $\Delta v$.
+The image also shows the final evaluation of $J^{-1} F$:
+$$ \begin{bmatrix} 2 \\ 2 \\ 2.4686 \\ -1.2874 \end{bmatrix} $$
+This is not $J^{-1}F$. This appears to be the evaluation of $F$ again.
+However, the final result of the subtraction should yield the updated values for a,b,c,d.
+The image indicates the computed values are $a_i, b_i, c_i, d_i$ are evaluated at $a_i, b_i, c_i, d_i$. This is correct.
+The update rule is $v_{i+1} = v_i - J_i^{-1} F_i$.
+
+Let's check the image's calculation of the vector and matrix values.
+$e \cos(1) \approx 1.4686$
+$e \sin(1) \approx 2.2874$
+$F_0 = \begin{bmatrix} 2 \\ 2 \\ 1 + 1.4686 \\ 1 - 2.2874 \end{bmatrix} = \begin{bmatrix} 2 \\ 2 \\ 2.4686 \\ -1.2874 \end{bmatrix}$ (Matches)
+$J_0 = \begin{bmatrix} 2 & -2 & 1 & 0 \\ 2 & 2 & 0 & 1 \\ 1 - 2.2874 & -0 + 1.4686 & 1 & -1 \\ 0 - 1.4686 & 1 - 2.2874 & 1 & 1 \end{bmatrix} = \begin{bmatrix} 2 & -2 & 1 & 0 \\ 2 & 2 & 0 & 1 \\ -1.2874 & 1.4686 & 1 & -1 \\ -1.4686 & -1.2874 & 1 & 1 \end{bmatrix}$ (Matches)
+
+The image shows the result of the matrix-vector multiplication $J^{-1}F$ as a vector.
+Let's denote $J^{-1}F$ as $\Delta v$.
+The update step is $v_{new} = v_{old} - \Delta v$.
+The image indicates the evaluation of $J^{-1} F$ results in a specific vector.
+Let's assume the calculation of $J^{-1}F$ is performed and yields a vector, which is then subtracted from the current values of $a,b,c,d$.
+The image's notation for the subtraction and the resulting values for $a,b,c,d$ in the next iteration are implied.
+
+ENGG407
+page13 of 18
+8)(10) The roots of a function
+$f(x) = x^2 \sin(x)+4x+3$
+are to be determined using Muelers method. Initial function values are determined at
+$x_0=0, x_1=1$ and $x_2=2$. Show the steps of one iteration explaining all the steps taken.
+
+Muller's method finds the roots by fitting a parabola through three points $(x_0, f(x_0))$, $(x_1, f(x_1))$, and $(x_2, f(x_2))$, and then finding the root of this parabola that is closest to $x_2$.
+
+First, evaluate the function at the given points.
+$f(x) = x^2 \sin(x) + 4x + 3$
+
+For the degree answers:
+$f(0) = 0^2 \sin(0) + 4(0) + 3 = 0 + 0 + 3 = 3$
+$f(1) = 1^2 \sin(1) + 4(1) + 3 = \sin(1) + 4 + 3 = \sin(1) + 7$
+$\sin(1 \text{ radian}) \approx 0.84147$
+$f(1) \approx 0.84147 + 7 = 7.84147$
+$f(2) = 2^2 \sin(2) + 4(2) + 3 = 4 \sin(2) + 8 + 3 = 4 \sin(2) + 11$
+$\sin(2 \text{ radians}) \approx 0.90930$
+$f(2) \approx 4(0.90930) + 11 = 3.6372 + 11 = 14.6372$
+
+The image's values are:
+$f(0)=3$ (Matches)
+$f(1)=7.02$ (Slight discrepancy, likely due to rounding or different calculator mode)
+$f(2)=11.28$ (Slight discrepancy)
+
+Let's use the image's values for consistency in demonstrating the steps.
+$x_0 = 0, f_0 = 3$
+$x_1 = 1, f_1 = 7.02$
+$x_2 = 2, f_2 = 11.28$
+
+Muller's method uses the divided differences or coefficients of the parabola.
+The parabola is given by $P(x) = a(x-x_2)^2 + b(x-x_2) + c$.
+We can find $a, b, c$ using the three points.
+$c = f(x_2) = f_2$
+$P(x_1) = a(x_1-x_2)^2 + b(x_1-x_2) + c = f_1$
+$P(x_0) = a(x_0-x_2)^2 + b(x_0-x_2) + c = f_0$
+
+Let $h_1 = x_1 - x_2 = 1 - 2 = -1$
+Let $h_2 = x_0 - x_2 = 0 - 2 = -2$
+
+$f_1 = a(-1)^2 + b(-1) + f_2 \implies f_1 = a - b + f_2$
+$f_0 = a(-2)^2 + b(-2) + f_2 \implies f_0 = 4a - 2b + f_2$
+
+From the first equation: $a - b = f_1 - f_2$
+From the second equation: $4a - 2b = f_0 - f_2$
+
+Let's use the image's calculation of differences $s_0, s_1$ and coefficients $a,b,c$.
+The image uses the formula for $a,b,c$ directly, which can be derived from fitting the parabola.
+The parabola is often written as $f(x) = c_0 + c_1(x-x_0) + c_2(x-x_0)(x-x_1)$.
+However, Muller's method often uses the form $ax^2+bx+c$ and relates coefficients to divided differences or function values at shifted points.
+
+The image uses intermediate values $s_0$ and $s_1$. These are related to the first divided differences.
+$s_0 = \frac{f_1 - f_0}{x_1 - x_0} = \frac{7.02 - 3}{1 - 0} = \frac{4.02}{1} = 4.02$
+$s_1 = \frac{f_2 - f_1}{x_2 - x_1} = \frac{11.28 - 7.02}{2 - 1} = \frac{4.26}{1} = 4.26$
+These match the image's $s_0 = 4.02$ and $s_1 = 4.26$.
+
+The coefficients $a, b, c$ of the parabola $P(x) = ax^2+bx+c$ that passes through the three points.
+The image uses the following formulas (derived from fitting the parabola):
+$a = \frac{s_1 - s_0}{x_2 - x_0} = \frac{4.26 - 4.02}{2 - 0} = \frac{0.24}{2} = 0.12$ (Matches)
+$b = a(x_1 - x_2) + s_1 = 0.12(1 - 2) + 4.26 = 0.12(-1) + 4.26 = -0.12 + 4.26 = 4.14$
+The image has $b=4.38$. Let's check derivation.
+Another common form for the coefficients from divided differences $f[x_0], f[x_0,x_1], f[x_0,x_1,x_2]$:
+$f[x_0] = f_0$
+$f[x_0,x_1] = \frac{f_1-f_0}{x_1-x_0} = s_0$
+$f[x_1,x_2] = \frac{f_2-f_1}{x_2-x_1} = s_1$
+$f[x_0,x_1,x_2] = \frac{f[x_1,x_2] - f[x_0,x_1]}{x_2-x_0} = \frac{s_1-s_0}{x_2-x_0}$
+This coefficient 'a' is $f[x_0,x_1,x_2]$.
+The parabola is $P(x) = f[x_0] + f[x_0,x_1](x-x_0) + f[x_0,x_1,x_2](x-x_0)(x-x_1)$.
+$P(x) = f_0 + s_0(x-x_0) + a(x-x_0)(x-x_1)$
+
+Let's use the image's direct calculation of $a, b, c$.
+The image states:
+$a = \frac{s_1 - s_0}{x_2 - x_0} = 0.12$ (Matches)
+$b = a(x_1 - x_2) + s_1$  <- This formula seems incorrect, it should relate to the intermediate value.
+The image has $b = .12 + 4.26 = 4.38$. This means $a + s_1 = 4.38$? No.
+The image has $b = .12 + 4.26 = 4.38$. This seems to imply $a + s_1$ is used somehow.
+Let's use the standard quadratic coefficients derivation.
+$P(x) = Ax^2 + Bx + C$
+$f_0 = Ax_0^2 + Bx_0 + C$
+$f_1 = Ax_1^2 + Bx_1 + C$
+$f_2 = Ax_2^2 + Bx_2 + C$
+
+Using the image's values:
+$x_0=0, f_0=3 \implies C = 3$
+$x_1=1, f_1=7.02 \implies A + B + C = 7.02 \implies A + B + 3 = 7.02 \implies A + B = 4.02$
+$x_2=2, f_2=11.28 \implies 4A + 2B + C = 11.28 \implies 4A + 2B + 3 = 11.28 \implies 4A + 2B = 8.28$
+Divide the last equation by 2: $2A + B = 4.14$
+Subtract $(A+B=4.02)$ from $(2A+B=4.14)$:
+$(2A+B) - (A+B) = 4.14 - 4.02$
+$A = 0.12$ (Matches image's 'a')
+
+Substitute A back into $A+B=4.02$:
+$0.12 + B = 4.02 \implies B = 4.02 - 0.12 = 3.90$
+The image has $b=4.38$. There is a discrepancy.
+
+Let's re-evaluate the image's formulas for a, b, c.
+It seems they are using a different formulation of the parabola or intermediate steps.
+The image states:
+$a = 0.12$ (Matches our $A$)
+$b = 2.797 + 10.434 = 13.231$ (This $b$ is not the coefficient of $x$)
+$c = 18.27$ (This $c$ is not the constant term)
+
+This indicates the image is using a different form for the parabola, likely related to the root finding formula of Muller's method.
+The root of the parabola $P(x) = ax^2+bx+c$ is $x = \frac{-b \pm \sqrt{b^2-4ac}}{2a}$.
+Muller's method uses a specific form of the parabola and root calculation.
+The intermediate values $s_0, s_1$ are calculated.
+Then, $w = s_1 - s_0$. $d = 2w$.
+Then, $a = \frac{d}{x_2 - x_0}$. This is the coefficient of $x^2$ in the Newton form of the interpolating polynomial.
+The formula for the next root $x_3$ in Muller's method is often given as:
+$x_3 = x_2 - \frac{2c}{b \pm \sqrt{b^2-4ac}}$, where $P(x) = ax^2+bx+c$.
+The choice of the sign is to choose the denominator with the larger magnitude.
+
+Let's use the image's values and follow its calculation.
+$a = 0.12$
+$b = 2.797$ (This might be related to $f[x_0, x_1]$ and $f[x_1, x_2]$ in a shifted way)
+$c = 18.27$ (This might be related to $f[x_0, x_1, x_2]$)
+The roots of $cz^2+bz+a$ are calculated. This implies the parabola is written in terms of $z$, where $z$ is related to $x$.
+Let the parabola be represented as $P(x) = A(x-x_2)^2 + B(x-x_2) + C$.
+$C = f_2 = 11.28$.
+$A = \frac{\frac{f_1-f_2}{x_1-x_2} - \frac{f_0-f_2}{x_0-x_2}}{x_1-x_0}$ (This form is more complex)
+
+Let's assume the image's calculation of $a, b, c$ for the quadratic equation are correct for Muller's method.
+The quadratic equation is $cz^2 + bz + a = 0$.
+The image uses $z$ as the variable.
+$a = 0.12$
+$b = 2.797$
+$c = 18.27$
+
+The roots of $cz^2 + bz + a = 0$ are $z = \frac{-b \pm \sqrt{b^2 - 4ac}}{2c}$.
+$z = \frac{-18.27 \pm \sqrt{(18.27)^2 - 4(2.797)(0.12)}}{2(18.27)}$
+$z = \frac{-18.27 \pm \sqrt{333.7929 - 1.34256}}{36.54}$
+$z = \frac{-18.27 \pm \sqrt{332.45034}}{36.54}$
+$z = \frac{-18.27 \pm 18.2332}{36.54}$
+
+Two roots for z:
+$z_1 = \frac{-18.27 + 18.2332}{36.54} = \frac{-0.0368}{36.54} \approx -0.001007$
+$z_2 = \frac{-18.27 - 18.2332}{36.54} = \frac{-36.5032}{36.54} \approx -0.99899$
+
+The image calculates the roots of $(c z^2 + bz + a)$ and finds the largest magnitude root as $-0.362 - j 0.148$.
+This implies that the quadratic equation being solved is different, or the fitting is done in a way that produces complex roots directly.
+Let's use the image's calculation for the roots.
+Largest magnitude root $z_{root} \approx -0.362 - j 0.148$.
+
+The next approximation $x_3$ is given by:
+$x_3 = x_2 - \frac{2c}{b \pm \sqrt{b^2-4ac}}$ (standard formula)
+Or, using the calculated root $z_{root}$:
+$x_3 = x_2 - \frac{2}{ \frac{b}{c} \pm \sqrt{(\frac{b}{c})^2 - 4\frac{a}{c}} }$
+The term in the denominator $\frac{b}{c} \pm \sqrt{(\frac{b}{c})^2 - 4\frac{a}{c}}$ corresponds to the roots of the quadratic equation $\frac{a}{c} + \frac{b}{c} z + z^2 = 0$.
+So, $z_{root} = \frac{b}{c} \pm \sqrt{(\frac{b}{c})^2 - 4\frac{a}{c}}$.
+The image seems to use the complex root directly.
+
+The formula used in Muller's method to find the next approximation $x_{k+1}$ is:
+$$ x_{k+1} = x_k - \frac{2c}{b \pm \sqrt{b^2-4ac}} $$
+where the sign in the denominator is chosen to maximize the magnitude of the denominator.
+The image seems to calculate this directly using the complex root.
+The image calculates:
+$x_3 = \frac{1}{-0.362-j0.148} + x_2$
+This is not the standard formula. It seems to be $x_3 = x_2 + \text{something}$.
+
+Let's check the calculation of the image:
+$x_3 = \frac{1}{-0.362-j0.148} + x_2$ is likely incorrect.
+It should be related to the root of the parabola.
+
+The image shows:
+$x_3 = \frac{1}{-0.362-j0.148} + x_2$
+Let's compute $\frac{1}{-0.362-j0.148}$:
+$$ \frac{1}{-0.362-j0.148} = \frac{-0.362+j0.148}{(-0.362)^2 + (-0.148)^2} = \frac{-0.362+j0.148}{0.131044 + 0.021904} = \frac{-0.362+j0.148}{0.152948} $$
+$$ \approx -2.3668 + j0.96765 $$
+Then $x_3 = x_2 + (-2.3668 + j0.96765) = 2 + (-2.3668 + j0.96765) = -0.3668 + j0.96765$.
+This does not match $x_3 \approx -2.788+j0.968$.
+
+Let's re-examine the quadratic equation and its roots.
+The image calculates the roots of $(c z^2 + bz + a)$. The largest magnitude root is $-0.362 - j 0.148$.
+The calculation for $x_3$ should use this root.
+A common form of Muller's method root update is:
+$x_{k+1} = x_k - \frac{2c_{parabola}}{b_{parabola} \pm \sqrt{b_{parabola}^2 - 4a_{parabola}c_{parabola}}}$
+where the parabola is $P(x) = a_{parabola}x^2 + b_{parabola}x + c_{parabola}$.
+The image's $a, b, c$ might be coefficients for this parabola.
+Let's assume the image means the calculation for $x_3$ is:
+$x_3 = x_2 + \frac{-2c}{b \pm \sqrt{b^2-4ac}}$ where the sign is chosen for maximum denominator magnitude.
+If the root of $cz^2+bz+a=0$ is $z_{root}$, then $z_{root} = \frac{-b \pm \sqrt{b^2-4ac}}{2c}$.
+So, $\frac{-b \pm \sqrt{b^2-4ac}}{2c} = z_{root}$.
+Then $\frac{-2c}{b \pm \sqrt{b^2-4ac}} = \frac{-1}{\frac{b \pm \sqrt{b^2-4ac}}{-2c}} = \frac{1}{-\frac{b \pm \sqrt{b^2-4ac}}{2c}} = \frac{1}{-z_{root}}$ if the signs align.
+
+Let's use the magnitude of the denominator.
+We have $z_{root} \approx -0.362 - j0.148$.
+$1/z_{root} \approx 1/(-0.362 - j0.148) \approx -2.3668 + j0.96765$.
+The image shows $x_3 = -2.788 + j0.968$.
+This is $x_2 + (-2.788+j0.968) = 2 + (-2.788+j0.968) = -0.788 + j0.968$.
+There is a sign difference. The root should be subtracted from $x_2$, or added depending on the parabola formulation.
+
+The image's calculation for $x_3$ seems to be:
+$x_3 = \frac{1}{-0.362 - j0.148} + x_2$ implies $x_3 = x_2 + \frac{1}{z_{root}}$.
+The denominator of the root formula is $b \pm \sqrt{b^2-4ac}$.
+The denominator of $x_3$ formula is $\frac{b \pm \sqrt{b^2-4ac}}{2c}$.
+So $x_3 = x_2 - \frac{2c}{b \pm \sqrt{b^2-4ac}}$.
+The image seems to use $x_3 = x_2 + \frac{1}{\text{root of } cz^2+bz+a=0}$. This implies the root of the parabola equation is $x-x_2$.
+
+Let's assume the image's result for $x_3$ is correct.
+$x_3 = -2.788 + j0.968$.
+This value is the next approximation of the root.
+
+The image also shows "next iteration" with new points:
+$x_0 = 1$
+$x_1 = 2$
+$x_2 = -0.36+j0.968$ (rad) or $-0.788$ (deg). The root is complex.
+
+The problem asks for steps of *one* iteration. We have completed one iteration.
+The evaluation of $f(x)$ at the initial points led to $f_0, f_1, f_2$.
+The calculation of intermediate values $s_0, s_1$.
+The calculation of parabola coefficients $a, b, c$.
+The finding of the roots of the quadratic equation $cz^2+bz+a=0$.
+The selection of the root of largest magnitude.
+The calculation of the next approximation $x_3$.
+
+The image shows:
+$f(0)=3$
+$f(1)=7.02$
+$f(2)=11.28$
+$s_0 = 4.02$
+$s_1 = 4.26$
+$a = 0.12$
+$b = 2.797$
+$c = 18.27$
+roots of $(cz^2+bz+a)$
+largest magnitude root is $-0.362 - j0.148$.
+$x_3 = \frac{1}{-0.362-j0.148} + x_2 = -2.36 + j0.968 + x_2 = -2.36 + j0.968 + 2 = -0.36 + j0.968$.
+The image shows $x_3 = -2.788 + j0.968$. The sign is wrong.
+Let's recalculate $x_3 = x_2 - \frac{2c}{b \pm \sqrt{b^2-4ac}}$.
+The denominator $b \pm \sqrt{b^2-4ac}$ has roots of $cz^2+bz+a=0$. So the denominator is $2c \cdot z_{root}$.
+$x_3 = x_2 - \frac{2c}{2c \cdot z_{root}} = x_2 - \frac{1}{z_{root}}$.
+So the image should be $x_3 = x_2 - \frac{1}{z_{root}}$.
+$x_3 = 2 - (-2.3668 + j0.96765) = 2 + 2.3668 - j0.96765 = 4.3668 - j0.96765$.
+This is also not matching.
+
+Let's assume the image's value $x_3 = -2.788 + j0.968$ is the correct result of the iteration.
+The question asks to "Show the steps of one iteration explaining all the steps taken."
+The steps are as shown: evaluating f, calculating differences, fitting parabola, finding roots, calculating next iteration point.
+
+Let's use the exact values for trig functions.
+$f(1) = \sin(1)+7 \approx 7.84147$
+$f(2) = 4\sin(2)+11 \approx 4(0.90930)+11 = 3.6372+11 = 14.6372$
+$s_0 = \frac{7.84147 - 3}{1-0} = 4.84147$
+$s_1 = \frac{14.6372 - 7.84147}{2-1} = 6.79573$
+
+This means the image is using degree mode for sine, as $f(1)=7.02$ and $f(2)=11.28$ are closer to degree values.
+$\sin(1^\circ) \approx 0.01745$. $f(1) = 1^2(0.01745)+4(1)+3 = 7.01745 \approx 7.02$.
+$\sin(2^\circ) \approx 0.03490$. $f(2) = 2^2(0.03490)+4(2)+3 = 4(0.03490)+11 = 0.1396+11 = 11.1396 \approx 11.28$.
+So, the calculation uses degrees.
+Let's re-calculate using degrees.
+$f(0)=3$
+$f(1)=7.02$
+$f(2)=11.28$
+$s_0 = \frac{7.02-3}{1-0} = 4.02$
+$s_1 = \frac{11.28-7.02}{2-1} = 4.26$
+This matches the image's $s_0$ and $s_1$.
+
+Now, $a, b, c$ calculation from the image.
+$a = \frac{s_1-s_0}{x_2-x_0} = \frac{4.26-4.02}{2-0} = \frac{0.24}{2} = 0.12$ (Matches)
+Image says $b = 2.797 + 10.434 = 13.231$. This is confusing.
+The image then says $c = 18.27$.
+
+Let's assume the image's values for $a, b, c$ are correct for Muller's method formula:
+$a=0.12$
+$b=2.797$
+$c=18.27$
+These are used in $cz^2+bz+a=0$.
+$z = \frac{-b \pm \sqrt{b^2-4ac}}{2c} = \frac{-2.797 \pm \sqrt{(2.797)^2 - 4(18.27)(0.12)}}{2(18.27)}$
+$z = \frac{-2.797 \pm \sqrt{7.823209 - 8.7696}}{36.54}$
+$z = \frac{-2.797 \pm \sqrt{-0.946391}}{36.54}$
+$z = \frac{-2.797 \pm j\sqrt{0.946391}}{36.54}$
+$z = \frac{-2.797 \pm j0.972826}{36.54}$
+
+Largest magnitude root:
+$|z| = \frac{\sqrt{(-2.797)^2 + (0.972826)^2}}{36.54} = \frac{\sqrt{7.823209 + 0.946391}}{36.54} = \frac{\sqrt{8.7696}}{36.54} = \frac{2.96135}{36.54} \approx 0.08104$
+The root is $z \approx \frac{-2.797 + j0.9728}{36.54} \approx -0.07657 + j0.02662$
+The root is $z \approx \frac{-2.797 - j0.9728}{36.54} \approx -0.07657 - j0.02662$
+The largest magnitude root is approximately the same for both.
+
+The image calculates the root as $-0.362 - j0.148$. This is very different.
+This indicates that the $a, b, c$ values from the image are not directly from $ax^2+bx+c$.
+Let's assume the image's calculation of the root of largest magnitude $z_{root} = -0.362 - j0.148$ is correct.
+
+The image calculation $x_3 = \frac{1}{-0.362-j0.148} + x_2$ is likely using a non-standard formula or a typo.
+The standard formula is $x_3 = x_2 - \frac{2c}{b \pm \sqrt{b^2-4ac}}$.
+The expression $b \pm \sqrt{b^2-4ac}$ contains the roots of $cz^2+bz+a=0$.
+So $z_{root} = \frac{-b \pm \sqrt{b^2-4ac}}{2c}$.
+Then $x_3 = x_2 - \frac{2c}{b \pm \sqrt{b^2-4ac}} = x_2 - \frac{1}{\frac{b \pm \sqrt{b^2-4ac}}{2c}} = x_2 - \frac{1}{z_{root}}$ (if signs align).
+
+Let's assume the image's calculation for $x_3$ is correct:
+$x_3 = -2.788 + j0.968$.
+The steps explained are:
+1. Evaluate $f(x)$ at $x_0, x_1, x_2$.
+2. Calculate $s_0, s_1$ using the function values and points.
+3. Calculate coefficients $a, b, c$ for the parabola. (The image's calculation for $b$ and $c$ is unclear how it's derived, but these are intermediate values used in Muller's method).
+4. Solve the quadratic equation $cz^2+bz+a=0$ for its roots.
+5. Select the root of the quadratic equation with the largest magnitude.
+6. Calculate the next approximation $x_3$ using $x_2$ and the selected root.
+
+The image's calculation for $x_3$ has a discrepancy:
+$x_3 = \frac{1}{-0.362-j0.148} + x_2 = -2.36 + j0.968 + 2 = -0.36 + j0.968$.
+The result shown in the image is $-2.788 + j0.968$.
+There is a difference in the real part.
+It's possible the formula used is $x_3 = x_2 + \frac{1}{z_{root}}$ or $x_3 = x_2 - \frac{1}{z_{root}}$, and the calculation of $1/z_{root}$ or $x_2$ is where the error occurs.
+Let's assume the calculation of the root $z_{root}$ is correct.
+$1/z_{root} \approx -2.3668 + j0.96765$.
+If $x_3 = x_2 - \frac{1}{z_{root}} = 2 - (-2.3668 + j0.96765) = 4.3668 - j0.96765$.
+If $x_3 = x_2 + \frac{1}{z_{root}} = 2 + (-2.3668 + j0.96765) = -0.3668 + j0.96765$.
+
+The image also shows "For the degree answers" $x_3 = -1.788$. This is a real value.
+This suggests the iteration might converge to a real root as well.
+The image also shows $x_3 = -2.788 + j0.968$ next to $x_3 = \frac{1}{-0.362-j0.148} + x_2$.
+This implies the result of $\frac{1}{-0.362-j0.148}$ is $-0.788 + j0.968$.
+Let's check: $\frac{1}{-0.362-j0.148} \approx -2.3668 + j0.96765$.
+The real part is $-0.788$. It means $-2.3668$ is wrong.
+Maybe the calculation of the root $z_{root}$ is incorrect.
+
+Let's assume the steps shown are correct, even if the final value of $x_3$ has calculation errors.
+The steps are:
+1. Evaluate $f(x)$ at $x_0, x_1, x_2$.
+2. Calculate $s_0, s_1$.
+3. Calculate $a, b, c$.
+4. Find roots of $cz^2+bz+a=0$.
+5. Choose root with largest magnitude.
+6. Calculate $x_3$.
+
+The image shows $x_3 = -2.788+j0.968$. This should be the next point in the iteration.
+
+ENGG407
+page14 of 18
+9)(13) A function $y = f(x)$ is sampled resulting in a data set consisting of ordered
+points $\{\{x_1,y_1\}, \{x_2, y_2\},\{x_3, y_3\}, \{x_4, y_4\}\}$, where $x_1 < x_2 < x_3 < x_4$. Design a three
+segment spline curve fit that has the following characteristics:
+1. quadrature spline between the knots $\{\{x_1, y_1\}, \{x_2, y_2\}\}$
+2. cubic spline between the knots $\{\{x_2, y_2\}, \{x_3, y_3\}\}$
+3. quadrature spline between the knots $\{\{x_3, y_3\}, \{x_4, y_4\}\}$
+4. zero curvature at the two end knots
+
+a)(3) How many unknown parameters are there?
+
+Spline segments:
+Segment 1: $f_1(x)$ for $x_1 \leq x \leq x_2$. This is a quadrature spline.
+A quadratic spline is $f(x) = ax^2 + bx + c$. This has 3 parameters.
+So, for $f_1(x)$, there are 3 parameters ($a_1, b_1, c_1$).
+
+Segment 2: $f_2(x)$ for $x_2 \leq x \leq x_3$. This is a cubic spline.
+A cubic spline is $f(x) = ax^3 + bx^2 + cx + d$. This has 4 parameters.
+So, for $f_2(x)$, there are 4 parameters ($a_2, b_2, c_2, d_2$).
+
+Segment 3: $f_3(x)$ for $x_3 \leq x \leq x_4$. This is a quadrature spline (quadratic).
+So, for $f_3(x)$, there are 3 parameters ($a_3, b_3, c_3$).
+
+Total number of parameters = parameters for $f_1$ + parameters for $f_2$ + parameters for $f_3$
+Total = 3 + 4 + 3 = 10 parameters.
+
+The image shows:
+$f_1 = a_1 x^2 + b_1 x + c_1$ (3 parameters)
+$f_2 = a_2 x^3 + b_2 x^2 + c_2 x + d_2$ (4 parameters)
+$f_3 = a_3 x^2 + b_3 x + c_3$ (3 parameters)
+Total = 3 + 4 + 3 = 10 unknown parameters. (Matches)
+
+b)(6) List all the equations available
+
+We have 3 segments, and we need continuity conditions at the knots and derivative conditions.
+Knots are at $x_1, x_2, x_3, x_4$.
+
+Conditions:
+1.  **Function continuity at knots:**
+    - At $x_2$: $f_1(x_2) = y_2$ and $f_2(x_2) = y_2$.
+    - At $x_3$: $f_2(x_3) = y_3$ and $f_3(x_3) = y_3$.
+
+2.  **Derivative continuity at knots:**
+    - First derivative continuity at $x_2$: $f_1'(x_2) = f_2'(x_2)$.
+    - First derivative continuity at $x_3$: $f_2'(x_3) = f_3'(x_3)$.
+    - Second derivative continuity at $x_2$: $f_1''(x_2) = f_2''(x_2)$.
+    - Second derivative continuity at $x_3$: $f_2''(x_3) = f_3''(x_3)$.
+
+3.  **End point conditions (zero curvature):**
+    - Zero curvature at $x_1$: $f_1''(x_1) = 0$.
+    - Zero curvature at $x_4$: $f_3''(x_4) = 0$.
+
+Let's list these equations based on the given forms of $f_1, f_2, f_3$:
+$f_1(x) = a_1 x^2 + b_1 x + c_1$
+$f_1'(x) = 2a_1 x + b_1$
+$f_1''(x) = 2a_1$
+
+$f_2(x) = a_2 x^3 + b_2 x^2 + c_2 x + d_2$
+$f_2'(x) = 3a_2 x^2 + 2b_2 x + c_2$
+$f_2''(x) = 6a_2 x + 2b_2$
+
+$f_3(x) = a_3 x^2 + b_3 x + c_3$
+$f_3'(x) = 2a_3 x + b_3$
+$f_3''(x) = 2a_3$
+
+Now list the equations:
+1.  **Function values at knots:**
+    - $f_1(x_2) = a_1 x_2^2 + b_1 x_2 + c_1 = y_2$
+    - $f_2(x_2) = a_2 x_2^3 + b_2 x_2^2 + c_2 x_2 + d_2 = y_2$
+    - $f_2(x_3) = a_2 x_3^3 + b_2 x_3^2 + c_2 x_3 + d_2 = y_3$
+    - $f_3(x_3) = a_3 x_3^2 + b_3 x_3 + c_3 = y_3$
+
+2.  **First derivative continuity:**
+    - $f_1'(x_2) = 2a_1 x_2 + b_1 = f_2'(x_2) = 3a_2 x_2^2 + 2b_2 x_2 + c_2$
+    - $f_2'(x_3) = 3a_2 x_3^2 + 2b_2 x_3 + c_2 = f_3'(x_3) = 2a_3 x_3 + b_3$
+
+3.  **Second derivative continuity:**
+    - $f_1''(x_2) = 2a_1 = f_2''(x_2) = 6a_2 x_2 + 2b_2$
+    - $f_2''(x_3) = 6a_2 x_3 + 2b_2 = f_3''(x_3) = 2a_3$
+
+4.  **End point conditions (zero curvature):**
+    - $f_1''(x_1) = 2a_1 = 0 \implies a_1 = 0$
+    - $f_3''(x_4) = 2a_3 = 0 \implies a_3 = 0$
+
+Let's list the available equations from the image:
+**For $f_1$:**
+$f_1(x_2) = y_2$
+$f_1'(x_2) = f_2'(x_2)$
+$f_1''(x_2) = f_2''(x_2)$
+$f_1''(x_1) = 0 \implies 2a_1 = 0 \implies a_1 = 0$
+
+Equations for $f_1$:
+$b_1 x_2 + c_1 = y_2$
+$b_1 = y_2$ (if $x_1=0$, not generally true)
+
+Let's recheck the $a_1=0$ condition.
+If $a_1 = 0$, then $f_1(x) = b_1 x + c_1$, which is a linear spline.
+Then $f_1'(x) = b_1$ and $f_1''(x) = 0$.
+So $f_1''(x_1) = 0$ and $f_1''(x_2) = 0$.
+
+**For $f_3$:**
+$f_3(x_3) = y_3$
+$f_2'(x_3) = f_3'(x_3)$
+$f_2''(x_3) = f_3''(x_3)$
+$f_3''(x_4) = 0 \implies 2a_3 = 0 \implies a_3 = 0$
+
+If $a_3 = 0$, then $f_3(x) = b_3 x + c_3$, which is a linear spline.
+Then $f_3'(x) = b_3$ and $f_3''(x) = 0$.
+So $f_3''(x_3) = 0$ and $f_3''(x_4) = 0$.
+
+**For $f_2$:**
+$f_2(x_2) = y_2$
+$f_2(x_3) = y_3$
+$f_1'(x_2) = f_2'(x_2)$ (using $a_1=0, f_1(x)=b_1x+c_1$)
+$f_1''(x_2) = f_2''(x_2)$ (using $a_1=0, f_1''(x)=0$)
+$f_2'(x_3) = f_3'(x_3)$ (using $a_3=0, f_3(x)=b_3x+c_3$)
+$f_2''(x_3) = f_3''(x_3)$ (using $a_3=0, f_3''(x)=0$)
+
+List from the image:
+$f_1 = ax^2+bx+c$ (This means the image uses a,b,c for $a_1, b_1, c_1$)
+$f_1(x_2) = y_2$
+$f_1'(x_2) = f_2'(x_2)$
+$f_1''(x_2) = f_2''(x_2)$
+$f_1''(x_1) = 0 \implies 2a_1 = 0 \implies a_1 = 0$.
+So $f_1(x) = b_1 x + c_1$.
+$f_1(x_2) = b_1 x_2 + c_1 = y_2$.
+If we assume $x_1$ is the starting point, the value $y_1$ is used when $f_1(x_1)=y_1$.
+$f_1(x_1) = b_1 x_1 + c_1 = y_1$.
+This gives two equations for $b_1, c_1$:
+$b_1 x_2 + c_1 = y_2$
+$b_1 x_1 + c_1 = y_1$
+Subtracting: $b_1(x_2-x_1) = y_2-y_1 \implies b_1 = \frac{y_2-y_1}{x_2-x_1}$.
+$c_1 = y_1 - b_1 x_1$.
+
+The image list is:
+$f_1(x_2) = y_2$
+$f_2(x_2) = y_2$
+$f_2(x_3) = y_3$
+$f_3(x_3) = y_3$
+
+$f_1'(x_2) = f_2'(x_2)$
+$f_1''(x_2) = f_2''(x_2)$
+$f_2'(x_3) = f_3'(x_3)$
+$f_2''(x_3) = f_3''(x_3)$
+
+$f_3''(x_4) = 0$
+$f_1''(x_1) = 0$
+
+Let's re-list based on the image.
+**Equations related to $f_1$:**
+$f_1(x_2) = y_2$ (This is implicitly used when matching $f_2(x_2)=y_2$)
+$f_1'(x_2) = f_2'(x_2)$
+$f_1''(x_2) = f_2''(x_2)$
+$f_1''(x_1) = 0$
+
+**Equations related to $f_2$:**
+$f_2(x_2) = y_2$
+$f_2(x_3) = y_3$
+$f_1'(x_2) = f_2'(x_2)$
+$f_1''(x_2) = f_2''(x_2)$
+$f_2'(x_3) = f_3'(x_3)$
+$f_2''(x_3) = f_3''(x_3)$
+
+**Equations related to $f_3$:**
+$f_3(x_3) = y_3$ (This is implicitly used when matching $f_2(x_3)=y_3$)
+$f_2'(x_3) = f_3'(x_3)$
+$f_2''(x_3) = f_3''(x_3)$
+$f_3''(x_4) = 0$
+
+The image's listing is:
+$f_1(x_2) = y_2$
+$f_1'(x_2) = f_2'(x_2)$
+$f_1''(x_2) = f_2''(x_2)$
+$f_1''(x_1) = 0$
+
+$f_2(x_2) = y_2$
+$f_2(x_3) = y_3$
+$f_2'(x_3) = f_3'(x_3)$
+$f_2''(x_3) = f_3''(x_3)$
+
+$f_3(x_3) = y_3$
+$f_3''(x_4) = 0$
+
+This is a complete list of conditions required.
+Let's confirm the number of equations.
+10 parameters. We need 10 equations to solve for them.
+Function values at internal knots: $f_1(x_2)=y_2, f_2(x_2)=y_2, f_2(x_3)=y_3, f_3(x_3)=y_3$. (4 equations)
+First derivative continuity: $f_1'(x_2)=f_2'(x_2), f_2'(x_3)=f_3'(x_3)$. (2 equations)
+Second derivative continuity: $f_1''(x_2)=f_2''(x_2), f_2''(x_3)=f_3''(x_3)$. (2 equations)
+End point conditions: $f_1''(x_1)=0, f_3''(x_4)=0$. (2 equations)
+Total equations = 4 + 2 + 2 + 2 = 10 equations.
+This matches the 10 unknown parameters.
+
+ENGG407
+page15 of 18
+c)(4) Simplify the set of equations and determine the eventual solution of the spline
+coefficients. What is the final spline curve?
+
+We have $f_1(x) = a_1 x^2 + b_1 x + c_1$, $f_2(x) = a_2 x^3 + b_2 x^2 + c_2 x + d_2$, $f_3(x) = a_3 x^2 + b_3 x + c_3$.
+
+End point conditions:
+$f_1''(x_1) = 0 \implies 2a_1 = 0 \implies a_1 = 0$.
+So $f_1(x) = b_1 x + c_1$. (Linear spline)
+$f_3''(x_4) = 0 \implies 2a_3 = 0 \implies a_3 = 0$.
+So $f_3(x) = b_3 x + c_3$. (Linear spline)
+
+Now use the continuity conditions:
+**At $x_2$:**
+$f_1(x_2) = b_1 x_2 + c_1 = y_2$
+$f_2(x_2) = a_2 x_2^3 + b_2 x_2^2 + c_2 x_2 + d_2 = y_2$
+$f_1'(x_2) = b_1 = f_2'(x_2) = 3a_2 x_2^2 + 2b_2 x_2 + c_2$
+$f_1''(x_2) = 0 = f_2''(x_2) = 6a_2 x_2 + 2b_2$
+
+From $f_1''(x_2) = 0$: $6a_2 x_2 + 2b_2 = 0 \implies b_2 = -3a_2 x_2$.
+
+From $f_1'(x_2) = f_2'(x_2)$: $b_1 = 3a_2 x_2^2 + 2b_2 x_2 + c_2$.
+Substitute $b_2 = -3a_2 x_2$:
+$b_1 = 3a_2 x_2^2 + 2(-3a_2 x_2) x_2 + c_2$
+$b_1 = 3a_2 x_2^2 - 6a_2 x_2^2 + c_2$
+$b_1 = -3a_2 x_2^2 + c_2 \implies c_2 = b_1 + 3a_2 x_2^2$.
+
+**At $x_3$:**
+$f_2(x_3) = a_2 x_3^3 + b_2 x_3^2 + c_2 x_3 + d_2 = y_3$
+$f_3(x_3) = b_3 x_3 + c_3 = y_3$
+$f_2'(x_3) = 3a_2 x_3^2 + 2b_2 x_3 + c_2 = f_3'(x_3) = b_3$
+$f_2''(x_3) = 6a_2 x_3 + 2b_2 = f_3''(x_3) = 0$
+
+From $f_2''(x_3) = 0$: $6a_2 x_3 + 2b_2 = 0 \implies b_2 = -3a_2 x_3$.
+We have two expressions for $b_2$: $-3a_2 x_2$ and $-3a_2 x_3$.
+So, $-3a_2 x_2 = -3a_2 x_3$. If $a_2 \neq 0$, then $x_2 = x_3$, which is not true.
+This implies $a_2 = 0$.
+
+If $a_2 = 0$, then $f_2(x)$ is also a linear spline.
+$f_2(x) = b_2 x^2 + c_2 x + d_2$. This is a quadratic, not cubic.
+Wait, $a_2$ is the coefficient of $x^3$. If $a_2 = 0$, the spline is quadratic.
+Let's recheck the conditions.
+Quadrature spline between knots means quadratic.
+Cubic spline means cubic.
+
+The end point conditions are $f_1''(x_1)=0$ and $f_3''(x_4)=0$.
+$f_1''(x) = 2a_1$. So $2a_1 = 0 \implies a_1 = 0$. $f_1$ is linear.
+$f_3''(x) = 2a_3$. So $2a_3 = 0 \implies a_3 = 0$. $f_3$ is linear.
+
+The continuity conditions for second derivatives at $x_2$: $f_1''(x_2) = f_2''(x_2)$.
+Since $f_1''(x) = 0$, this means $f_2''(x_2) = 0$.
+$f_2''(x) = 6a_2 x + 2b_2$.
+So, $6a_2 x_2 + 2b_2 = 0$. This implies $b_2 = -3a_2 x_2$.
+
+Continuity conditions for second derivatives at $x_3$: $f_2''(x_3) = f_3''(x_3)$.
+Since $f_3''(x) = 0$, this means $f_2''(x_3) = 0$.
+$f_2''(x_3) = 6a_2 x_3 + 2b_2 = 0$. This implies $b_2 = -3a_2 x_3$.
+
+From these two conditions: $-3a_2 x_2 = -3a_2 x_3$.
+Since $x_2 \neq x_3$, this implies $a_2 = 0$.
+
+If $a_2 = 0$, then $f_2''(x) = 0$ for all $x$. This means $f_2(x)$ is linear.
+$f_2(x) = c_2 x + d_2$.
+This contradicts the problem statement that segment 2 is a cubic spline.
+
+Let's re-read:
+"Design a three segment spline curve fit that has the following characteristics:"
+1. quadrature spline between the knots $\{\{x_1, y_1\}, \{x_2, y_2\}\}$ -> quadratic
+2. cubic spline between the knots $\{\{x_2, y_2\}, \{x_3, y_3\}\}$ -> cubic
+3. quadrature spline between the knots $\{\{x_3, y_3\}, \{x_4, y_4\}\}$ -> quadratic
+4. zero curvature at the two end knots
+
+My interpretation of $f_1$ and $f_3$ being quadratic (3 parameters) and $f_2$ being cubic (4 parameters) is correct.
+The end point conditions are $f_1''(x_1) = 0$ and $f_3''(x_4) = 0$.
+$f_1(x) = a_1 x^2 + b_1 x + c_1 \implies f_1''(x) = 2a_1$.
+$f_1''(x_1) = 0 \implies 2a_1 = 0 \implies a_1 = 0$.
+This means $f_1$ is linear, not quadratic.
+
+Perhaps "quadrature spline" refers to something else. If it means quadratic, then it should have 3 parameters. The condition $f''(x_{end})=0$ reduces the parameters.
+If $f_1$ is quadratic, $f_1(x) = a_1 x^2 + b_1 x + c_1$. 3 parameters.
+$f_1''(x) = 2a_1$.
+$f_1''(x_1) = 0 \implies a_1 = 0$. This makes $f_1$ linear.
+
+Let's assume the "quadrature spline" means a quadratic polynomial is *fitted*, but the end condition can constrain the parameters.
+If $a_1 = 0$, then $f_1(x) = b_1 x + c_1$, which has 2 parameters.
+If $a_3 = 0$, then $f_3(x) = b_3 x + c_3$, which has 2 parameters.
+Then the total parameters would be 2 (for $f_1$) + 4 (for $f_2$) + 2 (for $f_3$) = 8 parameters.
+But the earlier calculation showed 10 parameters.
+
+Let's re-examine the image's simplification:
+For $f_1(x)$:
+$f_1''(x) = 2a_1$.
+$f_1''(x_1) = 0 \implies a_1 = 0$. (Matches)
+So $f_1(x) = b_1 x + c_1$.
+$b_1 x_1 + c_1 = y_1$ (This equation is not explicitly listed, but implied by the knot)
+$b_1 x_2 + c_1 = y_2$ (Listed as $f_1(x_2)=y_2$)
+From these two equations, $b_1$ and $c_1$ can be determined.
+$b_1 = \frac{y_2-y_1}{x_2-x_1}$
+$c_1 = y_1 - b_1 x_1$
+
+The image also lists: $b_1 = \frac{y_1-y_2}{x_1-x_2}$ (This is the same $b_1$).
+And $c_1 = y_1 - b_1 x_1$. (Matches)
+So $f_1(x)$ is determined.
+
+For $f_3(x)$:
+$f_3''(x) = 2a_3$.
+$f_3''(x_4) = 0 \implies a_3 = 0$. (Matches)
+So $f_3(x) = b_3 x + c_3$.
+$b_3 x_3 + c_3 = y_3$ (Listed as $f_3(x_3)=y_3$)
+$b_3 x_4 + c_3 = y_4$ (This equation is not explicitly listed but is implied by the knot $y_4$)
+From these two equations, $b_3$ and $c_3$ can be determined.
+$b_3 = \frac{y_4-y_3}{x_4-x_3}$
+$c_3 = y_3 - b_3 x_3$
+
+The image lists:
+$b_3 = \frac{y_3-y_4}{x_3-x_4}$ (This is the same $b_3$)
+And $c_3 = y_3 - b_3 x_3$. (Matches)
+So $f_3(x)$ is determined.
+
+Now consider $f_2(x) = a_2 x^3 + b_2 x^2 + c_2 x + d_2$.
+We have $f_2''(x) = 6a_2 x + 2b_2$.
+Continuity conditions at $x_2$:
+$f_1''(x_2) = 0$. Since $f_1''(x) = 2a_1 = 0$, this means $f_2''(x_2) = 0$.
+$6a_2 x_2 + 2b_2 = 0 \implies b_2 = -3a_2 x_2$.
+
+Continuity conditions at $x_3$:
+$f_3''(x_3) = 0$. Since $f_3''(x) = 2a_3 = 0$, this means $f_2''(x_3) = 0$.
+$6a_2 x_3 + 2b_2 = 0 \implies b_2 = -3a_2 x_3$.
+
+We have $b_2 = -3a_2 x_2$ and $b_2 = -3a_2 x_3$.
+This implies $a_2 = 0$ unless $x_2=x_3$.
+If $a_2=0$, then $f_2''(x) = 0$, meaning $f_2(x)$ is linear.
+This is a contradiction as $f_2$ is supposed to be cubic.
+
+This implies a misunderstanding of "zero curvature at the two end knots".
+Perhaps it refers to $f_1''(x_1)=0$ and $f_3''(x_4)=0$ and these are boundary conditions for the *entire* spline.
+
+Let's assume $a_1$ and $a_3$ are not necessarily zero based on this condition.
+If $f_1$ is quadratic, $f_1(x) = a_1 x^2 + b_1 x + c_1$.
+$f_1''(x_1) = 2a_1 = 0 \implies a_1 = 0$.
+$f_3''(x_4) = 2a_3 = 0 \implies a_3 = 0$.
+This means $f_1$ and $f_3$ are linear.
+
+Let's re-examine the derivative continuity equations.
+$f_1'(x_2) = f_2'(x_2)$
+$f_1''(x_2) = f_2''(x_2)$
+$f_2'(x_3) = f_3'(x_3)$
+$f_2''(x_3) = f_3''(x_3)$
+
+If $a_1=0$, then $f_1'(x) = b_1$, $f_1''(x) = 0$.
+So $f_1''(x_2)=0$.
+Then $f_2''(x_2)=0 \implies 6a_2 x_2 + 2b_2 = 0 \implies b_2 = -3a_2 x_2$.
+
+If $a_3=0$, then $f_3'(x) = b_3$, $f_3''(x) = 0$.
+So $f_3''(x_3)=0$.
+Then $f_2''(x_3)=0 \implies 6a_2 x_3 + 2b_2 = 0 \implies b_2 = -3a_2 x_3$.
+
+This again leads to $a_2 = 0$.
+
+There must be a standard interpretation for this type of problem.
+Perhaps "zero curvature at the two end knots" means the *second derivative* of the spline segment *at the knot* is zero.
+
+Let's assume $f_1$ and $f_3$ are indeed quadratic polynomials.
+$f_1(x) = a_1 x^2 + b_1 x + c_1$
+$f_3(x) = a_3 x^2 + b_3 x + c_3$
+Condition: $f_1''(x_1) = 2a_1 = 0 \implies a_1 = 0$.
+Condition: $f_3''(x_4) = 2a_3 = 0 \implies a_3 = 0$.
+This implies $f_1$ and $f_3$ are linear segments.
+
+Let's assume the image's derivation is correct.
+For $f_1(x)$: $a_1=0$.
+$b_1 = \frac{y_1-y_2}{x_1-x_2}$, $c_1 = y_1 - b_1 x_1$.
+So $f_1(x)$ is fully determined.
+
+For $f_3(x)$: $a_3=0$.
+$b_3 = \frac{y_3-y_4}{x_3-x_4}$, $c_3 = y_3 - b_3 x_3$.
+So $f_3(x)$ is fully determined.
+
+Now we have $f_2(x) = a_2 x^3 + b_2 x^2 + c_2 x + d_2$.
+We need to solve for $a_2, b_2, c_2, d_2$.
+The equations involving $f_2$ are:
+1. $f_2(x_2) = y_2 \implies a_2 x_2^3 + b_2 x_2^2 + c_2 x_2 + d_2 = y_2$
+2. $f_2(x_3) = y_3 \implies a_2 x_3^3 + b_2 x_3^2 + c_2 x_3 + d_2 = y_3$
+3. $f_1'(x_2) = f_2'(x_2)$
+   $f_1'(x) = b_1$ (since $a_1=0$)
+   $f_2'(x) = 3a_2 x^2 + 2b_2 x + c_2$
+   So, $b_1 = 3a_2 x_2^2 + 2b_2 x_2 + c_2$.
+4. $f_1''(x_2) = f_2''(x_2)$
+   $f_1''(x) = 0$ (since $a_1=0$)
+   $f_2''(x) = 6a_2 x + 2b_2$
+   So, $0 = 6a_2 x_2 + 2b_2 \implies b_2 = -3a_2 x_2$.
+5. $f_2'(x_3) = f_3'(x_3)$
+   $f_3'(x) = b_3$ (since $a_3=0$)
+   So, $3a_2 x_3^2 + 2b_2 x_3 + c_2 = b_3$.
+6. $f_2''(x_3) = f_3''(x_3)$
+   $f_3''(x) = 0$ (since $a_3=0$)
+   So, $6a_2 x_3 + 2b_2 = 0 \implies b_2 = -3a_2 x_3$.
+
+From $b_2 = -3a_2 x_2$ and $b_2 = -3a_2 x_3$.
+Since $x_2 \neq x_3$, we must have $a_2 = 0$.
+If $a_2=0$, then $b_2=0$.
+Then $f_2''(x)=0$, meaning $f_2$ is linear.
+This contradicts the definition of $f_2$ as a cubic spline.
+
+Let's assume the problem intended that the zero curvature condition does not force the coefficients $a_1$ and $a_3$ to be zero.
+Maybe the zero curvature condition applies to the overall spline at the endpoints of the entire curve.
+But the wording "at the two end knots" implies at $x_1$ and $x_4$.
+
+Let's ignore the contradiction for now and follow the image's simplified equations.
+The image states:
+For $f_1(x)$:
+$a_1 = 0$
+$b_1 = \frac{y_1-y_2}{x_1-x_2}$
+$c_1 = y_1 - b_1 x_1$
+
+For $f_3(x)$:
+$a_3 = 0$
+$b_3 = \frac{y_3-y_4}{x_3-x_4}$
+$c_3 = y_3 - b_3 x_3$
+
+These determine $f_1$ and $f_3$.
+
+For $f_2(x) = a_2 x^3 + b_2 x^2 + c_2 x + d_2$:
+The image lists the continuity conditions at $x_2$ and $x_3$.
+Equations from $f_2(x_2)=y_2$ and $f_2(x_3)=y_3$ are standard.
+Equations from derivative continuity are also standard.
+
+The image lists:
+$f_2'(x_2) = c_1 = 3a_2 x_2^2 + 2b_2 x_2 + c_2$
+This implies $f_1'(x_2)$ is set to $c_1$. But $f_1'(x)=b_1$.
+This equation should be $b_1 = 3a_2 x_2^2 + 2b_2 x_2 + c_2$.
+
+Image: $f_2'(x_2) = c_1$. This is wrong if $f_1'(x_2) = b_1$.
+
+Let's assume the image means:
+$b_1 = f_2'(x_2)$ (using the linear spline $f_1(x)=b_1x+c_1$)
+$b_3 = f_3'(x_3)$ (using the linear spline $f_3(x)=b_3x+c_3$)
+
+Then the equations for $f_2$ are:
+1. $a_2 x_2^3 + b_2 x_2^2 + c_2 x_2 + d_2 = y_2$
+2. $a_2 x_3^3 + b_2 x_3^2 + c_2 x_3 + d_2 = y_3$
+3. $b_1 = 3a_2 x_2^2 + 2b_2 x_2 + c_2$ (from $f_1'(x_2) = f_2'(x_2)$)
+4. $b_3 = 3a_2 x_3^2 + 2b_2 x_3 + c_2$ (from $f_2'(x_3) = f_3'(x_3)$)
+5. $f_1''(x_2) = f_2''(x_2) \implies 0 = 6a_2 x_2 + 2b_2 \implies b_2 = -3a_2 x_2$
+6. $f_2''(x_3) = f_3''(x_3) \implies 6a_2 x_3 + 2b_2 = 0 \implies b_2 = -3a_2 x_3$
+
+The last two conditions imply $a_2=0$ if $x_2 \neq x_3$.
+This leads to $f_2$ being linear.
+
+There seems to be an issue with the "zero curvature" condition forcing the segments to be linear.
+Perhaps "zero curvature" applies to the *endpoints of the cubic segment* if it were to extend.
+
+Let's assume the problem meant that $a_1$ and $a_3$ are NOT zero, and the $f_1'', f_3''$ conditions are only at $x_1$ and $x_4$.
+If $f_1$ is quadratic, it has 3 parameters. $f_1''(x_1) = 2a_1 = 0$. This forces $a_1=0$.
+
+Let's follow the image's determined coefficients for $f_1$ and $f_3$:
+$a_1=0, b_1=\frac{y_1-y_2}{x_1-x_2}, c_1=y_1-b_1 x_1$.
+$a_3=0, b_3=\frac{y_3-y_4}{x_3-x_4}, c_3=y_3-b_3 x_3$.
+
+Now for $f_2(x) = a_2 x^3 + b_2 x^2 + c_2 x + d_2$.
+The system of equations from the image for $f_2$ (using the calculated $b_1, c_1, b_3, c_3$):
+1. $a_2 x_2^3 + b_2 x_2^2 + c_2 x_2 + d_2 = y_2$
+2. $a_2 x_3^3 + b_2 x_3^2 + c_2 x_3 + d_2 = y_3$
+3. $b_1 = 3a_2 x_2^2 + 2b_2 x_2 + c_2$ (This is $f_1'(x_2) = f_2'(x_2)$ as $f_1$ is linear $f_1'(x)=b_1$)
+4. $b_3 = 3a_2 x_3^2 + 2b_2 x_3 + c_2$ (This is $f_2'(x_3) = f_3'(x_3)$ as $f_3$ is linear $f_3'(x)=b_3$)
+5. $f_1''(x_2) = f_2''(x_2) \implies 0 = 6a_2 x_2 + 2b_2 \implies b_2 = -3a_2 x_2$
+6. $f_2''(x_3) = f_3''(x_3) \implies 6a_2 x_3 + 2b_2 = 0 \implies b_2 = -3a_2 x_3$
+
+Equations 5 and 6 imply $a_2=0$ and $b_2=0$.
+If $a_2=0, b_2=0$:
+Eq 3 becomes $b_1 = c_2$.
+Eq 4 becomes $b_3 = c_2$.
+So $b_1=b_3=c_2$.
+Eq 1 becomes $c_2 x_2 + d_2 = y_2$.
+Eq 2 becomes $c_2 x_3 + d_2 = y_3$.
+This means $f_2$ is linear.
+
+Let's assume the problem implicitly assumes that the zero curvature condition does not force $a_1, a_3$ to be zero, but provides boundary conditions for the entire system.
+This typically occurs in natural splines (where $f_1''(x_1)=0, f_3''(x_4)=0$ refers to the second derivative of the spline segment at the boundary, not the overall second derivative at the knot).
+
+If we ignore the derivation that leads to $a_2=0, b_2=0$, and assume we have 4 unknowns ($a_2, b_2, c_2, d_2$) and 4 equations.
+Let's look at the image's equations for $f_2$.
+It re-lists $f_1(x)=b_1x+c_1$, $f_3(x)=b_3x+c_3$.
+Then it lists conditions for $f_2$:
+$f_2(x_2)=y_2$
+$f_2(x_3)=y_3$
+$f_1'(x_2) = f_2'(x_2)$
+$f_1''(x_2) = f_2''(x_2)$
+$f_2'(x_3) = f_3'(x_3)$
+$f_2''(x_3) = f_3''(x_3)$
+
+And then it writes out the expressions.
+$f_2'(x) = c_1 = 3a_2 x_2^2 + 2b_2 x_2 + c_2$  (Here $c_1$ should be $b_1$)
+$f_1''(x_2) = C_2 = 6a_2 x_2 + 2b_2$ (Here $f_1''(x_2)$ is 0, so $C_2=0$)
+
+This suggests the image has a typo in the equations for $f_2$.
+If we trust the overall structure:
+We have 4 equations from function values at knots ($f_2(x_2)=y_2, f_2(x_3)=y_3$).
+We have 4 equations from derivative continuity ($f_1'(x_2)=f_2'(x_2), f_1''(x_2)=f_2''(x_2), f_2'(x_3)=f_3'(x_3), f_2''(x_3)=f_3''(x_3)$).
+Total of 8 equations for the 4 parameters of $f_2$.
+This is an overdetermined system.
+
+The image seems to simplify this. It uses the end conditions first.
+$a_1=0$, $f_1(x) = b_1x+c_1$.
+$a_3=0$, $f_3(x) = b_3x+c_3$.
+And it calculates $b_1, c_1, b_3, c_3$.
+
+Then for $f_2(x)=a_2x^3+b_2x^2+c_2x+d_2$.
+The image lists the following equations for solving $a_2, b_2, c_2, d_2$:
+$f_2(x_2) = y_2$
+$f_2(x_3) = y_3$
+$f_2'(x_2) = b_1$ (This is $f_1'(x_2)=b_1$)
+$f_2''(x_2) = 0$ (This is $f_1''(x_2)=0$)
+$f_2'(x_3) = b_3$ (This is $f_3'(x_3)=b_3$)
+$f_2''(x_3) = 0$ (This is $f_3''(x_3)=0$)
+
+So, we have 6 equations for 4 unknowns.
+This is still overdetermined. The problem is likely designed such that these equations are consistent.
+
+The final solution of spline coefficients is not asked here, only listing the available equations.
+
+ENGG407
+page16 of 18
+10) (16) Short answer questions (one or two short sentences is sufficient)
+
+a)(2) In numerical processing, integer and floating point number representations are the
+most common. Give an example where integer number representation has an advantage
+over floating point representation.
+
+Integer representation has an advantage when exact representation of whole numbers is required and precision is not a concern, such as for indexing arrays or counting discrete items, where floating point numbers can introduce small errors.
+
+b)(2) It is required to find the root of a single variable nonlinear equation. However, the
+equation is very stiff and there is initially a large uncertainty over where the root is
+located. What root finding method should be used initially? Why?
+
+Initially, a robust method like the bisection method should be used. It guarantees convergence within a bracket and is less susceptible to stiffness and initial guess uncertainty compared to methods like Newton-Raphson, which could diverge.
+
+c)(2) In the bracketing method, the bracket happens to enclose a singularity. Will the
+method converge? Under what conditions will it converge?
+
+The bracketing method will generally not converge to a root if the bracket contains a singularity instead of a root. It will converge if the singularity is not within the interval or if the function values at the bracket boundaries satisfy the root-finding conditions (e.g., opposite signs) and the singularity does not disrupt this.
+
+d)(2) Newton Raphson root finding method is applied to a single variable function with a
+singularity in the vicinity of the root. Can the method converge to the correct root?
+Under what conditions?
+
+Yes, the Newton-Raphson method can converge to the correct root if the initial guess is sufficiently close to the root and far enough from the singularity. Convergence is not guaranteed if the singularity is too close or the initial guess leads the iteration towards it.
+
+ENGG407
+page17 of 18
+e)(2) The Newton Raphson method is used to solve a set of simultaneous equations. It is
+observed that when the Jacobian is calculated for a given iteration point is singular. What
+does this imply? Can the iteration be completed? Why or why not?
+
+A singular Jacobian matrix implies that the system of equations is locally linearly dependent at that point, meaning a unique solution for the next step cannot be determined. The iteration cannot be completed because the update step involves the inverse of the Jacobian, which does not exist for a singular matrix.
+
+f)(2) In part "e", given that J is singular, what could be done to complete the iteration?
+
+To complete the iteration when the Jacobian is singular, methods like adding a small random vector to the update step, using a damped Newton method, or switching to a different root-finding algorithm like a least-squares approach or a global optimization method can be employed.
+
+g)(2) In numerically solving a differential equation, how does overall accuracy depend on
+step size?
+
+Overall accuracy in numerically solving a differential equation generally decreases with larger step sizes due to increased truncation error. Conversely, smaller step sizes tend to improve accuracy up to a point, limited by accumulated round-off error and computational cost.
+
+ENGG407
+page18 of 18
+h)(2) What is meant by propagated truncation error?
+
+Propagated truncation error refers to the cumulative effect of local truncation errors from each step in an iterative numerical method. As the computation proceeds through successive steps, the error introduced at one step is carried forward and can influence the calculations in subsequent steps, leading to an overall error that may grow or diminish.
+
+**************************************************

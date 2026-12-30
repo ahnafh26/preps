@@ -1,0 +1,151 @@
+# **Fire Detection Robot Using Deep Reinforcement Learning**
+
+Majid Khorashadizadeh V00998351
+[redacted]
+
+## Introduction:
+
+Industrial and residential areas have always been concerned about fire damage losses. More than 3,000 Americans die in fires each yearâ€ľncluding an average of 80 firefighters. This is a good reason for designing high-tech robots that can enter burning buildings too hot for human survival. They can penetrate smoke too toxic for human lungs. They are often faster, stronger and more agile than the firefighters they work with. Over the past few decades, technological advancements and innovation have increased the focus on fire detection.
+
+## Market Analysis:
+
+Currently, most of the robots in the market are remote-controlled. Which means they are controlled by the firefighter to enter burning areas and see what's happening there. But researchers are now developing "intelligent" firefighting robots that can automatically navigate in an area and send warning in case of detecting a fire. Some of them go beyond this and have a water tank to put out the fire.
+
+In this proposal, I want to give an initial scheme for designing a fire detector robot that can navigate in an area of 1Km by 1km. This robot can automatically detect the fire and send its location to the fire station. Designing such an autonomous robot equipped with advanced fire detection technology can minimize costs, reduce false alarms, and be highly extensible to many industries.
+
+## System high level Design and Architecture
+
+The general overview of the robot architecture is shown in. As you see the robot has multiple sensors and 4 wheels as
+
+[Figure: Diagram of a robot with wheels labeled "Actuator: Wheels" and various sensors labeled "Sensors: GPS Sensor, Smoke Sensor, Flame Sensor (IR), Camera"]
+
+Figure 1- 6 in. SR Mecanum Wheels
+
+## Component of a robot:
+
+Designing a fire detector robot consists of three main components: navigation, localization, and fire detection. As the main controller I use Arduino controller which is useful for this project.
+
+### Navigation
+
+Navigation means finding an optimal path to search the area as soon as possible while avoiding obstacles.
+
+In order for the robot to be able to move in all directions in the area, I used mecanum wheels which is shown in Figure 2. The mecanum wheel is an omnidirectional wheel design for a land-based vehicle to move in any direction. Each mecanum wheel is an independent non-steering drive wheel with its own power train and by varying the rotational speed and direction of each wheel, the summation of the force vectors from each of the wheels will create both linear motions and/or rotations of the vehicle, allowing it to maneuver around with minimal need for space.
+
+[Figure: Multiple mecanum wheels and a single DC speed encoder motor]
+
+Figure 2- 6 in. SR Mecanum Wheels
+
+Since each wheel must be driven independently, two dual channel controllers - or in the case of a very large robot, four single channel controllers - must be used. For our robot two dual channel controllers are used for 10KG Load 80mm Omni Mecanum Wheel with 12V DC Speed Encoder Motor for Arduino Raspberry Pi.
+
+To avoid obstacles, I use ultrasonic sensors. An ultrasonic sensor is an electronic device that measures the distance of a target object by emitting ultrasonic sound waves, and converts the reflected sound into an electrical signal. Ultrasonic sensors have two main components: the transmitter (which emits the sound) and the receiver (which encounters the sound after it has travelled to and from the target).
+
+Ultrasonic sensors are used primarily as proximity sensors. They can be found in automobile self-parking technology and anti-collision safety systems. In comparison to infrared (IR) sensors in proximity sensing applications, ultrasonic sensors are not as susceptible to interference of smoke, gas, and other airborne particles (though the physical components are still affected by variables such as heat).
+
+Ultrasonic module for Arduino is very inexpensive and one can find HC-SR04 Ultrasonic Module Distance Sensor for Arduino for less than 5 dollars. Figure 3 shows a sample of ultrasonic sensor.
+
+[Figure: Image of an ultrasonic sensor module labeled "HC-SR04"]
+
+Figure 3- HC-SR04 Ultrasonic Sensor
+
+### Localization
+
+The robot should be able to detect its location and send it to the fire station. To this end, I want to use GPS module. GPS modules contain tiny processors and antennas that directly receive data sent by satellites through dedicated RF frequencies. From there, it'll receive timestamp from each visible satellites, along with other pieces of data. If the module's antenna can spot 4 or more satellites, it's able to accurately calculate its position and time. In this project I use Electro-Schematics NEO-6M GPS Module (Figure 4). It's specification is listed in table below.
+
+| Size            | Update Rate   | Power Supply | Baud Rate: | Accuracy: |
+| --------------- | ------------- | ------------ | ---------- | --------- |
+| 23mm x 30mm     | 1 Hz, 5Hz maximum | 3V - 5V      | 9600       | 2.5m      |
+
+[Figure: Image of a GPS module]
+
+Figure 4- Electro-Schematics NEO-6M GPS Module
+
+## WIFI Module:
+
+After detection fire, the robot should be able to send its location to the fire station. To access internet, I used Wifi module for Arduino which is shown in.
+
+[Figure: Image of a Wi-Fi UNO Based ESP8266 module]
+
+Figure 5- D1 R2 Wi-Fi UNO Based ESP8266 for Arduino Nodemcu Compatible
+
+## Fire Detection
+
+The most challenging part of the robot is fire detection. As described earlier, the fire detection system must be designed such that it uses advanced fire detection technology to reduce false alarms. The problem with choosing a single sensor for fire detection is that there is no single sensor that is capable of detecting all types of fire and smoke well and consistently. It is common for one-sensor detectors to generate false alarms from everyday activities such as cooking or smoking. Therefore in this project I'm going to use different sensors to detect the fire.
+
+### Smoke Sensor:
+
+Smoke sensors are used to detect smoke and fire. There are numerous types of sensors available to measure environmental characteristics like light, noise, smoke, etc. One such sensor used in safety systems to detect harmful gases is the MQ2 Gas sensor which is shown in Figure 6.MQ2 sensor is a suitable choice to make an indoor air quality monitoring system, breath checker, or early fire detection system.
+
+[Figure: Image of an MQ2 Smoke Sensor]
+
+Figure 6- MQ2 Smoke Sensor
+
+### Temperature Sensor:
+
+The DHT11 is a digital temperature sensor that measures temperature and relative humidity. This sensor contains a chip that does analog to digital conversion and spit out a digital signal with the temperature and humidity. This makes them very easy to use with any microcontroller, including the Arduino. Figure 7 shows this module.
+
+[Figure: Image of a DHT11 Temperature Sensor]
+
+Figure 7- DHT11 Temperature Sensor
+
+### Infrared Optical Sensor:
+
+A flame detector is a sensor designed to detect and respond to the presence of a flame or fire, allowing flame detection. Infrared (IR) flame detectors monitor the infrared spectral band for specific patterns given off by hot gases. These are sensed using a specialized fire-fighting thermal imaging camera (TIC), a type of thermographic camera. False alarms can be caused by other hot surfaces and background thermal radiation in the area. A special frequency range is 4.3 to 4.4 Î¼m. This is a resonance frequency of CO2. During burning of a hydrocarbon (for example, wood or fossil fuels such as oil and natural gas) much heat and CO2 is released. The hot CO2 emits much energy at its resonance frequency of 4.3 Î¼m. This causes a peak in the total radiation emission and can be well detected. For our robot, I use LM393 4 Pin IR Flame Detection Sensor Module which is shown in Figure 8
+
+[Figure: Image of an IR Flame Detection Sensor Module]
+
+Figure 8- LM393 4 Pin IR Flame Detection Sensor Module
+
+### Camera Module
+
+Finally, to increase the accuracy of the robot and decrease its false alarm, I used Arducam Mini Module Camera Shield 5MP Plus OV5642 Camera Module for Arduino UNO Mega2560 Board. This module is available on market at the price of about 60$. I use four cameras which are installed on the robot to provide 360 degree view. This way we can help the robot to choose best direction to move.
+
+[Figure: Image of a DHT11 Temperature Sensor]
+
+Figure 9- DHT11 Temperature Sensor
+
+## Training The Robot
+
+Finding the optimal path to the location of the fire can be very tricky. In this project I'm going to use reinforcement learning to train the robot to find the fire. In reinforcement learning, at time ?, the agent (robot) receive some information from the environment that is the state for time t (?)¡Then based on (?) it should take an action (? ð)¡By taking action (? ð) ‘Agent gets a reward (?) and this action cause some changes on the environment which is (?) This decision making process continues until the agent reaches a terminal state.
+
+For our fire Detector robot (? ) is the data that is sensed by all sensors. The robot can make any of the movement shown in Figure 10. Based on the velocity of each motor the robot move in different direction and in different amount. For my robot I discretized the motors in 3 phase so in total we have 6 Ã– 3 = 18moves and 1 action for generating alarm signal.
+
+[Figure: Diagrams illustrating various movement actions for a robot]
+
+Figure 10- Moving Actions for the robot
+
+The reward for the robot can be formulated as below:
+?????? = {
++100 ð¹?? ð□□´???? ð‘−? ???? ????? ???? ?â„Ž? ?ð□‘–??
+â^'100 ??? ????? ????? ???????ð ‘-??
+â^^10 ??? ??ð¦ ??????ð□‘-?? ?? ?â„Ž? ?????????
+a^'1?????ð‘???? ???ð‘-???
+
+As you see, finding the robot and sending alarm in a close and safe proximity of the fire can generate a high positive reward. On the other hand false alarm can generate a very negative reward. Also to penalize the robot for collision, I defined a little negative reward. And finally to force the robot to find the robot as soon as possible, I penalized the robot for any move actions. This cause the robot to find the fire as fast as it can to get lower negative rewards.
+
+As I said, the state at time t contains the values sensed by the sensors. Because the data sensed by the camera is an Image, we can use a Convolutional Neural Network. After extracting features from the image, we can concatenate the output of other sensors and then use the result vector to make a decision and choose an action. The
+
+[Figure: Diagram of a deep neural network architecture showing raw image data, convolutional neural networks, extracted features, and fully connected networks outputting state-value and probability distributions.]
+
+Figure 11- Deep Network for Fire Robot - in The extracted features, Orange color means features from Camera and Red color represents other sensors
+
+To train this model, we can use simulated episodes. As we can simulate the wheel's movement and the movement of the robot, we can simulate the robot in computer and run the robot for many episodes and train our model to find the best action in each scenario. For training the network we can use DQN
+
+algorithm and hopefully after the training, the model should know what is the best action to do.
+Flowchart in shows how the robot works in training phase and test phase.
+
+[Figure: Flowchart illustrating the training and testing phases of a robot model]
+
+Figure 12- Robot Train and test phase
+
+## Testing plan:
+
+For testing the robot, we need to measure the accuracy and the false alarm rate for the robot. we can put the robot on a sample area with random position of robot and obstacles and fire. The fire should be created by different materials to test the robot reliability in different situations. Because in some situation the fire is just detectable with smoke, we should consider fires without visible flame and just with smokes to test gas and smoke sensors. Also we should consider situations that are very similar to the fire but not a real fire, such as cooking or smoking. This way we can measure the false alarm rate of the robot.
+
+## Summary:
+
+In this proposal, a new mechanism is proposed to train a robot to detect the fire and send its location to the fire station. The robot uses multiple sensors and 4 wheels that make the robot able to move in any directions. To train the robot for finding the fire, I used reinforcement learning. in reinforcement learning the robot is trained to choose best action based on the sensors data. The aim of RL is to train the robot to get the highest reward in long turn.
+
+## References:
+
+Su, Kuo L. "Automatic fire detection system using adaptive fusion algorithm for firefighting robot." 2006 IEEE International Conference on Systems, Man and Cybernetics. Vol. 2. IEEE, 2006.
+Nguyen, Hai, and Hung La. "Review of deep reinforcement learning for robot manipulation." 2019 Third IEEE International Conference on Robotic Computing (IRC). IEEE, 2019.

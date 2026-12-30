@@ -1,0 +1,272 @@
+# CSCC01 - Introduction to Software Engineering
+
+Assignment 2
+University of Toronto, Scarborough Campus
+Summer 2022
+Due: July 25th, 2022 11:59 PM EST
+
+## A2 - Zoomer (Microservices)
+
+### DESCRIPTION
+
+After graduating from UTM, you and a group of your peers decide to take on the ride-sharing
+market with a revolutionary new web app called Zoomer. You (and your partner, if you choose to
+pair up) are the CTO(s) of Zoomer! This app allows you to request rides - matching you with
+drivers in the nearby area to safely take you to your destination.
+
+Your team has successfully completed the frontend of the application so only the backend APIs
+are still to be done. As CTO, you will be creating an application with a microservices architecture,
+containing **Three Microservices** (backend Java APIs). You will be using PostgreSQL, MongoDB,
+and Neo4J databases for the three microservices respectively, and will be implementing this
+assignment using the Java Maven framework. You will also implement an **API Gateway** to
+interface with the three microservices. Remembering your teachings from CSCC01, you will also
+dockerize everything (provided in the starter code).
+
+[Figure: Illustration of the Zoomer app with its logo and slogan "Rideshare like a local." alongside stylized building blocks.]
+
+## OBJECTIVE
+
+1.  To understand the general design and purpose of microservice architecture
+2.  To understand and implement an API gateway
+3.  To create REST API endpoints that are supported by Neo4j graph, MongoDB, and
+    PostgreSQL databases
+4.  To utilize git, git flow, and code style correctly
+5.  To understand how docker works
+
+## ENVIRONMENT SETUP
+
+This assignment uses the same Java and Maven versions from A1 so if you've already set those
+up you should be ready to go. You will also need Docker/Docker Desktop which you should
+already have installed from A1. Finally, use the link below to view the API docs.
+
+— Zoomer API
+
+The assignment setup should be the same as A1. You can either choose to develop locally or in
+Docker. If you're using Docker, simply run `docker-compose up` to get the containers up and
+running. If you're working locally, we've provided environment variables so that the microservices
+will connect to their respective databases in Docker even when the microservices are being run
+locally so you would only have to run the databases in Docker. This method is probably the most
+efficient way to do this assignment. You can take a look at the `docker-compose` file and the `.env`
+files to learn more about how everything is set up.
+
+If you're developing locally, you can refer to the A1 handout to set up your IDEs to run Maven and
+Java. After you've set up your IDEs, import all three microservices and you can start working. We
+recommend using Intellij for your IDE. If you choose to work from another IDE (which is fine) we
+may not be able to help you with setup issues.
+
+Also, remember to frequently check the piazza for any updates on A2.
+
+## MARKING OUTLINE
+
+|             |     |
+| :---------- | --: |
+| Microservices | 80% |
+| API Gateway | 10% |
+| Testing and CI/CD | 10% |
+
+## HOW TO SUBMIT YOUR WORK
+
+Your work will be submitted through repos created by Github Classroom. Please ensure that your
+final submissions are merged into the main branch prior to the submission deadline.
+
+To submit, copy the starter-code under your repo (`a2s22-[team name]`) and make sure that the
+directory structure of the starter-code is unchanged. You must also include a `team.md` file under
+the root directory of your repo that lists you and your partners utorids like the example below.
+
+smithjon, simpsonb
+
+We will be marking everything in Docker, so even if you're working locally, please ensure that
+ALL your code runs in Docker correctly prior to submitting it.
+
+### Frontend
+
+The frontend is completely for you to play around with and test your code through a real
+frontend. You will have no work to do in the frontend so you can choose to completely ignore the
+frontend if you so wish. The frontend is a nice sanity check, as it should work as intended with the
+right API.
+
+### API Gateway
+
+This portion of the assignment will require you to implement an API Gateway. The Gateway will
+simply be another HTTP server that acts like a proxy server between the user and the
+microservice APIs. The Gateway should route the user's requests to the services that can handle
+those requests and should route the service's response back to the user.
+
+The requests that are sent to the gateway should be exactly the same as the requests that would
+be sent normally to the services i.e. the URI, request body, URL parameters, and request method
+of the request that is sent to the gateway should all be the same as the request that would be
+sent to the APIs directly. In this sense, the gateway will basically be forwarding the requests to
+the correct host at the correct port number.
+
+**Hint:** If a service running in a docker container wants to send a request to/connect to a service
+running on another docker container, you wouldn't use 'localhost'. The hostname that you would
+use would be the name of the actual destination container and the port number would be the
+port that the destination service is running on INSIDE the container, NOT the port number that it is
+binded to on the host machine.
+
+## API Requirements
+
+The documentation of the three APIs are given on the Postman link on the website. Your job will
+be to implement the endpoints that are marked as TODO. Most of the location and user
+microservices are already completed so you will only have to implement two endpoints for
+location and user microservice. As for TripInfo microservice, you will have to implement the
+whole service yourself according to the documentation.
+
+In the Postman documentation, we've given you plenty of examples for each endpoint to show
+you what the expected responses look like. Remember the examples might not cover every edge
+case, so be sure to thoroughly read the endpoint description and the 'Expected Responses' and
+'Edge Cases' sections to make sure you're handling every case correctly.
+
+Two endpoints, particularly `/trip/request` and `/trip/driverTime` require you to fetch data from other
+microservices. Do not directly access another microservices database to fetch this data, rather,
+send requests to the endpoints you've created to get the needed data. You also don't need to
+send these requests through the API Gateway. These will be the only two cases of
+communication between services (other than the API Gateway) so for every other endpoint, it will
+only deal with its own microservice and database.
+
+## Database Schemas
+
+Below are the database specifications. Please do not change any of these in your code.
+
+### User Microservice
+
+— User Table (see schema in starter code)
+— uid - The user's unique identifier
+— email - The user's email
+— password - The user's password (plain text).
+— prefer_name - The user's name
+— rides - Number of rides that a user took
+— isDriver - Boolean, true if user is driver, false otherwise
+
+### Location Microservice
+
+— Neo4j database schema MUST follow the schema below:
+<The nodes must have a label of either: "road" or "user"
+— Each "user" node must have:
+— uid (String) - The user's ID
+— longitude (Float) - The user's current longitude coordinate
+— latitude (Float) - The user's current latitude coordinate
+— is_driver (Boolean) - Whether the user is a driver or not
+— street (String) - The current street the user is on.
+— Each "road" node must have:
+— name (String) - The name of the road
+— has_traffic(Boolean) - Whether the road has traffic
+<"road" nodes can be connected by the relationship "ROUTE_TO" which has the
+attributes:
+— travel_time (Integer) - The time taken to travel from a road node to the
+other
+— has_traffic(Boolean) - Whether the route is busy.
+
+### TripInfo Microservice
+
+The database name should be 'trip' and the collection name should be 'trips'
+
+— TripInfo Schema
+— id - The ObjectId of the document (i.e. a unique identifier for each document).
+The id is auto-generated by Mongo when a document is inserted into the
+database
+— distance (Integer) - The distance of the trip.
+— totalCost (String) - The total cost of the trip
+— startTime (Integer) - The start time of the trip (unix time in seconds)
+— endTime (Integer) - The end time of the trip (unix time in seconds)
+— timeElapsed (Integer) - The time spend for the entire trip (endTime - startTime)
+— driver (String) - The uid of the driver in this trip
+— passenger (String) - The uid of the passenger in this trip
+
+**Attention:** Each database should only be accessible to its own microservice; If there is a need to
+visit another service's database, you should use the endpoint that you built for that service.
+
+## Testing
+
+For this part of the assignment, you will write two tests for each endpoint that you implement (you
+don't have to write tests for the endpoints that are already given to you). For each endpoint, you
+should have one test to test a successful response (200 status code) and one test to test a failed
+response (4XX status code). If you wish to write more tests to cover more cases, then you are
+free to do so. All of these tests should be requests that go to the API Gateway meaning that they
+should NOT be going directly to the microservice. The tests can be run however you wish (using
+Maven or from Docker or locally) as long as they run without errors. You also won't lose marks if
+tests fail, they are more so for you to test your own code. You can name them however you want
+but your naming should be clear with which endpoint the test is for and if the test is testing a 200
+response or a 4XX response. The tests for a certain microservice should go in the `AppTest.java`
+file under the `src/test` folder of that respective microservice.
+
+## Git Usage
+
+You are required to use Git flow for this assignment, please see tutorial 1 for reference.
+
+## TESTING YOUR CODE
+
+Run your services. See Environment Setup for how to run each service.
+
+### CLI
+
+From the command line the best way to test your endpoints is using curl.
+
+```bash
+curl -X POST http://localhost:PORT/routeNameHere/ --data \
+'{ "key": "value", "other": "thing" }'
+```
+
+— The `-X` flag specifies the REST action you wish to use
+— The `--data` flag specifies the body of the request if one is required
+
+### Postman
+
+Postman is a very helpful tool to use to test your endpoints for basic behaviour.
+
+— Open up Postman and select the type of request you would like to send
+— Enter your request URL
+— Open up the request body tab and select raw > Json if you are sending body parameters
+— Your response data will be shown in the body area when you click the Send button
+
+Note: You can also open the provided API documentation in Postman by clicking the button on
+the top right of the page.
+
+## Frequently Asked Questions
+
+**Can I change the docker-compose or the dockerfile file?** - Don't add anything to these files. If
+you want to comment stuff out to make the containers start up faster, then sure, but remember to
+restore the file to its original form since we will be testing your code using the exact
+docker-compose and dockerfiles that we give you on the starter code.
+
+**Can we add imports?** - Yes, but not where it's explicitly stated not to (check starter code).
+
+**Can we make more classes/files?** - No, everything you need should be in the starter code.
+
+**Can we add more methods?** - Helper methods are fine, but don't change the given methods.
+
+**Can we use other Java/Maven versions?** - No.
+
+**Do I have to use Docker?** - No, but the code you hand in should all work in Docker.
+
+**What is an API gateway?** - https://www.youtube.com/watch?v=1vjOv_f9L8l
+
+**Can we use multithreading or some other imports to handle inter-service communication?** - No.
+
+**Do I have to check if a user or user id exists/doesn't exist in the other databases?** - No.
+
+**In which cases do we return a 500 and how do we test 500 error cases?** - This should be sent
+for unexpected errors other than the ones already mentioned in the documentation, for example,
+when a database error or database connection issue occurs, you should send a 500. Look at the
+given endpoints to see when you should send back a 500.
+
+**Do we have to use Neo4j GDS for calculating the shortest path in navigation?** - This is given to
+you in the docker-compose file but no, you don't need to use it.
+
+**Can we use built-in neo4j functions?** - Yes.
+
+**Do the string user ids have a format?** - No, you can assume they can use any characters.
+
+**What is the setupData script for?** - This is just to add data for you to play around with on the
+website. You can use this to test your code as well since it requires some of your endpoints to be
+completed.
+
+**Does the order of the fields in the JSON requests and responses matter?** - No.
+
+**Why can't I connect to Neo4j sometimes?** - This may be due to Neo4j not starting up fully due to
+the time it takes to download and install the GDS library. You will have to wait until you see the
+Neo4j container fully started up, then everything should work as normal. If you want, you may
+comment out the GDS part on the docker-compose file (see the first question above).
+
+**Why does the frontend hang infinitely?** - This is a weird behaviour with how docker composes,
+so you need to restart the container and that should fix it.

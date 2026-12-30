@@ -1,0 +1,391 @@
+# **Exercise A**
+
+## **Point 1**
+
+**AR**
+Cplx::cplx
+
+**Stack**
+No local
+F  341
+i  5
+This
+
+**AR**
+Main
+num1
+num2
+
+realM [466]
+imagM [-4]
+
+realM [34]
+imagM [5]
+
+**No Arg**
+
+## **Point 2**
+
+**AR**
+Cplx::SetIng
+fart
+
+**Stack**
+No local
+Arg
+this
+
+**AR**
+Heap
+
+num1
+num2
+
+realM [466]
+img M [500]
+
+rea1M [34]
+ing M [5]
+
+**No Arg**
+
+# **Exercise C**
+
+## **Lab7Clock.cpp**
+
+```cpp
+#include "lab7Clock.h"
+#include <cstdlib>
+
+void Clock::data_validation(int a, int b, int c)
+{
+	if(a > 23 || a<0)
+		hour = 0;
+	else if(b > 59 || b<0)
+		minute = 0;
+	else if(c > 59 || c<0)
+		second =0;
+}
+
+void Clock::set_to_zero()
+{
+	hour = 0;
+	minute=0;
+	second = 0;
+}
+
+int Clock::hms_to_sec()
+{
+	if(hour==0 && minute==0 && second==0)
+		second = 86400;
+	// if time is 00:00:00, number of seconds = 86400
+	else
+		second = (hour * 3600) + (minute * 60) + second;
+	return second;
+}
+
+void Clock::sec_to_hms(int n)
+{
+	minute = n/60;
+	second = n%60;
+	hour = minute/60;
+	minute = minute%60;
+}
+
+Clock::Clock() // default constructor(set everything to zero)
+{
+	set_to_zero();
+}
+
+Clock::Clock(int given_seconds)
+{
+	if (given_seconds < 0) // if invalid input for seconds
+	{
+		set_to_zero();
+	}
+	else
+	{
+		sec_to_hms(given_seconds);
+		data_validation(hour, minute, second); // checking for invalid results
+	}
+}
+
+Clock::Clock(int a, int b, int c)
+{
+	if(a>23||a<0||b>59||b<0||c>59||c<0)
+	{
+		set_to_zero();
+		// checking for invalid input
+	}
+	else
+	{
+		hour = a;
+		minute = b;
+		second = c;
+	}
+}
+
+void Clock::set_hour(int given_hours)
+{
+	if(given_hours > 23)
+	{
+		hour = hour; // does nothing if invalid input
+	}
+	else
+		hour = given_hours;
+}
+
+int Clock::get_hour() const
+{
+	return hour;
+}
+
+void Clock::set_minute(int given_minutes)
+{
+	if(given_minutes > 59)
+		minute = minute;
+	else
+		minute = given_minutes;
+}
+
+int Clock::get_minute() const
+{
+	return minute;
+}
+
+void Clock::set_second(int given_seconds)
+{
+	if(given_seconds > 59)
+		second = second;
+	else
+		second = given_seconds;
+}
+
+int Clock::get_second() const
+{
+	return second;
+}
+
+void Clock::increment()
+{
+	second++;
+	if(second > 59)
+	{
+		second = 0;
+		minute++;
+	}
+	if(minute > 59)
+	{
+		minute = 0;
+		hour++;
+	}
+	if(hour > 23)
+		hour=0;
+} // end of increment
+
+void Clock::decrement()
+{
+	second--;
+	if(second < 0)
+	{
+		second = 59;
+		minute--;
+	}
+	if(minute < 0)
+	{
+		minute = 59;
+		hour--;
+	}
+	if(hour < 0)
+		hour=23;
+} // end of decrement
+
+void Clock::add_seconds(int seconds)
+{
+	int i;
+	hms_to_sec(); // getting total seconds
+	sec_to_hms(second + seconds); // getting total hours
+	i = hour-(24* (hour/24)); // number of hours to add as per 24 hour format
+	if(i==0)
+		hour=0;
+	// if hour = 24
+	for(int j=0; j<i; j++)
+	{
+		if(hour>=23)
+			hour=0;
+		hour++;
+	}
+} // end of add_second
+```
+
+# **Lab7Clock.h**
+
+```cpp
+#ifndef lab7Clock_h
+#define lab7Clock_h
+
+class Clock
+{
+private:
+	int hour;
+	int minute;
+	int second;
+	int hms_to_sec();
+	void sec_to_hms(int n);
+	void data_validation(int a, int b, int c);
+	void set_to_zero();
+
+public:
+	Clock();
+	Clock(int given_seconds);
+	Clock(int a, int b, int c);
+	void set_hour(int given_hours);
+	void set_minute(int given_minutes);
+	void set_second(int given_seconds);
+	int get_hour() const;
+	int get_minute() const;
+	int get_second() const;
+	void increment();
+	void decrement();
+	void add_seconds(int seconds);
+};
+#endif
+```
+
+# **EXERCISE D**
+
+## **PART 1**
+
+[Diagram showing call stacks and memory allocation for a C++ program.]
+
+At point 2, constructor was called 3 times and the destructor was called two times
+At the end of main, constructor was called 3 times and the destructor was called two times.
+
+## **PART 2**
+
+### **Append Function**
+
+```cpp
+void DynString::append(const DynString& tail)
+{
+	// Students will complete the definition of this function.
+	char *ptr = new char[length + tail.length + 1]; // 1 for '\0'
+	assert(ptr != NULL);
+	for(int i=0; i< lengthM; i++){
+		ptr[i] = storageM[i];
+	}
+	for(int j=0; j<tail.length; j++){
+		ptr[lengthM + j] = tail.storageM[j];
+	}
+	ptr[lengthM + tail.length] = '\0';
+	delete[] storageM;
+	storageM = ptr;
+	lengthM = (int)strlen(ptr);
+}
+```
+
+# **EXERCISE E**
+
+// ENSF 337 Spring 2022- lab 4 - Exercise D
+// simpleVector.cpp
+
+/*
+NOTES ON MEMORY ALLOCATION POLICIES FOR SimpleVector OBJECT:
+- If vector objects are supposed to be empty storageM will be NULL and the values
+of sizeM and capacityM must be set to zero.
+- If the objects of vector are supposed to be initialize with supplied values of
+an array, the size a and values in the dynamically memory space for storageM
+must be identical to the size and values in the supplied array. And, the
+values of sizeM and capacityM should be both set to the exact size of array.
+- If any member function need to resize the vector, it should check the values of
+sizeM and capacityM:
+- If sizeM is equal to capacityM and vector is empty (i.e. capaictyM is equal to
+zero), capcityM should be changed to 2.
+- Otherwise, if sizeM is equal to capacityM, and capacityM is not zero (i.e.
+vector is NOT empty), the value of capacityM should be doubled up
+EXAMPLE: if capacityM is 5 and sizeM is also 5:
+1. the value of capacityM should be changed to 10.
+2. the dynamically allocated memory space for storageM should be reallocated
+to 10.
+3. The current values in the vector should be preserved and any unnecessary
+dynamically allocated memory must to deallocated.
+*/
+
+```cpp
+#include "simpleVector.h"
+#include <cassert>
+
+using namespace std;
+
+SimpleVector::SimpleVector(const TYPE *arr, int n) {
+	storageM = new TYPE[n];
+	sizeM = n;
+	capacityM = n;
+	for(int i=0; i < sizeM; i++)
+		storageM[i] = arr[i];
+}
+
+TYPE& SimpleVector::at(int i) {
+	assert(i >= 0 && i < sizeM);
+	return storageM[i];
+}
+
+const TYPE& SimpleVector::at(int i) const {
+	assert(i >= 0 && i < sizeM);
+	return storageM[i];
+}
+
+// The followng member function should follow the above-mentioned memory
+// management policy to resize the vector, if necessary. More specifically:
+// - If sizeM < capacityM it doesn't need to make any changes to the size of
+// allocated memory for vector
+// - Otherwise it follows the above-mentioned memory policy to create additionl
+// memory space and adds the new value, val, to the end of the current vector
+// and increments the value of sizeM by 1
+void SimpleVector::push_back(TYPE val) {
+	// THIS FUNCTION MUST BE COMPLETED BY THE STUDENTS
+	if(sizeM < capacityM){
+		storageM[sizeM++] = val;
+	}
+	else{
+		TYPE* ptr = storageM;
+		storageM = new TYPE [capacityM * 2]; // Double capacity
+		capacityM = capacityM * 2;
+		for(int i=0; i<sizeM;i++){
+			storageM[i] = ptr[i];
+		}
+		storageM[sizeM++] = val;
+		delete[] ptr; // Deallocate old memory
+	}
+}
+
+SimpleVector::SimpleVector(const SimpleVector& source) {
+	// THIS FUNCTION MUST BE COMPLETED BY THE STUDENTS
+	capacityM= source.capacityM;
+	sizeM = source.sizeM;
+	storageM = new TYPE(capacityM);
+	for(int i=0; i<sizeM;i++){
+		storageM[i] = source.storageM[i];
+	}
+}
+
+SimpleVector& SimpleVector:: operator= (const SimpleVector& rhs ){
+	// THIS FUNCTION MUST BE COMPLETED BY THE STUDENTS
+	if(storageM != rhs.storageM) { // Check for self-assignment
+		delete[] storageM; // Deallocate existing memory
+		capacityM = rhs.capacityM;
+		sizeM = rhs.sizeM;
+		storageM = new TYPE (capacityM); // Allocate new memory
+		for(int i=0; i<sizeM;i++){
+			storageM[i] = rhs.storageM[i]; // Copy elements
+		}
+	}
+	return *this; // Return a reference to the current object
+}
+```
+
+[Console output showing the results of various operations on clock objects, including creation, incrementing, decrementing, setting time, and handling invalid inputs.]
+
+EXERCISE D
+
+PART 1

@@ -1,0 +1,109 @@
+# **Notes 9-1**
+
+## **Binomial Trees**
+
+**c** - European call option price
+**S₀** - Stock price at t=0 (spot price)
+**K** - strike,
+**r** - annual risk-free rate, assuming continuous compounding
+**(premium)**
+
+**c = S₀N(d₁) - Ke⁻ʳᵀ N(d₂)** (1)
+
+Where:
+
+d₁ = [ln(S₀/K) + (r + σ²/2)T] / (σ√T)
+d₂ = d₁ - σ√T
+
+**N(x)** - cdf (cumulative distribution function) of the standard normal (Gaussian) distribution, evaluated at x.
+**(Also in literature: Φ(x))**
+
+**T** - time to maturity (in years)
+**σ** - volatility of the stock (see optional Notes and recording)
+
+Note that the values of u and d are related to the volatility of the stock.
+
+[Figure: A diagram illustrating a binomial tree with prices branching from S₀ to uS₀ and dS₀, and further branching.]
+
+[Figure: A time series graph showing fluctuations of a stock price over time, with an upward trend and subsequent volatility.]
+
+Formally, volatility of a stock is defined as the variance of the return on the stock.
+
+Formula (1) was obtained by Black, Scholes and Merton in 1973. They received a Noble Prize in Economics for it.
+
+Using (1) and call-put parity, we can get the corresponding formula for the European put option price.
+
+### **Restrictions of model / formula (1)**
+
+1.  **Volatility remains the same from t=0 to t=T.**
+    [Figure: A graph showing a fluctuating stock price over time, with T on the x-axis.]
+    It can be shown (again, refer to the optional Notes) that:
+    **u = e^(σ√Δt)**
+    **d = 1/u = e^(-σ√Δt)**
+    where Δt = T/n
+    (Δt needs to be small for application of the model)
+
+2.  In the derivation of (1), we assume the binomial distribution of the stock price development. (the movement up is always with the same probability p).
+
+B, S, M derived (1) without using binomial trees.
+
+**Example (see Excel)**
+
+S₀ = $15
+r = 10% (annual)
+T = 1 month
+K = $18
+σ = 20%
+
+Price both European call and put using the BSM formula.
+
+**Solution**
+
+We have by (1)
+**c = S₀N(d₁) - Ke⁻ʳᵀ N(d₂)**,
+
+where
+d₁ = [ln(15/18) + (0.1 + (0.2)²/2) * (1/12)] / (0.2 * √(1/12)) ≈ -2.9847
+
+d₂ = d₁ - σ√T
+= d₁ - 0.2√(1/12) ≈ -3.0424
+
+N(d₁) = 0.0014
+N(d₂) = 0.00118
+
+Then **c = $0.000344** (see Excel).
+
+Using call-put parity,
+**c + Ke⁻ʳᵀ = p + S₀**
+
+p = c + Ke⁻ʳᵀ - S₀
+= 0.00034 + 18e^(-0.1 * 1/12) - 15
+≈ 2.85
+
+**Answer**:
+c = 0.00034,
+p = 2.85.
+
+**A few observations:**
+
+1.  By call-put parity
+
+    p = c + Ke⁻ʳᵀ - S₀
+    = [S₀N(d₁) - Ke⁻ʳᵀ N(d₂)] + Ke⁻ʳᵀ - S₀
+    (by BSM formula)
+    = -S₀(1 - N(d₁)) + Ke⁻ʳᵀ(1 - N(d₂))
+    [Diagram showing areas under a normal distribution curve related to N(d₁), 1-N(d₁), N(-d₁), 1-N(-d₁)]
+    = -S₀N(-d₁) + Ke⁻ʳᵀ N(-d₂)
+
+    So, **p = -S₀N(-d₁) + Ke⁻ʳᵀ N(-d₂)**
+
+2.  In Excel we use function
+    **Norm.S.DIST (z-score, parameter)**
+
+    Options for the parameter: True or False.
+
+    [Diagram illustrating the normal distribution curve for the cumulative distribution function (cdf) using the 'True' parameter.]
+    Norm.S.DIST (z-score, true) (cdf)
+
+    [Diagram illustrating the normal distribution curve for the probability density function (pdf) using the 'False' parameter.]
+    Norm.S.DIST (z-score, false) (pdf)

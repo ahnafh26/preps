@@ -1,0 +1,169 @@
+# Assignment 1 Solutions
+
+## Assignment 1 Solutions
+
+Rachel Altman
+24/09/2023
+
+## Question 1
+
+a.
+i. All very low birthweight babies
+ii. IQ
+iii. birthweight
+iv. The function relating mean IQ to birthweight
+v. Descriptive
+
+5 marks - 1 each. Answer (i) must include reference to "low birthweight babies" but could include a reference to a reasonable geographic area, e.g., "born in the country where the researcher works". Answer (iv) could be "correlation between mean IQ and birthweight".
+
+b.
+i. Very low birthweight babies born at the medical centre (presumably within a certain time period)
+1 mark - part in parentheses is unnecessary.
+
+ii. Probably. The babies were almost certainly not sampled randomly from the study population (e.g., she may have observed just babies born in a window within the time period that determines the study population). However, we have no reason to suspect that the babies in her sample do not represent the babies in her study population. Therefore, we can (cautiously) treat them as a random sample.
+2 marks for any reasonable answer as to why the sample can be treated as random. 1 mark for a reasonable answer as to why the sample should be treated as non-random. No marks for simply saying yes or no.
+
+## Question 2
+
+i. Length of bar - response, continuous
+ii. Number of defects - response, count
+iii. Machine - predictor, nominal/categorical
+
+6 marks - 1 for each variable, 1 for each type.
+
+## Question 3
+
+a. Let $Y_i$ and $x_i$ be the IQ and birthweight of the $i^{th}$ infant, respectively, $i = 1, \dots, 138$. The simple linear regression model is
+
+$Y_i = \beta_0 + \beta_1 x_i + \epsilon_i$
+
+where the $\epsilon_i$'s are independent and distributed as $N(0, \sigma^2)$.
+
+b. Consider two infants, the first 1 g heavier than the second. We'd expect the IQ of the first (at age 5) to differ from that of the second by $\beta_1$.
+
+c.
+
+```r
+df=read.table("IQ.txt", header=TRUE)
+fit=lm(IQ~birthweight,df)
+summary(fit)
+```
+
+```
+##
+## Call:
+## lm(formula = IQ ~ birthweight, data = df)
+##
+## Residuals:
+##     Min       1Q   Median       3Q      Max
+## -37.705  -8.993  -0.635   8.046   33.411
+##
+## Coefficients:
+##             Estimate Std. Error t value Pr(>|t|)
+## (Intercept) 87.015672   3.988953  21.814  < 2e-16 ***
+## birthweight  0.008974   0.003927   2.286   0.0238 *
+## ---
+## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1  ' ' 1
+##
+## Residual standard error: 12.59 on 136 degrees of freedom
+## Multiple R-squared:  0.03699, Adjusted R-squared:  0.02991
+## F-statistic: 5.224 on 1 and 136 DF,  p-value: 0.02383
+```
+
+d.
+
+```r
+library(ggplot2)
+ggplot(df,aes(y=IQ,x=birthweight))+
+  geom_point(colour="orange",size=3)+
+  geom_abline(intercept=coef(fit)[1],slope=coef(fit)[2],linewidth=2)+
+  theme_bw()+
+  theme(axis.title=element_text(size=12))+
+  labs (x="Birthweight (g)", y="IQ")
+```
+
+[Figure: Scatter plot of IQ vs. Birthweight with a regression line.]
+
+e. A 99% CI for the effect of birthweight is $[-0.00128, 0.0192]$.
+
+```r
+confint(fit,level=0.99,parm="birthweight")
+```
+
+```
+##               0.5 %    99.5 %
+## birthweight -0.001283697 0.01923205
+```
+
+1 mark
+
+f. If we were to repeat this study an infinite number of times, each time sampling a different set of 138 babies, 99% of the 99% CI's that we constructed would contain $\beta_1$. We are hoping that our CI is one of these "lucky" 99%.
+
+g. A 99% CI for mean IQ for a birthweight of 750 g is [90.1, 97.4].
+
+```r
+predict(fit,data.frame(birthweight=750),level=0.99,interval="confidence")
+```
+
+```
+##        fit     lwr     upr
+## 1 93.74631 90.09397 97.39864
+```
+
+h. If we were to repeat this study an infinite number of times, each time sampling a different set of 138 babies, 99% of the 99% CI's that we constructed would contain $\mu = \beta_0 + 750\beta_1$, the mean IQ of babies with a birthweight of 750 g. We are hoping that our CI is one of these "lucky" 99%.
+
+i. No. The CI's will be valid as long as the assumptions of the linear regression model hold - assumptions that do not include restrictions on the distribution of the predictor (birthweight).
+
+j. Random
+
+k. Fixed
+
+l. No. In the simple linear regression model, the response is modelled conditional on the predictor variable. Therefore, it is the same regardless of whether the predictor is fixed or random.
+
+Do not give marks for comments about estimates or inference.
+
+## Question 4
+
+a. Define $S = \sum_{i=1}^n (Y_i - c - \beta_1 x_i)^2$. Then
+
+$\frac{\partial S}{\partial \beta_1} = \sum_{i=1}^n 2 (Y_i - c - \beta_1 x_i) (-x_i)$
+
+and
+
+$0 = \sum_{i=1}^n -x_i(Y_i - c - \beta_1 x_i)$
+$0 = \sum_{i=1}^n -x_i Y_i + cx_i + \beta_1 x_i^2$
+$\sum_{i=1}^n x_i Y_i - c \sum_{i=1}^n x_i = \beta_1 \sum_{i=1}^n x_i^2$
+$\hat{\beta}_1 = \frac{\sum_{i=1}^n x_i (Y_i - c)}{\sum_{i=1}^n x_i^2}$
+
+Give a warning if they don't replace $\hat{\beta}_1$ by $\beta_1$ and use $Y_i$ (upper case).
+
+b.
+
+$E[\hat{\beta}_1] = E\left[\frac{\sum_{i=1}^n x_i (Y_i - c)}{\sum_{i=1}^n x_i^2}\right]$
+$= E\left[\frac{\sum_{i=1}^n x_i (c + \beta_1 x_i + \epsilon_i - c)}{\sum_{i=1}^n x_i^2}\right]$
+$= E\left[\frac{\sum_{i=1}^n x_i (\beta_1 x_i + \epsilon_i)}{\sum_{i=1}^n x_i^2}\right]$
+$= E\left[\frac{\beta_1 \sum_{i=1}^n x_i^2 + \sum_{i=1}^n x_i \epsilon_i}{\sum_{i=1}^n x_i^2}\right]$
+$= \beta_1 + \frac{E[\sum_{i=1}^n x_i \epsilon_i]}{\sum_{i=1}^n x_i^2}$
+$= \beta_1 + \frac{\sum_{i=1}^n x_i E[\epsilon_i]}{\sum_{i=1}^n x_i^2}$
+$= \beta_1 + \frac{\sum_{i=1}^n x_i (0)}{\sum_{i=1}^n x_i^2}$
+$= \beta_1$
+
+Give a warning if they don't use $\beta_1$ and $Y_i$ (upper case).
+
+c.
+
+$Var[\hat{\beta}_1] = Var\left[\frac{\sum_{i=1}^n x_i (Y_i - c)}{\sum_{i=1}^n x_i^2}\right]$
+$= \frac{1}{(\sum_{i=1}^n x_i^2)^2} Var\left[\sum_{i=1}^n x_i (Y_i - c)\right]$
+$= \frac{1}{(\sum_{i=1}^n x_i^2)^2} Var\left[\sum_{i=1}^n x_i Y_i - c \sum_{i=1}^n x_i\right]$
+$= \frac{1}{(\sum_{i=1}^n x_i^2)^2} Var\left[\sum_{i=1}^n x_i Y_i\right]$
+$= \frac{1}{(\sum_{i=1}^n x_i^2)^2} \sum_{i=1}^n x_i^2 Var[Y_i]$
+$= \frac{1}{(\sum_{i=1}^n x_i^2)^2} \sum_{i=1}^n x_i^2 \sigma^2$
+$= \frac{\sigma^2 \sum_{i=1}^n x_i^2}{(\sum_{i=1}^n x_i^2)^2}$
+$= \frac{\sigma^2}{\sum_{i=1}^n x_i^2}$
+
+Give a warning if they don't use $\hat{\beta}_1$ and $Y_i$ (upper case).
+
+d. Increasing the sample size and increasing the values of the $x_i$'s in the sample would both increase the denominator in (c) and therefore decrease $Var[\hat{\beta}_1]$.
+2 marks - 1 for each reason. "Decrease $\sigma^2$" is a different possible answer but should get only 1/2 mark because we can't control $\sigma^2$.
+
+e. $\hat{\beta}_1 \sim N(\beta_1, \frac{\sigma^2}{\sum_{i=1}^n x_i^2})$. The normality arises because $\hat{\beta}_1$ is an affine combination of normally distributed random variables, and the mean and variance are from (b) and (c), respectively.

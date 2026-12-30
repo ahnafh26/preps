@@ -1,0 +1,167 @@
+# **Simon Fraser University**
+## **Computing Science 125**
+### **Summer 2022**
+### **Quiz 1 - SOLUTION**
+
+**Time**: 45 minutes
+
+Last/Family Name (please, print): \_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
+First Name (please, print): \_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
+[redacted]
+Signature: \_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
+
+Instructor: Anne Lavergne
+
+This examination has 6 pages.
+
+Read each question completely and carefully before answering it.
+
+| D - Q #   | Marks |
+| :-------- | :---- |
+| Part 1    | /7    |
+| Part 2    |       |
+| Q. 1      | /15   |
+| Part 2    |       |
+| Q. 2      | /3    |
+| **Total** | **/25** |
+
+*   No textbooks, cheat sheets, calculators, computers, cell phones or other materials may be used.
+*   All C code given in this exam compiles and executes on our target machine, unless otherwise stated.
+*   All C code you write in this exam must compile and execute on our target machine.
+*   The marks for each question are given in [ ]. Use this to manage your time.
+*   List any assumptions you make when answering a question.
+*   When writing code, always comment your code.
+
+Good luck!
+
+---
+
+## **Part 1**
+
+Answer the following multiple-choice questions by selecting (circling) only one (1) answer per question.
+
+Questions 1 to 7 - [Each question is 1 mark] - There are no part marks given!
+
+1.  What are the steps (in order) of the compilation process on our target machine?
+    a. Compiling, assembling, loading and linking
+    b. **Preprocessing, compiling, assembling and linking**
+    c. Loading, assembling, compiling, linking and preprocessing
+    d. Preprocessing, assembling, compiling and linking
+    e. None of the above
+
+2.  Imagine we have implemented a C program on our target machine and saved it into a file called hello.c. Which command will compile our source file and create an executable called hello?
+    a. gcc hello.c -Wall
+    b. gcc -o hello main.c -Wall
+    c. gcc -o hello.c -Wall
+    d. gcc main.c -Wall
+    e. **None of the above**
+
+3.  Select the list of C data types that is in decreasing order of memory size (in bits):
+    a. **int, short, unsigned char**
+    b. int, long, float
+    c. char, unsigned int, double
+    d. short, double, float
+    e. None of the above
+
+4.  Which symbol is the symbol for the operator called the "address of" operator?
+    a. `*` (a star)
+    b. **`&`**
+    c. `\n`
+    d. `%`
+    e. None of the above
+
+5.  Which Linux command would you type at the Terminal command line on our target machine if you wanted to see the content of a file:
+    a. pwd
+    b. cd
+    c. ls
+    d. **cat**
+    e. None of the above
+
+6.  Consider the following declaration: `double interestRate;`
+    Which value cannot be stored in this variable `interestRate`?
+    a. Any value requiring 64 bits of memory storage.
+    b. 0.25
+    c. 0.00
+    d. Any value requiring 8 bytes of memory storage.
+    e. **None of the above**
+
+7.  What makes our C programs easier for us, human beings, to read and understand?
+    a. Using `scanf(...)` function.
+    b. Compiling our C programs.
+    c. **Indenting our code.**
+    d. Checking for user input validity.
+    e. None of the above
+
+---
+
+## **Part 2** - The weight of each question is indicated in [ ].
+
+1.  [15 marks] Complete the program found on the next page such that once completed, compiled and executed, it produces the following output on stdout, when the user enters 96 then 11 then Ctrl+d.
+
+    ```
+    Please, enter the number of eggs available, ctrl+d to stop: 96
+    Number of eggs available => 96.
+    Number of dozens => 8, number of eggs left over => 0.
+    Please, enter the number of eggs available, ctrl+d to stop: 11
+    Number of eggs available -> 11.
+    Number of dozens -> 0, number of eggs left over -> 11.
+    Please, enter the number of eggs available, ctrl+d to stop:
+    Done.
+    ```
+
+    To complete the program, write your C statements within the program itself.
+
+    Hint: You will need to write one condition and four (4) C statements.
+
+2.  [3 marks] Explain why the constant and the variables declared in the program found on the next page are of data type `unsigned int`.
+
+    **Answer**: Because they are modeling (representing) data that can never be negative (this data is always either 0 or positive). Therefore `unsigned int` is the most suitable data type to select for this data.
+
+---
+
+### **Program for Part 2, Question 1**
+
+```c
+/*
+ * Filename: eggs.c
+ * Description: Write a program that computes the number of dozens
+ * of eggs given a certain number of eggs available
+ * and the number of extra eggs that will not fit in a dozen.
+ * Author:
+ * Date: June 2022
+ */
+#include <stdio.h>
+#include <math.h>
+
+int main(void) {
+    const unsigned int EGGS_IN_A_DOZEN = 12;
+    unsigned int eggs = 0;
+    unsigned int dozens = 0;
+    unsigned int extraEggs = 0;
+
+    // Prompt the user
+    printf("Please, enter the number of eggs available, ctrl+d to stop: ");
+
+    while ( scanf("%u", &eggs) == 1 ) {
+        // Echo on stdout the number of eggs available
+        printf("Number of eggs available => %u.\n", eggs);
+
+        // Compute the number of dozens of eggs given a certain number of eggs available
+        dozens = eggs / EGGS_IN_A_DOZEN;
+        extraEggs = eggs % EGGS_IN_A_DOZEN;
+
+        // Then display both the number of dozens and the number of extra eggs.
+        printf("Number of dozens => %u, number of eggs left over => %u.\n", dozens, extraEggs);
+
+        // Prompt the user
+        printf("Please, enter the number of eggs available, ctrl+d to stop: ");
+    }
+
+    printf("\nDone.\n");
+    return 0;
+}
+```
+
+---
+
+Blank Page - Use this blank page as you wish.

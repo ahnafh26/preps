@@ -1,0 +1,183 @@
+# **6.3 Step Functions**
+
+Consider an ODE of the form $ay'' + by' + cy = g(t)$, where $g(t)$ is only piecewise continuous. For example,
+
+$$
+g(t) =
+\begin{cases}
+0 & : \quad 0 \le t \le 10 \\
+3 & : \quad 10 < t < 20 \\
+\cos(t-20) & : \quad 20 \le t < 30 \\
+0 & : \quad 30 \le t < \infty
+\end{cases}
+$$
+
+This is analogous to a spring mass system where the forcing function "switches" at different times. What follows will allow us to organize piecewise functions into a one-line notation. This will make taking an inverse Laplace transform of the transform of such a function possible.
+
+**Def:** The unit step function or Heaviside function is given by
+
+$$
+u_c(t) =
+\begin{cases}
+0 & : \quad t < c \\
+1 & : \quad c \le t < \infty
+\end{cases}
+$$
+(the value at $t=c$ is arbitrary and not important for our purpose).
+
+$$
+u_4(t) =
+\begin{cases}
+0 & : \quad t < 4 \\
+1 & : \quad 4 \le t < \infty
+\end{cases}
+$$
+"switches on at $t=4$"
+
+$$
+u_7(t) =
+\begin{cases}
+0 & : \quad t < 7 \\
+1 & : \quad 7 \le t < \infty
+\end{cases}
+$$
+"switches on at $t=7$"
+
+[Graph showing a piecewise function u_c(t) with a jump at t=c, and two specific examples for u_4(t) and u_7(t).]
+
+# **Combining Step Functions**
+
+**Ex:** $f(t) = 2 + 3u_4(t) - 5u_7(t)$
+
+If $t < 4$, then $f(t) = 2 + 3 \cdot 0 - 5 \cdot 0 = 2$
+If $4 \le t < 7$, then $f(t) = 2 + 3 \cdot 1 - 5 \cdot 0 = 5$
+If $7 \le t < \infty$, then $f(t) = 2 + 3 \cdot 1 - 5 \cdot 1 = 0$
+
+$$
+\implies f(t) =
+\begin{cases}
+2 & : \quad t < 4 \\
+5 & : \quad 4 \le t < 7 \\
+0 & : \quad 7 \le t < \infty
+\end{cases}
+$$
+
+[Graph of f(t) showing jumps at t=4 and t=7.]
+
+**OR going the other direction...**
+
+**Ex:**
+$$
+g(t) =
+\begin{cases}
+3 & : \quad t < 5 \\
+7 & : \quad 5 \le t < 10 \\
+-6 & : \quad 10 \le t < 15 \\
+0 & : \quad 15 \le t < \infty
+\end{cases}
+$$
+
+[Graph of g(t) showing jumps at t=5, t=10, and t=15.]
+
+Look at each jump discontinuity and measure the jump:
+$g(t) = 3 + 4u_5(t) - 13u_{10}(t) + 6u_{15}(t)$
+
+# **Laplace Transform of the Unit Step Function**
+
+$$
+\mathcal{L}\{u_c(t)\} = \int_{0}^{\infty} e^{-st} u_c(t) dt \quad (\text{definition})
+$$
+
+$$
+= \int_{0}^{c} e^{-st} \cdot 0 \, dt + \int_{c}^{\infty} e^{-st} \cdot 1 \, dt
+$$
+
+$$
+= \lim_{A \to \infty} \int_{c}^{A} e^{-st} dt
+$$
+
+$$
+= \lim_{A \to \infty} \left[ -\frac{1}{s} e^{-st} \right]_c^A
+$$
+
+$$
+= \lim_{A \to \infty} \left( -\frac{1}{s} e^{-sA} + \frac{1}{s} e^{-cs} \right) = \frac{1}{s} e^{-cs} \quad (s>0)
+$$
+
+**Ex:** $\mathcal{L}\{3 + 5u_7(t) - 8u_4(t)\} = 3\mathcal{L}\{1\} + 5\mathcal{L}\{u_7(t)\} - 8\mathcal{L}\{u_4(t)\}$
+
+$$
+= \frac{3}{s} + 5\left(\frac{e^{-7s}}{s}\right) - 8\left(\frac{e^{-4s}}{s}\right)
+$$
+
+**Ex: Shifting.** For example let's model a delay in the forcing function.
+
+[Graph showing a function f(t) and then a delayed version f(t-c) with a marker at c.]
+
+We can delay the forcing function until time $c$, by writing
+
+$$
+u_c(t)f(t-c) =
+\begin{cases}
+0 & : \quad t < c \\
+f(t-c) & : \quad c \le t < \infty
+\end{cases}
+$$
+
+[Graph of $y = u_{10}(t) \cos(t-10)$.]
+[Graph of $y = u_3(t)(t-3)^2$.]
+
+**Ex: Switching a function on, then off**
+
+[Graph of a function f(t).]
+[Graph showing a segment of f(t) from 0 to c1, then a segment from c1 to c2, then a flat line.]
+
+want:
+[Graph showing a function f(t) that is active between c1 and c2, and zero elsewhere.]
+
+use $y(t) = (u_{c_1}(t) - u_{c_2}(t))f(t)$
+since $u_{c_1}(t) - u_{c_2}(t)$ looks like:
+
+[Graph showing a function that is 0 for $t<c_1$, 1 for $c_1 \le t < c_2$, and 0 for $t \ge c_2$.]
+
+**Ex:** We can use this idea to generate any piecewise-defined function.
+
+$$
+y(t) =
+\begin{cases}
+\sin(t) & : \quad 0 \le t < 2\pi \\
+2\pi - t & : \quad 2\pi \le t < 10 \\
+1 & : \quad 10 \le t < \infty
+\end{cases}
+$$
+
+[Graph of the piecewise function y(t).]
+
+$y(t) = (1 - u_{2\pi}(t)) \sin(t) + (u_{2\pi}(t) - u_{10}(t))(2\pi - t) + u_{10}(t)(1)$
+
+# **Laplace Transform of Shifted Functions**
+
+How does the Laplace transform of our shifted (delayed) function from earlier compare to its unshifted transform?
+
+$$
+\mathcal{L}\{u_c(t)f(t-c)\} = \int_{0}^{\infty} e^{-st} u_c(t)f(t-c) dt
+$$
+
+$$
+= \int_{c}^{\infty} e^{-st} f(t-c) dt
+$$
+change of variables:
+$y = t-c$
+$dy = dt$
+
+$$
+= \int_{0}^{\infty} e^{-s(y+c)} f(y) dy
+$$
+
+$$
+= \int_{0}^{\infty} e^{-sy} e^{-sc} f(y) dy = e^{-sc} \int_{0}^{\infty} e^{-sy} f(y) dy
+$$
+
+$$
+= e^{-sc} \mathcal{L}\{f(y)\} = e^{-sc} \mathcal{L}\{f(t)\}
+$$

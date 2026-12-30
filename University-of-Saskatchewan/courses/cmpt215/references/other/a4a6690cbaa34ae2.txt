@@ -1,0 +1,242 @@
+# CMPT 215
+# Introduction to Computer Organization and Architecture
+# Assignment Five
+
+## SOLUTIONS
+
+**Total Marks: 28**
+
+**1. (4 marks)** Suppose that a program does read operations on the following memory
+addresses (e.g., with "lb" or "lw" instructions): 248, 1312. Give the number of the
+memory block that each of these addresses belongs to, for each of the following
+memory block sizes.
+
+**(a) block size of one word (4 bytes)**
+memory address 248 belongs to memory block 62 (= 248/4)
+memory address 1312 belongs to memory block 328 (= 1312/4)
+
+**(b) block size of eight words (32 bytes)**
+memory address 248 belongs to memory block 7 (= integer part of 248/32)
+memory address 1312 belongs to memory block 41 (= 1312/32)
+
+**2. (8 marks)** Give the position (or set) in the cache that would be checked on each of the
+read operations of question 1, for each of the following caches.
+
+**(a) direct-mapped cache with total capacity of 32 one-word blocks**
+for read operation on address 248, would check cache position 30 (= 62 mod 32)
+for read operation on address 1312, would check cache position 8 (= 328 mod 32)
+
+**(b) direct-mapped cache with total capacity of 4 eight-word blocks**
+for read operation on address 248, would check cache position 3 (= 7 mod 4)
+for read operation on address 1312, would check cache position 1 (= 41 mod 4)
+
+**(c) 4-way set-associative cache with total capacity of 32 one-word blocks**
+for read operation on address 248, would check set 6 (= 62 mod 8)
+for read operation on address 1312, would check set 0 (= 328 mod 8)
+
+**(d) 2-way set-associative cache with total capacity of 4 eight-word blocks**
+for read operation on address 248, would check set 1 (= 7 mod 2)
+for read operation on address 1312, would check set 1 (= 41 mod 2)
+
+**3. (2 marks)** Suppose that immediately following the two read operations of question 1,
+the program does read operations on the following memory addresses (e.g., with "lb"
+or "lw" instructions): 148, 224, 556, 248 (again), 6728, 1312 (again), and 128.
+Assuming the cache was empty prior to the read operations of question 1, state which
+of these read operations will result in cache hits, assuming a 2-way set-associative
+cache with a total capacity of 4 eight-word blocks and LRU replacement in each set.
+
+addresses 148, 224, 556, 6728, and 128 belong to memory blocks 4 (= integer part of
+148/32), 7 (= integer part of 224/32), 17 (= integer part of 556/32), 210 (= integer part
+of 6728/32), and 4 (= integer part of 128/32), respectively, with corresponding cache
+sets of 0 (= 4 mod 2), 1 (= 7 mod 2), 1 (= 17 mod 2), 0 (= 210 mod 2), and 0 (= 4 mod
+2)
+
+the read operations on addresses 224 and 128, as well as the second read operation on
+address 248, will result in cache hits: the read operation on address 224 will result in
+a hit since the corresponding memory block (7) would have been brought into the
+cache when address 248 was read; the second read operation on address 248 will
+result in a cache hit since with LRU replacement the corresponding memory block (7)
+would still be in the cache; the read operation on address 128 will result in a cache hit
+since the corresponding memory block (4) would have been brought into the cache
+when address 148 was read and would still be there
+
+**4. (2 marks)** Given the following assignment of some program's virtual pages to
+physical pages in a system with 8 KiB byte pages, what physical memory address
+corresponds to virtual address 25000? (All values are given in decimal.)
+
+| virtual page number | physical page number |
+|---------------------|----------------------|
+| 0                   | 8128                 |
+| 1                   | 6                    |
+| 2                   | 496                  |
+| 3                   | 7                    |
+| 4                   | 28                   |
+
+Virtual address 25000 is part of virtual page 3 (= integer part of 25000/8192), which
+has been loaded into physical page 7. The physical address corresponding to this
+virtual address is 7 × 8192 + (25000 mod 8192) = 57768.
+
+**5. (2 marks)** Consider a computer system in which a physical page number is 40 bits, a
+virtual page number is 45 bits, and a virtual address is 57 bits. What is the maximum
+amount of physical memory that this system could have?
+
+The size of a page is 2<sup>(57-45)</sup> = 2<sup>12</sup> bytes, or 4 KiB. The maximum number of physical
+pages is 2<sup>40</sup>. So the maximum amount of physical memory would be 2<sup>12</sup> × 2<sup>40</sup> = 2<sup>52</sup>
+bytes, or 4 PiB.
+
+**6. (10 marks)** Write a MIPS assembly language program that uses busy-waiting and
+memory-mapped I/O to translate a line of text, as it is being typed by the user, into a
+form of Pig Latin (http://en.wikipedia.org/wiki/Pig_Latin). You can assume that the
+typed text includes only words consisting of lower case letters, separated by spaces.
+Every character typed should be output as the user types it, except that words that
+start with a vowel ("a", "e", "i", "o", "u") should have "way" appended to the end of
+the word, and words that start with any other letter should have their first letter as well
+as subsequent letters up to but not including the first vowel or "y" (you may assume
+there is at most three such letters) moved to the end of the word and "ay" appended.
+Note that you will only be able to recognize that a word has ended when a following
+space has been typed, or a newline. For example, if the user types "this is very
+strange" followed by the newline character, your program should output, as the user is
+typing, "isthay isway eryvay angestray". Your program should terminate when the
+typed character is a newline (ascii code 10). (Note: in QtSpim, make sure "Enable
+Mapped IO" is selected under "Simulator/Settings".)
+
+```assembly
+.data
+newline: .byte 10
+space:   .byte 32
+vowel:   .asciiz "aeiou"
+vowely:  .asciiz "aeiouy"
+appndv:  .asciiz "way"
+appndc1: .byte 0, 0, 0
+endc1:   .byte 0
+appndc2: .asciiz "ay"
+
+.text
+main:
+    la $t0, newline         # $s0 contains the newline character
+    lbu $s0, 0($t0)
+    la $t0, space           # $s1 contains the space character
+    lbu $s1, 0($t0)
+    la $s2, vowel           # $s2 contains address of vowels string
+    la $s3, vowely          # $s3 contains address of vowels & y string
+    la $s4, appndc1         # $s4 contains address of where initial
+                            # letters can be buffered
+    la $s5, endc1           # $s5 contains address at which we should
+                            # never be trying to buffer an initial letter
+
+findwd: jal readc             # read chars until hit a new word
+    bne $v0, $s0, notnl     # newline - print & terminate
+    move $a0, $v0
+    jal printc
+    j done
+
+notnl:
+    bne $v0, $s1, vtest     # space character - print & go back
+    move $a0, $v0
+    jal printc
+    j findwd
+
+vtest:
+    move $t2, $s2
+vtestl:
+    lbu $t0, 0($t2)
+    beqz $t0, nvword        # # have a word ... does it start with vowel?
+    beq $v0, $t0, vword     # # word starting with vowel
+    addiu $t2, $t2, 1
+    j vtestl
+
+vword:
+    move $a0, $v0
+    jal printc
+    jal readc
+    beq $v0, $s0, endv      # # read and echo characters until end
+    beq $v0, $s1, endv
+    j vword
+
+endv:
+    move $s6, $v0
+    la $a0, appndv
+    jal prints              # # print "way"
+    move $a0, $s6
+    jal printc              # # then print the blank or LF
+    beq $s6, $s0, done      # # if LF, are done
+    j findwd                # # otherwise, read until another word
+
+nvword:
+    move $t4, $s4
+nvmore:
+    beq $t4, $s5, done      # # word starting with non-vowel
+    sb $v0, 0($t4)          # # bail out if too many buffered initial letters
+    jal readc
+    addiu $t4, $t4, 1       # # buffer initial letters
+    move $t3, $s3
+    lbu $t0, 0($t3)
+    # check to see if letter is vowel or "y"
+    beqz $t0, nvmore
+    # if not, buffer more letters
+    addiu $t3, $t3, 1
+    bne $t0, $v0, nvmore
+
+nvloop:
+    move $a0, $v0
+    jal printc
+    jal readc
+    beq $v0, $s0, endnv     # # letter was vowel or "y"
+    beq $v0, $s1, endnv     # # echo letters until reach end of word
+    j nvloop
+
+endnv:
+    move $s6, $v0
+    move $a0, $s4
+    jal prints              # # reached end of word that started with
+                            # # non-vowel
+                            # # print buffered initial letters
+    la $a0, appndc2
+    jal prints              # # print "ay"
+    move $a0, $s6
+    jal printc              # # print the blank or LF
+    beq $s6, $s0, done      # # if LF, are done
+    move $t4, $s4
+    sb $zero, 0($t4)        # # otherwise, re-initialize buffer in which
+    addiu $t4, $t4, 1       # # the initial letters had been put
+    beq $t4, $s5, findwd    # # ... and read until another word
+    j clrbuf
+
+clrbuf:
+    j clrbuf
+
+done:
+    li $v0, 10
+    syscall
+
+readc:
+    li $t0, 0xFFFF0000      # # receiver registers
+waitr:
+    lw $t1, 0($t0)
+    beqz $t1, waitr
+    lbu $v0, 4($t0)         # # read character
+    jr $ra
+
+printc:
+    li $t0, 0xFFFF0008      # # transmitter registers
+waitpc:
+    lw $t1, 0($t0)
+    beqz $t1, waitpc
+    sb $a0, 4($t0)          # # output character
+    jr $ra
+
+prints:
+    li $t0, 0xFFFF0008      # # transmitter registers
+loopp:
+    lbu $t2, 0($a0)
+    beqz $t2, donep
+waitp:
+    lw $t1, 0($t0)
+    beqz $t1, waitp
+    sb $t2, 4($t0)          # # output character
+    addiu $a0, $a0, 1       # # go to next character in string
+    j loopp
+
+donep:
+    jr $ra
+```

@@ -1,0 +1,629 @@
+# **Multisets and Aggregation**
+## **Lecture Handout**
+Dr Evgenia Ternovska
+Associate Professor
+Simon Fraser University
+
+### **Duplicates**
+
+| R     |       | \(\pi_{A}(R)\) | SELECT A FROM R |
+| :---- | :---- | :------------- | :-------------- |
+| **A** | **B** | **A**          | **A**           |
+| a1    | b1    | a1             | a1              |
+| a2    | b2    | a2             | a2              |
+| a1    | b2    |                | a1              |
+
+*   We considered relational algebra on sets
+*   SQL uses bags: sets with duplicates
+
+## **Multisets (a.k.a. bags)**
+
+Sets where the same element can occur multiple times
+
+The number of occurrences of an element is called its multiplicity
+
+**Notation**
+
+*   $a \in_{k} B$: $a$ occurs $k$ times in bag $B$
+*   $a \in B$: $a$ occurs in $B$ with multiplicity $\geq 1$
+*   $a \notin B$: $a$ does not occur in $B$ (that is, $a \in_{0} B$)
+
+### **Relational algebra on bags**
+
+Relations are bags of tuples
+
+#### **Projection**
+
+Keeps duplicates
+
+$$
+\pi_{A}\left(\begin{array}{cc}
+A & B \\
+2 & 3 \\
+1 & 2 \\
+2 & 3
+\end{array}\right)=\left(\begin{array}{c}
+A \\
+2 \\
+1 \\
+2
+\end{array}\right)
+$$
+
+### **Relational algebra on bags**
+
+#### **Cartesian product**
+
+Concatenates tuples as many times as they occur
+
+$$
+\left(\begin{array}{cc}
+A & B \\
+1 & 1
+\end{array}\right) \times\left(\begin{array}{c}
+C \\
+2 \\
+2
+\end{array}\right)=\left(\begin{array}{ccc}
+A & B & C \\
+1 & 1 & 2 \\
+1 & 1 & 2
+\end{array}\right)
+$$
+
+### **Relational algebra on bags**
+
+#### **Selection**
+
+Takes all occurrences of tuples satisfying the condition:
+
+If $\bar{a} \in R$, then
+$$
+\begin{cases}
+\tilde{a} \in_{k} \sigma_{\theta}(R) & \text { if } \bar{a} \text { sat. } \theta \\
+\tilde{a} \notin \sigma_{\theta}(R) & \text { otherwise }
+\end{cases}
+$$
+
+**Example**
+
+$$
+\sigma_{A>1}\left(\begin{array}{cc}
+A & B \\
+2 & 3 \\
+1 & 2 \\
+2 & 3
+\end{array}\right)=\left(\begin{array}{cc}
+A & B \\
+2 & 3 \\
+2 & 3
+\end{array}\right)
+$$
+
+### **Relational algebra on bags**
+
+#### **Duplicate elimination $\varepsilon$**
+
+New operation that removes duplicates:
+
+If $\bar{a} \in R$, then $\bar{a} \in_{1} \varepsilon(R)$
+
+**Example**
+
+$$
+\varepsilon\left(\begin{array}{cc}
+A & B \\
+2 & 3 \\
+1 & 2 \\
+2 & 3
+\end{array}\right)=\left(\begin{array}{cc}
+A & B \\
+2 & 3 \\
+1 & 2
+\end{array}\right)
+$$
+
+Note: this operation is denoted $\delta$ in some textbooks and $\varepsilon$ is others
+
+### **Relational algebra on bags**
+
+#### **Union**
+
+Adds multiplicities:
+
+If $\bar{a} \in_{k} R$ and $\bar{a} \in_{n} S$, then $\bar{a} \in_{k+n} R \cup S$
+
+**Example**
+
+$$
+\left(\begin{array}{cc}
+A & B \\
+1 & 2 \\
+1 & 2 \\
+1 & 3
+\end{array}\right) \cup\left(\begin{array}{cc}
+A & B \\
+1 & 3 \\
+1 & 4
+\end{array}\right)=\left(\begin{array}{cc}
+A & B \\
+1 & 2 \\
+1 & 2 \\
+1 & 3 \\
+1 & 3 \\
+1 & 4
+\end{array}\right)
+$$
+
+### **Relational algebra on bags**
+
+#### **Intersection**
+
+Takes the minimum multiplicity:
+
+If $\bar{a} \in_{k} R$ and $\bar{a} \in_{n} S$, then $\bar{a} \in_{\min\{k,n\}} R \cap S$
+
+**Example**
+
+$$
+\left(\begin{array}{cc}
+A & B \\
+1 & 2 \\
+1 & 2 \\
+1 & 3
+\end{array}\right) \cap\left(\begin{array}{cc}
+A & B \\
+1 & 2 \\
+1 & 3 \\
+1 & 4
+\end{array}\right)=\left(\begin{array}{cc}
+A & B \\
+1 & 2 \\
+1 & 3
+\end{array}\right)
+$$
+
+### **Relational algebra on bags**
+
+#### **Difference**
+
+Subtracts multiplicities up to zero:
+
+If $\bar{a} \in_{k} A$ and $\bar{a} \in_{n} B$, then
+$$
+\begin{cases}
+\tilde{a} \in_{k-n} A-B & \text { if } k > n \\
+\tilde{a} \notin A-B & \text { otherwise }
+\end{cases}
+$$
+
+**Example**
+
+$$
+\left(\begin{array}{cc}
+A & B \\
+1 & 2 \\
+1 & 2 \\
+1 & 3
+\end{array}\right)-\left(\begin{array}{cc}
+A & B \\
+1 & 2 \\
+1 & 3 \\
+1 & 4
+\end{array}\right)=\left(\begin{array}{cc}
+A & B \\
+1 & 2
+\end{array}\right)
+$$
+
+# **RA on sets vs. RA on bags**
+
+Equivalences of RA on sets do not necessarily hold on bags
+
+**Example**
+
+On bags $\sigma_{\theta_{1} \vee \theta_{2}}(R) \neq \sigma_{\theta_{1}}(R) \cup \sigma_{\theta_{2}}(R)$
+
+| $R$   | $\sigma_{\theta_{1} \vee \theta_{2}}(R)$ | $\sigma_{\theta_{1}}(R) \cup \sigma_{\theta_{2}}(R)$ |
+| :---- | :----------------------------------- | :------------------------------------------------ |
+| A     | A                                    | A                                                 |
+| 2     | 2                                    | 2                                                 |
+|       |                                      |                                                   |
+|       |                                      |                                                   |
+|       |                                      |                                                   |
+|       |                                      |                                                   |
+
+$\varepsilon(\sigma_{\theta_{1} \vee \theta_{2}}(R)) = \varepsilon(\sigma_{\theta_{1}}(R) \cup \sigma_{\theta_{2}}(R))$ holds
+
+### **Basic SQL queries revisited**
+
+$Q ::= \text{SELECT } [\text{DISTINCT}] \alpha \text{ FROM } \tau \text{ WHERE } \theta$
+$| Q_1 \text{ UNION } [ALL] Q_2$
+$| Q_1 \text{ INTERSECT } [ALL] Q_2$
+$| Q_1 \text{ EXCEPT } [ALL] Q_2$
+
+Note: EXCEPT may have different names in some SQL dialects
+
+# **SQL and RA on bags**
+
+| SQL                     | RA on bags          |
+| :---------------------- | :------------------ |
+| SELECT $\alpha$         | $\pi_{\alpha}(\cdot)$ |
+| SELECT DISTINCT $\alpha$| $\varepsilon(\pi_{\alpha}(\cdot))$ |
+| $Q_1$ UNION ALL $Q_2$   | $Q_1 \cup Q_2$      |
+| $Q_1$ INTERSECT ALL $Q_2$ | $Q_1 \cap Q_2$      |
+| $Q_1$ EXCEPT ALL $Q_2$  | $Q_1 - Q_2$         |
+| $Q_1$ UNION $Q_2$       | $\varepsilon(Q_1 \cup Q_2)$ |
+| $Q_1$ INTERSECT $Q_2$ | $\varepsilon(Q_1 \cap Q_2)$ |
+| $Q_1$ EXCEPT $Q_2$      | $\varepsilon(Q_1) - \varepsilon(Q_2)$ |
+
+### **Duplicates and aggregation (1)**
+
+| **Customer** |      |       |     |
+| :----------- | :--- | :---- | :-- |
+| **ID**       | **Name** | **City** | **Age** |
+| 1            | John | Edinburgh | 31  |
+| 2            | Mary | London    | 37  |
+| 3            | Jane | London    | 22  |
+| 4            | Jeff | Cardiff   | 22  |
+
+Average age of customers: $\text{avg}(\pi_{\text{Age}}(\text{Customer}))$
+
+*   If we remove duplicates we get $\frac{31+37+22}{3} = 30$ (wrong)
+
+SQL keeps duplicates by default:
+```sql
+SELECT AVG(age)
+FROM
+Customer ;
+```
+
+### **Duplicates and aggregation (2)**
+
+| **Account** |       |      |        |
+| :---------- | :---- | :--- | :----- |
+| **Number**  | **Branch** | **CustID** | **Balance** |
+| 111         | London| 1    | 1330.00 |
+| 222         | London| 2    | 1756.00 |
+| 333         | Edinburgh | 1 | 450.00 |
+
+Number of branches: $\varepsilon(\pi_{\text{Branch}}(\text{Account}))$
+
+*   If we keep duplicates we get 3 (wrong)
+
+In SQL:
+```sql
+SELECT COUNT(DISTINCT branch)
+FROM
+Account ;
+```
+
+### **Aggregate functions in SQL**
+
+*   COUNT number of elements in a column
+*   AVG average value of elements in a column
+*   SUM adds up all elements in a column
+*   MIN minimum value of elements in a column
+*   MAX maximum value of elements in a column
+
+*   Using DISTINCT with MIN and MAX makes no difference
+*   COUNT(*) counts all rows in a table
+*   COUNT(DISTINCT \*) is illegal in most SQL dialects
+*   To count all distinct rows of a table T use
+    ```sql
+    SELECT COUNT(DISTINCT T.*)
+    FROM
+    T;
+    ```
+
+# **Aggregation and empty tables**
+
+Suppose table $T$ has a column (of numbers) called $A$
+
+```sql
+SELECT MIN(A), MAX(A), AVG(A), SUM(A), COUNT(A), COUNT(*)
+FROM
+T
+WHERE
+1=2;
+```
+
+| min | max | sum | avg | count | count |
+| :-: | :-: | :-: | :-: | :---: | :---: |
+|     |     |     |     | 0     | 0     |
+
+Note: check what it outputs in SQLite
+
+### **Grouping**
+
+| **Account** |       |      |        |
+| :---------- | :---- | :--- | :----- |
+| **Num**     | **Branch** | **CID** | **Balance** |
+| 111         | London| 1    | 1330.00 |
+| 222         | London| 2    | 1756.00 |
+| 333         | Edinburgh | 1 | 450.00 |
+
+How much money does each customer have in total
+across all of his/her accounts?
+
+**Idea**
+1.  Partition Account into groups (one per customer) of rows
+2.  Sum balances in each group separately
+3.  Take the union of the results for each group
+
+| **Account** |       |      |        |
+| :---------- | :---- | :--- | :----- |
+| **Num**     | **Branch** | **CID** | **Balance** |
+| 111         | London| 1    | 1330.00 |
+| 222         | London| 2    | 1756.00 |
+| 333         | Edinburgh | 1 | 450.00 |
+
+| **Num** | **Branch** | **CID** | **Balance** |
+| :------ | :--------- | :------ | :---------- |
+| 111     | London     | 1       | 1330.00     |
+| 333     | Edinburgh  | 1       | 450.00      |
+
+| **Num** | **Branch** | **CID** | **Balance** |
+| :------ | :--------- | :------ | :---------- |
+| 222     | London     | 2       | 1756.00     |
+
+| **CID** | **SUM**  |
+| :------ | :------- |
+| 1       | 1780.00  |
+
+| **CID** | **SUM**  |
+| :------ | :------- |
+| 1       | 1780.00  |
+| 2       | 1756.00  |
+
+### **Grouping in SQL**
+
+| **Account** |       |      |        |
+| :---------- | :---- | :--- | :----- |
+| **Number**  | **Branch** | **CustID** | **Balance** |
+| 111         | London| 1    | 1330.00 |
+| 222         | London| 2    | 1756.00 |
+| 333         | Edinburgh | 1 | 450.00 |
+
+How much money does each customer have in total
+across all of his/her accounts?
+
+```sql
+SELECT
+A.custid, SUM(A.balance)
+FROM
+Account A
+GROUP BY A.custid ;
+```
+
+| **CustID** | **SUM**  |
+| :--------- | :------- |
+| Answer:    |          |
+| 1          | 1780.00  |
+| 2          | 1756.00  |
+
+### **Grouping in SQL: Another example**
+
+| **Account** |       |      |        |
+| :---------- | :---- | :--- | :----- |
+| **Number**  | **Branch** | **CustID** | **Balance** |
+| 111         | London| 1    | 1330.00 |
+| 222         | London| 2    | 1756.00 |
+| 333         | Edinburgh | 1 | 450.00 |
+
+How much money is there in total in each branch?
+
+```sql
+SELECT
+A.branch, SUM(A.balance)
+FROM
+Account A
+GROUP BY A.branch ;
+```
+
+| **Branch**  | **SUM**   |
+| :---------- | :-------- |
+| Answer:     |           |
+| London      | 3086.00   |
+| Edinburgh   | 450.00    |
+
+### **Filtering based on aggregation**
+
+| **Account** |       |      |        |
+| :---------- | :---- | :--- | :----- |
+| **Number**  | **Branch** | **CustID** | **Balance** |
+| 111         | London| 1    | 1330.00 |
+| 222         | London| 2    | 1756.00 |
+| 333         | Edinburgh | 1 | 450.00 |
+
+| **Branch** | **Balance** |
+| :--------- | :---------- |
+| London     | 1330.00     |
+| London     | 1756.00     |
+
+| **Branch**  | **Balance** |
+| :---------- | :---------- |
+| Edinburgh   | 450.00      |
+
+| **Branch**  | **SUM**   |
+| :---------- | :-------- |
+| London      | 3086.00   |
+| Edinburgh   | 450.00    |
+
+| **Branch**  | **SUM**   |
+| :---------- | :-------- |
+| London      | 3086.00   |
+| Edinburgh   | 450.00    |
+
+Branches with a total balance (across accounts) of at least 500?
+
+```sql
+SELECT
+A.branch, SUM(A.balance)
+FROM
+Account A
+GROUP BY
+A.branch
+HAVING
+SUM(A.balance) >= 500 ;
+```
+
+| **Branch** | **SUM**   |
+| :--------- | :-------- |
+| Answer:    |           |
+| London     | 3086.00   |
+
+# **Order of evaluation**
+
+1.  Take rows from the (joined) tables listed in FROM
+2.  Discard rows not satisfying the WHERE condition
+3.  Partition rows according to attributes in GROUP BY
+4.  Compute aggregates
+5.  Discard rows not satisfying the HAVING condition
+6.  Output the values of expressions listed in SELECT
+
+### **Aggregation and arithmetic (1)**
+
+| **Account** |       |      |        |        |
+| :---------- | :---- | :--- | :----- | :----- |
+| **Number**  | **Branch** | **CustID** | **Balance** | **Spend** |
+| 111         | London| 1    | 1330.00 | 250.00 |
+| 222         | London| 2    | 1756.00 | 356.00 |
+| 333         | Edinburgh | 1 | 450.00 | 0.00 |
+
+Money available in total to each customer across his/her accounts
+
+```sql
+SELECT
+A.custid, SUM(A.balance - A.spend)
+FROM
+Account A
+GROUP BY
+A.custid
+```
+
+| **CustID** | **SUM** |
+| :--------- | :------ |
+| Answer:    |         |
+| 1          | 1530.00 |
+| 2          | 1400.00 |
+
+| **Account** |       |      |        |        |
+| :---------- | :---- | :--- | :----- | :----- |
+| **Number**  | **Branch** | **CustID** | **Balance** | **Spend** |
+| 111         | London| 1    | 1330.00 | 250.00 |
+| 222         | London| 2    | 1756.00 | 356.00 |
+| 333         | Edinburgh | 1 | 450.00 | 0.00 |
+
+| **CustID** | **Balance** | **Spend** |
+| :--------- | :---------- | :-------- |
+| 1          | 1330.00     | 250.00    |
+| 1          | 450.00      | 0.00      |
+
+| **CustID** | **Balance** | **Spend** |
+| :--------- | :---------- | :-------- |
+| 2          | 1756.00     | 356.00    |
+
+| **CustID** | **Balance** | **Spend** |
+| :--------- | :---------- | :-------- |
+| 1          | 1080.00     |           |
+| 1          | 450.00      |           |
+
+| **CustID** | **Balance** | **Spend** |
+| :--------- | :---------- | :-------- |
+| 2          | 1400.00     |           |
+
+| **CustID** | **SUM** |
+| :--------- | :------ |
+| 1          | 1530.00 |
+
+| **CustID** | **SUM** |
+| :--------- | :------ |
+| 2          | 1400.00 |
+
+| **CustID** | **SUM** |
+| :--------- | :------ |
+| 1          | 1530.00 |
+| 2          | 1400.00 |
+
+### **Aggregation and arithmetic (2)**
+
+| **Account** |       |      |        |        |
+| :---------- | :---- | :--- | :----- | :----- |
+| **Number**  | **Branch** | **CustID** | **Balance** | **Spend** |
+| 111         | London| 1    | 1330.00 | 250.00 |
+| 222         | London| 2    | 1756.00 | 356.00 |
+| 333         | Edinburgh | 1 | 450.00 | 0.00 |
+
+Money available in total to each customer across his/her accounts
+
+```sql
+SELECT
+A.custid, SUM(A.balance) - SUM(A.spend)
+FROM
+Account A
+GROUP BY A.custid
+```
+
+| **CustID** | **?column?** |
+| :--------- | :---------- |
+| Answer:    |             |
+| 1          | 1530.00     |
+| 2          | 1400.00     |
+
+| **Account** |       |      |        |        |
+| :---------- | :---- | :--- | :----- | :----- |
+| **Number**  | **Branch** | **CustID** | **Balance** | **Spend** |
+| 111         | London| 1    | 1330.00 | 250.00 |
+| 222         | London| 2    | 1756.00 | 356.00 |
+| 333         | Edinburgh | 1 | 450.00 | 0.00 |
+
+| **CustID** | **Balance** | **Spend** |
+| :--------- | :---------- | :-------- |
+| 1          | 1330.00     | 250.00    |
+| 1          | 450.00      | 0.00      |
+
+| **CustID** | **Balance** | **Spend** |
+| :--------- | :---------- | :-------- |
+| 2          | 1756.00     | 356.00    |
+
+| **CustID** | **SUM** | **SUM** |
+| :--------- | :------ | :------ |
+| 1          | 1780.00 | 250.00  |
+
+| **CustID** | **SUM** | **SUM** |
+| :--------- | :------ | :------ |
+| 2          | 1756.00 | 356.00  |
+
+| **CustID** | **?column?** |
+| :--------- | :---------- |
+| 1          | 1530.00     |
+
+| **CustID** | **?column?** |
+| :--------- | :---------- |
+| 2          | 1400.00     |
+
+| **CustID** | **?column?** |
+| :--------- | :---------- |
+| 1          | 1530.00     |
+| 2          | 1400.00     |
+
+### **GROUP BY in RA on bags**
+
+Notation: $\gamma_{L}(\cdot)$, where $L$ is a list of elements, each of which is either
+*   Attribute
+*   Aggregation operator, with a name of the result appended after $\rightarrow$, e.g. MIN(year) $\rightarrow$ minYear
+
+**Computing:**
+*   Partition the tuples into groups according to all grouping attributes simultaneously.
+*   For each group, produce one tuple consisting of:
+    *   The grouping attributes' values for that group,
+    *   The aggregations, over all tuples of that group, for the aggregated attributes on list $L$.
+
+# **Acknowledgements**
+
+[1] Database Systems: The Complete Book, 2nd EditionHector Garcia-Molina, Jeffrey D. Ullman, Jennifer WidomPrentice Hall, 2009
+
+[2] Database System Concepts, Seventh EditionAvi Silberschatz, Henry F. Korth, S. SudarshanMcGraw-Hill, March 2019www.db-book.com
+
+Additional references and resources used in preparation of this course are listed on the course webpage or mentioned in slides.

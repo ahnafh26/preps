@@ -1,0 +1,107 @@
+# COMP 3170 Winter 2023
+## Assignment 7
+### Sample Solution
+
+**Due by:** Friday March 24, 2023 at 11:59 pm
+
+### Instructions
+
+*   Please answer each question.
+*   Provide sufficient detail in your answers.
+*   Hand in you submission on Crowdmark.
+*   Ensure that your submission is correctly oriented in Crowdmark.
+
+### Problem 1: (4 Marks)
+
+In this question, we'll modify the cost of flipping a bit in the k-bit counter discussed in the lectures. Suppose instead of incurring a cost of 1 to flip a bit, for this question the cost *i* to flip a bit is dependent on the position of the bit: flipping the *i*th bit, for *i* > 0, incurs a cost of *i*.
+
+Using the method of aggregate analysis, with the counter initialized to 000...0 (zero), show that *n* increments of the counter costs at most 4*n* units.
+
+Assume the bits are labelled from 0 to k-1, where bit 0 is the least significant bit, while bit k - 1 is the most significant bit.
+
+For example, for k = 4, going from 0000 to 0001 costs nothing, going from 0001 to 0010 costs 1, going from 0111 to 1000 incurs a cost of 0+1+2+3 = 6 because it costs 0 to flip bit 0, 1 to flip bit 1, and 2 to bit 2, and 3 to flip bit 3.
+
+Hint: It may be helpful to apply one of the following.
+$$ \sum_{x=0}^{\infty} nx^{n-1} = \frac{1}{(1-x)^2} \text{ and } \sum_{x=0}^{\infty} nx^n = \frac{x}{(1-x)^2}, \text{ for } |x| < 1. $$
+
+#### Solution:
+
+Using aggregate analysis and the following facts (from the lecture slides)
+
+*   For *i* = 0,1,..., $\lfloor \log_2 n \rfloor$, the bit value in position *i* of the counter is flipped $\lfloor n/2^i \rfloor$ times in a sequence of *n* increment operations.
+*   For *i* > $\lfloor \log_2 n \rfloor$, bit value in position *i* is never flipped.
+
+we see that the total cost of *n* counter increments is
+
+$$ \sum_{i=0}^{\lfloor \log_2 n \rfloor} \frac{n}{2^i} \cdot i < n \sum_{i=0}^{\infty} \frac{i}{2^i} $$
+
+Using the formula $\sum_{i=0}^{\infty} ix^{i-1} = \frac{1}{(1-x)^2}$ with $x = \frac{1}{2}$, we see that
+
+$$ \sum_{i=0}^{\infty} \frac{i}{2^i} = \frac{1}{2} \sum_{i=0}^{\infty} \frac{i}{2^{i-1}} = \frac{1}{2} \frac{1}{(1 - 1/2)^2} = \frac{1}{2} \frac{1}{(1/2)^2} = \frac{1}{2} \cdot 4 = 2. $$
+
+Therefore, the total cost of *n* counter increments is $O(n)$ and therefore the amortized cost of each counter operation is $O(1)$.
+
+---
+
+### Problem 2: (4 Marks)
+
+Consider a data structure in which when performing a sequence of *n* operations, the *i*th operation costs *i* if *i* is an exact power of 2, and 1 otherwise. Use aggregate analysis to show that the total cost of *n* operations is at most 3*n* - 1.
+
+#### Solution:
+
+Let $c_i$ be the cost of the $i$th operation. Then
+
+$$ \sum_{i=1}^{n} c_i < \sum_{i=1}^{n} 1 + \sum_{j=0}^{\lfloor \log_2 n \rfloor} 2^j < n + (2^{\lfloor \log_2 n \rfloor + 1} - 1) < n + (2n - 1) < 3n - 1. $$
+
+In the above inequality, the value *n* comes from the cost of 1 per operation and $2^{\lfloor \log_2 n \rfloor + 1} - 1$ comes from the fact that *i*th operation costs *i* if *i* is an exact power of 2. Note that this is actually an upper bound on the total cost, because when *i* is a power of 2, we are using a cost of 1 + 2*i* instead of 2*i*.
+
+---
+
+### Problem 3: (4 Marks)
+
+Consider an dynamic array A that is initialized with 1 slot (that is, has capacity 1) used to hold a value and the array supports the append(x) operation which appends an item x to the array. The array is initially empty. When the array is full and we need to append another element to the array, the array is expanded by a factor of 3 before the element is appended to the array. Suppose this expansion is done by allocating a new array that is 3 times as long as the A, then the items in A are copied into the new array item by item, and A is now this new array.
+
+So the actual cost of an append operation is 1 if the array is not full, and len(A) +1 when the array A is full. The cost len(A) is due to the copying of the contents of A into the new array, and the cost 1 is for the actual append. The term len(A) is the number of elements stored in A.
+
+The following table shows when happens for the first 10 calls to append.
+
+| Operation   | Contents of A                     | Capacity of A | cost of operation | comment                                      |
+| :---------- | :-------------------------------- | :------------ | :---------------- | :------------------------------------------- |
+| append(10)  | [10]                              | 1             | 1                 | array is full                                |
+| append(4)   | [10,4]                            | 3             | 2                 | triple capacity, copy and append             |
+| append(2)   | [10,4,2]                          | 3             | 1                 | array is full                                |
+| append(12)  | [10,4,2,12]                       | 9             | 4                 | triple capacity, copy and append             |
+| append(3)   | [10,4,2,12,3]                     | 9             | 1                 | array is full                                |
+| append(50)  | [10,4,2,12,3,50]                  | 9             | 1                 | array is full                                |
+| append(11)  | [10,4,2,12,3,50,11]               | 9             | 1                 | array is full                                |
+| append(1)   | [10,4,2,12,3,50,11,1]             | 9             | 1                 | array is full                                |
+| append(100) | [10,4,2,12,3,50,11,1,100]         | 9             | 1                 | array is full                                |
+| append(44)  | [10,4,2,12,3,50,11,1,100,44]      | 27            | 10                | triple capacity, copy and append             |
+
+Use the accounting method to show that starting with an empty array with capacity 1, and charging an amortized cost of 5/2 per append operation, for a sequence of *n* append operations, the credit in the data structure is always non-negative.
+
+#### Solution:
+
+Let us say that an append operation is inexpensive if it has actual cost 1, and is expensive otherwise.
+There is a deposit of $\frac{5}{2}$ for each operation. An inexpensive operation's actual cost is 1 (for appending
+the item) and therefore a $\frac{3}{2}$ credit is stored in the array for each inexpensive operation. An inexpensive
+
+operation can only increase the credit in the array. Therefore, to show that the credit in the array is non-
+negative through the *n* append operations, we only need to ensure that there is enough credit in the array
+when an expensive operation is performed.
+
+An expensive operation occurs at the $m$th append operation where $m = 3^i + 1$ for $i \geq 0$. To show that
+the credit in the array after the $m = 3^i + 1$ append operation is performed, we induct on the value of *i*. For
+the base case *i* = 0, it's clearly true that in operation $m = 3^i + 1 = 3^0 + 1 = 2$, there is a non-negative credit
+remaining in the array after this expensive operation.
+
+Suppose the result the credit in the array is non-negative after the $3^i + 1$ (expensive) append operation.
+Consider right before the $3^{i+1} + 1$ (expensive) append operation. The capacity of the array is currently $m = 3^{i+1}$ and the number of consecutive inexpensive operations before the expensive operation is $3^{i+1} - (3^i) = m - 1$. Therefore, there is a credit increase in the array of $\frac{3}{2} \times (m - 1)$ before the expensive
+operation and therefore the credit in the array is at least $m$ after the $3^i+1$ append operation.
+
+Now, consider the expensive $m+1 = 3^{i+1} + 1$ append operation. It has amortized cost $\frac{5}{2}$ and actual
+cost of $3^{i+1} + 1$. To ensure the credit remains non-negative after this expensive operation, the array needs
+to have at least $m + \frac{3}{2}$ credits to pay for this operation (we subtract $\frac{5}{2}$ since this expensive
+operation pays an amortized cost of $\frac{5}{2}$). The previous paragraph showed the credit in the array before this
+expensive operation is at least $m - \frac{3}{2}$. Therefore, the credit available in the array remains non-negative after
+the expensive operation.

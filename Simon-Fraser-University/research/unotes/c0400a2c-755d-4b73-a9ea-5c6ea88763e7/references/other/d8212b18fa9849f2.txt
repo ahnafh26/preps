@@ -1,0 +1,55 @@
+```markdown
+install.packages("haven")
+library(haven)
+install.packages("Imtest")
+library(Imtest)
+install.packages("sandwich")
+library(sandwich)
+install.packages("estimatr")
+library(estimatr)
+
+# RCODE for Question 3 Assignment 3
+
+# READ IN DATA
+
+growth_data <- read_dta("Desktop/growth.dta")
+
+# ASSIGN VARIABLE NAMES
+growth <- growth_data$growth
+tradeshare <- growth_data$tradeshare
+country <- growth_data$country_name
+
+# PLOT
+plot(tradeshare,growth)
+
+# REGRESSION OF growth on tradeshare
+model_1 <- Im_robust(growth ~ tradeshare)
+summary(model_1)
+
+# DEFINE NEW DATASET without Malta
+growth_data_NoMalta <- subset(growth_data,country != "Malta")
+
+# DEFINE VARIABLES USING THIS NEW DATASET
+growth_NoMalta <- growth_data_NoMalta$growth
+tradeshare_NoMalta <- growth_data_NoMalta$tradeshare
+yearsschool_NoMalta<- growth_data_NoMalta$yearsschool
+revcoups_NoMalta <- growth_data_NoMalta$rev_coups
+assassinations_NoMalta <- growth_data_NoMalta$assasinations
+rgdp60_NoMalta <- growth_data_NoMalta$rgdp60
+
+# REGRESSION OF growth on tradeshare EXCLUDING Malta
+model_2 <- Im_robust(growth_NoMalta ~ tradeshare_NoMalta)
+summary(model_2)
+
+# PLOT with regression lines (with and without Malta)
+plot(tradeshare,growth)
+abline(abline(Im(growth ~ tradeshare)))
+abline(abline(Im(growth_NoMalta ~ tradeshare_NoMalta)))
+
+# REGRESSION OF growth on tradeshare, YearsSchool, Rev_Coups, Assassinations, and
+#RGDP60
+model_3 <-
+Im_robust(growth_NoMalta~tradeshare_NoMalta+yearsschool_NoMalta+revcoups_NoMalta+a
+ssassinations_NoMalta+rgdp60_NoMalta)
+summary(model_3)
+```

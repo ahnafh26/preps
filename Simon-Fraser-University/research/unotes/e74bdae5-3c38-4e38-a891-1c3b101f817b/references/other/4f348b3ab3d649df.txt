@@ -1,0 +1,99 @@
+# COCS322 2023S1 Introduction to Artificial Intelligence Written HW 2
+
+Due: Friday, June 2 at 11:59pm (submit via Canvas).
+
+Policy: Can be solved in groups (acknowledge collaborators) but must be written up individually
+
+Submission: Your submission should be a PDF that matches this template. Each page of the PDF should align with the corresponding page of the template (page 1 has name/collaborators, question 1 begins on page 2, etc.). Do not reorder, split, combine, or add extra pages. The intention is that you print out the template, write on the page in pen/pencil, and then scan or take pictures of the pages to make your submission. You may also fill out this template digitally (e.g. using a tablet.)
+
+| First name    |       |
+| :------------ | :---- |
+| Last name     |       |
+| SID           |       |
+| Collaborators |       |
+
+For staff use only:
+
+| Total  | /50 |
+| :----- | :-- |
+
+---
+
+## Q1. [40 pts] Expectimax Yahtzee
+
+Consider a simplified version of the game Yahtzee. In this game, we have 3 regular tetrahedral dice with 4 sides each (numbered 1-4) and the game begins by rolling all 3 dice. At this point, a player can make a decision: pick one of the 3 dice to reroll, or don't reroll anything. Then, points are assigned as follows:
+
+*   A reward of 12 points is given for two-of-a-kind (for example, 4-4).
+*   A reward of 18 is given to three-of-a-kind (for example, 4-4-4).
+*   A reward of 10 points is given for rolling a series (1-2-3 or 2-3-4).
+*   Otherwise (or if the sum is higher than the special reward), the score is equal to the sum of all 3 dice.
+
+(a) We will formulate this problem as an expectimax tree.
+
+(i) [3 pts] The resulting tree for the problem is drawn below. Given a specific initial roll, the branching factor (of the player's decision) from the root node is ______. The branching factor at the chance nodes is ______.
+What do those chance nodes represent? (There are multiple solutions, you only need to write down one solution)
+
+*   Chance node 1: ______
+*   Chance node 2: ______
+*   Chance node 3: ______
+
+[Figure: Expectimax tree with a root node (triangle), followed by three decision nodes (circles), each with multiple chance nodes (squares) below them.]
+
+(ii) [7 pts] Given a starting roll (1,2,4) (corresponding to the outcomes of die rolls 1, 2, and 3 respectively), what move should you take? Fill in the values of the expectimax tree below to justify your answer.
+
+[Figure: Expectimax tree with a root node (triangle), three decision nodes (circles), and multiple chance nodes (squares) below them, some with values filled in.]
+
+---
+
+Now suppose the human player does not understand how to play the game, and as a result, they choose any action with uniform probability, regardless of the initial roll. Moreover, we assume that the human's choice will be carried out by a "somewhat helpful" robot called Albertbot: given a configuration of dice and the desired action from the human, this robot either actually implements the human's action (with probability $1-p$) or overrides it with a 'no reroll' action (with probability $p > 0$). If the human action is already 'no reroll', then the robot does not interfere.
+
+(b) Given a particular Yahtzee roll ______, Let A, B, C and D be the expected reward of performing actions 'reroll die 1', 'reroll die 2', 'reroll die 3', and 'no reroll', respectively.
+
+(i) [3 pts] Which of the following trees best represents the expectimax tree, after accounting for the presence of the Albertbot?
+
+*   [Figure: Expectimax tree 1]
+*   [Figure: Expectimax tree 2]
+*   [Figure: Expectimax tree 3]
+*   [Figure: Expectimax tree 4]
+*   None of the above.
+
+(ii) [5 pts] Express $R_H$ and $R_{AH}$ in terms of A, B, C and D, where:
+*   $R_H$ is the expected reward for the human acting without Albertbot's help.
+*   $R_{AH}$ is the expected reward for the human acting with Albertbot's help.
+
+Show all steps of your work and write your expression into the form of $X + Yp$, where X and Y are expressions that contain A, B, C and D but not $p$.
+
+$R_H = $ ______
+$R_{AH} = $ ______
+
+(iii) [5 pts] What is the condition for our Albertbot to strictly increase expected reward? Write the condition above using only A, B, C, D, >.
+
+(iv) [2 pts] In one sentence, please describe the situation when the condition above is true.
+
+---
+
+(c) Your friend Diana argues that a helpful robot should not only override the human player's "reroll" choice with probability $p$ (and replace it with a "no reroll"), but also override the human player's "no reroll" choice with probability $p$ (and replace it with the outcome of selecting one of the 3 dice at random and rerolling that dice). Diana needs your help with drawing the new expectimax tree for the Dianabot.
+
+(i) [5 pts] Draw the expectimax tree for Dianabot. You need to draw out the tree with all nodes in their correct shapes; you do not need to label any values in the tree. Hint: you can start by modifying the expectimax tree for the Albertbot.
+
+[Figure: Blank space for drawing the expectimax tree]
+
+(ii) [5 pts] What is the expected reward for a random human player with Dianabot's assistance? Again, please show all steps of your work and write your expression into the form of $X + Yp$, where X and Y are expressions that contain A, B, C and D but not $p$.
+
+$R_{DH} =$ ______
+
+(iii) [5 pts] Under what condition on A, B, C, D is the human better off using Dianabot rather than Albertbot?
+
+---
+
+## Q2. [10 pts] Effectiveness of Random Ordering
+
+Consider the game tree in the following figure. Assume that $\alpha$-$\beta$ pruning is used in the minimax algorithm.
+
+(a) [10 pts]
+*   Initially $\alpha = -\infty$ and $\beta = +\infty$
+*   Children are evaluated in a uniformly random order
+
+[Figure: Game tree with a root node, followed by two levels of nodes, and leaf nodes at the bottom. The root is a square (minimizing player), the next level are circles (maximizing player), and the leaves are squares (minimizing player).]
+
+Calculate the average number of leaf nodes the algorithm has to evaluate if the payoffs of the leaves are (from left to right) 4, 2, 4, 4.

@@ -1,0 +1,122 @@
+# SCIE 301: Research Design and Statistical Analysis
+## Hua Shen
+## Lab 7
+
+### Confidence Interval and Hypothesis Testing for Two Population Means
+
+1. The data set "data_auto.txt" contains fuel economy in automobiles (miles per gallon) for U.S. cars (sample 1 in first column) and for Japanese cars (sample 2 in second column), where -999 in the second column denotes records with sever measurement errors and should be deleted. After the deletion, the summary statistics for each sample are shown below.
+
+**SAMPLE 1:**
+NUMBER OF OBSERVATIONS = 249
+MEAN = 20.14458
+STANDARD DEVIATION = 6.41470
+STANDARD ERROR OF THE MEAN = 0.40652
+
+**SAMPLE 2:**
+NUMBER OF OBSERVATIONS = 79
+MEAN = 30.48101
+STANDARD DEVIATION = 6.10771
+STANDARD ERROR OF THE MEAN = 0.68717
+
+Please
+
+(a) test whether the population means are equal for these two populations: Ha: μ₁ ≠ μ₂
+(b) test whether the difference of the population means for these two populations is greater than 10: Ha: μ₂ - μ₁ > 10
+(c) find a 95% confidence for μ₁ - μ₂
+
+where μ₁ and µ₂ denote the population mean of fuel economy for US cars and Japanese cars respectively.
+
+### Confidence Interval and Hypothesis Testing for Two Population Means in Paired Samples
+
+Often we record before-and-after observations on the same subjects such as students diagnostic test results before and after a particular module or course. The following results were obtained in a study with 20 students.
+
+| Student | Pre-module score | Post-module score | Difference |
+|---|---|---|---|
+| 1 | 18 | 22 | 4 |
+| 2 | 21 | 25 | 4 |
+| 3 | 16 | 17 | 1 |
+| 4 | 22 | 21 | -1 |
+| 5 | 19 | 16 | -3 |
+| 6 | 24 | 20 | -4 |
+| 7 | 17 | 20 | 3 |
+| 8 | 21 | 23 | 2 |
+| 9 | 23 | 19 | -4 |
+| 10 | 18 | 30 | 12 |
+| 11 | 14 | 15 | 1 |
+| 12 | 16 | 15 | -1 |
+| 13 | 16 | 18 | -2 |
+| 14 | 19 | 26 | -7 |
+| 15 | 18 | 18 | 0 |
+| 16 | 20 | 21 | 1 |
+| 17 | 12 | 18 | -6 |
+| 18 | 22 | 27 | -5 |
+| 19 | 15 | 19 | 4 |
+| 20 | 17 | 10 | -7 |
+
+Please
+
+1. test whether on average, the module does lead to improvements in scores with 90% confidence and
+2. construct a 90% confidence interval for the average changes in the scores after this particular module.
+
+---
+
+### Confidence Interval and Hypothesis Testing for Two Population Proportions
+
+1. Adults and teens were asked about what they would do if they received a $100 bill by mail, addressed to their neighbor, but wrongly delivered to them. Would they return it to their neighbor? Of the 69 adults sampled, 40 said yes and of the 131 teens sampled, 101 yes. Assuming these two samples of adults and teens are independent, please
+
+(a) test whether the adults and the teens are equally likely to return the $100 received by mistake: Ha: P₁ ≠ P₂
+(b) test whether the adults are less likely to return the $100 received by mistake than the teens: Ha: P₁ < P₂
+(c) test whether at least 10% the adults are less likely to return the $100 received by mistake than the teens (Hint: Ha: P₂ - P₁ ≥ 0.10, i.e., Ha :P₁ - P₂ ≤ 0.10)
+(d) find a 95% confidence interval for P₁ - P₂
+
+where p₁ and p₂ denote the population proportion of individuals who will return the $100 received by mistake in adult group and teen group respectively.
+
+### Comparing Two Independent Proportions Association Between Categorical Variables: χ² test
+
+The dataset "data-genderLeisure.txt" (available on D2L ) contains information on individuals' favorite leisure activities for 110 adults: 50 men and 60 women. We can use it to investigate the relationship between gender and favorite leisure activities.
+
+1. Please read the data in using R and construct a two-way table/frequency table to display the favorite leisure activities for these 110 adults.
+2. Please examine whether the population proportion of people who take sports as their favorite leisure activities in the male group is 5 percent more than that in the female group.
+3. Please use the χ² test learned in class to test whether there is significant association between the gender and favorite leisure activity type (without continuity correction).
+
+Note that you should consider doing it using two ways: manually calculation plus using χ² table, or using R.
+
+4. Please dichotomize the favorite leisure activity to activity level with two classes: active (dance or sports) vs inactive (TV or reading, and construct a two-way table/frequency table to display the activity levels for these 110 adults.
+
+---
+
+5. Please use the χ² test learned in class to test whether there is significant association between the gender and activity level defined above (without continuity correction).
+
+Note that you should consider doing it using two ways: manually calculation plus using χ² table, or using R.
+
+### R Code and Solutions
+
+```R
+eData <- read.table("data-genderLeisure.txt", header=T)
+table (eData$gender, eData$leisure)
+p1=nrow(eData[eData$gender=="male" &eData$leisure=="sports",])/nrow(eData[eData$gender=="male",])
+p2=nrow(eData[eData$gender=="female"&eData$leisure=="sports",])/nrow(eData[eData$gender=="female",])
+p1-p2
+
+z.prop = function(x1,x2,n1,n2,prop.diff){
+  numerator = ((x1/n1) - (x2/n2))-prop.diff
+  p.common = (x1+x2) / (n1+n2)
+  denominator = sqrt(p.common * (1-p.common) * (1/n1 + 1/n2))
+  z.prop.ris = numerator / denominator
+  return(z.prop.ris)
+}
+
+z.value = z.prop(x1=20, n1=50, x2=16, n2=60, prop.diff=0.05)
+pnorm(q=z.value, mean=0,sd=1,lower.tail=F)
+
+chisq.test(table (eData$gender, eData$leisure), correct=FALSE)
+chisq.test(table(eData$gender, eData$leisure), correct=FALSE) $observed
+chisq.test(table(eData$gender, eData$leisure), correct=FALSE) $expected
+
+eData$active = ifelse(eData$leisure=="sports" | eData$leisure=="dance", "yes", "no")
+table (eData$gender, eData$active)
+
+chisq.test(table(eData$gender, eData$active), correct=FALSE)
+chisq.test(table (eData$gender, eData$active), correct=FALSE) $observed
+chisq.test(table(eData$gender, eData$active), correct=FALSE) $expected
+```

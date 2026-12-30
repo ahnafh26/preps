@@ -1,0 +1,1054 @@
+# ENME 585 Assignment #1 Solution
+
+## **1. A quarter car suspension system**
+
+A quarter car suspension system is shown in the figure below. In the figure, $y$ is the vertical displacement measured from the car static equilibrium in a fixed reference frame (inertia frame); $x$ is the road height. Model parameters are mass $m$ [kg], spring constant $k$ [N/m], and damping coefficient $b$ [N s/m]. Derive the differential equation that relates $y$ to $x$.
+
+**Solution:**
+
+**FBD**
+
+[Diagram of a quarter car suspension system showing mass $m$ connected to a spring $k$ and damper $b$, with the damper and spring connecting to a wheel interacting with the road $x$. The mass has a vertical displacement $y$ and acceleration $\ddot{y}$. Forces are indicated: $k(y-x)$ upwards, $b(\dot{y}-\dot{x})$ upwards, and the inertial force $m\ddot{y}$ downwards.]
+
+Using Newton's Second Law of Motion:
+
+$-k(y – x) – b(\dot{y} – \dot{x}) = m\ddot{y}$
+
+Re-arranging:
+
+$m\ddot{y} + b\dot{y} + ky = bx + kx$
+
+## **2. Active suspension**
+
+Continuing from Question 1, we now consider the idea of active suspension by adding a hydraulic actuator situated in parallel to the damper. The actuator generates a force $u$ to the bottom of the car body. Assuming also that this force follows such a control law: $u = -k_p y$ where $y$ is the vertical displacement relative to some fixed reference and $k_p > 0$ is the controller gain.
+
+1.  What is the desirable output (control goal)?
+2.  What kind of sensor can we use to measure the output?
+3.  Speculate whether this control law would improve the suspension quality (use your mechanical engineer's intuition);
+4.  If your answer to 3) is negative, how would you improve by modifying the control law?
+5.  Draw a block diagram to show the feedback control system.
+
+**Solution:**
+
+1.  The desirable output or control goal is $y=0$. In other words, regardless how bumpy the road surface is, we want the car body not to move vertically with respect to a fixed observer standing by the road.
+2.  A position sensor like a laser device set up by the road side can measure the absolute height of the car, which means the car cannot carry the sensor and it has to communicate with the laser device. This is not convenient and may be expensive.
+3.  **FBD**
+
+    [Diagram similar to the previous FBD but with an additional upward force $u$ acting on the mass $m$.]
+
+    Again using Newton's second law of motion, the 1/4 car model with $u$ applied to the car body follows this equation:
+
+    $m\ddot{y} + b\dot{y} + ky = bx + kx + u$
+
+    With $u = -k_p y$ the closed loop system follows:
+
+    $m\ddot{y} + b\dot{y} + (k + k_p)y = bx + kx$
+
+    The net effect is that the car is made stiffer by the controller because $k_p > 0$ and therefore the spring constant is increased. This may not be what we want. A softer spring is more desirable because it means better riding comfort and better suspension. So we speculate that this control law would not improve the suspension quality.
+
+4.  Use our mechanical engineers' intuition, if we increase the dynamic mass or inertia of the car, the car will be more robust to road disturbance. We try the following control law:
+
+    $u = -k_p \dot{y}$
+
+    which implies that we need to measure vertical acceleration of the car. This can be conveniently done via an on-board accelerometer. With this law, the closed-loop system follows:
+
+    $(m+k_p)\ddot{y} + b\dot{y} + ky = bx + kx$
+
+    It seems that we can make the equivalent mass anything we want. As if the car is really heavy, it will not react to road disturbance, meaning better suspension.
+
+5.  Assuming perfectly accurate sensor (accelerometer), the block diagram is:
+
+    [Block diagram showing a reference input $\ddot{y}_d=0$, a controller block with input $u$ and output $u = -k_p\ddot{y}$, a plant block with input $u$ and output $\ddot{y}$ governed by $m\ddot{y} + b\dot{y} + ky = bx + kx + u$, and a sensor block with input $\ddot{y}$ and output $\hat{\ddot{y}} = \ddot{y}$.]
+
+## **3. Prove the following ODE describes a linear system**
+
+$\ddot{y} + y = 2u$
+
+where $u$ is input and $y$ is output.
+
+**Solution:**
+
+Check condition #1: superposition
+
+Let $y_1$ be the output for input $u_1$, and $y_2$ be the output for input $u_2$.
+
+$\ddot{y}_1 + y_1 = 2u_1$ (1)
+
+$\ddot{y}_2 + y_2 = 2u_2$ (2)
+
+Summing (1) and (2), the following must be true:
+
+$\ddot{y}_1 + \ddot{y}_2 + y_1 + y_2 = 2(u_1 + u_2)$
+
+Let $y_\Sigma = y_1 + y_2$ and $u_\Sigma = u_1 + u_2$. Then:
+
+$\ddot{y}_\Sigma + y_\Sigma = 2u_\Sigma = 2(u_1 + u_2)$ (4)
+
+Comparing the left hand side of eq. (3) and (4), it indicates: $\ddot{y}_\Sigma + y_\Sigma = (\ddot{y}_1 + \ddot{y}_2) + (y_1 + y_2)$.
+Thus, the output for the sum of inputs is the sum of the individual outputs: $\ddot{y}_\Sigma + y_\Sigma = (\ddot{y}_1 + y_1) + (\ddot{y}_2 + y_2)$.
+Therefore, superposition applies.
+
+Now check condition #2: homogeneity
+
+Let $y_1$ be the output for input $u_1$.
+$\ddot{y}_1 + y_1 = 2u_1$ (1)
+
+If the input is scaled by $\alpha$, i.e., $\alpha u_1$, the output should be $\alpha y_1$. Let's check:
+
+$\alpha\ddot{y}_1 + \alpha y_1 = 2\alpha u_1$ (5)
+
+If the output is $\alpha y_1$, then $\ddot{(\alpha y_1)} + (\alpha y_1) = \alpha\ddot{y}_1 + \alpha y_1$.
+We need to show that $\alpha\ddot{y}_1 + \alpha y_1 = 2(\alpha u_1)$.
+From (1), multiplying both sides by $\alpha$ gives: $\alpha\ddot{y}_1 + \alpha y_1 = 2\alpha u_1$ (5).
+
+Comparing the left hand side of (5) and the expected output for input $\alpha u_1$ (which is $\alpha y_1$ requiring $\ddot{(\alpha y_1)} + (\alpha y_1) = \alpha\ddot{y}_1 + \alpha y_1$), it indicates: $\alpha y_1$ is indeed the output for input $\alpha u_1$.
+Therefore, homogeneity applies.
+
+Since both conditions are satisfied, the system is linear!
+
+## **4. Two-tank fluid flow system**
+
+For the two-tank fluid flow system shown in the figure below, find the differential equations relating the flow into the first tank to the flow out of the second tank.
+
+[Diagram of two connected tanks. Water flows in at the top of the first tank ($W_{in}$). The first tank has height $h_1$ and outflow $w$. The second tank has height $h_2$ and outflow $W_{out}$.]
+
+**Solution:**
+
+From the relation between the height of the water and mass flow rate, the mass conservation states:
+
+$m_1 = \rho A_1 h_1 = W_{in} - w$
+$m_2 = \rho A_2 h_2 = w - W_{out}$
+
+where $\rho$ is the fluid density, $A_1$ and $A_2$ are the cross-sectional areas of the tanks, $h_1$ and $h_2$ are the heights of the fluid in the tanks.
+
+Assuming turbulent flow at the orifice, the flow rate is related to the height by Torricelli's law:
+
+$w = \frac{1}{R_1} \sqrt{2gh_1}$
+
+$W_{out} = \frac{1}{R_2} \sqrt{2gh_2}$
+
+where $R_1$ and $R_2$ are resistance coefficients.
+
+Differentiating with respect to time:
+
+$\frac{dm_1}{dt} = \rho A_1 \frac{dh_1}{dt} = W_{in} - w$
+$\frac{dm_2}{dt} = \rho A_2 \frac{dh_2}{dt} = w - W_{out}$
+
+Substituting the expressions for $w$ and $W_{out}$:
+
+$\rho A_1 \frac{dh_1}{dt} = W_{in} - \frac{1}{R_1} \sqrt{2gh_1}$
+
+$\rho A_2 \frac{dh_2}{dt} = \frac{1}{R_1} \sqrt{2gh_1} - \frac{1}{R_2} \sqrt{2gh_2}$
+
+Let's rewrite these in terms of $\dot{h}$:
+
+$\dot{h}_1 = \frac{1}{\rho A_1} (W_{in} - \frac{1}{R_1} \sqrt{2gh_1})$
+
+$\dot{h}_2 = \frac{1}{\rho A_2} (\frac{1}{R_1} \sqrt{2gh_1} - \frac{1}{R_2} \sqrt{2gh_2})$
+
+For linearization around an operating point, we can approximate $\sqrt{h}$ by its Taylor expansion. However, the question asks for the differential equations relating $W_{in}$ to $W_{out}$, which implies we need to find the relationship between the heights and the flows.
+
+Using the given formulas at the end of page 3:
+
+$\dot{h}_1 = -\frac{1}{\rho A_1 R_1} \sqrt{2gh_1} + \frac{1}{\rho A_1} W_{in}$
+$\dot{h}_2 = \frac{1}{\rho A_2 R_1} \sqrt{2gh_1} - \frac{1}{\rho A_2 R_2} \sqrt{2gh_2}$
+
+The problem asks for the differential equations relating the flow into the first tank ($W_{in}$) to the flow out of the second tank ($W_{out}$). This typically involves expressing $W_{out}$ as a function of $W_{in}$ and the system parameters. To do this accurately, we would need to solve the differential equations for $h_1$ and $h_2$, or linearize them.
+
+Assuming the question implies finding the relationship through the heights.
+
+Finally,
+
+Let's re-examine the question. It asks for "differential equations relating the flow into the first tank to the flow out of the second tank." This usually means expressing the system dynamics in terms of flow rates.
+
+From the given expressions:
+$w = \frac{1}{R_1} \sqrt{2gh_1}$
+$W_{out} = \frac{1}{R_2} \sqrt{2gh_2}$
+
+We have:
+$\rho A_1 \frac{dh_1}{dt} = W_{in} - w$
+$\rho A_2 \frac{dh_2}{dt} = w - W_{out}$
+
+Let's consider the linearized system around some operating points $h_{10}, h_{20}, w_0, W_{out0}, W_{in0}$.
+$w = k_1 \sqrt{h_1}$ and $W_{out} = k_2 \sqrt{h_2}$ where $k_1 = \frac{\sqrt{2g}}{R_1}$ and $k_2 = \frac{\sqrt{2g}}{R_2}$.
+Linearizing: $w \approx w_0 + \frac{\partial w}{\partial h_1}|_{h_10} (h_1 - h_{10}) = w_0 + \frac{k_1}{2\sqrt{h_{10}}} (h_1 - h_{10})$.
+Let $\delta w = w - w_0$, $\delta h_1 = h_1 - h_{10}$, etc.
+$\delta w \approx \frac{w_0}{2h_{10}} \delta h_1$. Let $r_1 = \frac{2h_{10}}{w_0} = \frac{2h_{10}}{k_1 \sqrt{h_{10}}} = \frac{2\sqrt{h_{10}}}{k_1}$. Then $\delta w \approx \frac{1}{r_1} \delta h_1$.
+Similarly, $\delta W_{out} \approx \frac{1}{r_2} \delta h_2$.
+
+$\rho A_1 \frac{d(\delta h_1)}{dt} = \delta W_{in} - \delta w$
+$\rho A_2 \frac{d(\delta h_2)}{dt} = \delta w - \delta W_{out}$
+
+Substituting $\delta w \approx \frac{1}{r_1} \delta h_1$ and $\delta W_{out} \approx \frac{1}{r_2} \delta h_2$:
+
+$\rho A_1 \frac{d(\delta h_1)}{dt} = \delta W_{in} - \frac{1}{r_1} \delta h_1$
+$\rho A_2 \frac{d(\delta h_2)}{dt} = \frac{1}{r_1} \delta h_1 - \frac{1}{r_2} \delta h_2$
+
+These are the linearized differential equations. If we want to relate $W_{in}$ to $W_{out}$, we can take the Laplace transform.
+$s \rho A_1 H_1(s) - \rho A_1 h_1(0) = W_{in}(s) - W(s)$
+$s \rho A_2 H_2(s) - \rho A_2 h_2(0) = W(s) - W_{out}(s)$
+
+$W(s) = \frac{1}{r_1} H_1(s)$
+$W_{out}(s) = \frac{1}{r_2} H_2(s)$
+
+$s \rho A_1 H_1(s) - \rho A_1 h_1(0) = W_{in}(s) - \frac{1}{r_1} H_1(s) \implies H_1(s) (s \rho A_1 + \frac{1}{r_1}) = W_{in}(s) + \rho A_1 h_1(0)$
+$H_1(s) = \frac{W_{in}(s) + \rho A_1 h_1(0)}{s \rho A_1 + \frac{1}{r_1}}$
+
+$s \rho A_2 H_2(s) - \rho A_2 h_2(0) = \frac{1}{r_1} H_1(s) - \frac{1}{r_2} H_2(s) \implies H_2(s) (s \rho A_2 + \frac{1}{r_2}) = \frac{1}{r_1} H_1(s) + \rho A_2 h_2(0)$
+$H_2(s) = \frac{\frac{1}{r_1} H_1(s) + \rho A_2 h_2(0)}{s \rho A_2 + \frac{1}{r_2}}$
+
+Substituting $H_1(s)$:
+$H_2(s) = \frac{\frac{1}{r_1} \frac{W_{in}(s) + \rho A_1 h_1(0)}{s \rho A_1 + \frac{1}{r_1}} + \rho A_2 h_2(0)}{s \rho A_2 + \frac{1}{r_2}}$
+
+Finally, $W_{out}(s) = \frac{1}{r_2} H_2(s)$. This leads to a transfer function from $W_{in}$ to $W_{out}$.
+
+The question is likely asking for the differential equations in terms of heights. The equations derived earlier are the standard ones:
+
+$\rho A_1 \dot{h}_1 = W_{in} - \frac{\sqrt{2gh_1}}{R_1}$
+$\rho A_2 \dot{h}_2 = \frac{\sqrt{2gh_1}}{R_1} - \frac{\sqrt{2gh_2}}{R_2}$
+
+If the question intended a relation between the *flow rates* themselves, we'd need to eliminate the heights.
+
+Let's assume the question implies the linearized ODEs.
+
+$\dot{h}_1 = -\frac{1}{\rho A_1 R_1} \sqrt{2gh_1} + \frac{1}{\rho A_1} W_{in}$
+$\dot{h}_2 = \frac{1}{\rho A_2 R_1} \sqrt{2gh_1} - \frac{1}{\rho A_2 R_2} \sqrt{2gh_2}$
+
+These are the differential equations relating the heights to the flows.
+
+## **5. Waveform**
+
+For the waveform shown in the figure:
+
+[Graph of a function $u(t)$ versus time $t$. The function starts at 0 at $t=0$, rises linearly to 1 at $t=1$, stays at 1 from $t=1$ to $t=2$, drops linearly to 0 at $t=3$, and stays at 0 for $t>3$.]
+
+a) Provide the expression for $u(t)$ using standard input functions introduced in class.
+b) Provide the Laplace transform $U(s)$ of the expression obtained in a).
+
+**Solution:**
+
+a) Let $r(t) = t \cdot 1(t)$ be a ramp signal applied at $t \ge 0$, then the unit step function is $1(t)$.
+The waveform can be expressed as a sum of ramp signals with delays and signs.
+
+The first part is a ramp from 0 to 1 over the interval [0, 1]. This can be represented as $t \cdot 1(t)$ and then subtracted by another ramp starting at $t=1$ which will cancel the increase.
+The waveform consists of:
+1.  A ramp starting at $t=0$ with slope 1: $t \cdot 1(t)$
+2.  A ramp starting at $t=1$ with slope -1 (to stop the rise): $-(t-1) \cdot 1(t-1)$
+3.  A ramp starting at $t=2$ with slope 1 (to compensate for the previous drop and keep the value at 1): $(t-2) \cdot 1(t-2)$
+4.  A ramp starting at $t=3$ with slope -1 (to bring the signal back to 0): $-(t-3) \cdot 1(t-3)$
+
+Let's check this:
+For $0 \le t < 1$: $u(t) = t$
+For $1 \le t < 2$: $u(t) = t - (t-1) = 1$
+For $2 \le t < 3$: $u(t) = t - (t-1) + (t-2) = 1 + t - 2 = t - 1$
+This is not correct. The shape is not a ramp after $t=2$.
+
+Let's use the definition of ramp function $r(t)=t$. The waveform is:
+- A ramp $t$ from $t=0$ to $t=1$.
+- A constant 1 from $t=1$ to $t=2$.
+- A ramp from $t=2$ to $t=3$.
+
+Let's use the unit step function $u(t)$ and ramp function $r(t)=t$.
+The signal can be written as:
+- Ramp $t$ from 0 to 1.
+- Constant 1 from 1 to 2.
+- Ramp from 2 to 3.
+
+Consider the signal as a sequence of events:
+1.  At $t=0$, a ramp $t$ starts.
+2.  At $t=1$, the ramp is canceled and a constant 1 is maintained.
+3.  At $t=2$, the constant 1 ends.
+4.  At $t=3$, the signal returns to 0.
+
+This implies a ramp starting at $t=0$, a negative ramp at $t=1$, and another negative ramp at $t=2$.
+
+Let's rethink the shape. It's a trapezoid.
+It can be seen as:
+- Ramp $t$ from $t=0$ to $t=1$.
+- Constant 1 from $t=1$ to $t=2$.
+- Linearly decreasing from 1 at $t=2$ to 0 at $t=3$. The slope is $(0-1)/(3-2) = -1$.
+
+Let's use the impulse function and its derivatives.
+Alternatively, using standard functions:
+$u(t) = t \cdot [1(t) - 1(t-1)] + 1 \cdot [1(t-1) - 1(t-2)] + (-\frac{1}{1})(t-2) \cdot [1(t-2) - 1(t-3)]$
+$u(t) = t \cdot 1(t) - t \cdot 1(t-1) + 1(t-1) - 1(t-2) - (t-2) \cdot 1(t-2) + (t-2) \cdot 1(t-3)$
+$u(t) = t \cdot 1(t) - t \cdot 1(t-1) + 1(t-1) - 1(t-2) - t \cdot 1(t-2) + 2 \cdot 1(t-2) + t \cdot 1(t-3) - 2 \cdot 1(t-3)$
+$u(t) = t \cdot 1(t) - t \cdot 1(t-1) + 1(t-1) - t \cdot 1(t-2) + 3 \cdot 1(t-2) + t \cdot 1(t-3) - 2 \cdot 1(t-3)$
+
+Let's go back to the provided solution's approach:
+$u(t) = r(t) – r(t − 1) − r(t − 2) + r(t − 3)$ where $r(t) = t \cdot 1(t)$.
+$u(t) = t \cdot 1(t) - (t-1) \cdot 1(t-1) - (t-2) \cdot 1(t-2) + (t-3) \cdot 1(t-3)$
+
+Let's verify this:
+For $0 \le t < 1$: $u(t) = t$ (correct)
+For $1 \le t < 2$: $u(t) = t - (t-1) = t - t + 1 = 1$ (correct)
+For $2 \le t < 3$: $u(t) = t - (t-1) - (t-2) = t - t + 1 - t + 2 = 3 - t$
+This is a ramp from $3-2=1$ at $t=2$ to $3-3=0$ at $t=3$. This matches the shape.
+For $t \ge 3$: $u(t) = t - (t-1) - (t-2) + (t-3) = t - t + 1 - t + 2 + t - 3 = 0$ (correct)
+
+So, the expression is:
+$u(t) = t \cdot 1(t) - (t-1) \cdot 1(t-1) - (t-2) \cdot 1(t-2) + (t-3) \cdot 1(t-3)$
+
+b) The Laplace transform of the above signal is:
+The Laplace transform of $t \cdot 1(t)$ is $\frac{1}{s^2}$.
+The Laplace transform of $(t-a) \cdot 1(t-a)$ is $e^{-as} \frac{1}{s^2}$.
+
+$U(s) = \mathcal{L}\{t \cdot 1(t)\} - \mathcal{L}\{(t-1) \cdot 1(t-1)\} - \mathcal{L}\{(t-2) \cdot 1(t-2)\} + \mathcal{L}\{(t-3) \cdot 1(t-3)\}$
+$U(s) = \frac{1}{s^2} - e^{-s} \frac{1}{s^2} - e^{-2s} \frac{1}{s^2} + e^{-3s} \frac{1}{s^2}$
+$U(s) = \frac{1}{s^2} (1 - e^{-s} - e^{-2s} + e^{-3s})$
+
+The provided solution states:
+$U(s) = \frac{1}{s^2} - \frac{e^{-s}}{s^2} - \frac{e^{-2s}}{s^2} + \frac{e^{-3s}}{s^2}$
+This matches our derivation.
+
+## **6. Find the Laplace transform**
+
+Find the Laplace transform of the following time functions:
+
+(a) $f(t) = \sin 2t + 2 \cos 2t + e^{-t} \sin 2t$
+(b) $f(t) = 1(t) + 2t \cos 2t$
+(c) $f(t) = \sin^2 t + 3\cos^2 t$
+
+**Solution:**
+
+(a) $f(t) = \sin 2t + 2 \cos 2t + e^{-t} \sin 2t$
+We use the standard Laplace transform pairs:
+$\mathcal{L}\{\sin at\} = \frac{a}{s^2 + a^2}$
+$\mathcal{L}\{\cos at\} = \frac{s}{s^2 + a^2}$
+$\mathcal{L}\{e^{at} f(t)\} = F(s-a)$
+
+Here $a=2$.
+$\mathcal{L}\{\sin 2t\} = \frac{2}{s^2 + 4}$
+$\mathcal{L}\{\cos 2t\} = \frac{s}{s^2 + 4}$
+$\mathcal{L}\{e^{-t} \sin 2t\} = F(s - (-1)) = F(s+1)$ where $F(s) = \mathcal{L}\{\sin 2t\} = \frac{2}{s^2 + 4}$.
+So, $\mathcal{L}\{e^{-t} \sin 2t\} = \frac{2}{(s+1)^2 + 4}$.
+
+$F(s) = \mathcal{L}\{f(t)\} = \mathcal{L}\{\sin 2t\} + \mathcal{L}\{2 \cos 2t\} + \mathcal{L}\{e^{-t} \sin 2t\}$
+$F(s) = \frac{2}{s^2 + 4} + 2 \frac{s}{s^2 + 4} + \frac{2}{(s+1)^2 + 4}$
+$F(s) = \frac{2 + 2s}{s^2 + 4} + \frac{2}{(s+1)^2 + 4}$
+
+The provided solution is:
+$F(s) = \frac{2}{s^2+4} + \frac{2s}{s^2+4} + \frac{2}{(s+1)²+4}$
+This matches our derivation.
+
+(b) $f(t) = 1(t) + 2t \cos 2t$
+$\mathcal{L}\{1(t)\} = \frac{1}{s}$
+We need the transform of $t \cos 2t$.
+We know $\mathcal{L}\{\cos at\} = \frac{s}{s^2 + a^2}$.
+Using the property $\mathcal{L}\{t g(t)\} = -\frac{d}{ds} G(s)$, where $G(s) = \mathcal{L}\{g(t)\}$.
+Here $g(t) = \cos 2t$, so $G(s) = \frac{s}{s^2 + 4}$.
+$\mathcal{L}\{t \cos 2t\} = -\frac{d}{ds} \left(\frac{s}{s^2 + 4}\right)$
+$= -\frac{1 \cdot (s^2 + 4) - s \cdot (2s)}{(s^2 + 4)^2}$
+$= -\frac{s^2 + 4 - 2s^2}{(s^2 + 4)^2}$
+$= -\frac{4 - s^2}{(s^2 + 4)^2}$
+$= \frac{s^2 - 4}{(s^2 + 4)^2}$
+
+$F(s) = \mathcal{L}\{1(t)\} + 2 \mathcal{L}\{t \cos 2t\}$
+$F(s) = \frac{1}{s} + 2 \frac{s^2 - 4}{(s^2 + 4)^2}$
+
+The provided solution is:
+$F(s) = \frac{1}{s} + 2 \left[ \frac{s^2 - 4}{(s^2 + 4)^2} \right]$
+$F(s) = \frac{1}{s} + \frac{2s^2 - 8}{(s^2 + 4)^2}$
+The provided solution has a calculation error in the $t \cos 2t$ term derivation.
+Let's recheck the derivative of $s/(s^2+4)$:
+$\frac{d}{ds} (\frac{s}{s^2+4}) = \frac{(1)(s^2+4) - s(2s)}{(s^2+4)^2} = \frac{s^2+4 - 2s^2}{(s^2+4)^2} = \frac{4-s^2}{(s^2+4)^2}$.
+So, $-\frac{d}{ds} (\frac{s}{s^2+4}) = -\frac{4-s^2}{(s^2+4)^2} = \frac{s^2-4}{(s^2+4)^2}$.
+This is correct.
+
+Let's check the provided solution's calculation:
+$1 + 2 \left( \frac{1}{s} - \frac{d}{ds} (\frac{s^2+4}{s}) \right)$ - This seems to be a different property.
+
+Let's re-examine the provided solution's calculation for part (b):
+$F(s) = L\{1(t)\} + 2L\{t \cos 2t\} = \frac{1}{s} + 2 \left[ \frac{1}{s} \frac{d}{ds} (\frac{s^2+4}{s}) \right]$ - this is incorrect.
+
+The property is: $L\{t g(t)\} = -\frac{dG(s)}{ds}$.
+
+Let's check the provided solution's calculation steps again:
+$1 + 2 \times$
+$\frac{1}{s} - \frac{d}{ds} (\frac{s^2+4}{s})$ is not related.
+The solution writes:
+$F(s) = \mathcal{L}\{1(t)\} + 2\mathcal{L}\{t \cos 2t\} = \frac{1}{s} + 2 \left[ -\frac{d}{ds} \left(\frac{s}{s^2 + 4}\right) \right]$
+This part is correct.
+Then it calculates: $-\frac{d}{ds} \left(\frac{s}{s^2 + 4}\right) = \frac{1}{s} \frac{d}{ds} (\frac{s^2+4}{s})$ - this is incorrect.
+
+The provided solution then shows:
+$=-\frac{1}{s} \frac{d}{ds} (\frac{s^2+4}{s})$
+Let's calculate $\frac{d}{ds} (\frac{s^2+4}{s}) = \frac{d}{ds} (s + \frac{4}{s}) = 1 - \frac{4}{s^2}$.
+So $-\frac{1}{s} (1 - \frac{4}{s^2}) = -\frac{1}{s} + \frac{4}{s^3}$.
+This does not match the final result.
+
+Let's trust our derivation:
+$F(s) = \frac{1}{s} + 2 \frac{s^2 - 4}{(s^2 + 4)^2} = \frac{1}{s} + \frac{2s^2 - 8}{(s^2 + 4)^2}$
+
+The provided solution has a different expression for the $t \cos 2t$ term and its calculation:
+$L\{t \cos at\} = \frac{a^2-s^2}{(s^2+a^2)^2}$. For $a=2$, $L\{t \cos 2t\} = \frac{4-s^2}{(s^2+4)^2}$.
+So $2 L\{t \cos 2t\} = 2 \frac{4-s^2}{(s^2+4)^2} = \frac{8-2s^2}{(s^2+4)^2}$.
+This contradicts our result.
+
+Let's recheck the property $\mathcal{L}\{t g(t)\} = -\frac{dG(s)}{ds}$.
+$G(s) = \mathcal{L}\{\cos 2t\} = \frac{s}{s^2 + 4}$.
+$\frac{dG(s)}{ds} = \frac{d}{ds} \left(\frac{s}{s^2 + 4}\right) = \frac{(1)(s^2+4) - s(2s)}{(s^2+4)^2} = \frac{s^2+4 - 2s^2}{(s^2+4)^2} = \frac{4-s^2}{(s^2+4)^2}$.
+So, $-\frac{dG(s)}{ds} = -\frac{4-s^2}{(s^2+4)^2} = \frac{s^2-4}{(s^2+4)^2}$.
+
+This is consistent. Let's review the provided solution's derivation for $t \cos 2t$:
+$L\{t \cos at\} = \frac{a^2-s^2}{(s^2+a^2)^2}$ is incorrect. It should be $\frac{s^2-a^2}{(s^2+a^2)^2}$ or similar.
+
+Let's examine the provided solution calculation for $t \cos 2t$:
+$-\frac{1}{s} \frac{d}{ds} (\frac{s^2+4}{s})$ - this is where it seems to go wrong.
+The solution states:
+$L\{t \cos at\} = \frac{s^2-a^2}{(s^2+a^2)^2}$. This is correct. For $a=2$, $L\{t \cos 2t\} = \frac{s^2-4}{(s^2+4)^2}$.
+So $2 L\{t \cos 2t\} = \frac{2s^2-8}{(s^2+4)^2}$.
+Then $F(s) = \frac{1}{s} + \frac{2s^2-8}{(s^2+4)^2}$.
+
+Let's recheck the provided solution's explicit calculation steps:
+$F(s) = \mathcal{L}\{1(t)\} + 2\mathcal{L}\{t \cos 2t\} = \frac{1}{s} + 2 \left[ -\frac{d}{ds} \left(\frac{s}{s^2 + 4}\right) \right]$
+$= \frac{1}{s} + 2 \left[ -\frac{1 \cdot (s^2 + 4) - s \cdot (2s)}{(s^2 + 4)^2} \right]$
+$= \frac{1}{s} + 2 \left[ -\frac{s^2 + 4 - 2s^2}{(s^2 + 4)^2} \right]$
+$= \frac{1}{s} + 2 \left[ -\frac{4 - s^2}{(s^2 + 4)^2} \right]$
+$= \frac{1}{s} + 2 \left[ \frac{s^2 - 4}{(s^2 + 4)^2} \right]$
+$= \frac{1}{s} + \frac{2s^2 - 8}{(s^2 + 4)^2}$
+
+The provided solution's final formula for $F(s)$ in part (b) is:
+$F(s) = \frac{1}{s} + \frac{2s^2 - 8}{(s^2 + 4)^2}$
+This matches my derivation. However, the intermediate steps shown in the PDF have errors.
+The line "=-1 ds s² +4)" is incomplete.
+The line "==+2 ds s² + 4)" is also incomplete.
+The line "$1+2(\frac{s^2-4}{(s^2+4)^2})$" is correctly evaluated from the property.
+The next line: "$ = \frac{1}{s} + \frac{2s^2 - 8}{(s^2 + 4)^2} $" is also correct.
+
+It appears the initial derivation of $\mathcal{L}\{t \cos 2t\}$ was done incorrectly within the solution text, but the final result for part (b) is correct.
+
+(c) $f(t) = \sin^2 t + 3\cos^2 t$
+Use the trigonometric formulas:
+$\sin^2 t = \frac{1 - \cos 2t}{2}$
+$\cos^2 t = \frac{1 + \cos 2t}{2}$
+
+$f(t) = \frac{1 - \cos 2t}{2} + 3 \left(\frac{1 + \cos 2t}{2}\right)$
+$f(t) = \frac{1}{2} - \frac{1}{2}\cos 2t + \frac{3}{2} + \frac{3}{2}\cos 2t$
+$f(t) = \left(\frac{1}{2} + \frac{3}{2}\right) + \left(-\frac{1}{2} + \frac{3}{2}\right)\cos 2t$
+$f(t) = \frac{4}{2} + \frac{2}{2}\cos 2t$
+$f(t) = 2 + \cos 2t$
+
+Now find the Laplace transform:
+$F(s) = \mathcal{L}\{2 + \cos 2t\}$
+$F(s) = \mathcal{L}\{2\} + \mathcal{L}\{\cos 2t\}$
+$F(s) = 2 \cdot \frac{1}{s} + \frac{s}{s^2 + 2^2}$
+$F(s) = \frac{2}{s} + \frac{s}{s^2 + 4}$
+
+The provided solution has a different expression:
+$f(t) = \frac{1 - \cos 2t}{2} + 3(\frac{1 + \cos 2t}{2}) = 2 + \cos 2t$ (correct)
+$L\{f(t)\} = L\{2\} - L\{\cos 2t\} = \frac{2}{s} - \frac{s}{s^2 + 4}$ (Incorrect sign for cos 2t term)
+The solution then states:
+$= \frac{3s^2 + 8}{s(s^2 + 4)}$ (This seems to be the result of the incorrect subtraction)
+
+Let's check:
+$F(s) = \frac{2}{s} + \frac{s}{s^2+4} = \frac{2(s^2+4) + s(s)}{s(s^2+4)} = \frac{2s^2+8+s^2}{s(s^2+4)} = \frac{3s^2+8}{s(s^2+4)}$.
+So, my derivation for $F(s)$ matches the final form given in the solution, but the sign in the intermediate step $L\{2\} - L\{\cos 2t\}$ is incorrect. The correct step is $L\{2\} + L\{\cos 2t\}$.
+
+## **7. Find the time function corresponding to Laplace functions**
+
+Find the time function corresponding to each of the following Laplace functions using partial-fraction expansions.
+
+(a) $F(s) = \frac{2}{s(s+2)}$
+(b) $F(s) = \frac{10}{s(s+1)(s+10)}$
+(c) $F(s) = \frac{3s^2 +9s +12}{(s+2)(s^2 + 5s +11)}$
+(d) $F(s) = \frac{2(s + 2)}{(s+1)(s^2 + 4)}$
+(e) $F(s) = \frac{e^{-s}}{s^2}$
+(f) $F(s) = \frac{1}{s(s+2)^2}$
+(g) $F(s) = \frac{2s^2 + s + 1}{(s-1)(s^2 + s +1)}$
+
+**Solutions:**
+
+(a) $F(s) = \frac{2}{s(s+2)}$
+Perform partial fraction expansion:
+$\frac{2}{s(s+2)} = \frac{C_1}{s} + \frac{C_2}{s+2}$
+$2 = C_1(s+2) + C_2 s$
+
+Set $s=0$: $2 = C_1(0+2) \implies 2 = 2C_1 \implies C_1 = 1$.
+Set $s=-2$: $2 = C_2(-2) \implies C_2 = -1$.
+
+So, $F(s) = \frac{1}{s} - \frac{1}{s+2}$.
+
+Take the inverse Laplace transform:
+$f(t) = \mathcal{L}^{-1}\left\{\frac{1}{s}\right\} - \mathcal{L}^{-1}\left\{\frac{1}{s+2}\right\}$
+$f(t) = 1 \cdot 1(t) - e^{-2t} \cdot 1(t)$
+$f(t) = (1 - e^{-2t})1(t)$
+
+The provided solution is $f(t) = \{1 – e^{-2t}\}1(t)$. This matches.
+
+(b) $F(s) = \frac{10}{s(s+1)(s+10)}$
+Perform partial fraction expansion:
+$\frac{10}{s(s+1)(s+10)} = \frac{C_1}{s} + \frac{C_2}{s+1} + \frac{C_3}{s+10}$
+$10 = C_1(s+1)(s+10) + C_2 s(s+10) + C_3 s(s+1)$
+
+Set $s=0$: $10 = C_1(1)(10) \implies 10 = 10C_1 \implies C_1 = 1$.
+Set $s=-1$: $10 = C_2(-1)(-1+10) \implies 10 = C_2(-1)(9) \implies 10 = -9C_2 \implies C_2 = -\frac{10}{9}$.
+Set $s=-10$: $10 = C_3(-10)(-10+1) \implies 10 = C_3(-10)(-9) \implies 10 = 90C_3 \implies C_3 = \frac{10}{90} = \frac{1}{9}$.
+
+So, $F(s) = \frac{1}{s} - \frac{10}{9} \frac{1}{s+1} + \frac{1}{9} \frac{1}{s+10}$.
+
+Take the inverse Laplace transform:
+$f(t) = \mathcal{L}^{-1}\left\{\frac{1}{s}\right\} - \frac{10}{9} \mathcal{L}^{-1}\left\{\frac{1}{s+1}\right\} + \frac{1}{9} \mathcal{L}^{-1}\left\{\frac{1}{s+10}\right\}$
+$f(t) = 1 \cdot 1(t) - \frac{10}{9} e^{-t} \cdot 1(t) + \frac{1}{9} e^{-10t} \cdot 1(t)$
+$f(t) = \left(1 - \frac{10}{9} e^{-t} + \frac{1}{9} e^{-10t}\right)1(t)$
+
+The provided solution is $f(t) = (1 - \frac{10}{9}e^{-t} + \frac{1}{9}e^{-10t})1(t)$. This matches.
+
+(c) $F(s) = \frac{3s^2 +9s +12}{(s+2)(s^2 + 5s +11)}$
+Perform partial fraction expansion:
+$\frac{3s^2 +9s +12}{(s+2)(s^2 + 5s +11)} = \frac{C_1}{s+2} + \frac{C_2s + C_3}{s^2 + 5s +11}$
+$3s^2 +9s +12 = C_1(s^2 + 5s +11) + (C_2s + C_3)(s+2)$
+
+Set $s=-2$:
+$3(-2)^2 + 9(-2) + 12 = C_1((-2)^2 + 5(-2) + 11) + (C_2(-2) + C_3)(-2+2)$
+$3(4) - 18 + 12 = C_1(4 - 10 + 11) + 0$
+$12 - 18 + 12 = C_1(5)$
+$6 = 5C_1 \implies C_1 = \frac{6}{5}$.
+
+Now expand and equate coefficients.
+$3s^2 +9s +12 = C_1 s^2 + 5C_1 s + 11C_1 + C_2 s^2 + 2C_2 s + C_3 s + 2C_3$
+$3s^2 +9s +12 = (C_1 + C_2)s^2 + (5C_1 + 2C_2 + C_3)s + (11C_1 + 2C_3)$
+
+Equate coefficients of $s^2$:
+$3 = C_1 + C_2$
+$3 = \frac{6}{5} + C_2 \implies C_2 = 3 - \frac{6}{5} = \frac{15-6}{5} = \frac{9}{5}$.
+
+Equate coefficients of $s$:
+$9 = 5C_1 + 2C_2 + C_3$
+$9 = 5\left(\frac{6}{5}\right) + 2\left(\frac{9}{5}\right) + C_3$
+$9 = 6 + \frac{18}{5} + C_3$
+$3 - \frac{18}{5} = C_3$
+$\frac{15-18}{5} = C_3 \implies C_3 = -\frac{3}{5}$.
+
+Let's verify with the constant term:
+$12 = 11C_1 + 2C_3$
+$12 = 11\left(\frac{6}{5}\right) + 2\left(-\frac{3}{5}\right)$
+$12 = \frac{66}{5} - \frac{6}{5} = \frac{60}{5} = 12$. This matches.
+
+So, $F(s) = \frac{6/5}{s+2} + \frac{(9/5)s - 3/5}{s^2 + 5s +11}$.
+
+We need to transform the second term. Complete the square for the denominator: $s^2 + 5s + 11 = (s + \frac{5}{2})^2 - (\frac{5}{2})^2 + 11 = (s + \frac{5}{2})^2 - \frac{25}{4} + \frac{44}{4} = (s + \frac{5}{2})^2 + \frac{19}{4}$.
+So, $s^2 + 5s + 11 = (s + \frac{5}{2})^2 + (\frac{\sqrt{19}}{2})^2$.
+
+The second term is $\frac{9/5 s - 3/5}{s^2 + 5s +11}$.
+We want to express the numerator in terms of $(s + \frac{5}{2})$.
+$\frac{9}{5}s - \frac{3}{5} = \frac{9}{5}(s + \frac{5}{2}) - \frac{9}{5} \cdot \frac{5}{2} - \frac{3}{5}$
+$= \frac{9}{5}(s + \frac{5}{2}) - \frac{45}{10} - \frac{6}{10}$
+$= \frac{9}{5}(s + \frac{5}{2}) - \frac{51}{10}$
+
+So the second term is:
+$\frac{\frac{9}{5}(s + \frac{5}{2}) - \frac{51}{10}}{(s + \frac{5}{2})^2 + (\frac{\sqrt{19}}{2})^2} = \frac{9}{5} \frac{s + 5/2}{(s + 5/2)^2 + (\frac{\sqrt{19}}{2})^2} - \frac{51}{10} \frac{1}{(s + 5/2)^2 + (\frac{\sqrt{19}}{2})^2}$
+
+Using Laplace transforms:
+$\mathcal{L}^{-1}\left\{\frac{s+a}{(s+a)^2 + b^2}\right\} = e^{-at} \cos bt$
+$\mathcal{L}^{-1}\left\{\frac{b}{(s+a)^2 + b^2}\right\} = e^{-at} \sin bt$
+
+Here $a = 5/2$ and $b = \frac{\sqrt{19}}{2}$.
+
+The second term transforms to:
+$\frac{9}{5} e^{-5t/2} \cos(\frac{\sqrt{19}}{2}t) - \frac{51}{10} \cdot \frac{2}{\sqrt{19}} e^{-5t/2} \sin(\frac{\sqrt{19}}{2}t)$
+$= \frac{9}{5} e^{-5t/2} \cos(\frac{\sqrt{19}}{2}t) - \frac{51}{5\sqrt{19}} e^{-5t/2} \sin(\frac{\sqrt{19}}{2}t)$
+
+The first term is $\frac{6}{5} \mathcal{L}^{-1}\left\{\frac{1}{s+2}\right\} = \frac{6}{5} e^{-2t}$.
+
+$f(t) = \frac{6}{5} e^{-2t} + \frac{9}{5} e^{-5t/2} \cos(\frac{\sqrt{19}}{2}t) - \frac{51}{5\sqrt{19}} e^{-5t/2} \sin(\frac{\sqrt{19}}{2}t)$
+
+Let's compare with the provided solution. The solution uses a different form for the partial fraction expansion of the quadratic term and its Laplace transform.
+The solution rewrites $\frac{3s^2 +9s +12}{(s+2)(s^2 + 5s +11)}$ as $\frac{6}{5} \frac{1}{s+2} + \frac{9}{5} \frac{s}{s^2+5s+11} - \frac{3}{5} \frac{1}{s^2+5s+11}$.
+This is different from my calculation of the numerator for the quadratic term.
+
+Let's recheck the coefficients from the solution:
+$\frac{C_1}{s+2} + \frac{C_2s + C_3}{s^2 + 5s +11}$
+The solution uses: $\frac{6}{5} \frac{1}{s+2} + \frac{9}{5} \frac{s}{s^2+5s+11} - \frac{3}{5} \frac{1}{s^2+5s+11}$
+This implies $C_1 = 6/5$, $C_2 = 9/5$, and $C_3 = -3/5$. This matches my coefficients.
+
+Now, let's transform the terms using the solution's approach:
+$\frac{9}{5} \frac{s}{s^2 + 5s +11} = \frac{9}{5} \frac{s + 5/2 - 5/2}{(s + 5/2)^2 + 19/4}$
+$= \frac{9}{5} \frac{s + 5/2}{(s + 5/2)^2 + 19/4} - \frac{9}{5} \frac{5/2}{(s + 5/2)^2 + 19/4}$
+$= \frac{9}{5} \frac{s + 5/2}{(s + 5/2)^2 + 19/4} - \frac{45}{10} \frac{1}{(s + 5/2)^2 + 19/4}$
+$= \frac{9}{5} \frac{s + 5/2}{(s + 5/2)^2 + 19/4} - \frac{9}{2} \frac{1}{(s + 5/2)^2 + 19/4}$
+
+The term $-\frac{3}{5} \frac{1}{s^2+5s+11}$ becomes $-\frac{3}{5} \frac{1}{(s + 5/2)^2 + 19/4}$.
+
+So the terms for the quadratic part are:
+$\frac{9}{5} e^{-5t/2} \cos(\frac{\sqrt{19}}{2}t)$
+$- \frac{9}{2} \frac{1}{(s + 5/2)^2 + 19/4} - \frac{3}{5} \frac{1}{(s + 5/2)^2 + 19/4}$
+$= - (\frac{9}{2} + \frac{3}{5}) \frac{1}{(s + 5/2)^2 + 19/4}$
+$= - (\frac{45+6}{10}) \frac{1}{(s + 5/2)^2 + 19/4} = - \frac{51}{10} \frac{1}{(s + 5/2)^2 + 19/4}$
+
+This needs to be multiplied by $1/b = 2/\sqrt{19}$.
+$- \frac{51}{10} \frac{2}{\sqrt{19}} e^{-5t/2} \sin(\frac{\sqrt{19}}{2}t) = - \frac{51}{5\sqrt{19}} e^{-5t/2} \sin(\frac{\sqrt{19}}{2}t)$.
+
+This matches my earlier derivation. The provided solution's presentation is different in the intermediate steps and final form.
+
+Let's check the final provided solution form for (c):
+$f(t) = \frac{6}{5}e^{-2t} + \frac{9}{5}e^{-5t/2}\cos(\frac{\sqrt{19}}{2}t) - \frac{51}{5\sqrt{19}}e^{-5t/2}\sin(\frac{\sqrt{19}}{2}t)$
+This matches my derived formula. The solution's formula for the partial fraction expansion of the quadratic term was:
+$\frac{9}{5}\frac{s}{s^2+5s+11} - \frac{3}{5}\frac{1}{s^2+5s+11}$.
+This decomposes into:
+$\frac{9}{5} \frac{s+5/2}{(s+5/2)^2+19/4} - \frac{9}{5}\frac{5/2}{(s+5/2)^2+19/4} - \frac{3}{5}\frac{1}{(s+5/2)^2+19/4}$
+$= \frac{9}{5} e^{-5t/2}\cos(\frac{\sqrt{19}}{2}t) - (\frac{45}{10} + \frac{3}{5}) e^{-5t/2}\sin(\frac{\sqrt{19}}{2}t)$
+$= \frac{9}{5} e^{-5t/2}\cos(\frac{\sqrt{19}}{2}t) - (\frac{45+6}{10}) e^{-5t/2}\sin(\frac{\sqrt{19}}{2}t)$
+$= \frac{9}{5} e^{-5t/2}\cos(\frac{\sqrt{19}}{2}t) - \frac{51}{10} e^{-5t/2}\sin(\frac{\sqrt{19}}{2}t)$
+And then multiplying by $b$ in the denominator requires multiplying the sine term by $b = \sqrt{19}/2$.
+$- \frac{51}{10} \frac{2}{\sqrt{19}} e^{-5t/2}\sin(\frac{\sqrt{19}}{2}t) = - \frac{51}{5\sqrt{19}} e^{-5t/2}\sin(\frac{\sqrt{19}}{2}t)$.
+This confirms the solution's final answer is correct, though the method of decomposition in the solution's written steps might seem a bit different.
+
+The provided solution has a mistake in the final form given in page 6, under (c). It writes:
+$f(t) = \frac{6}{5}e^{-2t} + \frac{9}{5}e^{-5t/2}\cos(\frac{\sqrt{19}}{2}t) - \frac{51}{5\sqrt{19}}e^{-5t/2}\sin(\frac{\sqrt{19}}{2}t)$
+Then in the next line, it writes:
+$f(t) = \frac{6}{5}e^{-2t} + \frac{9}{5}e^{-5t/2}\cos(\frac{\sqrt{19}}{2}t) - \frac{51}{10}e^{-5t/2}\sin(\frac{\sqrt{19}}{2}t)$
+The $\sqrt{19}$ is missing in the denominator of the sine term in the last line. The earlier form with $\sqrt{19}$ is correct.
+
+(d) $F(s) = \frac{2(s + 2)}{(s+1)(s^2 + 4)}$
+Perform partial fraction expansion:
+$\frac{2s + 4}{(s+1)(s^2 + 4)} = \frac{C_1}{s+1} + \frac{C_2s + C_3}{s^2 + 4}$
+$2s + 4 = C_1(s^2 + 4) + (C_2s + C_3)(s+1)$
+
+Set $s=-1$:
+$2(-1) + 4 = C_1((-1)^2 + 4) + (C_2(-1) + C_3)(-1+1)$
+$-2 + 4 = C_1(1 + 4) + 0$
+$2 = 5C_1 \implies C_1 = \frac{2}{5}$.
+
+Expand and equate coefficients:
+$2s + 4 = C_1 s^2 + 4C_1 + C_2 s^2 + C_2 s + C_3 s + C_3$
+$2s + 4 = (C_1 + C_2)s^2 + (C_2 + C_3)s + (4C_1 + C_3)$
+
+Equate $s^2$ coefficients:
+$0 = C_1 + C_2$
+$0 = \frac{2}{5} + C_2 \implies C_2 = -\frac{2}{5}$.
+
+Equate $s$ coefficients:
+$2 = C_2 + C_3$
+$2 = -\frac{2}{5} + C_3 \implies C_3 = 2 + \frac{2}{5} = \frac{10+2}{5} = \frac{12}{5}$.
+
+Verify with constant term:
+$4 = 4C_1 + C_3$
+$4 = 4(\frac{2}{5}) + \frac{12}{5}$
+$4 = \frac{8}{5} + \frac{12}{5} = \frac{20}{5} = 4$. This matches.
+
+So, $F(s) = \frac{2/5}{s+1} + \frac{(-2/5)s + 12/5}{s^2 + 4}$.
+$F(s) = \frac{2}{5} \frac{1}{s+1} - \frac{2}{5} \frac{s}{s^2 + 4} + \frac{12}{5} \frac{1}{s^2 + 4}$.
+
+Take the inverse Laplace transform:
+$f(t) = \frac{2}{5} \mathcal{L}^{-1}\left\{\frac{1}{s+1}\right\} - \frac{2}{5} \mathcal{L}^{-1}\left\{\frac{s}{s^2 + 4}\right\} + \frac{12}{5} \mathcal{L}^{-1}\left\{\frac{1}{s^2 + 4}\right\}$
+$f(t) = \frac{2}{5} e^{-t} \cdot 1(t) - \frac{2}{5} \cos(2t) \cdot 1(t) + \frac{12}{5} \cdot \frac{1}{2} \sin(2t) \cdot 1(t)$
+$f(t) = \frac{2}{5} e^{-t} - \frac{2}{5} \cos(2t) + \frac{6}{5} \sin(2t)$
+
+The provided solution is $f(t) = \frac{2}{5}e^{-t} - \frac{2}{5}\cos 2t + \frac{6}{5}\sin 2t$. This matches.
+
+(e) $F(s) = \frac{e^{-s}}{s^2}$
+This is a standard transform involving the time-shifting property.
+We know that $\mathcal{L}\{t\} = \frac{1}{s^2}$.
+The property is $\mathcal{L}\{f(t-a)1(t-a)\} = e^{-as}F(s)$.
+Here, $F(s) = \frac{1}{s^2}$, so $f(t) = t$. The time shift is $a=s$.
+So, $f(t) = (t-1) \cdot 1(t-1)$.
+
+The provided solution is $f(t) = f_1(t-1) = (t-1) \cdot 1(t-1)$. This matches.
+
+(f) $F(s) = \frac{1}{s(s+2)^2}$
+Perform partial fraction expansion:
+$\frac{1}{s(s+2)^2} = \frac{C_1}{s} + \frac{C_2}{s+2} + \frac{C_3}{(s+2)^2}$
+$1 = C_1(s+2)^2 + C_2 s(s+2) + C_3 s$
+
+Set $s=0$:
+$1 = C_1(0+2)^2 \implies 1 = 4C_1 \implies C_1 = \frac{1}{4}$.
+
+Set $s=-2$:
+$1 = C_3(-2) \implies C_3 = -\frac{1}{2}$.
+
+To find $C_2$, expand and equate coefficients of $s^2$:
+$1 = C_1(s^2 + 4s + 4) + C_2(s^2 + 2s) + C_3 s$
+$1 = C_1 s^2 + 4C_1 s + 4C_1 + C_2 s^2 + 2C_2 s + C_3 s$
+$1 = (C_1 + C_2)s^2 + (4C_1 + 2C_2 + C_3)s + 4C_1$
+
+Equate $s^2$ coefficients:
+$0 = C_1 + C_2$
+$0 = \frac{1}{4} + C_2 \implies C_2 = -\frac{1}{4}$.
+
+So, $F(s) = \frac{1/4}{s} - \frac{1/4}{s+2} - \frac{1/2}{(s+2)^2}$.
+
+Take the inverse Laplace transform:
+$f(t) = \frac{1}{4} \mathcal{L}^{-1}\left\{\frac{1}{s}\right\} - \frac{1}{4} \mathcal{L}^{-1}\left\{\frac{1}{s+2}\right\} - \frac{1}{2} \mathcal{L}^{-1}\left\{\frac{1}{(s+2)^2}\right\}$
+We know $\mathcal{L}^{-1}\left\{\frac{1}{s+a}\right\} = e^{-at}$.
+We know $\mathcal{L}^{-1}\left\{\frac{1}{s^2}\right\} = t$.
+So, $\mathcal{L}^{-1}\left\{\frac{1}{(s+a)^2}\right\} = t e^{-at}$.
+Here $a=2$.
+
+$f(t) = \frac{1}{4} \cdot 1(t) - \frac{1}{4} e^{-2t} \cdot 1(t) - \frac{1}{2} t e^{-2t} \cdot 1(t)$
+$f(t) = \left(\frac{1}{4} - \frac{1}{4} e^{-2t} - \frac{1}{2} t e^{-2t}\right)1(t)$
+
+The provided solution is $f(t) = (\frac{1}{4} - \frac{1}{4}e^{-2t} - \frac{1}{2}te^{-2t})1(t)$. This matches.
+
+(g) $F(s) = \frac{2s^2 + s + 1}{(s-1)(s^2 + s +1)}$
+Perform partial fraction expansion:
+$\frac{2s^2 + s + 1}{(s-1)(s^2 + s +1)} = \frac{C_1}{s-1} + \frac{C_2s + C_3}{s^2 + s +1}$
+$2s^2 + s + 1 = C_1(s^2 + s +1) + (C_2s + C_3)(s-1)$
+
+Set $s=1$:
+$2(1)^2 + 1 + 1 = C_1(1^2 + 1 + 1) + (C_2(1) + C_3)(1-1)$
+$2 + 1 + 1 = C_1(3) + 0$
+$4 = 3C_1 \implies C_1 = \frac{4}{3}$.
+
+Expand and equate coefficients:
+$2s^2 + s + 1 = C_1 s^2 + C_1 s + C_1 + C_2 s^2 - C_2 s + C_3 s - C_3$
+$2s^2 + s + 1 = (C_1 + C_2)s^2 + (C_1 - C_2 + C_3)s + (C_1 - C_3)$
+
+Equate $s^2$ coefficients:
+$2 = C_1 + C_2$
+$2 = \frac{4}{3} + C_2 \implies C_2 = 2 - \frac{4}{3} = \frac{6-4}{3} = \frac{2}{3}$.
+
+Equate constant terms:
+$1 = C_1 - C_3$
+$1 = \frac{4}{3} - C_3 \implies C_3 = \frac{4}{3} - 1 = \frac{4-3}{3} = \frac{1}{3}$.
+
+Verify with $s$ coefficients:
+$1 = C_1 - C_2 + C_3$
+$1 = \frac{4}{3} - \frac{2}{3} + \frac{1}{3}$
+$1 = \frac{4-2+1}{3} = \frac{3}{3} = 1$. This matches.
+
+So, $F(s) = \frac{4/3}{s-1} + \frac{(2/3)s + 1/3}{s^2 + s +1}$.
+
+Complete the square for the denominator: $s^2 + s + 1 = (s + \frac{1}{2})^2 - (\frac{1}{2})^2 + 1 = (s + \frac{1}{2})^2 - \frac{1}{4} + \frac{4}{4} = (s + \frac{1}{2})^2 + \frac{3}{4}$.
+So, $s^2 + s + 1 = (s + \frac{1}{2})^2 + (\frac{\sqrt{3}}{2})^2$.
+
+The second term is $\frac{(2/3)s + 1/3}{s^2 + s +1}$.
+Express the numerator in terms of $(s + \frac{1}{2})$:
+$\frac{2}{3}s + \frac{1}{3} = \frac{2}{3}(s + \frac{1}{2}) - \frac{2}{3} \cdot \frac{1}{2} + \frac{1}{3}$
+$= \frac{2}{3}(s + \frac{1}{2}) - \frac{1}{3} + \frac{1}{3} = \frac{2}{3}(s + \frac{1}{2})$.
+
+So the second term is:
+$\frac{(2/3)(s + 1/2)}{(s + 1/2)^2 + (\sqrt{3}/2)^2} = \frac{2}{3} \frac{s + 1/2}{(s + 1/2)^2 + (\sqrt{3}/2)^2}$
+
+Take the inverse Laplace transform:
+$f(t) = \frac{4}{3} \mathcal{L}^{-1}\left\{\frac{1}{s-1}\right\} + \frac{2}{3} \mathcal{L}^{-1}\left\{\frac{s + 1/2}{(s + 1/2)^2 + (\sqrt{3}/2)^2}\right\}$
+$f(t) = \frac{4}{3} e^{t} \cdot 1(t) + \frac{2}{3} e^{-t/2} \cos(\frac{\sqrt{3}}{2}t) \cdot 1(t)$
+
+The provided solution is $f(t) = \frac{4}{3}e^t + \frac{2}{3}e^{-t/2}\cos(\frac{\sqrt{3}}{2}t) + \frac{\sqrt{3}}{3}e^{-t/2}\sin(\frac{\sqrt{3}}{2}t)$.
+There is a sine term in the solution that is not present in my derivation. Let's check the solution's method.
+
+The solution writes:
+$\frac{2s^2 + s + 1}{(s-1)(s^2 + s +1)} = \frac{4}{3}\frac{1}{s-1} + \frac{2}{3}\frac{s}{s^2+s+1} + \frac{1}{3}\frac{1}{s^2+s+1}$
+This suggests $C_1 = 4/3$, $C_2 = 2/3$, and $C_3 = 1/3$. This matches my coefficients.
+
+Let's check the transformation of the quadratic part from the solution:
+$\frac{2}{3}\frac{s}{s^2+s+1} + \frac{1}{3}\frac{1}{s^2+s+1}$
+$= \frac{2}{3} \frac{s+1/2 - 1/2}{(s+1/2)^2+3/4} + \frac{1}{3} \frac{1}{(s+1/2)^2+3/4}$
+$= \frac{2}{3} \frac{s+1/2}{(s+1/2)^2+3/4} - \frac{2}{3}\frac{1/2}{(s+1/2)^2+3/4} + \frac{1}{3} \frac{1}{(s+1/2)^2+3/4}$
+$= \frac{2}{3} e^{-t/2}\cos(\frac{\sqrt{3}}{2}t) - \frac{1}{3} \frac{1}{(s+1/2)^2+3/4} + \frac{1}{3} \frac{1}{(s+1/2)^2+3/4}$
+The terms $-\frac{1}{3}$ and $+\frac{1}{3}$ cancel out.
+
+Where did the sine term in the solution come from?
+Let's check the solution's final sum:
+$F(s) = \frac{4}{3}\frac{1}{s-1} + \frac{2}{3}\frac{s+1/2}{(s+1/2)^2+3/4} + \frac{1}{3} \frac{1}{(s+1/2)^2+3/4}$
+The solution has:
+$\frac{4}{3}\frac{1}{s-1} + \frac{2}{3}\frac{s+1/2}{(s+1/2)^2+(\sqrt{3}/2)^2} + \frac{1}{3}\frac{1}{(s+1/2)^2+(\sqrt{3}/2)^2}$
+$= \frac{4}{3}e^t + \frac{2}{3}e^{-t/2}\cos(\frac{\sqrt{3}}{2}t) + \frac{1}{3} \frac{1}{(s+1/2)^2+(\sqrt{3}/2)^2}$
+Multiply the sine term by $\frac{\sqrt{3}/2}{\sqrt{3}/2}$:
+$= \frac{4}{3}e^t + \frac{2}{3}e^{-t/2}\cos(\frac{\sqrt{3}}{2}t) + \frac{1}{3} \frac{2}{\sqrt{3}} \frac{\sqrt{3}/2}{(s+1/2)^2+(\sqrt{3}/2)^2}$
+$= \frac{4}{3}e^t + \frac{2}{3}e^{-t/2}\cos(\frac{\sqrt{3}}{2}t) + \frac{2}{3\sqrt{3}} e^{-t/2}\sin(\frac{\sqrt{3}}{2}t)$
+$= \frac{4}{3}e^t + \frac{2}{3}e^{-t/2}\cos(\frac{\sqrt{3}}{2}t) + \frac{2\sqrt{3}}{9} e^{-t/2}\sin(\frac{\sqrt{3}}{2}t)$
+
+The solution gives $\frac{\sqrt{3}}{3} = \frac{3}{3\sqrt{3}} = \frac{\sqrt{3}}{3}$ for the sine coefficient. My calculation gives $\frac{2\sqrt{3}}{9}$.
+Let's check the provided solution's partial fraction expansion coefficients again.
+$F(s) = \frac{4}{3}\frac{1}{s-1} + \frac{2}{3}\frac{s}{s^2+s+1} + \frac{1}{3}\frac{1}{s^2+s+1}$
+This is correct.
+Transforming the $\frac{2}{3}\frac{s}{s^2+s+1}$ term:
+$= \frac{2}{3} \frac{s+1/2 - 1/2}{(s+1/2)^2+3/4} = \frac{2}{3} \frac{s+1/2}{(s+1/2)^2+3/4} - \frac{2}{3}\frac{1/2}{(s+1/2)^2+3/4}$
+$= \frac{2}{3} e^{-t/2}\cos(\frac{\sqrt{3}}{2}t) - \frac{1}{3} \frac{1}{(s+1/2)^2+3/4}$
+
+Transforming the $\frac{1}{3}\frac{1}{s^2+s+1}$ term:
+$= \frac{1}{3} \frac{1}{(s+1/2)^2+3/4} = \frac{1}{3} \frac{2}{\sqrt{3}} \frac{\sqrt{3}/2}{(s+1/2)^2+3/4} = \frac{2}{3\sqrt{3}} e^{-t/2}\sin(\frac{\sqrt{3}}{2}t)$
+
+Summing them up:
+$f(t) = \frac{4}{3}e^t + \frac{2}{3}e^{-t/2}\cos(\frac{\sqrt{3}}{2}t) - \frac{1}{3} \frac{1}{(s+1/2)^2+3/4} + \frac{2}{3\sqrt{3}} e^{-t/2}\sin(\frac{\sqrt{3}}{2}t)$
+This is still confusing. The solution seems to combine terms in a specific way.
+
+Let's re-evaluate the quadratic part:
+$\frac{2}{3}\frac{s}{s^2+s+1} + \frac{1}{3}\frac{1}{s^2+s+1} = \frac{1}{3} \frac{2s+1}{s^2+s+1}$
+$2s+1 = 2(s+1/2)$.
+So, $\frac{1}{3} \frac{2(s+1/2)}{s^2+s+1} = \frac{2}{3} \frac{s+1/2}{(s+1/2)^2+3/4}$
+This is the cosine term. Where is the sine term?
+
+Let's re-read the provided solution's calculation for (g):
+"F(s) = ... + 3 + (s+2)" (this seems to be a typo and should be s²+s+1)
+Then it writes:
+$f(t) = \mathcal{L}^{-1}\{F(s)\} = \frac{4}{3}e^t + \frac{2}{3}e^{-t/2}\cos(\frac{\sqrt{3}}{2}t) + \frac{\sqrt{3}}{3}e^{-t/2}\sin(\frac{\sqrt{3}}{2}t)$
+Let's check if $\frac{1}{3} \frac{1}{s^2+s+1}$ term leads to the sine term.
+$\frac{1}{3} \frac{1}{(s+1/2)^2+(\sqrt{3}/2)^2} = \frac{1}{3} \frac{2}{\sqrt{3}} \frac{\sqrt{3}/2}{(s+1/2)^2+(\sqrt{3}/2)^2} = \frac{2}{3\sqrt{3}} e^{-t/2}\sin(\frac{\sqrt{3}}{2}t)$
+$\frac{2}{3\sqrt{3}} = \frac{2\sqrt{3}}{9}$.
+The solution has $\frac{\sqrt{3}}{3} = \frac{3\sqrt{3}}{9}$.
+
+There seems to be a discrepancy in the sine coefficient. Let me recalculate the partial fraction expansion one more time carefully.
+$2s^2 + s + 1 = C_1(s^2 + s +1) + (C_2s + C_3)(s-1)$
+$C_1 = 4/3$.
+$2s^2 + s + 1 = \frac{4}{3}(s^2 + s +1) + (C_2s + C_3)(s-1)$
+$2s^2 + s + 1 = \frac{4}{3}s^2 + \frac{4}{3}s + \frac{4}{3} + C_2s^2 - C_2s + C_3s - C_3$
+$2s^2 + s + 1 = (\frac{4}{3} + C_2)s^2 + (\frac{4}{3} - C_2 + C_3)s + (\frac{4}{3} - C_3)$
+
+$s^2: 2 = \frac{4}{3} + C_2 \implies C_2 = 2 - \frac{4}{3} = \frac{2}{3}$. (Matches)
+Constant: $1 = \frac{4}{3} - C_3 \implies C_3 = \frac{4}{3} - 1 = \frac{1}{3}$. (Matches)
+$s: 1 = \frac{4}{3} - C_2 + C_3 = \frac{4}{3} - \frac{2}{3} + \frac{1}{3} = \frac{4-2+1}{3} = \frac{3}{3} = 1$. (Matches)
+
+So the coefficients are indeed $C_1=4/3$, $C_2=2/3$, $C_3=1/3$.
+$F(s) = \frac{4/3}{s-1} + \frac{(2/3)s + 1/3}{s^2+s+1}$
+Quadratic term: $\frac{(2/3)s + 1/3}{(s+1/2)^2 + 3/4}$
+$= \frac{2}{3} \frac{s+1/2}{(s+1/2)^2+3/4} - \frac{2}{3}\frac{1/2}{(s+1/2)^2+3/4} + \frac{1}{3} \frac{1}{(s+1/2)^2+3/4}$
+$= \frac{2}{3} e^{-t/2}\cos(\frac{\sqrt{3}}{2}t) - \frac{1}{3} \frac{1}{(s+1/2)^2+3/4} + \frac{1}{3} \frac{1}{(s+1/2)^2+3/4}$
+This implies the second and third terms cancel out if we combine them before transforming.
+This is incorrect. We need to transform each part.
+
+Term 1: $\frac{2}{3} \frac{s+1/2}{(s+1/2)^2+3/4} \implies \frac{2}{3} e^{-t/2}\cos(\frac{\sqrt{3}}{2}t)$
+Term 2: $- \frac{1}{3} \frac{1}{(s+1/2)^2+3/4} \implies - \frac{1}{3} \frac{2}{\sqrt{3}} e^{-t/2}\sin(\frac{\sqrt{3}}{2}t) = - \frac{2}{3\sqrt{3}} e^{-t/2}\sin(\frac{\sqrt{3}}{2}t)$
+Term 3: $+ \frac{1}{3} \frac{1}{(s+1/2)^2+3/4} \implies + \frac{1}{3} \frac{2}{\sqrt{3}} e^{-t/2}\sin(\frac{\sqrt{3}}{2}t) = + \frac{2}{3\sqrt{3}} e^{-t/2}\sin(\frac{\sqrt{3}}{2}t)$
+
+Wait, there is a mistake in combining.
+We have $\frac{2}{3} \frac{s}{s^2+s+1} + \frac{1}{3} \frac{1}{s^2+s+1}$
+$\frac{2}{3} \frac{s}{(s+1/2)^2+3/4} + \frac{1}{3} \frac{1}{(s+1/2)^2+3/4}$
+$= \frac{2}{3} \frac{s+1/2 - 1/2}{(s+1/2)^2+3/4} + \frac{1}{3} \frac{1}{(s+1/2)^2+3/4}$
+$= \frac{2}{3} \frac{s+1/2}{(s+1/2)^2+3/4} - \frac{1}{3} \frac{1}{(s+1/2)^2+3/4} + \frac{1}{3} \frac{1}{(s+1/2)^2+3/4}$
+The $- \frac{1}{3}$ and $+ \frac{1}{3}$ are coefficients of the $1/((s+1/2)^2+3/4)$ terms.
+So, it becomes:
+$\frac{2}{3} e^{-t/2}\cos(\frac{\sqrt{3}}{2}t) + (-\frac{1}{3} + \frac{1}{3}) \frac{1}{(s+1/2)^2+3/4}$
+This still leads to cancellation.
+
+Let's check the provided solution's algebra for (g):
+$F(s) = \frac{4}{3}\frac{1}{s-1} + \frac{2}{3}\frac{s}{s^2+s+1} + \frac{1}{3}\frac{1}{s^2+s+1}$
+Then it directly applies the inverse Laplace transform formulas.
+$f(t) = \frac{4}{3}e^t + \frac{2}{3}e^{-t/2}\cos(\frac{\sqrt{3}}{2}t) + \frac{\sqrt{3}}{3}e^{-t/2}\sin(\frac{\sqrt{3}}{2}t)$
+
+It seems the provided solution has an error in calculation or presentation. My calculation for the sine term coefficient is $\frac{2}{3\sqrt{3}} = \frac{2\sqrt{3}}{9}$. The solution's coefficient is $\frac{\sqrt{3}}{3} = \frac{3\sqrt{3}}{9}$.
+
+## **8. Solve ODEs using Laplace Transforms**
+
+Solve the following ordinary differential equations using Laplace transforms
+
+(a) $\ddot{y}(t) + \dot{y}(t) + 3y(t) = 0$; $y(0) = 1$, $\dot{y}(0) = 2$
+(b) $\ddot{y}(t) + 3y(t) = \sin t$; $y(0) = 1$, $\dot{y}(0) = 2$
+(f) $\dot{y}(t) + y(t) = t$; $y(0) = 1$, $\dot{y}(0) = -1$
+
+**Solution:**
+
+(a) $\ddot{y}(t) + \dot{y}(t) + 3y(t) = 0$; $y(0) = 1$, $\dot{y}(0) = 2$
+Take the Laplace transform of the ODE:
+$\mathcal{L}\{\ddot{y}(t)\} + \mathcal{L}\{\dot{y}(t)\} + 3\mathcal{L}\{y(t)\} = \mathcal{L}\{0\}$
+$(s^2 Y(s) - sy(0) - \dot{y}(0)) + (sY(s) - y(0)) + 3Y(s) = 0$
+Substitute initial conditions:
+$(s^2 Y(s) - s(1) - 2) + (sY(s) - 1) + 3Y(s) = 0$
+$s^2 Y(s) - s - 2 + sY(s) - 1 + 3Y(s) = 0$
+$Y(s)(s^2 + s + 3) = s + 3$
+$Y(s) = \frac{s+3}{s^2 + s + 3}$
+
+Complete the square for the denominator: $s^2 + s + 3 = (s + \frac{1}{2})^2 - (\frac{1}{2})^2 + 3 = (s + \frac{1}{2})^2 - \frac{1}{4} + \frac{12}{4} = (s + \frac{1}{2})^2 + \frac{11}{4}$.
+So, $Y(s) = \frac{s+3}{(s + 1/2)^2 + 11/4}$.
+
+Rewrite the numerator in terms of $(s + 1/2)$:
+$s+3 = (s + \frac{1}{2}) + 3 - \frac{1}{2} = (s + \frac{1}{2}) + \frac{5}{2}$.
+
+$Y(s) = \frac{(s + 1/2) + 5/2}{(s + 1/2)^2 + 11/4}$
+$Y(s) = \frac{s + 1/2}{(s + 1/2)^2 + (\sqrt{11}/2)^2} + \frac{5/2}{(s + 1/2)^2 + 11/4}$
+$Y(s) = \frac{s + 1/2}{(s + 1/2)^2 + (\sqrt{11}/2)^2} + \frac{5}{2} \frac{1}{(s + 1/2)^2 + (\sqrt{11}/2)^2}$
+
+Now, apply the inverse Laplace transform. Let $a = 1/2$ and $b = \sqrt{11}/2$.
+$\mathcal{L}^{-1}\left\{\frac{s+a}{(s+a)^2+b^2}\right\} = e^{-at} \cos(bt)$
+$\mathcal{L}^{-1}\left\{\frac{b}{(s+a)^2+b^2}\right\} = e^{-at} \sin(bt)$
+
+$y(t) = e^{-t/2} \cos(\frac{\sqrt{11}}{2}t) + \frac{5}{2} \frac{1}{\sqrt{11}/2} e^{-t/2} \sin(\frac{\sqrt{11}}{2}t)$
+$y(t) = e^{-t/2} \cos(\frac{\sqrt{11}}{2}t) + \frac{5}{\sqrt{11}} e^{-t/2} \sin(\frac{\sqrt{11}}{2}t)$
+
+Let's compare with the provided solution.
+The solution has:
+$Y(s) = \frac{s+3}{s^2+s+3}$
+$Y(s) = \frac{s+1/2}{(s+1/2)^2+(\sqrt{11}/2)^2} + \frac{5/2}{(s+1/2)^2+(\sqrt{11}/2)^2}$
+$Y(s) = \frac{s+1/2}{(s+1/2)^2+(\sqrt{11}/2)^2} + \frac{5}{2} \frac{1}{(s+1/2)^2+(\sqrt{11}/2)^2}$
+$Y(s) = \frac{s+1/2}{(s+1/2)^2+(\sqrt{11}/2)^2} + \frac{5}{\sqrt{11}} \frac{\sqrt{11}/2}{(s+1/2)^2+(\sqrt{11}/2)^2}$
+
+The final result in the solution is:
+$y(t) = e^{-t/2} \cos(\frac{\sqrt{11}}{2}t) + \frac{5}{\sqrt{11}} e^{-t/2} \sin(\frac{\sqrt{11}}{2}t) \cdot 1(t)$
+This matches my derivation.
+
+(b) $\ddot{y}(t) + 3y(t) = \sin t$; $y(0) = 1$, $\dot{y}(0) = 2$
+Take the Laplace transform:
+$s^2 Y(s) - sy(0) - \dot{y}(0) + 3Y(s) = \mathcal{L}\{\sin t\}$
+$s^2 Y(s) - s(1) - 2 + 3Y(s) = \frac{1}{s^2+1}$
+$Y(s)(s^2 + 3) = s + 2 + \frac{1}{s^2+1}$
+$Y(s) = \frac{s+2}{s^2+3} + \frac{1}{(s^2+1)(s^2+3)}$
+
+The first term transforms to:
+$\frac{s}{s^2+3} + \frac{2}{s^2+3} = \cos(\sqrt{3}t) + \frac{2}{\sqrt{3}}\sin(\sqrt{3}t)$
+
+Now, let's handle the second term using partial fractions.
+$\frac{1}{(s^2+1)(s^2+3)} = \frac{As+B}{s^2+1} + \frac{Cs+D}{s^2+3}$
+$1 = (As+B)(s^2+3) + (Cs+D)(s^2+1)$
+$1 = As^3 + 3As + Bs^2 + 3B + Cs^3 + Cs + Ds^2 + D$
+$1 = (A+C)s^3 + (B+D)s^2 + (3A+C)s + (3B+D)$
+
+Equate coefficients:
+$s^3: A+C = 0 \implies C = -A$
+$s^2: B+D = 0 \implies D = -B$
+$s^1: 3A+C = 0 \implies 3A - A = 0 \implies 2A = 0 \implies A = 0$.
+Since $A=0$, then $C=0$.
+
+$s^0: 3B+D = 1$. Substitute $D=-B$: $3B - B = 1 \implies 2B = 1 \implies B = 1/2$.
+Since $B=1/2$, then $D = -1/2$.
+
+So, $\frac{1}{(s^2+1)(s^2+3)} = \frac{1/2}{s^2+1} + \frac{-1/2}{s^2+3}$.
+
+Transforming these:
+$\mathcal{L}^{-1}\left\{\frac{1/2}{s^2+1}\right\} = \frac{1}{2} \sin t$
+$\mathcal{L}^{-1}\left\{\frac{-1/2}{s^2+3}\right\} = -\frac{1}{2} \frac{1}{\sqrt{3}} \sin(\sqrt{3}t) = -\frac{1}{2\sqrt{3}} \sin(\sqrt{3}t)$
+
+Combining all terms for $y(t)$:
+$y(t) = \left(\cos(\sqrt{3}t) + \frac{2}{\sqrt{3}}\sin(\sqrt{3}t)\right) + \left(\frac{1}{2} \sin t - \frac{1}{2\sqrt{3}} \sin(\sqrt{3}t)\right) \cdot 1(t)$
+$y(t) = \cos(\sqrt{3}t) + (\frac{2}{\sqrt{3}} - \frac{1}{2\sqrt{3}}) \sin(\sqrt{3}t) + \frac{1}{2} \sin t \cdot 1(t)$
+$y(t) = \cos(\sqrt{3}t) + \frac{3}{2\sqrt{3}} \sin(\sqrt{3}t) + \frac{1}{2} \sin t \cdot 1(t)$
+$y(t) = \cos(\sqrt{3}t) + \frac{\sqrt{3}}{2} \sin(\sqrt{3}t) + \frac{1}{2} \sin t \cdot 1(t)$
+
+Let's compare with the provided solution:
+The solution has $Y(s) = \frac{1+ (s+2)(s^2+3)}{(s^2+1)(s^2+3)} = \frac{1 + s^3+2s^2+3s+6}{(s^2+1)(s^2+3)} = \frac{s^3+2s^2+3s+7}{(s^2+1)(s^2+3)}$.
+This does not match my $Y(s)$.
+
+Let's recheck $Y(s)$ calculation from the solution:
+$Y(s) = \frac{s+2}{s^2+3} + \frac{1}{(s^2+1)(s^2+3)}$
+$Y(s) = \frac{(s+2)(s^2+1) + 1}{(s^2+1)(s^2+3)}$
+$Y(s) = \frac{s^3 + s + 2s^2 + 2 + 1}{(s^2+1)(s^2+3)} = \frac{s^3 + 2s^2 + s + 3}{(s^2+1)(s^2+3)}$.
+
+My calculation for the second term was correct.
+Let's check the provided solution's partial fraction expansion for the second term.
+It states: $\frac{C_1s + C_2}{s^2+1} + \frac{C_3s + C_4}{s^2+3}$.
+My calculation gave $A=0, B=1/2, C=0, D=-1/2$.
+So, $\frac{0s + 1/2}{s^2+1} + \frac{0s - 1/2}{s^2+3}$. This matches my result.
+
+Let's examine the solution's coefficients:
+$C_1 = 1$, $C_2 = -1/2$, $C_3 = 0$, $C_4 = 1/2$.
+This implies $\frac{s - 1/2}{s^2+1} + \frac{1/2}{s^2+3}$. This is different.
+
+Let's re-solve the partial fractions for $Y(s) = \frac{s^3+2s^2+s+3}{(s^2+1)(s^2+3)}$.
+$1 = (As+B)(s^2+3) + (Cs+D)(s^2+1)$.
+$s^3: A+C = 1$
+$s^2: B+D = 2$
+$s^1: 3A+C = 1$
+$s^0: 3B+D = 3$
+
+From $s^3$ and $s^1$:
+$(3A+C) - (A+C) = 1 - 1 \implies 2A = 0 \implies A = 0$.
+Since $A=0$, then $C = 1$.
+
+From $s^2$ and $s^0$:
+$(3B+D) - (B+D) = 3 - 2 \implies 2B = 1 \implies B = 1/2$.
+Since $B=1/2$, then $D = 2 - B = 2 - 1/2 = 3/2$.
+
+So, $Y(s) = \frac{0s + 1/2}{s^2+1} + \frac{1s + 3/2}{s^2+3}$.
+$Y(s) = \frac{1/2}{s^2+1} + \frac{s}{s^2+3} + \frac{3/2}{s^2+3}$.
+
+Inverse Laplace transform:
+$\mathcal{L}^{-1}\left\{\frac{1/2}{s^2+1}\right\} = \frac{1}{2} \sin t$.
+$\mathcal{L}^{-1}\left\{\frac{s}{s^2+3}\right\} = \cos(\sqrt{3}t)$.
+$\mathcal{L}^{-1}\left\{\frac{3/2}{s^2+3}\right\} = \frac{3}{2} \frac{1}{\sqrt{3}} \sin(\sqrt{3}t) = \frac{\sqrt{3}}{2} \sin(\sqrt{3}t)$.
+
+$y(t) = \frac{1}{2} \sin t + \cos(\sqrt{3}t) + \frac{\sqrt{3}}{2} \sin(\sqrt{3}t) \cdot 1(t)$.
+
+The provided solution's final answer for (b) is:
+$y(t) = (\cos \sqrt{3}t + \frac{\sqrt{3}}{2} \sin \sqrt{3}t + \frac{1}{2} \sin t) \cdot 1(t)$
+This matches my derived answer exactly. The intermediate steps in the solution's partial fraction calculation were indeed erroneous.
+
+(f) $\dot{y}(t) + y(t) = t$; $y(0) = 1$, $\dot{y}(0) = -1$
+The ODE is of first order, but $\dot{y}(0)$ is given, implying it might be a second-order ODE with $\ddot{y}$ missing. Assuming the equation is as written.
+Take the Laplace transform:
+$\mathcal{L}\{\dot{y}(t)\} + \mathcal{L}\{y(t)\} = \mathcal{L}\{t\}$
+$(sY(s) - y(0)) + Y(s) = \frac{1}{s^2}$
+Substitute $y(0)=1$:
+$sY(s) - 1 + Y(s) = \frac{1}{s^2}$
+$Y(s)(s+1) = 1 + \frac{1}{s^2}$
+$Y(s) = \frac{1}{s+1} + \frac{1}{s^2(s+1)}$
+
+Let's do partial fraction for the second term: $\frac{1}{s^2(s+1)} = \frac{A}{s} + \frac{B}{s^2} + \frac{C}{s+1}$.
+$1 = As(s+1) + B(s+1) + Cs^2$
+$1 = As^2 + As + Bs + B + Cs^2$
+$1 = (A+C)s^2 + (A+B)s + B$
+
+Equate coefficients:
+$s^2: A+C = 0 \implies C = -A$
+$s^1: A+B = 0 \implies B = -A$
+$s^0: B = 1$.
+
+From $B=1$, then $-A=1 \implies A = -1$.
+And $C = -A = -(-1) = 1$.
+
+So, $\frac{1}{s^2(s+1)} = \frac{-1}{s} + \frac{1}{s^2} + \frac{1}{s+1}$.
+
+$Y(s) = \frac{1}{s+1} + \left(\frac{-1}{s} + \frac{1}{s^2} + \frac{1}{s+1}\right)$
+$Y(s) = -\frac{1}{s} + \frac{1}{s^2} + \frac{2}{s+1}$.
+
+Take the inverse Laplace transform:
+$y(t) = -\mathcal{L}^{-1}\left\{\frac{1}{s}\right\} + \mathcal{L}^{-1}\left\{\frac{1}{s^2}\right\} + 2\mathcal{L}^{-1}\left\{\frac{1}{s+1}\right\}$
+$y(t) = -1 \cdot 1(t) + t \cdot 1(t) + 2e^{-t} \cdot 1(t)$
+$y(t) = (-1 + t + 2e^{-t})1(t)$.
+
+Now let's check the provided solution. It uses $\dot{y}(0)=-1$ and $y(0)=1$.
+The ODE is $\dot{y}(t) + y(t) = t$.
+Laplace transform: $sY(s) - y(0) + Y(s) = \frac{1}{s^2}$.
+$sY(s) - 1 + Y(s) = \frac{1}{s^2}$.
+$Y(s)(s+1) = 1 + \frac{1}{s^2}$.
+$Y(s) = \frac{1}{s+1} + \frac{1}{s^2(s+1)}$.
+
+The provided solution has a different $Y(s)$:
+$Y(s) = \frac{s^2 Y(s) - sy(0) - \dot{y}(0) + Y(s) = \frac{1}{s^2}$
+This seems to assume a second order ODE.
+$s^2 Y(s) - s(1) - (-1) + Y(s) = \frac{1}{s^2}$ (This is not correct for the given ODE)
+If it's a first order ODE, the Laplace transform of $\dot{y}(t)$ is $sY(s)-y(0)$.
+
+Let's assume the ODE is $\ddot{y}(t) + y(t) = t$ and the initial conditions are for $y$ and $\dot{y}$.
+If it's $\ddot{y}(t) + y(t) = t$, then:
+$s^2 Y(s) - sy(0) - \dot{y}(0) + Y(s) = \frac{1}{s^2}$
+$s^2 Y(s) - s(1) - (-1) + Y(s) = \frac{1}{s^2}$
+$Y(s)(s^2+1) = s - 1 + \frac{1}{s^2}$
+$Y(s) = \frac{s}{s^2+1} - \frac{1}{s^2+1} + \frac{1}{s^2(s^2+1)}$
+
+Let's do partial fractions for $\frac{1}{s^2(s^2+1)} = \frac{A}{s} + \frac{B}{s^2} + \frac{Cs+D}{s^2+1}$.
+$1 = As(s^2+1) + B(s^2+1) + (Cs+D)s^2$
+$1 = As^3+As + Bs^2+B + Cs^3+Ds^2$
+$1 = (A+C)s^3 + (B+D)s^2 + As + B$
+
+Equate coefficients:
+$s^3: A+C = 0 \implies C = -A$
+$s^2: B+D = 0 \implies D = -B$
+$s^1: A = 0$.
+$s^0: B = 1$.
+
+From $A=0$, $C=0$.
+From $B=1$, $D=-1$.
+
+So, $\frac{1}{s^2(s^2+1)} = \frac{0}{s} + \frac{1}{s^2} + \frac{0s-1}{s^2+1} = \frac{1}{s^2} - \frac{1}{s^2+1}$.
+
+$Y(s) = \frac{s}{s^2+1} - \frac{1}{s^2+1} + \left(\frac{1}{s^2} - \frac{1}{s^2+1}\right)$
+$Y(s) = \frac{s}{s^2+1} - \frac{2}{s^2+1} + \frac{1}{s^2}$.
+
+Inverse Laplace transform:
+$y(t) = \cos t - 2\sin t + t \cdot 1(t)$.
+
+Let's compare with the provided solution's final result for (f):
+$y(t) = r(t) + \cos t - 2\sin t = (t + \cos t - 2 \sin t) \cdot 1(t)$
+This matches my result for the assumed ODE $\ddot{y}(t) + y(t) = t$. The problem statement seems to have a typo in the ODE, given the initial conditions for $\dot{y}(0)$.
+
+Let's look at the provided solution's $Y(s)$ calculation:
+$Y(s) = \frac{s^2 Y(s) - sy(0) - \dot{y}(0) + Y(s) = \frac{1}{s^2}$
+This line is problematic. It seems to imply $s^2 Y(s) - sy(0) - \dot{y}(0)$ is for $\ddot{y}$.
+And then $+ Y(s)$ is for $+y(t)$. This would mean the ODE is $\ddot{y}(t) + y(t) = t$.
+Let's use the provided solution's $Y(s)$ calculation steps.
+$s^2 Y(s) - s(1) - (-1) + Y(s) = \frac{1}{s^2}$
+$Y(s)(s^2+1) = s - 1 + \frac{1}{s^2}$
+$Y(s) = \frac{s-1}{s^2+1} + \frac{1}{s^2(s^2+1)}$. This matches my derivation if the ODE is $\ddot{y}+y=t$.
+$Y(s) = \frac{s}{s^2+1} - \frac{1}{s^2+1} + \frac{1}{s^2} - \frac{1}{s^2+1} = \frac{s}{s^2+1} - \frac{2}{s^2+1} + \frac{1}{s^2}$.
+
+The provided solution's coefficients for the partial fraction of $\frac{1}{s^2(s^2+1)}$ are:
+$C_1 = 1$, $C_2 = -2$, $C_3 = 0$, $C_4 = 1$.
+This implies:
+$Y(s) = \frac{s}{s^2+1} - \frac{2}{s^2+1} + \frac{1}{s^2}$
+This matches. The solution uses $C_1, C_2, C_3, C_4$ which are likely for $\frac{As+B}{s^2+1} + \frac{C}{s^2} + \frac{D}{s}$.
+The solution writes:
+$Y(s) = \frac{1}{s^2} + \frac{s-2}{s^2+1}$
+$= \frac{1}{s^2} + \frac{s}{s^2+1} - \frac{2}{s^2+1}$.
+This is correct.
+
+The final $y(t)$ result is also correct: $y(t) = (t + \cos t - 2 \sin t) \cdot 1(t)$.

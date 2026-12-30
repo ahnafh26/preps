@@ -1,0 +1,148 @@
+# **COMP 3030 Fall 2017 Homework Assignment 6**
+## **Solutions**
+due Friday, December 8, 2017, 2:30pm
+
+### 1. [1 mark each] Answer each part for the following context-free grammar G:
+
+S → S1 | S2 | S3
+S1 → 1 | S11 | 0S11
+S2 → 00S2 | 0S21
+S3 → X10X
+X → 0X | 1X | ε
+
+**(a) What are the variables and terminals of G? Which is the start variable?**
+
+**Solution**
+*   Variables are S, S1, S2, S3, X.
+*   Terminals are 0 and 1.
+*   Start variable is S.
+
+**(b) Give three examples of strings in L(G).**
+
+**Solution**
+Any string not in the form 0ⁿ1ⁿ, so all of the following are examples of strings in L(G):
+0, 1, 00, 10, 11, 000, 001, 010, 011, 100, 101, 110, 111, ...
+
+**(c) Give three examples of strings not in L(G).**
+
+**Solution**
+Any three strings that are of the form 0ⁿ1ⁿ, such as: 01, 0011, 000111, 00001111, ...
+
+**(d) True or False: S3 ⇒* 010**
+**Answer: False.**
+
+**(e) True or False: X ⇒* X**
+**Answer: True.**
+
+**(f) True or False: S ⇒* ε**
+**Answer: False.**
+
+**(g) What is L(G)? Answer: L(G) = {w | w ≠ 0ⁿ1ⁿ for any n ≥ 0}**
+
+---
+
+### 2. Give context-free grammars that generate the following languages. You do not need to prove that your grammars are correct.
+
+**(a) [2 marks] {W | the length of w is odd and its middle symbol is 0}. The alphabet is {0, 1}.**
+
+**Solution**
+S → 00S | 0S0 | 1S1 | 1
+[Note: The provided solution in the PDF seems to have a typo or is incomplete. A possible correct grammar would be: S → 0S0 | 1S1 | 0]
+[However, adhering to the provided text:]
+S → 00S | 0S0 | 1S1 | 1
+[The approach suggests a different grammar. Sticking to the provided grammar text for extraction.]
+S → 00S | 0S0 | 1S1 | 1
+
+**Approach:** Generate the string by from the two endpoints and working your way towards the middle. This increases the length by 2 at each step. The final step is to put a 0 as the middle symbol.
+
+**(b) [2 marks] {W | W contains more 1's than 0's}. The alphabet is {0, 1}.**
+
+**Solution**
+S → T1T
+T → TT | 0T1 | 1T0 | 1
+
+**Approach:** T generates all strings that have at least as many 1's as O's. S forces an extra 1.
+
+**(c) [2 marks] {w | w = 0ᵃ1ᵇ2ᵃ⁺ᵇ where a, b ≥ 1}.**
+
+**Solution**
+S → 0S2 | 0T2
+T → 1T2
+
+**Approach:** Using S → 0S2 repeatedly adds an equal number of 0's and 2's such that the 0's appear at the left end of the string and the 2's appear at the right end. Eventually, the rule S → 0T2 must be used. Then, using T → 1T2 adds an equal number of 1's and 2's in the middle of the string, with all of the 1's appearing to the left of all of the 2's.
+
+**(d) [3 marks] {w#x | w, x ∈ {0,1}*, and wᴿ is a substring of x}.**
+
+**Solution**
+S → TX
+T → 0T0 | 1T1 | #X
+X → 0X | 1X
+
+**Approach:** We're trying to build every string of the form w#awß, where w and a and ß are any strings in {0, 1}*. In our grammar, the rules T → 0T0 | 1T1 generate every string of the form wTwᴿ. This middle T must eventually be replaced with #X, so we have a string of the form w#Xwᴿ. Variable S appends an X to the right of that, so from S we generate strings of the form w#XwᴿX. Finally, note that variable X generates any string in {0, 1}*. Therefore, from S, we can generate all strings of the form w#awᴿß, where a and ß are any strings in {0,1}*.
+
+---
+
+### 3. [3 marks] Draw a DPDA for the following language:
+L = {w | w = 0ʲ1ᵏ where j = 4k}
+
+**Solution**
+[Diagram of a Deterministic Pushdown Automaton showing states, transitions with input, stack operations, and final state. The diagram depicts a PDA that accepts strings of the form 0⁴ᵏ1ᵏ.]
+
+---
+
+### 4. [4 marks] Draw a PDA for the following language.
+L = {w | w = x₁# x₂ where x₁, x₂ ∈ {0,1}* and x₁ = x₂ᴿ for some i, j ∈ {1,2}}
+
+In other words, at least one of the following is true:
+*   x₁ = x₂ᴿ
+*   x₂ = x₁ᴿ
+*   x₂ = x₁
+
+**Solution**
+[Diagram of a Pushdown Automaton showing states, transitions with input, stack operations, and final states. The diagram depicts a PDA that accepts strings where either the first part before '#' is the reverse of the second part, or the second part is the reverse of the first part.]
+
+---
+
+### 5. Use the Pumping Lemma for CFL's to show that the following languages are not context-free.
+
+**(a) [5 marks] L = {w | w = 0ᵃ1ᵇ2ᵃ⁺ᵇ where a, b ≥ 1}**
+
+**Solution**
+Let p be the pumping length. Let q = p + 1. (Note to the reader: I'm doing this because weird things will happen in the proof if p = 0, so I'm defining a q that I know is always greater than zero.)
+Choose s = 0<0xC2><0xAA>2<0xC2><0xAA>2<0xC2><0xAA>. We see that s ∈ L by setting a = b = q².
+Suppose that s = uvxyz with |vy| > 0 and |vxy| ≤ p. Since |vxy| ≤ p, it must be the case that vxy does not contain both 0's and 2's. This is because, otherwise, vxy would contain 1<0xC2><0xAA> as a substring, which violates the condition |vxy| ≤ p since q² = (p + 1)² > p.
+
+We consider two cases:
+
+*   **vxy doesn't contain a 0.** Then, the number of 0's in uv²xy²z is equal to q² (i.e., the same as the number of 0's in uvxyz). In uv²xy²z, let q² + a be the number of 1's and let q² + b be the number 2's, where a,b ≥ 0. We know that a and b cannot both be zero since |vy| > 0. We also know that both a ≤ p and b ≤ p since |vxy| ≤ p (in other words, because the part of the string we pump up using i = 2 has length at most p, it follows that the number of 1's and 2's cannot increase by more than p).
+    So let's check if uv²xy²z ∈ L. By the definition of L, this occurs if and only if q²(q² + a) = q⁴ + b. But this can be re-written as q⁴ + aq² = q⁴ + b, so the two sides are equal if and only if aq² = b.
+    *   If exactly one of a or b is zero, then, by plugging in a = 0 or b = 0, it becomes clear that the equality aq² = b doesn't hold (note: this is one place where it was useful that q > 0). This implies that uv²xyz ∉ L.
+    *   If both a and b are non-zero, then we compare the two sides of the equality aq² = b. We noted above that b ≤ p, so the right side is bounded above by p. However, aq² = a(p + 1)² = ap² + 2ap + a ≥ p + a > p, so the left side is strictly greater than p. So the equality doesn't hold, which implies that uv²xyz ∉ L.
+
+*   **vxy does contain a 0.** Then, the number of 2's in uv²xy²z is equal to q² (i.e., the same as the number of 2's in uvxyz). In uv²xy²z, let q² + c be the number of 0's and let q² + d be the number 1's, where c, d ≥ 0. We know that c and d cannot both be zero since |vy| > 0.
+    So let's check if uv²xy²z ∈ L. By the definition of L, this occurs if and only if (q² + c)(q² + d) = q⁴. Expanding the left side, we get q⁴ + (c + d)q² + cd, which is greater than or equal to q⁴ + (c + d)q². Since at least one of c or d is non-zero, the term (c + d)q² is positive (again, it helps that q > 0), so q⁴ + (c + d)q² > q⁴. This implies that uv²xy²z ∉ L.
+
+In all cases, we showed that uv²xyz ∉ L. Therefore, by the contrapositive of the pumping lemma for context-free languages, L is not context-free.
+
+**(b) [6 marks] L = {w | w = x₁1x₂1...1xk where k > 0, each xᵢ ∈ {0}*, and xᵢ ≠ xⱼ whenever i ≠ j}**
+
+**Solution**
+Let p be the pumping length. Choose s = 0<0xC2><0xAA>10<0xC2><0xAA>⁺¹1... 10³<0xC2><0xAA>. To help with notation, let aᵢ = 0<0xC2><0xAA>⁺ᵢ, so s = a₀1a₁1...1a₂<0xC2><0xAA>. Consider any way of splitting s = uvxyz with |vxy| < p and |vy| > 0. We consider 3 cases:
+
+*   **Either v or y contains 1.** Suppose that v contains 1 (the proof when y contains 1 is identical). Re-write v = αβ, where α, β ∈ {0}*. Then uv³xy³z contains a₀1...1aᵢ⁻¹1αβ1aᵢ1...1a₂<0xC2><0xAA>. It follows that uv³xy³z contains 1βα1 as a substring. In other words, uv³xy³z contains 1xᵢ1xᵢ₊₁1 as a substring, where xᵢ = Xi+1 = βα. This demonstrates that uv³xy³z ∉ L.
+
+*   **v and y are located in one of a₀, a₁, ..., a<0xC2><0xAA>.** Suppose that |y| > 0 and y is located in aᵢ, where i ∈ {0,...,p}. (In the case where |y| = 0 and |v| > 0, replace y with v in the proof.) Re-write aᵢ = ayβ. So uv²xy²z is of the form ... 1 ay²β 1aᵢ₊₁1... 1a₂<0xC2><0xAA>. We now figure out the length of ay²β and show that its length is equal to one of aᵢ₊₁,..., a₂<0xC2><0xAA>. By definition, aᵢ = 0<0xC2><0xAA>⁺ᵢ, so we know that |a| + |y| + |β| = p + i. We also know that |y| < p since |vxy| < p. It follows that the length of ayβ is |a| + 2|y| + |β| < p + i + p. Since i < p, it follows that this length is at most 3p. So uv²xy²z is of the form ... 1w1aᵢ₊₁1... 1a₂<0xC2><0xAA>, where w ∈ {0}* has length in the range p + i + 1 and 3p. It follows that w is equal to one of aᵢ₊₁,...,a₂<0xC2><0xAA>, which shows that uv²xy²z ∉ L.
+
+*   **v and y are located in one of a<0xC2><0xAA>, a<0xC2><0xAA>⁺¹, ..., a₂<0xC2><0xAA>.** Suppose that |v| > 0 and v is located in aᵢ, where i ∈ {p,..., 2p}. (In the case where |v| = 0 and |y| > 0, replace v with y in the proof.) Re-write aᵢ = avβ. So uvxyz is of the form a₀1...1aᵢ⁻¹1av°β1.... We now figure out the length of avβ and show that its length is equal to one of a₀,...,aᵢ⁻¹. By definition, aᵢ = 0<0xC2><0xAA>⁺ᵢ, so we know that |a| + |v| + |β| = p + i. We also know that |v| < p since |vxy| ≤ p. It follows that the length of avβ is |a| + |β| > p + i - p. Since i > p, it follows that this length is at least p. So uvxyz is of the form a₀1...1aᵢ⁻¹1w1..., where w ∈ {0}* has length in the range p and p + i – 1. It follows that w is equal to one of a₀,...,aᵢ⁻¹, which shows that uvxyz ∉ L.
+
+In each of the above cases, we demonstrated the existence of an integer i > 0 such that uvⁱxyz ∉ L. But do the above cases cover all possibilities? Suppose that v is located in one of a₀,...,a<0xC2><0xAA>⁻¹ and that y is located in one of a<0xC2><0xAA>⁺¹,..., a₂<0xC2><0xAA>. Then x contains a<0xC2><0xAA> = 0<0xC2><0xAA><0xC2><0xAA>, which violates the condition that vxy < p. So the 3 cases do cover all possibilities, which means, by the contrapositive of the pumping lemma for context-free languages, that L is not context-free.
+
+---
+
+### 6. [4 marks] Use a closure property to prove that the following language is context-free:
+L = {w | w = 0ⁿ1ⁿ where |w| is not divisible by 3 }
+
+**Solution**
+Let L₁ = {w | w = 0ⁿ1ⁿ where n ≥ 0} and let L₂ = {w | |w| is not divisible by 3 }. Note that L = L₁ ∩ L₂. We will prove that L₁ is context-free and that L₂ is regular. Then, by closure of context-free languages under intersection with regular languages, L is context-free.
+
+We proved in class that L₁ is context-free. Next, note that L₂ᶜ = {w | |w| is divisible by 3 } is matched by the regular expression ((0 + 1)(0 + 1)(0 + 1))*. So L₂ᶜ is regular. By closure of regular languages under complement, L₂ is regular.

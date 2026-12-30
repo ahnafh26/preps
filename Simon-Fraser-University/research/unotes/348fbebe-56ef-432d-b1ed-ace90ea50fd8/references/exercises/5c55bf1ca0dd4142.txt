@@ -1,0 +1,103 @@
+# ENSC-371 - Spring 2018 Assignment#2:
+
+**Note:** Provide Detailed solutions and not just final answers. Final Answers only will get a mark of zero.
+
+---
+
+## Problem-1:
+
+Assume that the RTT between a client and the local DNS server is $TT$, while the RTT between the local DNS server and other DNS servers is $RTTr$. Assume that no DNS server performs caching.
+
+a. What is the total response time for the scenario illustrated in top figure on the right?
+b. What is the total response time for the scenario illustrated in bottom figure on the right?
+c. Assume now that the DNS record for the requested name is cached at the local DNS server. What is the total response time for the two scenarios?
+
+Now suppose the HTML file references eight very small objects on the same server. Neglecting transmission times, how much time elapses with the following conditions:
+
+d. Non-persistent HTTP with no parallel TCP connections?
+e. Non-persistent HTTP with the browser configured for 5 parallel connections?
+f. Persistent HTTP?
+
+a. $2TT + 3 RTTr$ (1 TT for connection, TT + 3RTTr for request)
+b. $2TT + 3 RTTr$ (1 TT for connection, TT + 3RTTr for request)
+c. $2TT$, since we only need to wait the time between client & local DNS.
+d. $18TT + 3RTTr$ (18TT: connection & request for HTML file & references, 3 RTTr: non-local DNS servers)
+e. $6TT + 3RTTr$ (1TT: Connection, 1TT: HTML request, 2TT: (5+3) parallel connections, 2TT: 8 object request, 3 RTTr: non-local DNS servers)
+f. $3TT + 3RTTr$ (1TT: Connection, 1TT: HTML connection, 1TT: 8 object requests, 3 RTTr: non-local DNS servers)
+
+[Diagrams showing DNS resolution process with various RTTs]
+
+---
+
+## Problem-2:
+
+Consider distributing a file of $F = 15$ Gbits to $N$ peers. The server has an upload rate of $u_s = 30$ Mbps, and each peer has a download rate of $d_i = 2$ Mbps and an upload rate of $u$. For $N = 10, 100,$ and $1,000$ and $u = 300$ Kbps, $700$ Kbps, and $2$ Mbps, prepare a chart giving the minimum distribution time for each of the combinations of $N$ and $u$ for both client-server distribution and P2P distribution.
+
+**Min distribution time for client-server distribution:**
+$D_{cs} = max \{ \frac{F}{u_s}, \frac{F}{d_i} \times \frac{N}{512N} \}$
+
+**Min distribution Time for P2P distribution:**
+$D_{p2p} = max \{ \frac{F}{u_s}, \frac{F}{u} \times \frac{N}{512N}, \frac{F}{d_i} \times \frac{N}{512N} \}$
+
+**Client-server**
+
+| N     | u (300 Kbps) | u (700 Kbps) | u (2 Mbps) |
+| :---- | :----------- | :----------- | :--------- |
+| 10    | 7680         | 51200        | 512000     |
+| 100   | 7680         | 51200        | 512000     |
+| 1000  | 7680         | 51200        | 512000     |
+
+**P2P**
+
+| N     | u (300 Kbps) | u (700 Kbps) | u (2 Mbps) |
+| :---- | :----------- | :----------- | :--------- |
+| 10    | 7680         | 25904        | 47559      |
+| 100   | 7680         | 15616        | 21525      |
+| 1000  | 9680         | 9680         | 7680       |
+
+---
+
+## Problem-3:
+
+**Part-a:**
+
+Can you configure your browser to open multiple simultaneous connections to a Web site? What are the advantages and disadvantages of having a large number of simultaneous TCP connections?
+
+**Part-b:**
+
+We have seen that Internet TCP sockets treat the data being sent as a byte stream but UDP sockets recognize message boundaries. What are one advantage and one disadvantage of byte-oriented API versus having the API explicitly recognize and preserve application-defined message boundaries?
+
+a. Yes.
+Pros: may download the file quicker.
+Cons: may be hogging the bandwidth, slow down the download if someone else use the same physical link.
+
+b. For remote login (telnet & ssh), a byte-stream protocol is suitable since there's no message boundary in the application. When a user inputs, the character is sent through the TCP connection. However, in other apps with message boundaries, the app must add indications for the receiving end to distinguish messages, as TCP lacks the mechanism. If each message is sent in a separate UDP segment, the receiving end can distinguish them without extra indications.
+
+---
+
+## Problem-4:
+
+Suppose Bob (not your instructor) joins a Bit-Torrent torrent, but he does not want to upload any data to any other peers (so called free-riding).
+
+a. Bob claims that he can receive a complete copy of the file that is shared by the swarm. Is Bob's claim possible? Why or why not?
+b. Bob further claims that he can further make his "free-riding" more efficient by using a collection of multiple computers (with distinct IP addresses) in the computer lab in his department. How can he do that?
+
+a. Bob can receive data through optimistic unchoking as long as there are enough peers in the swarm for an extended period.
+
+b. Bob's further claim is true as well. He can run a client on each host, "free ride" and combine the collected chunks from different hosts into a single file. He can also write a scheduling program to make the different hosts ask for different chunks of the file.
+
+---
+
+## Problem-5:
+
+Suppose you installed (don't actually install - You can if you want but not required) and compiled Python programs TCPClient and UDPClient on one host and TCPServer and UDPServer on another host.
+
+a. Suppose you run TCPClient before you run TCPServer. What happens? and Why?
+b. Suppose you run UDPClient before you run UDPServer. What happens? and Why?
+c. What happens if you use different port numbers for the client and server sides?
+
+a. Running TCPClient first will result in a failed attempt to connect to a non-existent server process, leading to a failed TCP connection.
+
+b. UDPClient doesn't require a TCP connection to the server, so running UDPClient first, then UDPServer, and typing input into the keyboard should work fine.
+
+c. [This part of the problem is not answered in the provided text.]

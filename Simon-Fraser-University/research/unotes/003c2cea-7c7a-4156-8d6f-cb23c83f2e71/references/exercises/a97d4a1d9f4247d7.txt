@@ -1,0 +1,108 @@
+# a)
+
+[Box plot showing distributions for categories B, C, D, E, and F]
+
+There is potential for scaler issues because we can see B and E boxplots have very small scalers.
+There is potential for outlier issues because we can see there have a point at top of last four columns box plots
+
+# b)
+
+[Scatter plot matrix showing pairwise relationships between variables for categories B, C, D, E, and F. Each cell in the matrix shows multiple scatter plots, colored by an additional factor.]
+
+# c)
+
+**mean vector**
+```
+  63.24528
+ 252.50943
+ 239.79245
+ 165.43396
+  35.69811
+```
+
+**standard deviations**
+```
+  10.15629
+ 195.90614
+ 182.24427
+ 139.15425
+  19.21396
+```
+
+# d)
+
+**matrix of mean**
+```
+  -0.15841606  -0.4861344  -0.3385651  -0.26901056  -0.04106505
+   0.20969439  -0.4154256  -0.6484015  -0.18951245  -0.18271157
+   0.06024443   0.2478840   0.4941976   0.38237349  -0.03261611
+  -0.22107316   0.6312065   0.4638877   0.16456107   0.21521954
+   0.18825277   0.7894456   0.7327576  -0.05821331   0.42340149
+```
+
+# e)
+
+**distance matrix**
+```
+  0.0000000  0.5127254  1.3055503  1.4662787  1.7423809
+  0.5127254  0.0000000  1.4551391  1.6738889  1.9754213
+  1.3055503  1.4551391  0.0000000  0.5795336  0.9022303
+  1.4662787  1.6738889  0.5795336  0.0000000  0.4374654
+  1.7423809  1.9754213  0.9022303  0.4374654  0.0000000
+```
+
+# f)
+
+there are no groups that are distinguished by the result because the distance between each group of points is not large enough
+
+# g)
+
+```R
+library("readxl")
+x <- read_excel("/Users/yangjian/Downloads/sfu/STAT
+445/project3/survival_data.xlsx",col_names=FALSE)
+colnames(x)<-c("A","B","C","D","E","F")
+df=as.matrix(x[,2:6])
+boxplot(df)
+mycols <- c("black", "red", "blue","green","yellow")
+pairs(df,col = mycols[factor(x$A)],pch=15)
+cbind(colMeans(df))
+cbind(apply(df,2,sd))
+x_stand=df
+for(i in 1:5){
+  x_stand[,i]=scale(x[,i])
+}
+xd_stand=cbind(x[,1],x_stand)
+xd_stand
+
+Group1=apply(xd_stand[1:11,2:6],2,mean)
+Group2=apply(xd_stand[12:27,2:6],2,mean)
+Group3=apply(xd_stand[28:41,2:6],2,mean)
+Group4=apply(xd_stand[42:47,2:6],2,mean)
+Group5=apply(xd_stand[48:53,2:6],2,mean)
+Xd_bar=rbind(Group1,Group2,Group3,Group4)
+Xd_bar
+
+D_bar=diag(x=0,nrow=5)
+D_bar[1,2]=sqrt(sum((Group1-Group2)^2))
+D_bar[1,3]=sqrt(sum((Group1-Group3)^2))
+D_bar[1,4]=sqrt(sum((Group1-Group4)^2))
+D_bar[1,5]=sqrt(sum((Group1-Group5)^2))
+D_bar[2,3]=sqrt(sum((Group2-Group3)^2))
+D_bar[2,4]=sqrt(sum((Group2-Group4)^2))
+D_bar[2,5]=sqrt(sum((Group2-Group5)^2))
+D_bar[3,4]=sqrt(sum((Group3-Group4)^2))
+D_bar[3,5]=sqrt(sum((Group3-Group5)^2))
+D_bar[4,5]=sqrt(sum((Group4-Group5)^2))
+D_bar[2,1]=sqrt(sum((Group1-Group2)^2))
+D_bar[3,1]=sqrt(sum((Group1-Group3)^2))
+D_bar[4,1]=sqrt(sum((Group1-Group4)^2))
+D_bar[5,1]=sqrt(sum((Group1-Group5)^2))
+D_bar[3,2]=sqrt(sum((Group2-Group3)^2))
+D_bar[4,2]=sqrt(sum((Group2-Group4)^2))
+D_bar[5,2]=sqrt(sum((Group2-Group5)^2))
+D_bar[4,3]=sqrt(sum((Group3-Group4)^2))
+D_bar[5,3]=sqrt(sum((Group3-Group5)^2))
+D_bar[5,4]=sqrt(sum((Group4-Group5)^2))
+D_bar
+```

@@ -1,0 +1,529 @@
+# **Weeks 3 and 4 Homework**
+
+## **Assignment Three Solutions**
+
+MACM 101
+
+Due November 10th, 2021
+Submit your work on CourSys in PDF format
+
+## **Chapter 3—Test 1**
+
+1.  Describe an algorithm for finding the smallest integer in a finite sequence of integers.
+2.  Determine the worst case complexity in terms of the number of comparisons used for the algorithm you described in problem 1.
+3.  Let $f(n) = 3n^2+8n+7$. Show that $f(n)$ is $O(n^2)$. Be sure to specify the values of the witnesses $C$ and $k$.
+4.  Suppose that $A, B,$ and $C$ are $3\times4$, $4\times5$, and $5\times6$ matrices of numbers, respectively. Is it more efficient to compute the product $ABC$ as $(AB)C$ or as $A(BC)$? Justify your answer by computing the number of multiplications of numbers needed each way.
+
+---
+
+### **Solutions**
+
+**Q1:**
+
+Suppose the sequence is $a_1, a_2, \dots, a_n$.
+
+*   First, assign $min := a_1$.
+*   Then, successively compare $a_i$ with $min$ for $i = 2, 3, \dots, n$.
+*   If $a_i < min$, then $min := a_i$.
+
+**Alg 1:**
+
+```
+min := a₁
+for i := 2 to n
+  if aᵢ < min then
+    min := aᵢ
+```
+
+**Q2:** $O(n)$ because the complexity of iterating through all $n$ elements will give $O(n)$.
+
+*   $min := a_1$ is $O(1)$.
+*   The loop runs from $i=2$ to $n$, which is $O(n)$ iterations.
+*   Inside the loop, the comparison and potential assignment are $O(1)$.
+*   Therefore, the total complexity is $O(1) + O(n) \times O(1) = O(n)$.
+
+**Q3:** $3n^2 + 8n + 7$ is $O(n^2)$.
+
+We need to find constants $C$ and $k$ such that $3n^2 + 8n + 7 \le Cn^2$ for all $n \ge k$.
+
+Let's test for $n \ge 1$.
+$3n^2 + 8n + 7 \le Cn^2$
+
+If $n=1$, $3(1)^2 + 8(1) + 7 = 3 + 8 + 7 = 18$.
+If $n=2$, $3(2)^2 + 8(2) + 7 = 12 + 16 + 7 = 35$.
+If $n=3$, $3(3)^2 + 8(3) + 7 = 27 + 24 + 7 = 58$.
+
+We want $3n^2 + 8n + 7 \le Cn^2$.
+For $n \ge 1$, we know $n^2 \ge n$ and $n^2 \ge 1$.
+So, $8n \le 8n^2$ and $7 \le 7n^2$.
+Thus, $3n^2 + 8n + 7 \le 3n^2 + 8n^2 + 7n^2 = (3+8+7)n^2 = 18n^2$.
+So we can choose $C=18$ and $k=1$.
+
+Alternatively, consider $n \ge 7$. Then $n^2 \ge 7n$ and $n^2 \ge 7$.
+$3n^2 + 8n + 7 \le 3n^2 + 8n^2 + n^2 = 12n^2$. Let's re-examine the handwritten solution.
+
+The handwritten solution states: $n > 7$ because $n^2 < n^2$ and $7 < n^2$ when $n \gg$.
+This line of reasoning seems incorrect. Let's follow the handwritten solution's inequality progression:
+
+$3n^2 + 8n + 7 \le Cn^2$
+
+Let's assume $n \ge 1$.
+If $n=1$, $18$.
+If $n=2$, $35$.
+If $n=3$, $58$.
+
+The handwritten solution uses:
+$3n^2 + 8n + 7 \le Cn^2$
+And later:
+$3n^2 + 8n^2 + 7n^2 \le Cn^2$ (this step is incorrect, should be $3n^2 + 8n \le 8n^2$ and $7 \le 7n^2$ for large $n$)
+
+Let's restart the reasoning for $n \ge k$.
+$3n^2 + 8n + 7$.
+If $n \ge 1$, then $n \le n^2$. So $8n \le 8n^2$.
+If $n \ge 1$, then $1 \le n^2$. So $7 \le 7n^2$.
+Then $3n^2 + 8n + 7 \le 3n^2 + 8n^2 + 7n^2 = 18n^2$.
+So $C=18$ and $k=1$.
+
+The handwritten solution has $18 \le C$. This implies $C=18$.
+And $K=1$. This matches our findings.
+
+**Q4:**
+Let $A$ be $3\times4$, $B$ be $4\times5$, and $C$ be $5\times6$.
+
+To compute $(AB)C$:
+1.  Compute $AB$. The resulting matrix is $3\times5$. The number of multiplications is $3 \times 4 \times 5 = 60$.
+2.  Compute $(AB)C$. The resulting matrix is $3\times6$. The number of multiplications is $3 \times 5 \times 6 = 90$.
+Total multiplications for $(AB)C = 60 + 90 = 150$.
+
+To compute $A(BC)$:
+1.  Compute $BC$. The resulting matrix is $4\times6$. The number of multiplications is $4 \times 5 \times 6 = 120$.
+2.  Compute $A(BC)$. The resulting matrix is $3\times6$. The number of multiplications is $3 \times 4 \times 6 = 72$.
+Total multiplications for $A(BC) = 120 + 72 = 192$.
+
+$(AB)C$ is faster because it requires 150 multiplications, while $A(BC)$ requires 192 multiplications.
+
+---
+
+## **Chapter 3—Test 2**
+
+1.  (a) Describe an algorithm for finding the second largest integer in a sequence of distinct integers.
+    (b) Give a big-O estimate of the number of comparison used by your algorithm.
+2.  Show that $1^3+2^3+3^3+\dots+n^3$ is $O(n^4)$.
+3.  Show that the function $f(x)=(x+2)\log(x^2+1)+\log(x^3+1)$ is $O(x\log x)$.
+4.  Describe a brute-force algorithm for determining, given a compound proposition $P$ in $n$ variables, whether $P$ is satisfiable. It is known that this problem is NP-complete. If $P=NP$, what conclusion can be drawn about the efficiency of your algorithm compared to the efficiency of the best algorithm for solving this problem?
+
+---
+
+### **Solutions**
+
+**Q1:**
+
+(a) Algorithm for finding the second largest integer:
+1.  Initialize two variables, `max` and `second_max`, to the first two elements of the sequence. Compare them and assign the larger to `max` and the smaller to `second_max`.
+2.  Iterate through the rest of the sequence (from the third element onwards). For each element `current_element`:
+    *   If `current_element` > `max`:
+        *   Set `second_max = max`.
+        *   Set `max = current_element`.
+    *   Else if `current_element` > `second_max` and `current_element` != `max`:
+        *   Set `second_max = current_element`.
+3.  After iterating through the entire sequence, `second_max` will hold the second largest integer.
+
+**Algorithm Pseudocode:**
+
+```
+function find_second_largest(sequence):
+  if length(sequence) < 2:
+    return "Error: Sequence must have at least two distinct elements"
+
+  // Initialize max and second_max
+  if sequence[0] > sequence[1]:
+    max = sequence[0]
+    second_max = sequence[1]
+  else:
+    max = sequence[1]
+    second_max = sequence[0]
+
+  // Iterate from the third element
+  for i from 2 to length(sequence) - 1:
+    current_element = sequence[i]
+    if current_element > max:
+      second_max = max
+      max = current_element
+    else if current_element > second_max and current_element != max:
+      second_max = current_element
+
+  return second_max
+```
+
+(b) Big-O estimate of comparisons:
+
+*   Initialization: We make 1 comparison to set `max` and `second_max` from the first two elements.
+*   Iteration: For the remaining $n-2$ elements, in the worst case, we might do two comparisons per element (one with `max`, and if not greater, one with `second_max`). So, approximately $2(n-2)$ comparisons.
+*   Total comparisons $\approx 1 + 2(n-2) = 1 + 2n - 4 = 2n - 3$.
+*   The big-O estimate is $O(n)$.
+
+**Q2:** Show that $1^3+2^3+3^3+\dots+n^3$ is $O(n^4)$.
+
+The sum of the first $n$ cubes is given by the formula:
+$$ \sum_{i=1}^{n} i^3 = \left( \frac{n(n+1)}{2} \right)^2 = \frac{n^2(n+1)^2}{4} = \frac{n^2(n^2+2n+1)}{4} = \frac{n^4+2n^3+n^2}{4} $$
+Let $f(n) = \frac{n^4+2n^3+n^2}{4}$.
+We want to show that $f(n)$ is $O(n^4)$. This means we need to find constants $C > 0$ and $k \ge 1$ such that $f(n) \le Cn^4$ for all $n \ge k$.
+
+$$ \frac{n^4+2n^3+n^2}{4} \le Cn^4 $$
+For $n \ge 1$, we have $n^3 \le n^4$ and $n^2 \le n^4$.
+So, $n^4+2n^3+n^2 \le n^4 + 2n^4 + n^4 = 4n^4$.
+Therefore, $f(n) = \frac{n^4+2n^3+n^2}{4} \le \frac{4n^4}{4} = n^4$.
+We can choose $C=1$ and $k=1$.
+Thus, $\sum_{i=1}^{n} i^3$ is $O(n^4)$.
+
+The handwritten solution uses:
+$n^2(n+1)^2 \le Cn^4$
+$\frac{n^2(n+1)^2}{4} \le Cn^4$
+$n^4+2n^3+n^2 \le 4Cn^4$
+$n^4+2n^3+n^2 \le 4Cn^4$
+
+The handwritten inequality: $n^2(n+1)^2 \le C n^4$. This is incorrect as it omits the division by 4.
+Let's use the handwritten progression $4n^4+4n^3+4n^2 \le 4Cn^4$.
+If we take $n \ge 1$, then $n^4 \ge n^3 \ge n^2$.
+$4n^4 + 4n^3 + 4n^2 \le 4n^4 + 4n^4 + 4n^4 = 12n^4$.
+So, we need $12n^4 \le 4Cn^4$. This implies $12 \le 4C$, or $3 \le C$.
+Let's check the handwritten solution's $K=1, C=1$. This appears to be for a slightly different inequality or an error in the handwritten part.
+
+Let's look at the inequality: $n^2(n+1)^2 \le C n^4$. This is not the sum formula. The sum formula is $\left(\frac{n(n+1)}{2}\right)^2$.
+
+The handwritten solution for Q2 is:
+$n^2(n+1)^2 \le C n^4$ (Incorrect statement for the sum of cubes)
+$n^4+2n^3+n^2 \le C n^4$ (This should be divided by 4)
+
+Let's use the handwritten derivation:
+$n^4+2n^3+n^2 \le C n^4$.
+Let's try to match their final inequality $4h^4+4h^3+4h^2 \le 4Cn^4$ (assuming $h=n$).
+This suggests they were working with $4 \times \sum i^3 \le C n^4$.
+$4 \times \frac{n^4+2n^3+n^2}{4} \le C n^4$
+$n^4+2n^3+n^2 \le C n^4$
+
+We can make $n^4+2n^3+n^2 \le 4n^4$ for $n \ge 1$.
+This means $C=4$.
+Then $k=1$.
+
+The handwritten part shows $4h^4+4h^3+4h^2 \le 4Cn^4$.
+And then $1 \le C$. This suggests $C=1$ and $k=1$, which is correct for $\sum i^3 \le n^4$.
+If $\sum i^3 = \frac{n^4+2n^3+n^2}{4}$, then for $n \ge 1$:
+$\frac{n^4+2n^3+n^2}{4} \le \frac{n^4+2n^4+n^4}{4} = \frac{4n^4}{4} = n^4$.
+So $C=1, k=1$ is correct.
+
+**Q3:** Show that $f(x)=(x+2)\log(x^2+1)+\log(x^3+1)$ is $O(x\log x)$.
+
+We need to show that $f(x) \le C(x \log x)$ for some constants $C>0$ and $k \ge 1$ for all $x \ge k$.
+
+Let's analyze the terms:
+For $x \ge 1$:
+$x^2+1 \le x^2+x^2 = 2x^2$. So $\log(x^2+1) \le \log(2x^2) = \log 2 + \log x^2 = \log 2 + 2\log x$.
+Since $\log 2$ is a constant and for large $x$, $2\log x$ dominates, $\log(x^2+1)$ is $O(\log x)$.
+$(x+2)\log(x^2+1) \le (x+2)(\log 2 + 2\log x) = x\log 2 + 2x\log x + 2\log 2 + 4\log x$.
+The dominant term here is $2x\log x$, which is $O(x\log x)$.
+
+For $x^3+1$:
+$x^3+1 \le x^3+x^3 = 2x^3$ for $x \ge 1$.
+So $\log(x^3+1) \le \log(2x^3) = \log 2 + \log x^3 = \log 2 + 3\log x$.
+This term is $O(\log x)$.
+
+So, $f(x) = (x+2)\log(x^2+1)+\log(x^3+1)$.
+For $x \ge 2$:
+$x+2 \le 2x$.
+$\log(x^2+1) \le \log(2x^2) = \log 2 + 2\log x$.
+$(x+2)\log(x^2+1) \le (2x)(\log 2 + 2\log x) = 2x\log 2 + 4x\log x$.
+$\log(x^3+1) \le \log(2x^3) = \log 2 + 3\log x$.
+
+$f(x) \le 2x\log 2 + 4x\log x + \log 2 + 3\log x$.
+For large $x$, the dominant term is $4x\log x$.
+We can bound this as:
+$f(x) \le C_1 x \log x + C_2 \log x$.
+To show it's $O(x \log x)$, we need to find $C, k$ such that $f(x) \le C x \log x$.
+
+Let's use the inequalities from the handwritten solution.
+$x+2 \le 2x$ for $x \ge 2$.
+$\log(x^2+1) \le \log(2x^2) = \log 2 + 2\log x$.
+$(x+2)\log(x^2+1) \le (2x)(\log 2 + 2\log x) = 2x \log 2 + 4x \log x$.
+
+$\log(x^3+1) \le \log(2x^3) = \log 2 + 3\log x$.
+
+$f(x) \le 2x \log 2 + 4x \log x + \log 2 + 3\log x$.
+
+For $x \ge 2$:
+$x \log 2 \le x \log x$ (since $\log 2 < \log x$ for $x > 2$).
+$\log 2 \le \log x$.
+$3 \log x \le 3x \log x$ (for $x \ge 2$).
+
+$f(x) \le 2x \log x + 4x \log x + 3x \log x + 3x \log x = 12x \log x$.
+So $C=12$ and $k=2$.
+
+The handwritten solution states: $x+2 \le 2x$ for $x \ge 2$.
+$\log(x^2+1) \le \log(2x^2) = \log 2 + 2\log x$.
+$(x+2)\log(x^2+1) \le (2x)(\log 2 + 2\log x) = 2x\log 2 + 4x\log x$.
+$ \le 2x \log x + 4x \log x = 6x \log x$ (This step assumes $\log 2 \le \log x$).
+
+$\log(x^3+1) \le \log(2x^3) = \log 2 + 3\log x$.
+For $x \ge 2$, $\log 2 \le \log x$ and $3\log x \le 3x\log x$.
+So $\log(x^3+1) \le \log x + 3x\log x$.
+
+$f(x) \le 6x \log x + \log x + 3x \log x$.
+$f(x) \le 9x \log x + \log x$.
+For $x \ge 2$, $\log x \le x \log x$.
+$f(x) \le 9x \log x + x \log x = 10x \log x$.
+So $C=10, k=2$.
+
+The handwritten solution uses:
+$\log(x^3+1) \le \log(2x^3) = \log 2 + 3\log x$
+Then it states "From theorem ? it shows that $(x+2)\log(x^2+1) + \log(x^3+1)$ is $O(x\log x)$".
+This is a statement of the result rather than a derivation.
+
+**Q4:** Brute-force algorithm for satisfiability.
+
+**Algorithm:**
+To determine if a propositional formula $P$ with $n$ variables is satisfiable, we can use a brute-force approach by checking all possible truth assignments to its variables.
+
+1.  **Generate all truth assignments:** For $n$ variables, there are $2^n$ possible truth assignments. We can systematically generate each assignment.
+2.  **Evaluate the formula for each assignment:** For each truth assignment, substitute the truth values of the variables into the formula $P$ and evaluate the formula.
+3.  **Check for satisfiability:** If, for any truth assignment, the formula $P$ evaluates to True, then the formula is satisfiable, and we can stop and return "Satisfiable".
+4.  **Conclusion:** If, after checking all $2^n$ truth assignments, the formula $P$ never evaluates to True, then it is unsatisfiable.
+
+**Efficiency and $P=NP$:**
+
+*   **Efficiency of the brute-force algorithm:** The algorithm requires generating $2^n$ truth assignments. For each assignment, evaluating the formula can take, in the worst case, time proportional to the size of the formula. If the formula has size $m$, the total time complexity is roughly $O(m \cdot 2^n)$. This is an exponential time complexity.
+
+*   **Conclusion if $P=NP$:** The problem of determining satisfiability for propositional logic is known as the Boolean Satisfiability Problem (SAT), which is NP-complete.
+    If $P=NP$, it means that every problem in NP can be solved in polynomial time. Since SAT is in NP (we can verify a "yes" answer in polynomial time by checking a given assignment), if $P=NP$, then SAT must also be solvable in polynomial time.
+    This would imply that there exists an algorithm for SAT that runs in time $O(n^c)$ for some constant $c$, which is significantly faster than the $O(m \cdot 2^n)$ complexity of the brute-force algorithm.
+    Therefore, if $P=NP$, the efficiency of our brute-force algorithm is much worse than the efficiency of the best possible algorithm for solving this problem. The best algorithm would have a polynomial time complexity, while our brute-force algorithm has an exponential time complexity.
+
+---
+
+## **Chapter 4—Test 1**
+
+1.  Decide whether $175 \equiv 22 \pmod{17}$.
+2.  Find the prime factorization of $45617$.
+3.  Use the Euclidean algorithm to find:
+    (a) $\gcd(203, 101)$.
+    (b) $\gcd(34, 21)$.
+4.  The binary expansion of an integer is $(110101)_2$. What is the base 10 expansion of this integer?
+5.  Prove or disprove that a positive integer congruent to 1 modulo 4 cannot have a prime factor congruent to 3 modulo 4.
+
+---
+
+### **Solutions**
+
+**Q1:**
+$175 \equiv 22 \pmod{17}$
+This is equivalent to checking if $175 - 22$ is divisible by $17$.
+$175 - 22 = 153$.
+Now, divide $153$ by $17$:
+$153 \div 17 = 9$.
+Since $153$ is divisible by $17$ (with a quotient of $9$), the congruence is true.
+$175 \equiv 22 \pmod{17}$ is **True**.
+
+**Q2:** Prime factorization of $45617$.
+
+We can try dividing by small prime numbers.
+Not divisible by 2, 3 (sum of digits $4+5+6+1+7=23$), 5.
+Try 7: $45617 \div 7 \approx 6516.7$
+Try 11: $45617 \div 11 = 4147$.
+Now we need to factor $4147$.
+Try 11 again: $4147 \div 11 \approx 377$.
+Wait, the handwritten solution shows 4147 divided by 11 to give 377. Let's check. $11 \times 377 = 4147$. This is correct.
+
+Now factor $377$.
+Try 11: $377 \div 11 \approx 34.27$
+Try 13: $377 \div 13 = 29$.
+$29$ is a prime number.
+
+So, the prime factorization is $45617 = 11 \times 11 \times 13 \times 29 = 11^2 \times 13 \times 29$.
+
+**Q3:**
+
+(a) $\gcd(203, 101)$:
+Using the Euclidean Algorithm:
+$203 = 2 \times 101 + 1$
+$101 = 101 \times 1 + 0$
+The last non-zero remainder is $1$.
+So, $\gcd(203, 101) = 1$.
+
+(b) $\gcd(34, 21)$:
+Using the Euclidean Algorithm:
+$34 = 1 \times 21 + 13$
+$21 = 1 \times 13 + 8$
+$13 = 1 \times 8 + 5$
+$8 = 1 \times 5 + 3$
+$5 = 1 \times 3 + 2$
+$3 = 1 \times 2 + 1$
+$2 = 2 \times 1 + 0$
+The last non-zero remainder is $1$.
+So, $\gcd(34, 21) = 1$.
+
+**Q4:**
+Binary expansion is $(110101)_2$.
+To convert to base 10, we use powers of 2:
+$(110101)_2 = 1 \times 2^5 + 1 \times 2^4 + 0 \times 2^3 + 1 \times 2^2 + 0 \times 2^1 + 1 \times 2^0$
+$= 1 \times 32 + 1 \times 16 + 0 \times 8 + 1 \times 4 + 0 \times 2 + 1 \times 1$
+$= 32 + 16 + 0 + 4 + 0 + 1$
+$= 53$.
+The base 10 expansion is $53$.
+
+**Q5:** Prove or disprove that a positive integer congruent to 1 modulo 4 cannot have a prime factor congruent to 3 modulo 4.
+
+Let $N$ be a positive integer such that $N \equiv 1 \pmod{4}$.
+We want to disprove the statement: "N cannot have a prime factor congruent to 3 modulo 4."
+This is equivalent to proving the contrapositive or finding a counterexample.
+Let's try to construct a number $N$ that satisfies $N \equiv 1 \pmod{4}$ and has a prime factor $p \equiv 3 \pmod{4}$.
+
+Consider a prime number $p \equiv 3 \pmod{4}$. Let's choose $p=3$.
+If $N$ has a prime factor of $3$, then $N$ is a multiple of $3$.
+We need $N \equiv 1 \pmod{4}$.
+If $N=3$, then $3 \equiv 3 \pmod{4}$ (not 1).
+If $N=3 \times (\text{another factor})$.
+Consider $p=7$. $7 \equiv 3 \pmod{4}$.
+If $N$ has a prime factor of $7$, then $N$ is a multiple of $7$.
+We need $N \equiv 1 \pmod{4}$.
+If $N=7$, $7 \equiv 3 \pmod{4}$.
+If $N=7 \times 3 = 21$. $21 \equiv 1 \pmod{4}$.
+Here, $N=21$. $21 \equiv 1 \pmod{4}$.
+The prime factors of $21$ are $3$ and $7$.
+$3 \equiv 3 \pmod{4}$.
+$7 \equiv 3 \pmod{4}$.
+So, $N=21$ is congruent to 1 modulo 4 and has prime factors (3 and 7) that are congruent to 3 modulo 4.
+
+The statement is **False**.
+
+Let's check the handwritten solution.
+It states: $21 \equiv 1 \pmod 4$. True.
+$21$ factor is $7,3,1$.
+$7 \equiv 3 \pmod 4$. True.
+$3 \equiv 3 \pmod 4$. True.
+The handwritten solution concludes: "The statement is false by contradiction."
+
+## **Chapter 4—Test 2**
+
+1.  Find the prime factorization of $111111$.
+2.  Find each of the following values:
+    (a) $18 \pmod 7$
+    (b) $-88 \pmod{13}$
+    (c) $289 \pmod{17}$
+3.  Let $m$ be a positive integer, and let $a, b,$ and $c$ be integers. Show that if $a \equiv b \pmod m$, then $a - c \equiv b - c \pmod m$.
+4.  Use the Euclidean algorithm to find:
+    (a) $\gcd(201, 302)$.
+    (b) $\gcd(144, 233)$.
+5.  What is the hexadecimal expansion of the $(ABC)_{16}$?
+6.  Prove or disprove that there are six consecutive composite integers.
+
+---
+
+### **Solutions**
+
+**Q1:** Prime factorization of $111111$.
+$111111 = 111 \times 1001$.
+$111 = 3 \times 37$.
+$1001 = 7 \times 143$.
+$143 = 11 \times 13$.
+So, $111111 = 3 \times 7 \times 11 \times 13 \times 37$.
+
+**Q2:**
+(a) $18 \pmod 7$:
+$18 = 2 \times 7 + 4$.
+So, $18 \equiv 4 \pmod 7$.
+
+(b) $-88 \pmod{13}$:
+We want to find a remainder $r$ such that $-88 = 13k + r$, where $0 \le r < 13$.
+$-88 = -7 \times 13 + 3$.
+Since $-88 = -91 + 3$, we have $k = -7$ and $r=3$.
+So, $-88 \equiv 3 \pmod{13}$.
+
+(c) $289 \pmod{17}$:
+$289 = 17 \times 17 + 0$.
+So, $289 \equiv 0 \pmod{17}$.
+
+**Q3:** Show that if $a \equiv b \pmod m$, then $a - c \equiv b - c \pmod m$.
+
+Given that $a \equiv b \pmod m$. This means that $m$ divides $a-b$.
+So, $a-b = mk$ for some integer $k$.
+
+We want to show that $a-c \equiv b-c \pmod m$. This means we need to show that $m$ divides $(a-c) - (b-c)$.
+Let's simplify the expression $(a-c) - (b-c)$:
+$(a-c) - (b-c) = a - c - b + c = a - b$.
+
+Since we know that $a-b = mk$, we have:
+$(a-c) - (b-c) = mk$.
+This shows that $m$ divides $(a-c) - (b-c)$.
+Therefore, $a - c \equiv b - c \pmod m$.
+
+**Q4:**
+(a) $\gcd(201, 302)$:
+$302 = 1 \times 201 + 101$
+$201 = 1 \times 101 + 100$
+$101 = 1 \times 100 + 1$
+$100 = 100 \times 1 + 0$
+$\gcd(201, 302) = 1$.
+
+(b) $\gcd(144, 233)$:
+$233 = 1 \times 144 + 89$
+$144 = 1 \times 89 + 55$
+$89 = 1 \times 55 + 34$
+$55 = 1 \times 34 + 21$
+$34 = 1 \times 21 + 13$
+$21 = 1 \times 13 + 8$
+$13 = 1 \times 8 + 5$
+$8 = 1 \times 5 + 3$
+$5 = 1 \times 3 + 2$
+$3 = 1 \times 2 + 1$
+$2 = 2 \times 1 + 0$
+$\gcd(144, 233) = 1$.
+
+**Q5:** Hexadecimal expansion of $(ABC)_{16}$.
+The question asks for the hexadecimal expansion of a number that is already given in hexadecimal notation. This seems like a misunderstanding or a trick question. Assuming $(ABC)_{16}$ represents a number in base 16, its hexadecimal expansion is simply $ABC_{16}$.
+
+If the question intended to ask for the decimal expansion of $(ABC)_{16}$:
+$(ABC)_{16} = A \times 16^2 + B \times 16^1 + C \times 16^0$
+$= 10 \times 256 + 11 \times 16 + 12 \times 1$
+$= 2560 + 176 + 12$
+$= 2748$.
+The decimal expansion is $2748$.
+
+Given the phrasing, the most direct answer is that the hexadecimal expansion of $(ABC)_{16}$ is $(ABC)_{16}$.
+
+The handwritten solution provided:
+$7! + 2 = 1 \times 2 \times 3 \times 4 \times 5 \times 6 \times 7 + 2 = 5040 + 2 = 5042$.
+$7! + 2$ is composite.
+$7! + 3 = 5040 + 3 = 5043$. $5043$ is composite.
+$7! + 4 = 5040 + 4 = 5044$. $5044$ is composite.
+$7! + 5 = 5040 + 5 = 5045$. $5045$ is composite.
+$7! + 6 = 5040 + 6 = 5046$. $5046$ is composite.
+This seems to be part of the solution to Q6.
+
+**Q6:** Prove or disprove that there are six consecutive composite integers.
+
+Yes, there are always six consecutive composite integers (and indeed, any number of consecutive composite integers).
+Consider the sequence of numbers:
+$n! + 2, n! + 3, n! + 4, \dots, n! + k$.
+If we choose $k=6$, we have the sequence:
+$n! + 2, n! + 3, n! + 4, n! + 5, n! + 6, n! + 7$.
+
+*   $n! + 2$ is divisible by $2$, since $n!$ contains $2$ as a factor (for $n \ge 2$). So $n! + 2$ is composite.
+*   $n! + 3$ is divisible by $3$, since $n!$ contains $3$ as a factor (for $n \ge 3$). So $n! + 3$ is composite.
+*   $n! + 4$ is divisible by $4$, since $n!$ contains $4$ as a factor (for $n \ge 4$). So $n! + 4$ is composite.
+*   $n! + 5$ is divisible by $5$, since $n!$ contains $5$ as a factor (for $n \ge 5$). So $n! + 5$ is composite.
+*   $n! + 6$ is divisible by $6$, since $n!$ contains $6$ as a factor (for $n \ge 6$). So $n! + 6$ is composite.
+*   $n! + 7$ is divisible by $7$, since $n!$ contains $7$ as a factor (for $n \ge 7$). So $n! + 7$ is composite.
+
+To have six consecutive composite integers, we need to choose $n$ such that $n \ge 7$.
+For example, if we choose $n=7$:
+The sequence is $7! + 2, 7! + 3, 7! + 4, 7! + 5, 7! + 6, 7! + 7$.
+$7! = 5040$.
+The sequence is:
+$5040 + 2 = 5042$ (divisible by 2)
+$5040 + 3 = 5043$ (divisible by 3)
+$5040 + 4 = 5044$ (divisible by 4)
+$5040 + 5 = 5045$ (divisible by 5)
+$5040 + 6 = 5046$ (divisible by 6)
+$5040 + 7 = 5047$ (divisible by 7)
+
+All these numbers are composite. Thus, there exist at least six consecutive composite integers.
+The statement is **True**.

@@ -1,0 +1,386 @@
+# ME 113 Engineering Analysis I - 2023
+
+## Part 1.5
+## Numerical Integration
+
+ME 113 Engineering Analysis I
+
+### Numerical Integration
+
+$I = \int_{a}^{b} f(x)dx$
+
+*   Always a definite integral
+*   Indefinite makes no sense in the context of numerical analysis - the result is not a number
+*   Topic is closely related to interpolation
+*   Distinguish between integrating a function and integrating some discrete data
+
+[Figure: Diagram showing the concept of numerical integration with a known function and discrete data.]
+
+### Numerical Integration
+
+$I = \int_{a}^{b} f(x)dx \approx \sum_{i=1}^{N} f(x_{i-1})(x_i - x_{i-1})$
+
+$I_L = \sum_{i=1}^{N} f(x_{i-1})h_i$
+
+[Figure: Diagram illustrating the left-hand rule for numerical integration, showing a curve divided into intervals with rectangles drawn from the left endpoint.]
+
+### Numerical Integration
+
+Evaluate at the RIGHT side of each interval instead.
+
+$I_R = \sum_{i=1}^{N} f(x_i)h_i$
+
+[Figure: Diagram illustrating the right-hand rule for numerical integration, showing a curve divided into intervals with rectangles drawn from the right endpoint.]
+
+### Numerical Integration - Midpoint Rule
+
+...or evaluate at the **MIDPOINT** of each interval.
+
+$I_M = \sum_{i=1}^{N} f\left(\frac{x_{i-1} + x_i}{2}\right) h_i$
+
+[Figure: Diagram illustrating the midpoint rule for numerical integration, showing a curve divided into intervals with rectangles drawn from the midpoint of each interval.]
+
+### Numerical Integration - Midpoint Rule
+
+All techniques so far assume the function is **constant** within an interval.
+
+The interpolating polynomial is of **degree 0**.
+
+[Figure: Diagram illustrating the midpoint rule for numerical integration, similar to the previous one, with text indicating the degree of the interpolating polynomial.]
+
+### Numerical Integration - Trapezoidal Rule
+
+Use a higher order polynomial (**degree one**)
+
+$I_T = \sum_{i=1}^{N} \frac{f(x_{i-1}) + f(x_i)}{2} h_i$
+
+[Figure: Diagram illustrating the trapezoidal rule for numerical integration, showing a curve divided into intervals with trapezoids drawn for each interval.]
+
+### Numerical Integration - Simpson's Rule
+
+Now, use a **degree 2** polynomial.
+
+$g(x) = a + bx + cx^2 + dx^3 + ...$
+
+[Figure: Diagram illustrating Simpson's rule for numerical integration, showing a curve divided into intervals, with the curve approximated by quadratic polynomials.]
+
+### Numerical Integration - Simpson's Rule
+
+Now, use a **degree 2** polynomial.
+
+$g(x) = a + bx + cx^2 + dx^3 + ...$
+
+$I_S = \frac{h}{3} \left( f(x_0) + 2\sum_{i=1}^{N/2-1} f(x_{2i}) + 4\sum_{i=1}^{N/2} f(x_{2i-1}) + f(x_N) \right)$
+
+[Figure: Diagram illustrating Simpson's rule for numerical integration, similar to the previous one, with the Simpson's rule formula displayed.]
+
+## Numerical Integration - Example
+
+**Example:** Evaluate the following definite integral with the two interval sizes indicated using all techniques presented so far.
+
+$I = \int_{1}^{3} \frac{1}{1+x} dx$
+
+Interval Sizes
+$h = 0.5$
+$h = 0.25$
+
+### Numerical Integration - Example
+
+$h = 0.5$
+
+| i | $f(x_i)$ | $I_L$   | $I_R$   | $I_M$   | $I_T$   | $I_S$   |
+|---|----------|---------|---------|---------|---------|---------|
+| 0 | 1.0      | 0.50000 |         |         |         |         |
+| 1 | 1.5      | 0.40000 | 0.25000 | 0.20000 | 0.22222 | 0.22500 | 0.40556 |
+| 2 | 2.0      | 0.33333 | 0.20000 | 0.16667 | 0.18182 | 0.18333 |         |
+| 3 | 2.5      | 0.28571 | 0.16667 | 0.14286 | 0.15385 | 0.15476 | 0.28770 |
+| 4 | 3.0      | 0.25000 | 0.14286 | 0.12500 | 0.13333 | 0.13393 |         |
+| **SUM** |          | **0.75952** | **0.63452** | **0.69122** | **0.69702** | **0.69325** |
+| **% ERR** |          | **9.5761** | **-8.4576** | **-0.27805** | **0.55928** | **0.015406** |
+
+### Numerical Integration - Example
+
+$h = 0.25$
+
+| i | $x_i$ | $f(x_i)$ | $I_L$   | $I_R$   | $I_M$   | $I_T$   | $I_S$   |
+|---|-------|----------|---------|---------|---------|---------|---------|
+| 0 | 1.00  | 0.50000  |         |         |         |         |         |
+| 1 | 1.25  | 0.44444  | 0.12500 | 0.11111 | 0.11765 | 0.11806 | 0.22315 |
+| 2 | 1.50  | 0.40000  | 0.11111 | 0.10000 | 0.10526 | 0.10556 |         |
+| 3 | 1.75  | 0.36364  | 0.10000 | 0.09091 | 0.09545 | 0.09524 | 0.18232 |
+| 4 | 2.00  | 0.33333  | 0.09091 | 0.08333 | 0.08696 | 0.08712 |         |
+| 5 | 2.25  | 0.30769  | 0.08333 | 0.07692 | 0.08000 | 0.08013 | 0.15415 |
+| 6 | 2.50  | 0.28571  | 0.07692 | 0.07143 | 0.07407 | 0.07418 |         |
+| 7 | 2.75  | 0.26667  | 0.07143 | 0.06667 | 0.06897 | 0.06905 | 0.13353 |
+| 8 | 3.00  | 0.25000  | 0.06667 | 0.06250 | 0.06452 | 0.06458 |         |
+| **SUM** |       |          | **0.72537** | **0.66287** | **0.69266** | **0.69412** | **0.69315** |
+| **% ERR** |       |          | **4.6490**  | **-4.3678** | **-0.070205** | **0.14062** | **0.0010604** |
+
+$h=0.5$ % ERR 9.5761 -8.4576 -0.27805 0.55928 0.015406
+
+### Numerical Integration - Gauss Quadrature
+
+Gauss Quadrature has two main features
+
+Illustrate feature 1 with a single interval from $a$ to $b$ using a two-point Gauss Quadrature method.
+
+### Numerical Integration - Gauss Quadrature
+
+Use a **degree 1** polynomial (straight line).
+
+[Figure: Diagram showing a curve approximated by a straight line over an interval.]
+
+The Gauss Quadrature technique tells us
+(1) the best locations to evaluate the function and
+(2) the weights that should be applied to each of those locations.
+
+These **locations** and **weights** are available in tables.
+
+### Numerical Integration - Gauss Quadrature
+
+| N | $t_i$      | $A_i$    |
+|---|------------|----------|
+| 2 | -0.577350  | 1.0      |
+|   | 0.577350   | 1.0      |
+| 3 | -0.774600  | 0.555556 |
+|   | 0.0        | 0.888889 |
+|   | 0.774600   | 0.555556 |
+| 4 | -0.861136  | 0.347855 |
+|   | -0.339981  | 0.652145 |
+|   | 0.339981   | 0.652145 |
+|   | 0.861136   | 0.347855 |
+| 5 | -0.906180  | 0.236927 |
+|   | -0.538469  | 0.478629 |
+|   | 0.0        | 0.568889 |
+|   | 0.538469   | 0.478629 |
+|   | 0.906180   | 0.236927 |
+
+[Figure: Graph showing a curve $f(t)$ from $t=-1$ to $t=1$.]
+
+### Numerical Integration - Gauss Quadrature
+
+$I = \int_{a}^{b} f(x)dx = \frac{b-a}{2} \int_{-1}^{1} f(t)dt = \frac{b-a}{2} \sum_{i=1}^{N} A_i f(t_i)$
+
+$x = \frac{1}{2}((1-t)a + (1+t)b)$
+
+Note that
+$\begin{vmatrix} t & x \\ -1 & a \\ 1 & b \end{vmatrix}$
+
+$dx = \frac{b-a}{2} dt$
+
+## Gauss Quadrature - Example
+
+**Example:** Do Gauss quadrature on the previous example to illustrate.
+
+$I = \int_{1}^{3} \frac{1}{1+x} dx$
+
+$f(x) = \frac{1}{1+x}$
+$a = 1$
+$b = 3$
+
+$x = \frac{1}{2}((1-t)a + (1+t)b)$
+$x = \frac{1}{2}((1-t)1 + (1+t)3)$
+$x = t+2$
+
+$f(t) = \frac{1}{1+x} = \frac{1}{1+(t+2)} = \frac{1}{3+t}$
+
+### Gauss Quadrature - Example
+
+Two Point:
+
+$I = \frac{b-a}{2} \sum_{i=1}^{N} A_i f(t_i)$
+
+| N | $t_i$     | $A_i$ |
+|---|-----------|-------|
+| 2 | -0.577350 | 1.0   |
+|   | 0.577350  | 1.0   |
+
+$I = A_1 f(t_1) + A_2 f(t_2)$
+
+$I = A_1\left(\frac{1}{3+t_1}\right) + A_2\left(\frac{1}{3+t_2}\right)$
+
+$I = 1 \left(\frac{1}{3-0.577350}\right) + 1 \left(\frac{1}{3+0.577350}\right)$
+
+$I = 0.692308$
+
+$\epsilon = \frac{0.692308 - \ln(2)}{\ln(2)} = -0.121\%$
+
+### Gauss Quadrature - Example
+
+[Figure: Graph of the function $f(x) = \frac{1}{1+x}$ from $x=0.5$ to $x=3.5$.]
+
+$I_E = \int_{1}^{3} \frac{1}{1+x} dx = \ln(2)$
+
+### Gauss Quadrature - Example
+
+$I_T = 0.75$
+$\epsilon_T = 8.20\%$
+
+[Figure: Graph showing the function and an approximation of the integral with trapezoids.]
+
+### Gauss Quadrature - Example
+
+$I_T = 0.75$
+$\epsilon_T = 8.20\%$
+$I_G = 0.692308$
+$\epsilon_G = -0.121\%$
+
+[Figure: Graph showing the function and comparing the trapezoidal rule approximation with the Gauss Quadrature approximation.]
+
+### Gauss Quadrature - Example
+
+Three Point:
+
+$I = \frac{b-a}{2} \sum_{i=1}^{N} A_i f(t_i)$
+
+| N | $t_i$     | $A_i$    |
+|---|-----------|----------|
+| 3 | -0.774600 | 0.555556 |
+|   | 0.0       | 0.888889 |
+|   | 0.774600  | 0.555556 |
+
+$I = A_1 f(t_1) + A_2 f(t_2) + A_3 f(t_3)$
+
+$I = A_1 \left(\frac{1}{3+t_1}\right) + A_2 \left(\frac{1}{3+t_2}\right) + A_3 \left(\frac{1}{3+t_3}\right)$
+
+$I = 0.693122$
+
+$\epsilon = \frac{0.693122 - \ln(2)}{\ln(2)} = -0.00359\%$
+
+### Gauss Quadrature - Example
+
+$I_T = 0.75$
+$\epsilon_T = 8.20\%$
+$I_{G_2} = 0.692308$
+$\epsilon_{G_2} = -0.121\%$
+$I_{G_3} = 0.693122$
+$\epsilon_{G_3} = -0.00359\%$
+
+[Figure: Graph showing the function and comparing the trapezoidal rule approximation with two-point and three-point Gauss Quadrature approximations.]
+
+## Part 1.6
+## Numerical Differentiation
+
+ME 113 Engineering Analysis I
+
+### Numerical Differentiation
+
+$f'(x) = \lim_{h\to0} \frac{f(x+h) - f(x)}{h}$
+
+[Diagram showing points on a line labeled $x_{i-3}, x_{i-2}, x_{i-1}, x_i, x_{i+1}, x_{i+2}, x_{i+3}$ on the x-axis.]
+
+$f'(x_i) \approx \frac{f(x_i) - f(x_{i-1})}{h}$
+
+$f'(x_i) \approx \frac{f(x_{i+1}) - f(x_i)}{h}$
+
+### Numerical Differentiation
+
+[Diagram showing points on a line labeled $x_{i-3}, x_{i-2}, x_{i-1}, x_i, x_{i+1}, x_{i+2}, x_{i+3}$ on the x-axis.]
+
+$f'(x_i) \approx \frac{f(x_{i+1}) - f(x_{i-1})}{2h}$
+
+$f'(x_i) \approx \frac{f(x_{i-2}) - 8f(x_{i-1}) + 8f(x_{i+1}) - f(x_{i+2})}{12h}$
+
+### Numerical Differentiation
+
+[Diagram showing points on a line labeled $x_{i-3}, x_{i-2}, x_{i-1}, x_i, x_{i+1}, x_{i+2}, x_{i+3}$ on the x-axis.]
+
+$f''(x_i) = \frac{f(x_{i-1}) - 2f(x_i) + f(x_{i+1})}{h^2}$
+
+## Numerical Differentiation - Example
+
+Application 1: Evaluating the derivative of a function.
+
+$f(x) = xe^x$
+
+| i | $x_i$ | $f(x_i)$ |
+|---|-------|----------|
+| 1 | 1.8   | 10.889   |
+| 2 | 1.9   | 12.703   |
+| 3 | 2.0   | 14.778   |
+| 4 | 2.1   | 17.149   |
+| 5 | 2.2   | 19.855   |
+
+|             | Backward | Forward | Central | 5-Point |
+|-------------|----------|---------|---------|---------|
+| $f'(2)$     | 20.7491  | 23.7084 | 22.2288 | 22.1670 |
+| $\epsilon$ (%) | -6.834   | 6.5010  | 0.27720 | -7.790E-04 |
+
+## Numerical Differentiation - Example
+
+Application 2: Solving a differential equation.
+
+Initial Value Problem: Population Growth
+
+$\frac{dy}{dx} = Cy$
+
+Backward Difference:
+$\frac{y_{i+1} - y_i}{h} = C y_{i+1}$
+
+Forward Difference:
+$\frac{y_{i+1} - y_i}{h} = C y_i$
+
+Central Difference:
+$\frac{y_{i+1} - y_{i-1}}{2h} = C y_i$
+
+### Numerical Differentiation - Example
+
+$h=5$
+
+[Figure: Graph showing population growth over time, comparing exact values with approximations from backward, forward, and central difference methods.]
+
+### Numerical Differentiation - Example
+
+$h=1$
+
+[Figure: Graph showing population growth over time, comparing exact values with approximations from backward, forward, and central difference methods, with a smaller step size.]
+
+## Numerical Differentiation - Example
+
+Boundary Value Problem: Temperature Distribution in a Wall
+
+$T_{in} = 20^\circ C$
+
+[Diagram showing a wall with temperature at the left boundary $T_{in}$ and right boundary $T_{out}$.]
+
+$T_{out} = -20^\circ C$
+$Q = -kA \frac{dT}{dx}$
+$Q$ = Heat transfer rate (W)
+$A$ = Wall area ($m^2$)
+$k$ = Thermal conductivity ($W/(m \cdot ^\circ C)$)
+$T$ = Temperature ($^\circ C$)
+
+### Numerical Differentiation - Example
+
+[Diagram showing a wall with temperature points labeled 1, 2, 3, 4, and boundary temperatures $20^\circ C$ and $-20^\circ C$.]
+
+$Q = -kA \frac{dT}{dx}$
+
+For steady state, $Q$ is the same at every $x$ location.
+
+$\frac{d^2T}{dx^2} = \frac{1}{h^2} (T_{i-1} - 2T_i + T_{i+1}) = 0$
+
+### Numerical Differentiation - Example
+
+[Diagram showing a wall with temperature points and boundary conditions, similar to the previous figure.]
+
+$\frac{d^2T}{dx^2} = \frac{1}{h^2} (T_{i-1} - 2T_i + T_{i+1}) = 0$
+
+[Figure: Graph showing temperature distribution in the wall, with temperature on the y-axis and position on the x-axis.]
+
+$20 - 2T_1 + T_2 = 0$
+$-T_1 + 2T_2 - T_3 = 0$
+$-T_2 + 2T_3 - T_4 = 0$
+$-T_3 + 2T_4 - 20 = 0$
+
+### Numerical Differentiation - Example
+
+[Diagram showing a wall with temperature points and boundary conditions, similar to the previous figures.]
+
+$Q = -kA \frac{dT}{dx}$
+
+$\frac{dQ}{dx} = -A \frac{d^2(kT)}{dx^2} = 0$
+
+$\frac{d^2(kT)}{dx^2} = 0$
+
+$\frac{1}{h^2} (k_{i-1}T_{i-1} - 2k_iT_i + k_{i+1}T_{i+1}) = 0$

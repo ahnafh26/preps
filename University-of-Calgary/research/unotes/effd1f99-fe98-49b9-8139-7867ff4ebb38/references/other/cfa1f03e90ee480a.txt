@@ -1,0 +1,331 @@
+# ENDG 407 - L01
+## Assignment 3
+### Systems of Linear Equations
+
+**Team:** E13
+Ayman Malkawi 30117701
+Nayef Islam 30069643
+
+Instructor: M.J. Collins
+TA: Milad Rezaei
+
+Due Date: Feb.18.2022
+
+---
+
+## Question 1
+
+### a.
+
+A = [2 1 -1 4;-1 -2 1 2;2 4 2 1;-1 1 -1 -2];
+b = [19; -3; 25; -5];
+
+### b.
+
+**Function:**
+```matlab
+function x = GaussPivot(a,b)
+% The function solve a system of linear equations Ax=b using the Gauss
+% elimination method with pivoting.
+% Input variables:
+% a The matrix of coefficients.
+% b A column vector of constants.
+% Output variable:
+% x A colum vector with the solution.
+ab = [a,b];
+[R, C] = size(ab);
+for j = 1:R-1
+% Pivoting section starts
+if ab(j,j) == 0
+for k = j+1:R
+if ab(k,j) ~= 0
+abTemp = ab(j,:);
+ab(j,:) = ab(k,:);
+end
+end
+end
+ab(k,:) = abTemp;
+break
+% Pivoting section ends
+end
+for i = j+1:R
+ab(i,j:C) = ab(i,j:C) - ab(i,j)/ab(j,j)*ab(j,j:C);
+end
+end
+x = zeros(R,1);
+x(R) = ab(R,C)/ab(R,R);
+for i = R-1:-1:1
+x(i) = (ab(i,C) - ab(i,i+1:R)*x(i+1:R))/ab(i,i);
+end
+return
+end
+```
+
+**Script:**
+```matlab
+A = [2 1 -1 4;-1 -2 1 2;2 4 2 1;-1 1 -1 -2];
+b = [19; -3; 25; -5];
+x = GaussPivot(A,b)
+```
+
+**Output:**
+```
+x =
+  2
+  4
+  1
+  3
+```
+
+---
+
+## Question 2
+
+Pivoting involves rearranging the equations so that the coefficient with the largest magnitude is shifted from the pivot column into the pivot row. Pivoting is necessary to reduce error. For example, if the pivot element is 0 or really small in general, this could lead to some problems. Pivoting can solve those problems and help reduce error.
+
+---
+
+## Question 3
+
+### a.
+
+```matlab
+function x = GaussJordan (A, B)
+K = [A B]; %Creating an augmented matrix
+[row col] = size(K); %Finding the size of our augmented matrix
+for i = 1:row-1 %We find the zeros of the lower triangular matrix.
+    if K(i,i) == 0 %Here, we check whether the diagonal elements are all zeros
+        disp('Error') % Diagonal element zero, meaning pivot can't be calculated.
+        return
+    end
+    a=K(i,i); %And then we divide pivot row by pivot coefficent
+    K(i,:)= K(i,:)/a;
+    for j=i+1:row %We multiply column by pivot equation and subtract it from its
+        K(j,:)= K(j,:)- K(j,i)* K(i,:);
+    end
+end
+a=K(row, row);
+K(row,:)= K(row,:)/a;
+for i=row:-1:2
+    %Now, we find the zeros of the upper triangular matrix.
+    for j=i-1:-1:1
+        K(j,:)= K(j,:)- K(j,i)* K(i,:);
+    end
+end %Display the answer
+x = K(:,col)
+end
+```
+
+### b.
+
+A = [4 -2 -3 6;-6 7 6.5 -6;1 7.5 6.25 5.5;-12 22 15.5 -1];
+b = [12; -6.5; 16; 17];
+GaussJordan(A,b)
+
+### c.
+
+A = [1 2 3 4 5 6;1 -3 2 5 -4 6;6 1 -2 4 3 5;3 2 -1 4 5 6;4 -2 -1 3 6 5;5 -6 -3 4 -2 1];
+b = [91; 37; 63; 81; 69; -4];
+GaussJordan(A,b)
+
+---
+
+## Question 4
+
+### a.
+
+```
+P =
+0 0 1 0 0 0
+0 0 0 1 0 0
+0 0 0 0 1 0
+1 0 0 0 0 0
+0 1 0 0 0 0
+0 0 0 0 0 1
+```
+
+### b.
+
+The permutation matrix is an n x n matrix that consists of 0s and 1s. We need a permutation matrix to rearrange the rows of the constant vector so that LUx = Pb. So, when we solve a set of linear equations, we would have to use Pb and not just b because pivoting rearranges the rows so that LUx is not equal to b.
+
+### c.
+
+We use the P matrix to multiply it by matrix b. So if we were to solve a system of equations to find y, we would have to divide L by P*b and not just b. This is to arrange the b matrix due to pivoting changing the rows.
+
+### d.
+
+Gaussian elimination. We found out it is Gaussian elimination through the elements of the L and U matrix. The L matrix contains a diagonal of 1s while the U matrix does not. A diagonal of 1s is usually found in the L matrix when using the Gaussian elimination method and not Crout's method. Crout's method usually contains a diagonal of 1s in the U matrix and not in the L matrix.
+
+---
+
+## Question 5) a)
+
+**MATLAB Code**
+```matlab
+A = [4 0 1 0 1;2 5 -1 1 0;1 0 3 -1 0; 0 1 0 4 -2; 1 0 -1 0 5];
+b = [32; 19; 14; -2; 41];
+x_old = [0; 0; 0; 0; 0];
+tol = 0.000001;
+max_iter = 10;
+x_iterate = GaussSeidel_iterate (A, x_old, b, tol, max_iter)
+x_solver = A \b
+```
+
+**Solution**
+
+### b)
+
+**Solution from built in solver**
+```
+x_solver =
+  5.0000
+  2.0000
+  4.0000
+  3.0000
+  8.0000
+```
+
+**Comparison:** The built-in solver seems to round the number to the nearest whole number as the Gauss-Seidel function usually does not round it and keeps the decimals, if there are any.
+
+### c)
+
+Stopping Criterion: Maximum iteration reached (10 iterations)
+
+### d)
+
+Increase maximum iteration to 13 iterations
+
+---
+
+## Question 6) a)
+
+**MATLAB Code**
+```matlab
+A = rand(16);
+c1 = cond(A, 1);
+c2 = cond(A, 2);
+CE = cond(A, 'fro');
+ci = cond(A, 'inf');
+fprintf(1, '1-norm: %f 2-norm: %f \n', c1, c2);
+fprintf(1, 'Frobenius-norm: %f infinity-norm: %f \n', CE, ci);
+```
+
+**Solutions**
+1-norm: 389.475674 2-norm: 174.176217
+Frobenius-norm: 219.140966 infinity-norm: 303.497167
+
+---
+
+## Question 6) b)
+
+**MATLAB Code**
+```matlab
+for c = 1:10
+    A = rand(16);
+    c1 = cond(A, 1);
+    c2 = cond(A, 2);
+    CE = cond(A, 'fro');
+    ci = cond(A, 'inf');
+    fprintf(1, 'Trial %i \n', c);
+    fprintf(1, '1-norm: %f 2-norm: %f \n', c1, c2);
+    fprintf(1, 'Frobenius-norm: %f infinity-norm: %f \n', CE, ci);
+    plot(c1, c2, 'o', CE, ci, 'x');
+end
+```
+
+**Output**
+
+**Trial 1**
+1-norm: 243.774327 2-norm: 119.646516
+Frobenius-norm: 163.784199 infinity-norm: 238.505062
+
+**Trial 2**
+1-norm: 1454.815051 2-norm: 945.597660
+Frobenius-norm: 1074.271863 infinity-norm: 2509.087759
+
+**Trial 3**
+1-norm: 3515.558450 2-norm: 1730.567668
+Frobenius-norm: 1975.418506 infinity-norm: 3895.872929
+
+**Trial 4**
+1-norm: 1569.944549 2-norm: 800.105662
+Frobenius-norm: 907.754453 infinity-norm: 1612.675650
+
+**Trial 5**
+1-norm: 1627.717900 2-norm: 794.880431
+Frobenius-norm: 886.857643 infinity-norm: 1463.177612
+
+**Trial 6**
+1-norm: 694.934976 2-norm: 348.253124
+Frobenius-norm: 398.920126 infinity-norm: 624.603548
+
+**Trial 7**
+1-norm: 341.037143 2-norm: 152.043042
+Frobenius-norm: 210.299480 infinity-norm: 320.793332
+
+**Trial 8**
+1-norm: 637.951506 2-norm: 319.619172
+Frobenius-norm: 372.992393 infinity-norm: 596.836659
+
+**Trial 9**
+1-norm: 4587.518201 2-norm: 2584.952733
+Frobenius-norm: 2889.180387 infinity-norm: 5515.991196
+
+**Trial 10**
+1-norm: 195.792313 2-norm: 95.891426
+Frobenius-norm: 136.066855 infinity-norm: 222.961328
+
+---
+
+## Question 6) c)
+
+**Plot**
+
+[Image: A plot showing scatter points, with x-axis ranging from approximately 80 to 200 and y-axis ranging from approximately 80 to 240.]
+
+---
+
+## Question 6) d)
+
+**Observations**
+The numbers are increasing in the first 5 trials, and then decreasing trial 7, and then increasing again until trial 9, and then back to decreasing at the last trial.
+
+---
+
+## Question 7)
+
+**MATLAB Code**
+```matlab
+f1 = @(x, y) x^2 + 2 * x + 2 * y^2 - 26;
+f2 = @(x, y) 2 * x^3 - y^2 + 4 * y - 19;
+df1dx = @(x) 2 * x + 2;
+df1dy = @(y) 4 * y;
+df2dx = @(x) 6 * x^2;
+df2dy = @(y) -2 * y + 4;
+Jacob = @(x, y) (df1dx(x) * df2dy(y)) - (df1dy(y) * df2dx(x));
+xi = 1; yi = 1;
+fprintf(1, 'x = %-7.4f; y = %-7.4f\n', xi, yi);
+for i = 1:5
+    Jac = Jacob(xi, yi);
+    dx = (-f1(xi,yi) * df2dy(yi) + f2(xi,yi) * df1dy(yi)) / Jac;
+    dy = (-f2(xi,yi) * df1dx(xi) + f1(xi,yi) * df2dx(xi)) / Jac;
+    xi = xi + dx;
+    yi = yi + dy;
+    fprintf(1, 'i = %2d x = %-7.4f y = %-7.4f\n', i, xi, yi);
+end
+```
+
+**Solution**
+x = 2; y = 3
+
+**Iterations**
+```
+>> q7
+x =  1.0000; y =  1.0000
+i =  1 x =  1.8750 y =  5.3750
+i =  2 x =  1.9164 y =  3.5478
+i =  3 x =  1.9963 y =  3.0443
+i =  4 x =  2.0000 y = -3.0003
+i =  5 x =  2.0000 y =  3.0000
+>>
+```

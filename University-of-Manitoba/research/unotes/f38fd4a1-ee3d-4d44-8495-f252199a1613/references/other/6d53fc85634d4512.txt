@@ -1,0 +1,589 @@
+# COMP 3030 Fall 2019 Homework Assignment 2
+# SOLUTIONS
+
+## 1. [3 marks each] For each of the following, answer TRUE or FALSE. Getting it correct is worth 1 mark.
+## For the remaining 2 marks, you must prove that your answer is correct.
+
+**(a) Every finite language is regular.**
+
+**Solution**
+
+TRUE. We prove that every finite language is regular. Let L be any finite language consisting of
+n strings, for some n. Let L = {w₁,w₂, ..., w<0xE2><0x82><0x99>}. Here are 3 possible solutions.
+
+*   **Regular expression:** w₁ + w₂ + . . . + w<0xE2><0x82><0x99>. The existence of a regular expression for L proves
+    that L is regular.
+*   **NFA:** Make a start state q₀. For each string wᵢ, add a path of wᵢ states starting at q₀. For
+    each j ∈ {1,...,|wᵢ|}, label the jth transition on this path with the jth symbol of wᵢ. Make
+    the last state on the path an accepting state. Such a path will accept exactly the string wᵢ. If
+    we do this for each of w₁,..., w<0xE2><0x82><0x99>, then the NFA accepts exactly the strings w₁,..., w<0xE2><0x82><0x99>. The
+    existence of an NFA for L proves that L is regular.
+*   **Myhill-Nerode:** It is not enough to say "there are a finite number of strings in L, so even if
+    each belongs to its own class, the number of classes is finite". The set of all binary strings
+    gets partitioned into equivalence classes, not just the ones in L. Nevertheless, we can still use
+    the Myhill-Nerode approach.
+    Let class C₁ = {w | w is not a prefix of a string in L}. All strings in this class are equivalent
+    to each other: no matter which z you append to any two x, y ∈ C₁, neither xz or yz will be in
+    L. Any string that is a prefix of a string in L does not belong to C₁: if x is a prefix of a string
+    in L, and y isn't, then, by the definition of prefix, there is a z you can append so that xz ∈ L
+    and yz ∉ L. So the strings that don't belong to C₁ are {w | w is a prefix of a string in L}.
+    But this is a finite set: the number of such prefixes is |w₁| + |w₂| + . . . + |w<0xE2><0x82><0x99>| + 1. So the
+    number of remaining equivalence classes is finite (in the worst case, each string in the finite
+    set belongs to its own class). This proves that L is regular.
+
+**(b) Every regular language is finite.**
+
+**Solution**
+
+FALSE. We disprove the statement by giving a counterexample: a regular language that is not
+finite. One example of such a language is {0,1}*, which is regular since, as we saw in class, the
+following machine decides it:
+
+[Figure: NFA with two states. Start state has a self-loop labeled 0,1. From the start state, there is a transition on 0,1 to the second state, which is an accepting state and has a self-loop labeled 0,1.]
+
+**(c) For all languages L, L', if L is regular and L' ⊆ L, then the language L' is regular.**
+
+**Solution**
+
+FALSE. We disprove the statement by giving a counterexample: let L' = {w | w = 0ⁿ1ⁿ, n≥0}
+and let L = {0,1}*. In class, we saw that L' is not regular and L is regular, which contradicts
+the claim.
+
+**(d) Every union of infinitely many regular languages is regular.**
+
+**Solution**
+
+FALSE. We disprove the statement by giving a counterexample: a language that we know is
+non-regular that is also an infinite union of regular languages. For example, from class we know
+that the language L = {w | w = 0ⁿ1ⁿ, n≥0} is not regular. But, we can write L = ∪_{i=0}^{∞} {0ⁱ1ⁱ},
+which is a union of infinitely many sets of size 1. By Part (a) of this question, each of these sets
+is a regular language.
+
+**(e) Every union of finitely many regular languages is regular.**
+
+**Solution**
+
+TRUE. We prove the statement is true by induction on the number of languages in the union.
+Let L be any language that is the union of finitely many regular languages.
+Base case: Consider the union of two regular languages. From lecture, we know that the set of
+regular languages is closed under union, and since L is the union of two regular languages, then
+L is regular.
+Induction Hypothesis: Assume that, if L is the union of k regular languages, then L is
+regular.
+Induction Step: We prove that the union of k+1 regular languages is regular. Let L₁, ..., L<0xE2><0x82><0x96>₊₁
+be the regular languages such that L = L₁ ∪ L₂ ∪ ... ∪ L<0xE2><0x82><0x96>₊₁. Let L' = L₂ ∪ ... ∪ L<0xE2><0x82><0x96>₊₁. By the induction
+hypothesis, L' is regular since it is the union of k regular languages. Since L = L₁ ∪ L', it is the
+union of two regular languages. From lecture, we know that the set of regular languages is closed
+under union, so L is regular. This concludes the induction step.
+
+**(f) For every NFA M = {Q, Σ, δ, q₀, F}, the NFA M<0xE1><0xB5><0xA6><0xE1><0xB5><0x92><0xE1><0xB5><0x89> = {Q, Σ, δ, q₀, Q - F} decides the comple-
+ment of L(M).**
+
+**Solution**
+
+FALSE. Here is an NFA M such that L(M) = L(M<0xE1><0xB5><0xA6><0xE1><0xB5><0x92><0xE1><0xB5><0x89>) = {0, 1}*.
+
+[Figure: NFA with two states. Start state has a self-loop labeled 0,1. From the start state, there is a transition on 0,1 to the second state, which is an accepting state and has a self-loop labeled 0,1.]
+
+## 2. Let Σ = {0, 1}. Consider the language L = {w | every odd position of w is a 1}.
+## To clarify: write w = w₁w₂w₃.... The odd positions are w₁, w₃, ....
+## Assume that the empty string is in L.
+
+**(a) [3 marks] Draw the transition diagram of a DFA M = {Q, Σ, δ, q₀, F} such that Q ⊆ Σ* and
+L(M) = L.**
+
+**Solution:**
+
+[Figure: DFA with three states labeled S₁, S₂, S₃. S₁ is the start state. From S₁, a transition on 0 goes to S₃, and a transition on 1 goes to S₂. S₂ is an accepting state. From S₂, a transition on 0,1 goes to S₂. From S₃, a transition on 0,1 goes to S₃.]
+
+**(b) [8 marks] For the DFA M you drew in part 2a, prove using state invariants that L(M) = L.**
+
+**Solution:**
+
+We first prove the following state invariants for any input string x:
+*   **Invariant 1:** If in state S₁ after reading string x, then x = ε, or, x is even and every odd
+    position of x is a 1.
+*   **Invariant 2:** If in state S₂ after reading string x, then |x| is odd and every odd position of x
+    is a 1.
+*   **Invariant 3:** If in state S₃ after reading string x, then at least one odd position of x is a 0.
+
+We proceed by induction on the length of the input string x.
+
+Base case: Suppose that |x| = 0. This means that x = ε.
+*   **Invariant 1** is true since x = ε.
+*   **Invariant 2** is vacuously true since the machine cannot be in state S₂ after reading string
+    x = ε.
+*   **Invariant 3** is vacuously true since the machine cannot be in state S₃ after reading string
+    x = ε.
+
+Induction Hypothesis: For some k ≥ 0, assume that Invariants 1, 2, 3 are true for any input
+string x with |x| = k.
+
+Inductive Step: We prove that the three invariants are true for any input string x with |x| = k+1.
+Re-write x = yz where z is the final symbol of x, and y is equal to the first k symbols of x.
+
+*   **Proof of Invariant 1:** Suppose that the machine is in state S₁ after reading string x. We see
+    from the diagram that there are two possible cases for the final symbol of x: z = 0 or z = 1. In
+    both cases, the machine is in state S₂ after reading y. Since |y| = k, the induction hypothesis
+    holds, so Invariant 2 holds for input string y. In particular, Invariant 2 says that the string
+    y has odd length. The string yz has one more symbol than y, so its length is even. Since the
+    length of yz is even, all of the odd positions in yz are in y, and Invariant 2 tells us that every
+    odd position in y is a 1. So we have shown that yz has even length and all odd positions are
+    1, as required.
+*   **Proof of Invariant 2:** Suppose that the machine is in state S₂ after reading string x. We see
+    from the diagram that there is only one possibility for the final symbol of x: z = 1. Then
+    the machine is in state S₁ after reading y. Since |y| = k, the induction hypothesis holds, so
+    Invariant 1 holds for input string y. Invariant 1 has two cases:
+    *   If y = ε, then yz = 1. This string has odd length and all odd positions are 1.
+    *   If y ≠ ε, Invariant 1 says that the string y has even length. The string yz has one more
+        symbol than y, so its length is odd. Since the length of yz is odd, the symbol z is at an
+        odd position, and it is a 1. Also, Invariant 1 tells us that every odd position in y is a 1.
+    In both cases, we have shown that yz has odd length and all odd positions are 1, as required.
+*   **Proof of Invariant 3:** Suppose that the machine is in state S₃ after reading string x. We see
+    from the diagram that there are two possible cases for the final symbol of x:
+    *   If z = 0, then from the diagram we see that there are two possible cases:
+        *   The machine is in state S₁ after reading y. Since |y| = k, the induction hypothesis
+            holds, so Invariant 1 holds for input string y. In both cases of Invariant 1, the length of
+            y is even. The string yz has one more symbol, so the length of yz is odd, which means
+            z is in an odd position. Since z = 0, this proves that yz has a 0 in at least one odd
+            position, as required.
+        *   The machine is in state S₃ after reading y. Since |y| = k, the induction hypothesis
+            holds, so Invariant 3 holds for input string y. Invariant 3 states that y has a 0 in at
+            least one odd position. Then yz also has a 0 in at least one odd position (i.e., the same
+            position as y does), as required.
+    *   If z = 1, then the machine is in state S₃ after reading y. Since |y| = k, the induction
+        hypothesis holds, so Invariant 3 holds for input string y. Invariant 3 states that y has a
+        0 in at least one odd position. Then yz also has a 0 in at least one odd position (i.e., the
+        same position as y does), as required.
+
+This completes the proof that the three invariants are true.
+
+Finally, we prove that L = L(M). We prove that our machine M accepts x if and only if x ∈ L.
+*   **If M accepts x,** then, after reading x, the machine is in an accepting state. From the diagram,
+    this means that the machine is in S₁ or S₂ after reading x. By Invariants 1 and 2, we know
+    that either x has even length and all odd positions are 1, or x has odd length and all odd positions
+    are 1. In either case, all odd positions of x are 1. By the definition of L, it follows that x ∈ L.
+*   **If M rejects x,** then, after reading x, the machine is not in an accepting state. From the
+    diagram, this means that the machine is in S₃ after reading x. By Invariant 3, we know that
+    x has a 0 in at least one odd position. By the definition of L, it follows that x ∉ L.
+
+## 3. Let Σ = {0,1}. Let L be the set of all binary strings w that satisfy the following property: there is a
+## pair of 1's in w that, for some k ≥ 0, are separated by a string of length exactly 7k.
+
+**(a) [3 marks] Draw an NFA with at most 11 states that decides L.**
+## You do not need to prove that your NFA decides L.
+
+**Solution**
+
+Here is a solution with 11 states:
+
+[Figure: NFA with 11 states. The states are arranged in a way that represents checking for pairs of 1s separated by lengths that are multiples of 7. Transitions on 0 and 1 are shown. The state 'C' is indicated as an accepting state.]
+
+Here is a solution with 10 states (shown to me by a student in the class):
+
+[Figure: NFA with 10 states. Similar to the previous NFA, representing checking for pairs of 1s separated by lengths that are multiples of 7. Transitions on 0 and 1 are shown. The state 'C' is indicated as an accepting state.]
+
+**(b) [2 marks] How many states does the smallest possible DFA for L have?**
+## Your answer should just be a number, no proof or DFA needed.
+
+**Solution**
+
+1 + 2⁶ + 2⁷ = 193
+
+If you're curious: this generalizes. If the given language had Σᵏ with k as the number of
+symbols separating the pair of 1's (in our case, k = 7), then the smallest possible DFA will have
+1 + 2ᵏ⁻¹ + 2ᵏ states.
+
+**(c) [****OPTIONAL BONUS*** - 5 marks - all or nothing]
+## Give a complete proof using the Myhill-Nerode Theorem that your answer to 3b is correct.
+## For full marks, your proof should be no longer than a page or two.
+
+**Solution**
+
+Not quite ready yet...
+
+## 4. For this question, consider the following NFA:
+
+[Figure: NFA with four states labeled a, b, c, d. State 'a' is the start state. State 'b' and 'c' are accepting states. Transitions are:
+- a on 0 to b
+- a on 1 to c
+- b on 0 to a
+- b on 1 to d
+- c on 0 to d
+- c on 1 to b
+- d on 0 to c
+- d on 1 to d]
+
+**(a) [8 marks] Convert the above NFA to an equivalent DFA using the Subset Construction algorithm.**
+## Show all of your work, by which I mean: define each component of the resulting DFA M =
+## {Q, Σ, δ, q₀, F}, where δ is specified using a transition table, then draw the DFA diagram with all
+## unreachable states removed (if there are any unreachable states).
+
+**Solution**
+
+Fill out the transition table δ for the equivalent DFA using the Subset Construction Algorithm:
+
+| q'    | 0     | 1     |
+| :---- | :---- | :---- |
+| a     | b     | c     |
+| b     | abd   | c     |
+| c     | bd    | abc   |
+| d     | c     | d     |
+| ab    | abd   | bcd   |
+| ac    | bd    | abd   |
+| ad    | cd    | bd    |
+| bc    | abd   | abc   |
+| bd    | abd   | cd    |
+| cd    | abc   | bd    |
+| abd   | abd   | bcd   |
+| abc   | bd    | abcd  |
+| acd   | cd    | abd   |
+| bcd   | abd   | cdd   |
+| abcd  | abd   | abcd  |
+
+Since a is the start state of the NFA, and the states b and c are reachable from a using ε-transitions,
+the start state of the DFA is abd. The accepting states of the DFA are all of those containing b or
+c, since b and c are the accepting states of the NFA. So the resulting DFA M = {Q, Σ, δ, q₀, F} is defined by:
+*   Q = {a, b, c, d, ab, ac, ad, bc, bd, cd, abc, abd, acd, bcd, abcd}
+*   Σ = {0,1}
+*   δ as given in the above table
+*   q₀ = abd
+*   F = {b, c, ab, ac, bc, bd, cd, abc, abd, acd, bcd, abcd}
+
+Here is the DFA diagram, with unreachable states removed:
+
+[Figure: DFA with states labeled abd, bd, c, and a state with a self-loop labeled 0,1 which is shaded out (representing unreachable states). Transitions:
+- abd on 0 to abd
+- abd on 1 to bd
+- bd on 0 to abd
+- bd on 1 to c
+- c on 0 to bd
+- c on 1 to abd]
+
+**(b) [2 marks] Using set-builder notation, describe the language L decided by the above NFA.**
+
+**Solution:**
+
+L = {w | w does not contain 11}
+
+## 5. Let Σ = {0,1}. Let L be the set of all binary strings w that satisfy the following property: there is a
+## pair of 1's in w that, for some k ≥ 0, are separated by a string of length exactly 7k.
+
+**(a) [10 marks] Let Σ = {0,1}. Let L = {w | the first and last symbol of w are different}.**
+## Find all of the Myhill-Nerode equivalence classes induced by L and describe them using set-builder
+## notation. Prove that your answer is correct.
+
+**Solution:**
+
+There are 5 equivalence classes:
+*   C₁ = {ε}
+*   C₂ = {w | the first and last symbol of w are both 0}
+*   C₃ = {w | the first and last symbol of w are both 1}
+*   C₄ = {w | the first symbol of w is 0 and the last symbol of w is 1}
+*   C₅ = {w | the first symbol of w is 1 and the last symbol of w is 0}
+
+We first prove that no two classes are equivalent to each other:
+*   **C₁ ≠ C₂:** let x = ε, let y = 00, let z = 1.
+    Then xz = 1 ∉ L since it starts and ends with 1, and yz = 001 ∈ L since it starts with 0 and
+    ends with 1.
+*   **C₁ ≠ C₃:** let x = ε, let y = 11, let z = 0.
+    Then xz = 0 ∉ L since it starts and ends with 0, and yz = 110 ∈ L since it starts with 1 and
+    ends with 0.
+*   **C₁ ≠ C₄:** let x = ε, let y = 01, let z = 1.
+    Then xz = 1 ∈ L since it starts and ends with 1, and yz = 011 ∉ L since it starts with 0 and
+    ends with 1.
+*   **C₁ ≠ C₅:** let x = ε, let y = 10, let z = 0.
+    Then xz = 0 ∉ L since it starts and ends with 0, and yz = 100 ∈ L since it starts with 1 and
+    ends with 0.
+*   **C₂ ≠ C₃:** let x = 00, let y = 11, let z = 0.
+    Then xz = 000 ∉ L since it starts and ends with 0, and yz = 110 ∈ L since it starts with 1 and
+    ends with 0.
+*   **C₂ ≠ C₄:** let x = 00, let y = 01, let z = 1.
+    Then xz = 001 ∈ L since it starts and ends with 1, and yz = 011 ∉ L since it starts with 0 and
+    ends with 1.
+*   **C₂ ≠ C₅:** let x = 00, let y = 10, let z = 0.
+    Then xz = 000 ∉ L since it starts and ends with 0, and yz = 100 ∈ L since it starts with 1 and
+    ends with 0.
+*   **C₃ ≠ C₄:** let x = 11, let y = 01, let z = 1.
+    Then xz = 111 ∉ L since it starts and ends with 1, and yz = 011 ∉ L since it starts with 0 and
+    ends with 1.
+*   **C₃ ≠ C₅:** let x = 11, let y = 10, let z = 1.
+    Then xz = 111 ∉ L since it starts and ends with 1, and yz = 101 ∈ L since it starts with 1 and
+    ends with 1.
+*   **C₄ ≠ C₅:** let x = 01, let y = 10, let z = 0.
+    Then xz = 010 ∈ L since it starts and ends with 0, and yz = 100 ∈ L since it starts with 1 and
+    ends with 0.
+
+Next, we prove that all strings within the same class are equivalent to each other:
+*   **Proof that all strings in C₁ are equivalent to each other:**
+    In this case, there is nothing to prove since there is only one string in C₁.
+*   **Proof that all strings in C₂ are equivalent to each other:**
+    Let x and y be two arbitrary strings such that the first and last symbol are both equal to 0.
+    Consider an arbitrary z ∈ {0, 1}*.
+    *   Case 1: z = ε. Then xz and yz both start and end with 0, so both are not in L.
+    *   Case 2: z ends with a 0. Then xz and yz both start and end with 0, so both are not in L.
+    *   Case 3: z ends with a 1. Then xz and yz both start with 0 and end with 1, so both are in L.
+    Therefore, we have shown that for all z, we have xz ∈ L if and only if yz ∈ L.
+*   **Proof that all strings in C₃ are equivalent to each other:**
+    Let x and y be two arbitrary strings such that the first and last symbol are both equal to 1.
+    Consider an arbitrary z ∈ {0, 1}*.
+    *   Case 1: z = ε. Then xz and yz both start and end with 1, so both are not in L.
+    *   Case 2: z ends with a 0. Then xz and yz both start with 1 and end with 0, so both are in L.
+    *   Case 3: z ends with a 1. Then xz and yz both start and end with 1, so both are not in L.
+    Therefore, we have shown that for all z, we have xz ∈ L if and only if yz ∈ L.
+*   **Proof that all strings in C₄ are equivalent to each other:**
+    Let x and y be two arbitrary strings such that the first symbol is 0 and the last symbol is 1.
+    Consider an arbitrary z ∈ {0, 1}*.
+    *   Case 1: z = ε. Then xz and yz both start with 0 and end with 1, so both are in L.
+    *   Case 2: z ends with a 0. Then xz and yz both start and end with 0, so both are not in L.
+    *   Case 3: z ends with a 1. Then xz and yz both start with 0 and end with 1, so both are in L.
+    Therefore, we have shown that for all z, we have xz ∈ L if and only if yz ∈ L.
+*   **Proof that all strings in C₅ are equivalent to each other:**
+    Let x and y be two arbitrary strings such that the first symbol is 1 and the last symbol is 0.
+    Consider an arbitrary z ∈ {0, 1}*.
+    *   Case 1: z = ε. Then xz and yz both start with 1 and end with 0, so both are in L.
+    *   Case 2: z ends with a 0. Then xz and yz both start with 1 and end with 0, so both are in L.
+    *   Case 3: z ends with a 1. Then xz and yz both start and end with 1, so both are not in L.
+    Therefore, we have shown that for all z, we have xz ∈ L if and only if yz ∈ L.
+
+**(b) [1 mark] Let Σ = {0, 1, ..., k} for a positive integer k.
+Let L<0xE2><0x82><0x96> = {w | the first and last symbol of w are different}.
+In terms of k, how many Myhill-Nerode equivalence classes are there?
+Your answer should just be a formula, no proof is needed.**
+
+**Solution**
+
+2k+3
+
+**(c) [6 marks] For the alphabet Σ<0xE2><0x82><0x96> and language L<0xE2><0x82><0x96> from part 5b, define a DFA M<0xE2><0x82><0x96> that decides L<0xE2><0x82><0x96>
+with the minimum number of states.
+For full marks, you will need to give a formal definition M<0xE2><0x82><0x96> = (Q, Σ, δ, q₀, F) that does not rely
+on a table or diagram.
+You do not need to prove that M<0xE2><0x82><0x96> decides L<0xE2><0x82><0x96>.**
+
+**Solution:**
+
+*   Let Q = {s} ∪ {sᵢ,ⱼ | i ∈ {0,...,k}, j ∈ {1, 2}}
+*   Let Σ = Σ<0xE2><0x82><0x96> = {0,...,k}
+*   Define δ as follows:
+    *   For each i ∈ {0,...,k},
+        *   set δ(s, i) = sᵢ,₁
+        *   set δ(sᵢ,₁, 1) = sᵢ,₁
+        *   set δ(sᵢ,₂, i) = sᵢ,₁
+    *   for each x ∈ Σ - {i}, set δ(sᵢ,₁, x) = sᵢ,₂
+    *   for each x ∈ Σ - {i}, set δ(sᵢ,₂, x) = sᵢ,₂
+*   Let q₀ = s
+*   Let F = {sᵢ,ⱼ | i ∈ {0,...,k}, j = 2}
+
+Here is an illustration to help understand the definition (not required):
+
+[Figure: State diagram of a DFA. The start state is s₀. From s₀, transitions on 0 to s₀,₁ and on 1...k to s₀,₂. From s₀,₁, transitions on 1 to s₀,₁ and on 0...k (excluding 1) to s₀,₂. From s₀,₂, transitions on 0...k (excluding i) to s₀,₂. This pattern is repeated for s₁, s₂, ..., s<0xE2><0x82><0x96>.]
+
+## 6. In this question, we introduce the concept of a converger string. As a quick explanation: for a DFA
+## M, a converger w is a string such that, no matter which state you start at, if you read the string w,
+## you always end up in the same state. Here's the formal definition that you'll need in proofs:
+## Definition 1 Let M = (Q, Σ, δ, q₀, F) be any DFA. A string w is called a converger for M if there
+## exists a state q ∈ Q such that, for every state s ∈ Q, we have δ*(s, w) = q.
+
+**(a) [2 marks] Find a converger for the DFA drawn below.**
+## Your answer should just be one string, no proof is needed.
+
+**Solution:**
+
+One possible converger is 0110.
+
+[Figure: DFA with two states labeled A and B. A is the start state. Transitions:
+- A on 0 to B
+- A on 1 to A
+- B on 0 to A
+- B on 1 to B
+- There is also a state C, which is unreachable from A or B.]
+
+**(b) [3 marks] Let D be the DFA I drew in part 6a. Let L<0xE1><0xB5><0x87> = {w | w is a converger for D}.**
+## Your task: Draw a DFA that decides L<0xE1><0xB5><0x87>. You do not need to prove that your DFA decides L<0xE1><0xB5><0x87>.
+
+**Solution:**
+
+My idea for checking if a string w is a converger: Put one finger in each state of the given DFA
+D. When you read a symbol, move your fingers according to the outgoing transitions that are
+labeled with that symbol. After reading all of the symbols in w, check if all of your fingers are in
+the same state of D. If yes, then w is a converger. If not, then w is not a converger.
+
+Solution 1: To implement this in a DFA that decides L<0xE1><0xB5><0x87>, use the idea behind the Subset Con-
+struction we saw in class, which was similarly used to keep track of where our fingers are. Each
+state in my new DFA tells me the set of states where my fingers are located in D. Here's the
+machine I get when I apply this idea to the DFA given in Question 6a:
+
+[Figure: State diagram of a DFA representing the converger language. States are sets of states from the original DFA. For example, ABC represents fingers in states A, B, and C. Transitions are based on the original DFA's transitions. Accepting states are those where all fingers are in the same state (e.g., AAA, BBB, CCC).]
+
+Solution 2: Another implementation is similar to the Product Construction we saw in class: each
+state in the new machine can represent a tuple, where the iᵗʰ entry represents the position of my
+iᵗʰ finger, which results in duplicate entries if multiple fingers are on the same state of the original
+DFA. Here's the machine I get when I apply this idea to the DFA given in Question 6a:
+
+[Figure: State diagram of a DFA representing the converger language, using tuples to represent states. Each state is a tuple of states from the original DFA (e.g., ABC). Transitions are based on the original DFA's transitions. Accepting states are those where all entries in the tuple are the same (e.g., AAA, BBB, CCC).]
+
+**(c) [6 marks] Let M be any DFA, and let L<0xE1><0xB5><0x87> = {w | w is a converger for M}.**
+## Your task: Define a DFA that decides L<0xE1><0xB5><0x87>. For full marks, you will need to give a formal defini-
+## tion (Q, Σ, δ, q₀, F) that does not rely on a table or diagram. Also, give an informal explanation
+## that would convince someone that your machine decides L<0xE1><0xB5><0x87>.
+
+**Solution:**
+
+(Also see my solution to 6b for a informal description of the approaches.)
+Suppose we are given any M = (Q, Σ, δ, q₀, F). Here are two solutions:
+
+*   **Solution 1.** Using the Subset Construction idea, we define a DFA M' = (Q', Σ, δ', q'₀, F')
+    that decides L<0xE1><0xB5><0x87> as follows:
+    *   Let Q' = P(Q)
+        *   Explanation: each state in M' is a subset of states from M
+    *   Let Σ = Σ
+        *   Explanation: use the same alphabet
+    *   For every q' ∈ Q' and each x ∈ Σ, define δ'(q', x) = ∪_{q ∈ q'} δ(q, x)
+        *   Explanation: q' is a set of states from M, e.g., the set of states where my fingers are
+            located. For each state q in the set q', apply the original transition function δ on symbol
+            x to see where my fingers should go. Take the union to get the set of states where my
+            fingers went by reading symbol x.
+    *   Let q'₀ = Q
+        *   Explanation: the start state is the set of all states in the given machine M. This corre-
+            sponds to initially placing a finger on every state in M.
+    *   Let F = {q' ∈ Q' | |q'| = 1}
+        *   Explanation: for each state q in the given machine M, the one-element set consisting of
+            state q is a possible place to converge. In other words, the machine will accept if and only
+            if all of my fingers are positioned at the same state q.
+
+*   **Solution 2.** Using the Product Construction idea, we define a DFA M' = (Q', Σ, δ', q'₀, F')
+    that decides L<0xE1><0xB5><0x87> as follows:
+    *   Let Q' = Qⁿ, where n = |Q|.
+        *   Explanation: each state in M' is a tuple of n states from Q
+    *   Let Σ = Σ
+        *   Explanation: use the same alphabet
+    *   For every q' ∈ Q', let qᵢ denote the iᵗʰ entry of q' for each i ∈ {1, ..., n}. For each x ∈ Σ,
+        define δ'(q', x) to be the n-tuple whose iᵗʰ entry is equal to δ(qᵢ, x).
+        *   Explanation: q' is an n-tuple of states from M, e.g., the position of each of my fingers.
+            For each finger i, the iᵗʰ entry of q' is the state where finger i is located. Apply the
+            original transition function δ on symbol x to each entry of q' to see where each finger
+            should go.
+    *   Let q'₀ = (q₁, ..., q<0xE2><0x82><0x99>), where q₁, ..., q<0xE2><0x82><0x99> are the states in Q in some fixed order.
+        *   Explanation: the start state is the n-tuple consisting of all states in the given machine
+            M. This corresponds to initially placing a finger on every state in M.
+    *   Let F = {(q, . . . , q) | q ∈ Q}
+        *   Explanation: for each state q in the given machine M, the n-tuple where all entries are
+            equal to state q is a possible place to converge. In other words, the machine will accept
+            if and only if all of my fingers are positioned at the same state q.
+
+**(d) [3 marks] Draw a DFA for which no converger exists.**
+## Give an informal explanation why your machine has no converger.
+
+**Solution:**
+
+The following DFA has no converger:
+
+[Figure: DFA with two states labeled A and B. State A is the start state. Transitions:
+- A on 0 to B
+- A on 1 to A
+- B on 0 to A
+- B on 1 to B]
+
+Here's a proof: for any string w, if |w| is even, then δ*(A, w) = A and δ*(B, w) = B. If |w| is
+odd, then δ*(A, w) = B and δ*(B, w) = A. So, in all cases, we see that δ*(A, w) ≠ δ*(B, w).
+A less formal explanation is acceptable, as long as it is clear.
+
+**(e) [4 marks] For an arbitrary n ≥ 2, let M be a DFA with n states, and let a, b be two specific states
+in M.
+Prove: if there exists a string w such that δ*(a, w) = δ*(b, w), then there exists such a string
+whose length is at most (²n).**
+
+**Rough Idea Behind the Solution:**
+
+First, I'll describe the idea. If you put your fingers in states a and b of the original machine, we
+can represent that as the two-element set {a,b}. When we read one symbol x, let's move both
+fingers according to the transitions in M from a and b on symbol x. If the two fingers end up
+in the same state, then we've found a string w of length 1 that satisfies that given condition.
+However, if we don't end up in the same state, then our fingers have moved to another pair of
+states, represented by another two-element set, say {c,d}. We keep going in this way. How long
+can we keep doing this? There are (²n) – 1 pairs of states other than {a,b}, so after (²n) symbols,
+we've either converged to the same state already, or our fingers have visited the same pair of states
+twice (by the Pigeonhole Principle). But if we've visited the same pair twice, we can cut out the
+part of the string between those two occurrences, which gives a shorter string, i.e., one that is
+strictly less than (²n) symbols.
+
+**Solution:**
+
+Let w = w₁ w₂ ... w<0xE1><0xB5><0x87> be the shortest string such that δ*(a, w) = δ*(b, w).
+To obtain a contradiction, assume that |w| > (²n).
+
+First, a definition:
+*   For each i ∈ {0, ..., |w|}, we write aᵢ to mean δ*(a, w₁ w₂ ... wᵢ) and define bᵢ to be δ*(b, w₁ w₂ ... wᵢ).
+    In other words, aᵢ is the state we end up in if we start in state a and read the first i symbols
+    of w, and bᵢ is the state we end up in if we start in state b and read the first i symbols of w.
+    (To clarify: a₀ = a and b₀ = b.)
+
+As w is the shortest string such that δ*(a, w) = δ*(b,w), we get the following fact, which states
+that no convergence happens until all symbols of w have been read.
+**Fact:** a<0xE1><0xB5><0x87> = b<0xE1><0xB5><0x87>, and, aᵢ ≠ bᵢ for all i ∈ {0, ..., |w| – 1}.
+
+We will now use the Pigeonhole Principle: let {a₀, b₀}, {a₁, b₁}, ..., {a<0xE1><0xB5><0x87>−₁, b<0xE1><0xB5><0x87>−₁} be our 'items',
+and let the two-element subsets of M's states be the 'boxes'. The number of 'items' is |w|, which
+we assumed is greater than (²n). The number of 'boxes' is (²n), as M has n states. By the Pigeon-
+hole Principle, since the number of items is bigger than the number of boxes, it follows that there
+exist two pairs {aᵢ, bᵢ} and {aⱼ, bⱼ} that are equal, where i < j.
+
+What we know:
+(1) δ*(a, w₁ ... w<0xE1><0xB5><0x87>) = δ*(b, w₁ ... w<0xE1><0xB5><0x87>)
+    (this is an equivalent way of stating the property given in the question, just writing out the
+    symbols that make up w)
+(2) δ*(aᵢ, wᵢ₊₁ ... wⱼ) = δ*(bᵢ, wᵢ₊₁ ... wⱼ)
+    This is true because aᵢ and bᵢ are the states we end up in after reading the first i symbols
+    w₁ ... wᵢ, and so, from (1), reading the remaining symbols wᵢ₊₁ ... wⱼ will result in the
+    same state.
+(3) δ*(a<0xE1><0xB5><0xA3>, w<0xE1><0xB5><0xA3>₊₁ ... wⱼ) = δ*(b<0xE1><0xB5><0xA3>, w<0xE1><0xB5><0xA3>₊₁ ... wⱼ)
+    This is true due to (2) because {aᵢ, bᵢ} = {a<0xE1><0xB5><0xA3>, b<0xE1><0xB5><0xA3>}.
+
+(4) δ*(a, w₁ ... wᵢ wᵢ₊₁ ... wⱼ) = δ*(b, w₁ ... wᵢ wᵢ₊₁ ... wⱼ)
+    This is true because: reading w₁ ... wᵢ from state a brings us to state aᵢ, and reading w₁ ... wᵢ
+    from state b brings us to state bᵢ, and so, by (3), reading the symbols wᵢ₊₁ ... wⱼ from aᵢ
+    and bᵢ results in the same state.
+
+In conclusion, statement (4) above tells us that the string w₁ ... wᵢ wᵢ₊₁ ... wⱼ satisfies the prop-
+erty given in the question, and its length is strictly less than |w| since it has at least one fewer
+symbol (in particular, w<0xE1><0xB5><0xA3> was removed, and perhaps more). This contradicts the fact that w was
+the shortest string such that δ*(a, w) = δ*(b, w). Therefore, our assumption that |w| > (²n) was
+incorrect.
+
+**(f) [5 marks] For an arbitrary n ≥ 2, let M be a DFA with n states such that at least one converger
+for M exists.
+Prove: There exists a converger for M whose length is at most (n - 1) (²n).**
+
+**Solution:**
+
+Let s₁, ..., s<0xE2><0x82><0x99> be the states of M.
+We prove that, for each k ∈ {2, ..., n}, there exists a string x<0xE2><0x82><0x96> with length at most (k − 1)(²n)
+such that δ*(s₁, x<0xE2><0x82><0x96>) = δ*(s<0xE2><0x82><0x96>, x<0xE2><0x82><0x96>).
+Note that, when k = n, the above statement guarantees the existence of a converger x<0xE2><0x82><0x99> with the
+desired length bound.
+The proof is by induction on the value of k.
+
+Base Case: When k = 2, the statement holds by applying the result of Question 6(e) with a = s₁
+and b = s₂.
+
+Induction Hypothesis: Assume that, for some k ∈ {2,...,n}, that there exists a string x<0xE2><0x82><0x96>−₁
+with length at most (k - 2)(²n) such that δ*(s₁, x<0xE2><0x82><0x96>−₁) = δ*(s<0xE2><0x82><0x96>−₁, x<0xE2><0x82><0x96>−₁).
+
+Inductive Step: We prove that there exists a string x<0xE2><0x82><0x96> with length at most (k-1)(²n) such that
+δ*(s₁, x<0xE2><0x82><0x96>) = δ*(s<0xE2><0x82><0x96>, x<0xE2><0x82><0x96>).
+By the induction hypothesis, there exists a string x<0xE2><0x82><0x96>−₁ with length at most (k – 2)(²n) such that
+δ*(s₁, x<0xE2><0x82><0x96>−₁) = δ*(s<0xE2><0x82><0x96>−₁, x<0xE2><0x82><0x96>−₁). Let a = δ*(s₁, x<0xE2><0x82><0x96>−₁) = δ*(s<0xE2><0x82><0x96>−₁, x<0xE2><0x82><0x96>−₁). In other words,
+a is the state we end up in if we read x<0xE2><0x82><0x96>−₁ starting from any of the states s₁,...,s<0xE2><0x82><0x96>−₁. Let
+b = δ*(s<0xE2><0x82><0x96>, x<0xE2><0x82><0x96>−₁). In other words, b is the state we end up in if we read x<0xE2><0x82><0x96>−₁ starting from state
+s<0xE2><0x82><0x96>. By Question 6(e) of this assignment, there exists a string w of length at most (²n) such that
+δ*(a, w) = δ*(b, w). Let c = δ*(a, w) = δ*(b, w).
+We define x<0xE2><0x82><0x96> = x<0xE2><0x82><0x96>−₁w, and prove that x<0xE2><0x82><0x96> has the two properties we need, which completes the
+inductive step:
+The length of x<0xE2><0x82><0x96> is |x<0xE2><0x82><0x96>−₁w| = |x<0xE2><0x82><0x96>−₁| + |w| ≤ (k - 2)(²n) + (²n) = (k-1)(²n), as required.
+*   From any of s₁,...,s<0xE2><0x82><0x96>−₁, reading x<0xE2><0x82><0x96>−₁ leads to state a (by definition of a), and then reading
+    w from state a leads to state c (by definition of c). Since x<0xE2><0x82><0x96> = x<0xE2><0x82><0x96>−₁w, it follows that
+    δ*(sᵢ, x<0xE2><0x82><0x96>) = c for i ∈ {1, ..., k-1}.
+*   Next, from state s<0xE2><0x82><0x96>, reading x<0xE2><0x82><0x96>−₁ leads to state b (by definition of b), and then reading w from
+    state b leads to state c (by definition of c). Since x<0xE2><0x82><0x96> = x<0xE2><0x82><0x96>−₁w, it follows that δ*(s<0xE2><0x82><0x96>, x<0xE2><0x82><0x96>) = c.
+Altogether, we have shown that c = δ*(s₁, x<0xE2><0x82><0x96>) = δ*(s<0xE2><0x82><0x96>, x<0xE2><0x82><0x96>), as required.

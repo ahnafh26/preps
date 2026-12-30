@@ -1,0 +1,210 @@
+# CMPT 300
+## In-class activity 3
+## Synchronization and Deadlock Solution
+
+### Q1: Consider the following function codes. Each function would run as a separate thread. Which of the
+### following pair of function(s) have race conditions with each other and need synchronization? Explain
+### why?
+
+a) T1-T2
+b) T1-T3
+c) T2-T3
+d) T3-T4
+
+```c
+int x = 0;
+
+void T1() {
+    int i = 0;
+    for (i = 0; i < 1000; i++) {
+        x--;
+    }
+}
+
+void T2() {
+    int i = 0;
+    for (i = 0; i < 1000; i++) {
+        x += 10;
+    }
+}
+
+void T3() {
+    int i = 0;
+    for (i = 0; i < 1000; i++) {
+        printf("T3 %d output: %d\n", i, x);
+    }
+}
+
+void T4() {
+    int i;
+    for (i = 0; i < 1000; i++) {
+        printf("T4 %d output: %d\n", i, x);
+    }
+}
+```
+
+T1() and T2() both modify the value of 'x'. If both functions are run concurrently, then the final value of
+x will depend on the timing of the individual functions, which may lead to unexpected results.
+
+### Q2. Consider 2 threads (T1, T2) are competing for entering a critical section, and T1 is currently in the
+### section while the T2 is waiting for entrance
+
+a) While T1 is still in the critical section, T2 enters the critical section at the same time. Does our
+synchronization work properly? Explain your reasoning
+
+Synchronization would not work properly because only one thread is allowed to be in the critical
+section at any given time. If T1 is still in the critical section, T2 will be blocked from entering until
+T1 finishes executing and leaving the critical section.
+
+b) After T1 exited the critical section, it again requests to enter the critical section while T2 is still
+waiting to enter. Which thread our synchronization protocol should let enter the critical section
+and why? (Suppose that your answer would be the repeated scenario for indefinite times)
+
+It depends on the priority of the threads. If a thread has a higher priority than the other one,
+then it should be allowed to enter the critical section first. In the event that both threads have
+the same priority, T2 should be prioritized to enter critical section next to ensure fairness and
+prevent thread starvation.
+
+### Q3. Consider 2 threads (T1, T2) are running on a single-processor machine and sharing a critical
+### section. Assume that it takes a considerable amount of time for each thread to execute the critical
+### section and the waiting thread does not need to be interruptible. Which of the following locks is a
+### better solution for this critical section problem? Explain your reasoning.
+
+a) Spin lock
+b) Mutex lock
+
+A mutex lock allows the waiting thread to be in a blocked state, so it is not wasting CPU resources during
+the waiting time. Once the lock is released, the thread will be awakened, which minimizes CPU utilization
+and allowing other threads to execute.
+
+### Q4. Consider that 3 processes are sharing 3 resources:
+
+Resource r1 has 1 unit.
+Resource r2 has 2 units.
+Resource r3 has 3 units.
+
+Process p1 is holding 1 unit of r1.
+Process p3 is holding 2 units of r3.
+
+1) p2 could be currently holding
+a) 1 unit of r1
+b) 1 unit of r2
+c) 2 unit of r3
+
+Explain.
+
+p1 is holding 1 unit of r1, so p2 cannot hold 1 unit of r1 anymore.
+p3 is holding 2 units of r3, so p2 cannot hold 2 units of r3 because that would exceed the capacity of r3
+
+2) p2 could have outstanding request edges for
+a) 3 units of r1
+b) 3 units of r2
+c) 3 units of r3
+
+Explain.
+
+R1 and R2 has only 1 and 2 units respectively, so p2 cannot have outstanding request edges for 3 units of
+either r1 or r2
+
+### Q5. Three processes sharing 3 resources:
+
+p1 requests: r1 and then r2
+p2 requests: r2 and then r3
+p3 requests: r3 and then r1
+
+Assuming all processes run concurrently and request resources simultaneously, the deadlock will
+occur. Deadlock is also possible if :
+
+a) P1 request the resources in reverse order
+b) P1 and P2 requests the resources in reverse order
+c) all 3 processes request the resources in reverse order
+all of the above
+
+### Q6. Describe the four necessary conditions for deadlock.
+
+*   Mutual exclusion: threads require exclusive control of resources
+*   Hold and Wait: threads can request resources without releasing the resources they already hold
+*   No pre-emption: resources cannot be forcibly taken away from a thread unless the thread
+    voluntarily releases them
+*   Circular wait: there exists a set of processes such that each process in the chain is waiting for a
+    resource held by the next process in the chain.
+
+### Q7. Consider the following scenario related to the Dining Philosophers' problem.
+
+```c
+// Global variables shared among threads
+int state [5]; // Initially state[i] == THINKING for
+all i.
+Semaphore mutex; //Initially set to 1.
+Semaphore s[5]; //Initially, s[i] is set to @ for
+all i.
+
+void philosopher(int i) {
+    while (TRUE) {
+        think();
+        takeForks(i);
+        eat();
+        putForks(i);
+    }
+}
+
+void takeForks(int i) {
+    wait(mutex);
+    state[i] = HUNGRY;
+    test(i);
+    signal(mutex);
+    wait(s[i]);
+}
+
+void putForks(int i) {
+    wait(mutex);
+    state[i] = THINKING;
+    test(left(i));
+    test(right(i));
+    signal(mutex);
+}
+
+int left(int i) {
+    // Philosopher to the left of i.
+    // % is the mod operator.
+    return (i + 4) % 5;
+}
+
+int right(int i) {
+    // Philosopher to the right of
+    // i.
+    return (i + 1) % 5;
+}
+
+void test(int i) {
+    if (state[i] == HUNGRY &&
+        state[left(i)] != EATING &&
+        state[right(i)] != EATING) {
+        state[i] = EATING;
+        signal(s[i]);
+    }
+}
+```
+
+a) Describe the role of semaphore s[i] in this solution. Explain how they contribute to the coordination
+and synchronization of the philosophers' actions when picking up and releasing the chopsticks.
+
+In the takeForks() function, the semaphore s[i] ensures exclusive access to the state array. When the
+philosopher acquires the mutex, the philosopher sets their state to HUNGRY and then calls the test
+function. The test function checks if the philosopher is hungry, and if its left and right neighbors are not
+eating. If these conditions are met, then the philosopher can pick up forks and start eating. The
+philosopher's state will be set to EATING, and the semaphore is incremented to indicate that the
+philosopher can proceed. If the semaphore was not signaled by the test(i) function, the philosopher will
+be blocked until another philosopher signals s[i]
+
+b) Describe the role of the function test(i) in this solution.
+
+Test[i] checks if a philosopher can start eating by verifying if they are hungry and if their neighboring
+philosophers are not currently eating
+
+c) Describe a concrete scenario in which starvation occurs.
+
+If a philosopher has a lower priority to access the chopsticks, they might not be able to eat while others
+can. This happens when a phiolospher always checks the state of the left neighbor before themselves,
+and that neighbor is consistently eating or requesting the chopsticks, which prevents the lower-priority
+philosopher from eating.

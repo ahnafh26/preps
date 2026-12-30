@@ -1,0 +1,134 @@
+# ECE 410 - Power Electronics
+## Assignment 4 Questions
+
+### Q1) A MOSFET used as a switch has parameters $V_{bus} = 50$ V, $I_D = 20$ A, $R_{DS(on)} = 30$ m$\Omega$, $V_{GS} = 15$ V, $t_{on} = 70$ ns, $t_{off} = 30$ ns, and $f_s = 20$ kHz. The drain-source leakage current $I_{Dsat} = 200$ $\mu$A and the duty cycle = 50%. Determine the total power dissipation for the device.
+
+**Solution:**
+
+Total power dissipation can be estimated by calculating switching loss, conduction loss and loss when the device is in off-state.
+
+**Conduction loss:**
+
+Power lost when the device is conducting current = 
+Assuming, the value of current mentioned in the problem is the current through the device when it is conducting, the device current per switching period can be plotted as follows
+
+[Graph: Current (i) vs. Time (t). Current is 20A from t=0 to t=25, then 0A from t=25 to t=50. The x-axis is labeled t ($\mu$s) and the y-axis is labeled i (A).]
+
+The RMS value of the device current is then found to be $\sqrt{0.5} \times 20 = 14.14$ A.
+Thus, the conduction power loss is found to be = 6 W.
+
+**Power loss when the device is turned-off:**
+
+When the device is in off-state, power loss happens due to leakage current.
+This power loss is given as = ???? ???? $(1 - \delta) \& \%^0$?
+
+**Switching loss:**
+
+Switching loss comprises of turn-on and turn-off losses.
+Assuming linear rise and fall of currents and voltages during switching transition, power lost during switching transition is given by
+
+$$
+\frac{\delta V_{DD} t_{r} + \delta V_{DD} t_{f}}{6}
+$$
+
+$$
+\frac{V_{DD} \times I_D \times (t_{on} + t_{off})}{2} \times f_s
+$$
+
+Thus, the total power dissipation is 6.333 W.
+
+---
+
+### Q2) A switch has $dv/dt$ maximum rating of 10 V/$\mu$s. It is to be used to energize a 20 $\Omega$ load and it is known that step transient of 200 V occurs. The switch has $di/dt$ maximum rating of 10 A/$\mu$s. The recharge resistor of the snubber is 400 $\Omega$. Design snubber elements to protect the device.
+
+**Solution:**
+
+Snubbers must be designed to protect the device against $dv/dt$ and $di/dt$.
+
+For $dv/dt$ protection, the capacitive snubber is designed assuming that the load is resistive (i.e. excluding the inductive snubber). This is done because the addition of inductance will only lower the need for capacitive snubber. Hence, if the inductance is ignored, the design of snubber capacitance will correspond to the worst case situation.
+
+$$
+C = \frac{I_{peak}}{V_{peak} \times \frac{dv}{dt}}
+$$
+
+$$
+C = \frac{200 \text{ V}}{10 \text{ V}/\mu s} = 20 \mu F
+$$
+
+The value calculated is the minimum snubber capacitance needed.
+
+For $di/dt$ protection, the inductive snubber is designed by accounting for the snubber resistance of 400 $\Omega$.
+
+$$
+L = \frac{V_{peak}}{\frac{di}{dt}}
+$$
+
+$$
+L = \frac{200 \text{ V}}{10 \text{ A}/\mu s} = 20 \mu H
+$$
+
+The above calculated value is the minimum inductance needed.
+
+---
+
+### Q3) A 1-ph, full-wave, bridge inverter is feeding a resistive load. The load is designed to be operated from an AC source of 120 V $\pm$ 15% at 60 Hz. The full-bridge inverter is supplied from a fixed DC voltage source of 200 V. The output of the inverter is controlled using phase-shift control. Determine
+
+a. The range of phase shift control required to maintain the voltage across the load within its limits
+b. The THD of the output voltage when the nominal value of 120 V appears across the load
+c. The total RMS value of the output voltage when the nominal value of 120 V appears across the load
+
+**Solution:**
+
+The solution to this problem can differ based on the following assumption.
+
+**Assumption:** As the problem states that the load is to be operated from an AC source at 60 Hz, all the voltage magnitudes specified will be assumed to be the fundamental frequency component values.
+
+With this assumption, the solution will be as follows:
+
+a. To obtain a fundamental component of 120V $\pm$ 15%, the phase shift angle can be estimated using:
+
+$$
+V_{o1} = \frac{2 V_{DC}}{\pi} \cos(\alpha)
+$$
+
+Substituting $V_{o1} = 138$ V, phase shift needed is found to be 100$^\circ$ (1.74 rad).
+Substituting $V_{o1} = 102$ V, phase shift needed is found to be 69$^\circ$ (1.204 rad).
+
+b. When the load is receiving 120 V at 60 Hz, the phase shift is found to be 83.56$^\circ$. For this phase shift, the total output voltage is given by:
+
+$$
+V_{o,rms} = V_{DC} \sqrt{\frac{1}{2\pi} \int_0^{2\pi} \left( \frac{2V_{DC}}{\pi} \sum_{n=1,3,5,...}^{\infty} \frac{\sin(n(\omega t - \alpha))}{n} \right)^2 d(\omega t)}
+$$
+
+Thus, the voltage THD under this operating condition is found to be:
+
+$$
+\% \text{ THD} = \sqrt{\frac{V_{o,rms}^2 - V_{o1}^2}{V_{o1}^2}} \times 100 = 53.81 \%
+$$
+
+The total RMS value of the output voltage when nominal voltage 120 V at 60 Hz is appearing across the load is found to be 136.27 V (as calculated in part b).
+
+**Assumption:** All the voltage magnitudes specified will be assumed to be the total output voltage and not the fundamental component only.
+
+a. Output voltage RMS is given by:
+
+$$
+V_{o,rms} = V_{DC} \sqrt{1 - \frac{4\alpha}{\pi} + \frac{2\alpha^2}{\pi^2}}
+$$
+
+Substituting $V_o = 138$ V, phase shift needed is found to be 1.496 rad.
+Substituting $V_o = 102$ V, phase shift needed is found to be 0.817 rad.
+
+b. When the output voltage is 120 V, the phase shift needed would be 1.131 rad. For this phase shift, the fundamental component of the output voltage is found to be:
+
+$$
+V_{o1} = \frac{2 V_{DC}}{\pi} \cos(\alpha)
+$$
+
+Thus, the % voltage THD under this operating condition is:
+
+$$
+\% \text{ THD} = \sqrt{\frac{V_{o,rms}^2 - V_{o1}^2}{V_{o1}^2}} \times 100 = 74\%
+$$
+
+c. The output voltage RMS is same as the nominal voltage of 120 V.

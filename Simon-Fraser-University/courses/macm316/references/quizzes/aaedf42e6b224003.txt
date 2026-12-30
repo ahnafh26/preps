@@ -1,0 +1,133 @@
+# MACM 316: Numerical Analysis
+## Fall 2021
+## Quiz 5
+
+**Assignment description**
+
+**MACM 316 Quiz 5**
+
+* This quiz consists of three (3) online-choice questions (Q1-Q2, worth 1 point each), and Q3 worth 2 points and one-written-answer question (Q4, worth 4 points).
+* Please cut your answer for Q1-Q3 into separate pdf files, then upload your answers to Crowdmark.
+* For scanning, consider using an app like CamScanner to make good-quality scans of your work before uploading. See https://crowdmark.com/halo/completing-and-submitting-an-assignment for more information about uploading to Crowdmark.
+* This is a timed assessment: you have 20 minutes from when you begin to complete this quiz and upload your answers to Crowdmark.
+
+**Submit your assignment**
+
+### Q1 (1 point)
+
+[ Due to round-off error, in floating-point arithmetic one cannot reliably determine whether or not det A = 0... ]
+
+In floating-point arithmetic, which of the following is a reliable indicator that a matrix is nearly singular?
+
+*   A small external error
+*   A small norm
+*   A large norm
+*   A small condition number
+*   A large condition number
+
+(see p.32 of notes for Lecture 23)
+*   Example: the matrix $\alpha I = \begin{bmatrix} \alpha & 0 \\ 0 & \alpha \end{bmatrix}$ has determinant $\alpha^2$, but doesn't really become "more singular" as $\alpha$ decreases (small $\alpha \implies$ small determinant).
+*   (Condition number $K(A I)=1$ for all $\alpha$).
+*   A large condition number is a numerically more reliable test.
+
+### Q2 (1 point)
+
+Consider the linear system
+
+$3x_1 - x_2 = 2$
+$-2x_1 + 3x_2 - x_3 = 2$
+$-2x_1 + 3x_2 = 2$
+
+$3x_1 - x_2 - x_3 = 2$
+$-2x_1 + 3x_2 - x_3 = 2$
+$-2x_1 + 5x_3 = 4$
+
+Jacobi iteration:
+$x_1^{(k+1)} = \frac{1}{3} x_2^{(k)} + \frac{2}{3}$
+$x_2^{(k+1)} = \frac{2}{3} x_1^{(k)} + \frac{1}{3} x_3^{(k)} + \frac{2}{3}$
+$x_3^{(k+1)} = \frac{2}{5} x_2^{(k)} + \frac{4}{5}$
+
+Starting from an initial $x^{(0)} = \begin{bmatrix} -1 \\ 1 \\ 1 \end{bmatrix}$, what is the result of the first iteration of Jacobi's method?
+
+*   $\begin{bmatrix} -1 \\ 1 \\ 1 \end{bmatrix}$
+*   $\begin{bmatrix} 1 \\ 1 \\ 1 \end{bmatrix}$
+*   $\begin{bmatrix} 1.0 \\ 1.0 \\ 1 \end{bmatrix}$
+*   $\begin{bmatrix} -1 \\ -1 \\ 1 \end{bmatrix}$
+
+With $x^{(0)} = x_2^{(0)} = x_3^{(0)} = 1$:
+$x_1^{(1)} = \frac{1}{3} (1) + \frac{2}{3} = \frac{1}{3} (1+2) = 1$
+$x_2^{(1)} = -\frac{1}{3}(-1) - \frac{1}{3}(1) + \frac{2}{3} = -\frac{1}{3}(-1-1+2) = 0$
+$x_3^{(1)} = \frac{1}{5}(1) + \frac{4}{5} = \frac{1}{5}(1+4) = 1$
+
+### Q3 (2 points)
+
+Suppose that you solve the linear system $Ax = b$ using Gauss-Seidel or Jacobi iteration and are able to provide a reasonable stopping criterion. You are not able to estimate the condition number of $A$. However, you know that the residual vector $r = b - Ax^{(k)}$ has norm $\|r\| \approx 10^{-8}$, and the relative solution error $\|x^{(k)} - x\| / \|x\| \approx 10^{-12}$.
+
+Where $A = \begin{bmatrix} 1 & 2 \\ 2 & 1 \end{bmatrix}$, $x = \begin{bmatrix} 1 \\ -1 \end{bmatrix}$, $b = \begin{bmatrix} -1 \\ 3 \end{bmatrix}$.
+We have
+$\|r\|_2 = \|b - Ax^{(k)}\|_2 \approx 10^{-8}$
+$\frac{\|x^{(k)} - x\|_2}{\|x\|_2} \approx 10^{-12}$
+
+$\|A\|_2 \|A^{-1}\|_2 = \kappa_2(A) \approx 2.1 \times 1.3 \times 10^{-12} \frac{49}{49} \approx 4.914 \times 10^{-9} \times 0.1 \times 10^{-7} = 10^{-8}$
+
+This implies:
+*   6
+*   12
+*   16
+
+about 8 significant digits correct.
+
+### Q4 (4 points)
+
+Consider the system of linear equations:
+
+$2x_1 - x_2 = 1$
+$-3x_1 + 2x_2 = 1$
+
+Find the spectra roots of the Jacobi iteration matrix for $A = \begin{bmatrix} 2 & -1 \\ -3 & 2 \end{bmatrix}$.
+
+*   Write $A = D - L - U$ where $D$ is diagonal, $L$ is strictly lower triangular, and $U$ is strictly upper triangular.
+    $A = \begin{bmatrix} 2 & -1 \\ -3 & 2 \end{bmatrix}$
+    $D = \begin{bmatrix} 2 & 0 \\ 0 & 2 \end{bmatrix}, L = \begin{bmatrix} 0 & 0 \\ 3 & 0 \end{bmatrix}, U = \begin{bmatrix} 0 & 1 \\ 0 & 0 \end{bmatrix}$.
+
+Then the Gauss-Seidel iteration for $Ax = b$ is
+$(D-L)x^{(k+1)} = Ux^{(k)} + b$
+$\implies x^{(k+1)} = (D-L)^{-1} U x^{(k)} + (D-L)^{-1} b$
+
+Here $D-L = \begin{bmatrix} 2 & 0 \\ -3 & 2 \end{bmatrix}$.
+$(D-L)^{-1} = \frac{1}{4} \begin{bmatrix} 2 & 0 \\ 3 & 2 \end{bmatrix} = \begin{bmatrix} 1/2 & 0 \\ 3/4 & 1/2 \end{bmatrix}$.
+
+So $T = (D-L)^{-1} U = \begin{bmatrix} 1/2 & 0 \\ 3/4 & 1/2 \end{bmatrix} \begin{bmatrix} 0 & 1 \\ 0 & 0 \end{bmatrix} = \begin{bmatrix} 0 & 1/2 \\ 0 & 3/4 \end{bmatrix}$.
+and $c = (D-L)^{-1} b = \frac{1}{4} \begin{bmatrix} 2 & 0 \\ 3 & 2 \end{bmatrix} \begin{bmatrix} 1 \\ 1 \end{bmatrix} = \frac{1}{4} \begin{bmatrix} 2 \\ 5 \end{bmatrix} = \begin{bmatrix} 1/2 \\ 5/4 \end{bmatrix}$.
+
+**Alternative:** The Gauss-Seidel iteration is
+$2x_1^{(k+1)} = x_2^{(k)} + 1$
+$3x_2^{(k+1)} = 3x_1^{(k+1)} + 1$ (updated value)
+
+$\implies x_1^{(k+1)} = \frac{1}{2} x_2^{(k)} + \frac{1}{2}$
+$x_2^{(k+1)} = x_1^{(k+1)} + \frac{1}{3}$
+
+To write this with only $x^{(k)}$ on the right hand side, one approach is to substitute for $x_1^{(k+1)}$ in terms of $x_2^{(k)}$ in the second equation:
+$x_2^{(k+1)} = (\frac{1}{2} x_2^{(k)} + \frac{1}{2}) + \frac{1}{3} = \frac{1}{2} x_2^{(k)} + \frac{5}{6}$
+
+Thus we have
+$x_1^{(k+1)} = \frac{1}{2} x_2^{(k)} + \frac{1}{2}$
+$x_2^{(k+1)} = \frac{1}{2} x_2^{(k)} + \frac{5}{6}$
+
+$\implies \begin{bmatrix} x_1^{(k+1)} \\ x_2^{(k+1)} \end{bmatrix} = \begin{bmatrix} 0 & 1/2 \\ 0 & 1/2 \end{bmatrix} \begin{bmatrix} x_1^{(k)} \\ x_2^{(k)} \end{bmatrix} + \begin{bmatrix} 1/2 \\ 5/6 \end{bmatrix}$
+
+Let $x^{(0)} = \begin{bmatrix} 0 \\ 0 \end{bmatrix}$.
+Then $x^{(1)} = T x^{(0)} + c = T \begin{bmatrix} 0 \\ 0 \end{bmatrix} + c = c = \begin{bmatrix} 1/2 \\ 5/6 \end{bmatrix}$.
+
+**In component form:**
+$2x_1^{(0)} - x_2^{(0)} = 2(0) - 0 = 0 \neq 1$
+$3x_2^{(1)} = 3x_1^{(1)} + 1 \implies 3x_2^{(1)} = 3(1/2) + 1 = 3/2+1 = 5/2 \implies x_2^{(1)} = 5/6$
+$2x_1^{(1)} - x_2^{(0)} = 2x_1^{(1)} - 0 = 1 \implies x_1^{(1)} = 1/2$.
+So $x^{(1)} = \begin{bmatrix} 1/2 \\ 5/6 \end{bmatrix}$.
+
+The Gauss-Seidel iteration matrix $T = \begin{bmatrix} 0 & 1/2 \\ 0 & 1/2 \end{bmatrix}$ has eigenvalues $\lambda=0$ and $\lambda=1/2$.
+(it is upper triangular, eigenvalues are on the diagonal; or
+det$(T-\lambda I) = (0-\lambda)(1/2-\lambda) - 0 = \lambda(1/2-\lambda)=0 \implies \lambda=0, 1/2$)
+
+Spectral radius $\rho(T) = \max(|\lambda|) = 1/2$.
+Since $\rho(T) < 1$, yes, the Gauss-Seidel iteration converges.

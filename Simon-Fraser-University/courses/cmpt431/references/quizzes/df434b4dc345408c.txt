@@ -1,0 +1,190 @@
+# CourSys - Quiz 2: Take The Quiz
+
+Start Time | Thu Jan. 19 2023, 14:00
+---|---
+End Time | Thu Jan. 19 2023, 20:00
+Time Left | 230 m 11 s (approximate)
+
+This quiz may be submitted multiple times before the "end time" above. You can click "submit" at the bottom of the page and continue to work on your answers; whatever is in your last submission will be marked.
+
+## Honour Code
+
+In taking this exam you will be required to agree to an honour code statement that affirms your willingness to abide with the course policies. These policies may be adjusted as per your instructor's discretion, but selecting YES here affirms that you are abiding by the honour code agreement of your course.
+
+I understand that the following activities are prohibited and will be considered cheating. I agree that I will not participate in any of the following activities:
+
+*   Looking at or copying from another student's exam or materials while writing the exam.
+*   Conferring with other students regarding the exam.
+*   Having someone else take the exam in your place.
+*   Storing, receiving, and/or accessing course subject matter in a calculator, pager, cellular telephone, computer, or other electronic device that can be used during an exam period without instructor authorization.
+*   Distributing the exam materials in any way.
+*   Using lecture notes, textbooks, learning aids, or electronic devices during an exam when prohibited.
+
+The honour code is an undertaking for students to abide by both individually and collectively. You should do your share and take an active part in seeing to it that you, as well as the peers in your course uphold both the spirit and letter of the honour code.
+
+[Agreed with previous quiz submission.]
+
+## Introduction
+
+There are eight questions in this quiz. Each correct answer will receive 1 point and incorrect answers will receive 0 points.
+
+You have until 07.59.59 PM to submit this quiz (there are no other time limits). Multiple submissions are allowed, and your latest submission will be considered for grading.
+
+Some questions will require you to open a hyperlink. You are suggested to open the link in a different tab/window so that you don't suddenly lose your quiz progress when you get navigated to another page.
+
+Good luck!
+
+---
+
+# Question #1 (1 point)
+
+In our PageRank example (slide 22 of Parallel Programming Examples), what is the purpose of `barrier()`?
+
+*   A. To ensure that threads operate on an iteration of `for v in subset(V, tid)` loop only after all threads finish the previous iteration of that loop.
+*   B. To ensure that threads operate on an iteration of `for u in inNeighbors(v)` loop only after all threads finish the previous iteration of that loop.
+*   C. To ensure that threads operate on an iteration of `for each thread in parallel loop only after all threads finish the previous iteration of that loop.
+*   D. To ensure that threads operate on an iteration of `for (i=0; i<k; ++i)` loop only after all threads finish the previous iteration of that loop.
+
+# Question #2 (1 point)
+
+Which of the following best describes a `barrier()`?
+
+*   A. Barrier blocks threads to allow only a single thread to progress forward.
+*   B. Barrier ensures that threads progress to the next iteration only after all threads finish the previous iteration.
+*   C. Barrier blocks the first thread until another participating thread reaches the barrier.
+*   D. Barrier blocks the threads until all other threads reach the barrier.
+
+# Question #3 (1 point)
+
+The following code is a variant of the code shown on slide 21 of Parallel Programming Examples.
+
+```c
+create T threads
+for each thread in parallel {
+  for (i=0; i < k; ++i) {
+    for v in subset(V, tid) {
+      float sum = 0;
+      lock();
+      for u in inNeighbors(v) {
+      }
+      sum += pagerank [CURR][u] / out_degree(u);
+      pagerank [NEXT][v] = 0.15 + 0.85 * sum;
+      unlock();
+    }
+    barrier();
+  }
+}
+```
+
+Observe the lock/unlock operation in the above code: they ensure that the read and write operations on `pagerank[*][*]` values belong to the same critical section. Can we eliminate the `barrier()` call?
+
+*   A. No, because the `barrier()` call is outside the lock-unlock code block.
+*   B. Yes, because locks are correctly controlling thread progress.
+*   C. Yes, because there is no data race since the logic is serialized and only 1 thread can read or write to `pagerank[*][*]` at a time.
+*   D. No, because threads can end up overwriting values which haven't been read by other threads.
+
+# Question #4 (1 point)
+
+What is the outcome of the following code?
+
+```c
+// Code segment A
+lock();
+barrier();
+unlock();
+// Code segment B
+```
+
+*   A. Starvation, because threads will block on the barrier forever.
+*   B. Threads will block at barrier, and progress forward after all threads reach the barrier.
+*   C. Deadlock, because the thread on barrier will wait for other threads, while these other threads wait to acquire the lock.
+*   D. Livelock, because the thread on barrier will release the lock so another thread enters.
+*   E. Code segment B will be executed by a single thread only.
+
+# Question #5 (1 point)
+
+The following code is a variant of the code shown on slide 29 of Parallel Programming Examples.
+
+```c
+pq.enqueue(<0, source>);
+create T threads
+for each thread in parallel {
+  while(!pq.empty()) {
+    u = pq.dequeue().second;
+    if(u == NULL) continue;
+    for v in outNeighbors(u) {
+      if(atomic_min(d[v], d[u] + w(u, v))) {
+      }
+    }
+    pq.enqueue();
+  }
+  barrier();
+}
+```
+
+Observe that the code does not use termination logic, but instead uses a `barrier()` inside the `while` loop. Which of the following statements is true?
+
+*   A. Termination logic is not required since the barrier controls the progress of threads.
+*   B. Termination logic is required, and the barrier must be removed to ensure that threads correctly acquire the work from the pq.
+*   C. Termination logic is not required, but performance would improve if we remove the barrier and add the termination logic instead.
+*   D. Termination logic is required since the barrier only disallows threads from exiting the loop before work gets generated.
+*   E. Termination logic is required since the barrier unnecessarily blocks each thread (for other threads to arrive) even when there is work in pq.
+
+# Question #6 (1 point)
+
+Is the below execution history on register r sequentially consistent?
+
+Execution history: [https://www.cs.sfu.ca/~keval/teaching/cmpt431/spring23/figs/fig-2.6.png](https://www.cs.sfu.ca/~keval/teaching/cmpt431/spring23/figs/fig-2.6.png)
+
+*   A. Yes. The sequential order is [write(1), read(1), write(2), read(2)].
+*   B. Yes. The sequential order is [write(2), read(2), write(1), read(1)].
+*   C. Yes. The sequential order is [write(1), write(2), read(1), read(2)].
+*   D. Yes. The sequential order is [read(1), write(2), read(2), write(1)].
+*   E. No. read(1) suggests that write(1) overwrites write(2), and hence read(2) can never happen.
+*   F. No. The write operations overlap with read(1) which forms a cycle.
+*   G. No. read(1) finishes before write(1) finishes which is inconsistent.
+
+# Question #7 (1 point)
+
+Is the below execution history on register r sequentially consistent?
+
+Execution history: [https://www.cs.sfu.ca/~keval/teaching/cmpt431/spring23/figs/fig-2.7.png](https://www.cs.sfu.ca/~keval/teaching/cmpt431/spring23/figs/fig-2.7.png)
+
+*   A. Yes. The sequential order is [write(2), read(1) A, write(1), read(1) B].
+*   B. No. The write operations overlap with read(1) which forms a cycle.
+*   C. Yes. write(2) can be eliminated since there is no matching read(2).
+*   D. Yes. The sequential order is [write(1), read(1) A, read(1) B, write(2)].
+*   E. No. write(2) starts after write(1), and hence read(1) B could never occur.
+*   F. Yes. The sequential order is [read(1) A, write(1), read(1) B, write(2)].
+*   G. Yes. Both read operations provide consistent output.
+*   H. Yes. The sequential order is [write(2), write(1), read(1) B, read(1) A].
+
+# Question #8 (1 point)
+
+Consider the following execution history on queues p and q.
+
+Execution history: [https://www.cs.sfu.ca/~keval/teaching/cmpt431/spring23/figs/fig-2.8.png](https://www.cs.sfu.ca/~keval/teaching/cmpt431/spring23/figs/fig-2.8.png)
+
+Note that `q.enq(x)` overlaps with `q.enq(y)`, and `p.deq(x)` overlaps with `p.enq(y)`. The sub-history for p is sequentially consistent and the sub-history for q is sequentially consistent. Is the entire execution history sequentially consistent?
+
+*   A. No. There is a cycle between `q.enq(x)`, `q.enq(x)`, `q.enq(y)`, `p.enq(y)` (resulting from program order and the ordering required by the deq operation).
+*   B. Yes. The sequential order is [p.enq(x), q.enq(x), p.deq(x), q.enq(y), p.enq(y), q.deq(x)]
+*   C. No. Sequential consistency is not compositional.
+*   D. Yes. The sequential order is [p.enq(x), q.enq(y), q.enq(x), p.enq(y), p.deq(x), q.deq(x)]
+*   E. Yes. The sequential order is [p.enq(x), q.enq(x), q.enq(y), p.enq(y), p.deq(x), q.deq(x)]
+
+## Photo Verification
+
+You must allow this page to use your webcam to record a verification photo. Please make sure your face is visible in the photo.
+
+[Image: A person's face is visible in the left-hand image, looking towards the camera. The right-hand image is a grey placeholder labeled "Verification photo:".]
+
+Restart Camera if you previously blocked camera access on this page, but have now allowed it.
+
+Disable Verification if you are unable to take a verification photo for technical reasons, it will be up to the instructor how to proceed with marking your quiz.
+
+The University collects your photo under the legal authority of the University Act and the Freedom of Information and Protection of Privacy. The photo relates directly to and is needed by the University to mitigate academic dishonesty. It will be used to verify your identity and may be used to initiate a process under University policy S10.01. If you have any questions about the collection and use of this personal information, please contact your instructor.
+
+Only a single image is recorded, as can be seen on the right below (under "verification photo" above). No other camera data is captured, stored, or transmitted by this page.
+
+Submit

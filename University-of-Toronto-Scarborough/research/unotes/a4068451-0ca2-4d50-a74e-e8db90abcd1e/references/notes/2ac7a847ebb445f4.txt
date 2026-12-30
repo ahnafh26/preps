@@ -1,0 +1,692 @@
+# **Understanding Varying Intercept Models in Frequentist Perspective**
+
+## **Inference for MLLM**
+
+### **Varying Intercept Model**
+
+Look carefully, why is this a problem from frequentist perspective?
+
+*   **No Pooling**
+    *   $y_i = \alpha_{j[i]} + \beta x_i + \epsilon_i$
+    *   $\epsilon_i \sim N(0, \sigma^2_\epsilon)$
+    *   $\alpha_1, \alpha_2, ..., \alpha_j$
+
+*   **Partial Pooling**
+    *   $y_i = \alpha_{j[i]} + \beta x_i + \epsilon_i$
+    *   $\epsilon_i \sim N(0, \sigma^2_\epsilon)$
+    *   $\alpha_j \sim N(\mu_\alpha, \sigma^2_\alpha)$
+    *   $\alpha_1, \alpha_2, ..., \alpha_j$
+    *   $\mu_\alpha$
+
+*   **Complete Pooling**
+    *   $y_i = \alpha + \beta x_i + \epsilon_i$
+    *   $\epsilon_i \sim N(0, \sigma^2_\epsilon)$
+    *   $\alpha$
+
+From a frequentist perspective, parameters are FIXED but unknown.
+Uncertainty was due to sampling. But, for radon example, we were sampling all the county. So what is that distribution?
+
+### **5 ways to write the varying intercept model**
+
+1.  Allowing regression coefficients to vary across groups
+    *   $y_i \sim N(\alpha_{j[i]} + \beta x_i, \sigma^2_y)$, $\alpha_j = \dots + \eta_j$, $\eta_j \sim N(0, \sigma^2_\eta)$
+2.  Combining separate local regressions
+    *   Within county j: $y_i \sim N(\alpha_1 + \beta x_i, \sigma^2_y)$, for $i = 1, \dots, n_j$
+    *   $\alpha_j \sim N(\dots, \sigma^2_\alpha)$ for $j=1, \dots, J$
+3.  Modeling the coefficients of a large regression model
+    *   $y_i \sim N(X_i \beta, \sigma^2_y)$, for $i = 1, \dots, n$
+    *   $\beta_j \sim N(\mu_\alpha \sigma^2_\alpha)$ for $j = 4, \dots, J+3$
+    *   Note: X is n by J+3 columns, first 3 columns in X are intercept, floor and uranium
+4.  Regression with multiple error terms
+    *   $y_i \sim N(X_i \beta + \eta_{j[i]}, \sigma^2_y)$, $\eta_j \sim N(0, \sigma^2_\alpha)$
+5.  Large regression with correlated errors:
+    *   $y_i = X_i \beta + \epsilon_i$, $\epsilon \sim N(0, V)$
+
+[Matrix of epsilon values, with some unspecified entries]
+
+### **Big Picture**
+
+[Flowchart illustrating statistical modeling approaches]
+
+*   Frequentist
+    *   LS
+    *   Linear Regression
+    *   Generalized Linear Model
+    *   General Linear Model
+    *   GLMM(?)
+    *   Approximation
+
+*   Approximation
+    *   MLE
+    *   Penalized quasi-likelihood
+    *   Laplace Approximation
+    *   Gauss-Hermite Quadrature
+    *   LMM
+
+*   Bayesian
+    *   Bayesian LM
+    *   Bayesian GLM
+    *   Hierarchical Linear Model
+    *   Hierarchical GLM
+    *   MCMC
+
+### **Inference is tricky if focus is on testing**
+
+*   Easy using Bayes, difficult for Frequentist: tests, p-values, CI, etc, requires caution.
+*   There are packages that spits out p-values. And in some cases, they are ok.
+*   There are ways that work for specific situations but fail in other situations.
+*   But the biggest problem:
+    *   It's hard to knowing when you've done something wrong.
+
+[Flowchart for making statistical decisions]
+
+*   Bayesian?
+    *   Yes!
+    *   Maybe...
+        *   Kinda Bayesian?
+            *   MCMC Simulation
+            *   Parameters isolated?
+                *   ...Ice cream?
+                    *   Parametric Bootstrap
+                    *   Wald t-test
+            *   Balanced? Nested?
+                *   It was supposed to be in design...
+                    *   LRT
+                *   Wait, so nothing?
+                    *   ????
+
+### **What the FREQ?**
+
+*   One source of complication is the degrees of freedom.
+    *   In the radon example without group level predictor
+        *   in the complete pooling model the number of coefficients being estimated was 3,
+            *   $y_i = \alpha + \beta x_i + \epsilon_i$, $\epsilon_i \sim N(0, \sigma^2_y)$, $i=1, \dots, n$
+        *   in the no pooling model it was 86 (85 intercepts and 1 slope, 1 variance), and
+            *   $y_i = \alpha_{j[i]} + \beta x_i + \epsilon_i$, $\epsilon_i \sim N(0, \sigma^2_y)$, $j=1, \dots, 85$, $i=1, \dots, n$
+        *   in the partial pooling model it was 1 slope, 2 variance + how many intercepts?
+            *   $y_i = \alpha_{j[i]} + \beta x_i + \epsilon_i$, $\alpha_j \sim N(\mu_\alpha, \sigma^2_\alpha)$, $j=1, \dots, 85$, $i=1, \dots, n$
+*   Number of parameters being estimated is often not unclear.
+*   Another issue -- finite sample proprieties.
+    *   Many theories for testing, p-values, etc, are based on the asymptotic as $n \to \infty$. But if you have 87 counties in MN that's not going to infinity. You might be able to justify number of houses within a county to go to infinity, but that does not help with the county level parameter.
+*   But sometimes, your client may insist on NOT using Bayes.
+
+### **You need to be a methodological pluralist**
+
+[Diagram showing a spectrum from Frequentist to Bayesian]
+
+*   **Frequentist**
+    *   Stringent
+    *   Long Run Frequency
+    *   Testing
+    *   Clear Rule, if you can follow less chances of making mistakes
+*   **Bayesian**
+    *   More Flexible
+    *   Inclusion of different uncertainty
+    *   Simulation
+    *   Flexibility means more ways to make mistakes unless careful.
+
+### **Caution: With great power comes great responsibility.**
+
+*   Being methodological pluralist does not mean you can do whatever you like, and cherry pick the outcomes that goes in your favor.
+    *   e.g. Do 50 tests and report 5 that are significant to make your client happy.
+*   It's the other way around. You need to understand the uncertainty in the result and think about the consequence of the results.
+*   If you present all the analysis as if they are equal, your client will run with the one that fits their interest.
+*   What you decide on presenting could have direct consequence to your client or to the society.
+*   You are responsible if you make that judgement call.
+*   If you are unsure, talk to someone with more expertise.
+
+[Image: Spider-Man comic panel with the quote "With great power comes great responsibility."]
+
+### **Evaluating significance in linear mixed-effects models in R**
+
+Behav Res (2017) 49:1494-1502
+DOI 10.3758/s13428-016-0809-y
+
+**Steven G. Luke**
+
+Cross Mark
+
+Abstract:
+....
+The results of these simulations suggest that Type 1 error rates are closest to .05 when models are fitted using REML and p-values are derived using the Kenward-Roger or Satterthwaite approximations, as these approximations both produced acceptable Type 1 error rates even for smaller samples.
+
+Published online: 12 September 2016
+© Psychonomic Society, Inc. 2016
+
+### **ImerTest Package: Tests in Linear Mixed Effects Models**
+
+Journal of Statistical Software
+December 2013, Volume 82, Issue 12.
+doi: 10.18637/jss.v082.i118
+
+**Alexandra Kuznetsova**
+Technical University
+of Denmark
+
+**Per B. Brockhoff**
+Technical University
+of Denmark
+
+**Rune H. B. Christensen**
+Technical University
+of Denmark
+Christensen Statistics
+
+### **GLMM FAQ**
+
+http://bbolker.github.io/mix
+edmodels-
+misc/glmmFAQ.html
+
+**GLMM FAQ**
+Ben Bolker and others
+09 Jan 2020
+
+*   Introduction
+    *   Other sources of help
+*   Model definition
+    *   Model specification
+        *   Should I treat factor xxx as fixed or random?
+        *   Nested or crossed?
+    *   Model extensions
+        *   Overdispersion
+            *   Testing for overdispersion/computing overdispersion factor
+            *   Fitting models with overdispersion?
+            *   Underdispersion
+        *   Gamma GLMMs
+        *   Beta GLMMs
+        *   Zero-inflation
+        *   Count data
+        *   Continuous data
+        *   Tests for zero-inflation
+        *   Spatial and temporal correlation models, heteroscedasticity ("R-side" models)
+        *   Penalization/handling complete separation
+        *   Non-Gaussian random effects
+*   Estimation
+    *   What methods are available to fit (estimate) GLMMs?
+*   Troubleshooting
+    *   Convergence warnings
+    *   Singular models: random effect variances estimated as zero, or correlations estimated
+
+### **Why doesn't lme4 display denominator degrees of freedom/p values? What other option Why doesn't lme4 display denominator degrees of freedom/p values? What other options do I have?**
+
+There is an FAQ entry on this topic, which links to a mailing list post by Doug Bates (there is also a voluminous mailing list thread reproduced on the R wiki).
+
+*   For special cases that correspond to classical experimental designs (i.e. balanced designs that are nested, split-plot, randomized block, etc.)... we can show that the null distributions of particular ratios of sums of squares follow an F distribution with known numerator and denominator degrees of freedom (and hence the sampling distributions of particular contrasts are t-distributed with known df). In more complicated situations (unbalanced, GLMMs, crossed random effects, models with temporal or spatial correlation, etc.) it is not in general clear that the null distribution of the computed ratio of sums of squares is really an F distribution, for any choice of denominator degrees of freedom.
+*   For each simple degrees-of-freedom recipe that has been suggested (trace of the hat matrix, etc.) there seems to be at least one fairly simple counterexample where the recipe fails badly (e.g. see this r-help thread from September 2006).
+*   When the responses are normally distributed and the design is balanced, nested etc. (i.e. the classical LMM situation), the scaled deviances and differences in deviances are exactly F-distributed and looking at the experimental design (i.e., which treatments vary/are replicated at which levels) tells us what the relevant degrees of freedom are (see "df alternatives" below).
+*   Two approaches to approximating df (Satterthwaite and Kenward-Roger) have been implemented in R, Satterthwaite in `lmerTest` and Kenward-Roger in `pbkrtest` (as `KRmodcomp`); although it was derived for LMMs, Stroup (2014) states on the basis of (unpresented) simulation results that it actually works reasonably well for GLMMs. However, at present the code in `KRmodcomp` only handles LMMs. (Kenward-Roger is probably the most reliable option (Schaalje, McBride, and Fellingham 2002), although it may be prohibitively computationally expensive for large data sets.)
+*   Note that there are several different issues at play in finite-size (small-sample) adjustments, which apply slightly differently to LMMs and GLMMs.
+
+### **Testing single parameters**
+
+*   Recommended order from the best to the worst
+    *   MCMC > bootstrap > LRT > Wald t-test > Wald z-test
+
+**Methods for testing single parameters**
+From worst to best:
+
+*   Wald Z-tests
+*   For balanced, nested LMMs where degrees of freedom can be computed according to classical rules: Wald t-tests
+*   Likelihood ratio test, either by setting up the model so that the parameter can be isolated/dropped (via `anova` or `drop1`, or via computing likelihood profiles)
+*   Markov chain Monte Carlo (MCMC) or parametric bootstrap confidence Intervals
+
+http://bbolker.github.io/mixedmodels-misc/glmmFAQ.html
+
+## **Confidence Interval**
+
+### **Recall Stroke recovery example**
+
+*   3 Treatment conditions.
+*   Is there difference between A and B?
+
+```R
+lmer(formula = Bartel_index ~ Group +
+    week_num:Group + (1 + week_num |
+    Subject), data = stroke_long)
+```
+
+| coef.est | coef.se |
+| :------- | :------ |
+| (Intercept) | 29.82 | 7.57 |
+| GroupB | 3.35 | 10.71 |
+| GroupC | -0.02 | 10.71 |
+| GroupA:week\_num | 6.32 | 1.08 |
+| GroupB:week\_num | 4.33 | 1.08 |
+| GroupC:week\_num | 3.64 | 1.08 |
+
+**Error terms:**
+
+| Groups  | Name        | Std.Dev. | Corr |
+| :------ | :---------- | :------- | :--- |
+| Subject | (Intercept) | 21.03    |      |
+|         | week\_num   | 2.95     | -0.37 |
+| Residual|             | 5.18     |      |
+
+number of obs: 192, groups: Subject, 24
+AIC = 1345.7, DIC = 1371.2
+deviance = 1348.4
+
+### **Easy to do in `stan_lmer`**
+
+[Three bell curves representing distributions for GroupA, GroupB, and GroupC over time, with a separate bell curve showing the difference between A and B.]
+
+*   GroupA:week\_num
+*   GroupB:week\_num
+*   GroupC:week\_num
+*   Difference between A and B
+
+### **Alternative is to use `sim` from `arm` package**
+
+```R
+> hist(sim(lmer_fit,n.sims=1000)@fixef[,"GroupB:week num"])
+> quantile(sim(lmer_fit,n.sims=1000)@fixef[,"GroupB:week_num"],c(0.025,0.975))
+2.5%        97.5%
+-4.9084051   0.9552347
+```
+
+[Histogram of simulated fixed effects for GroupB:week_num]
+
+### **Profile Likelihood CI**
+
+*   If you call `confint` by default it uses profile likelihood CI based on LRT.
+
+```R
+> round(confint(lmer_fit),2)
+Computing profile confidence intervals ...
+          2.5 %  97.5 %
+.sig01    14.93   27.08
+.sig02    -0.67    0.04
+.sig03     2.06    3.82
+.sigma     4.64    5.84
+(Intercept) 15.36   44.28
+GroupB    -17.10   23.79
+GroupC    -20.47   20.42
+week_num    4.26    8.39
+GroupB:week_num -4.91    0.92
+GroupC:week_num -5.60    0.23
+```
+
+*   If you want Wald interval:
+
+```R
+> round(confint(lmer_fit,method="Wald"),2)
+          2.5 % 97.5 %
+.sig01      NA     NA
+.sig02      NA     NA
+.sig03      NA     NA
+.sigma      NA     NA
+(Intercept) 14.98   44.66
+GroupB    -17.64   24.34
+GroupC    -21.01   20.97
+week_num    4.21    8.44
+GroupB:week_num -4.99    1.00
+GroupC:week_num -5.68    0.31
+```
+
+### **Is Likelihood ratio test valid?**
+
+**Is the likelihood ratio test reliable for mixed models?**
+
+*   It depends.
+*   Not for fixed effects in finite-size cases (see Pinheiro and Bates (2000)): may depend on 'denominator degrees of freedom' (number of groups) and/or total number of samples - total number of parameters
+*   Conditional F-tests are preferred for LMMs, if denominator degrees of freedom are known.
+
+### **Bootstrap**
+
+*   You can use bootstrap, however, with structurally correlated data this might not be appropriate. (there are ways around for some cases)
+*   Although the result is identical in this case.
+
+```R
+> round(confint(lmer_fit,method="boot"),2)
+Computing bootstrap confidence intervals ...
+          2.5 %  97.5 %
+.sig01    14.05   28.14
+.sig02    -0.70    0.12
+.sig03     1.91    3.96
+.sigma     4.53    5.80
+(Intercept) 16.46   44.87
+GroupB    -16.55   25.38
+GroupC    -18.73   19.59
+week_num    4.39    8.46
+GroupB:week_num -4.99    0.93
+GroupC:week_num -5.19   -0.08
+```
+
+```R
+> round(confint(lmer_fit),2)
+Computing profile confidence intervals ...
+          2.5 %  97.5 %
+.sig01    14.93   27.08
+.sig02    -0.67    0.04
+.sig03     2.06    3.82
+.sigma     4.64    5.84
+(Intercept) 15.36   44.28
+GroupB    -17.10   23.79
+GroupC    -20.47   20.42
+week_num    4.26    8.39
+GroupB:week_num -4.91    0.92
+GroupC:week_num -5.60    0.23
+```
+
+### **Confidence Intervals for trend**
+
+*   It obtains degrees of freedom and an adjusted covariance matrix from the `pbkrtest` package.
+
+```R
+> lsmeans::lstrends(lmer_fit, "Group", "week_num")
+Loading required namespace: lmerTest
+  Group week_num   trend       SE     df lower.CL upper.CL
+  A     6.324405 1.080444 21 4.077499 8.571311
+  B     4.330357 1.080444 21 2.083451 6.577263
+  C     3.638393 1.080444 21 1.391487 5.885299
+
+Degrees-of-freedom method: satterthwaite
+Confidence level used: 0.95
+```
+
+### **Parametric bootstrap**
+
+*   `bootMer` is another way to do bootstrap so that you can choose different types of bootstrap methods.
+
+```R
+> mySumm2 <- function(.) {
++ c(beta=fixef(.),sigma=sigma(.), sig01=sqrt(unlist(VarCorr(.))))
++ }
+> boo01 <- bootMer(lmer_fit, mySumm2, nsim = 100)
+> (boot.ci(boo01, index=5, type=c("norm", "basic", "perc")))
+BOOTSTRAP CONFIDENCE INTERVAL CALCULATIONS
+Based on 100 bootstrap replicates
+
+CALL :
+boot.ci(boot.out = boo01, type = c("norm", "basic", "perc"), index = 5)
+
+Intervals :
+Level     Normal      Basic     Percentile
+95% (-4.392, 0.940 ) (-4.332, 0.780 ) (-4.768, 0.343 )
+
+Calculations and Intervals on Original Scale
+Some basic intervals may be unstable
+Some percentile intervals may be unstable
+```
+
+## **Prediction Interval**
+
+### **`rstanarm::posterior_predict`**
+
+[Plot showing predicted values with confidence intervals for three groups (A, B, C) over time.]
+
+### **CI based on FE uncertainty + RE variance**
+
+[Plot showing fitted values with confidence intervals for three groups (A, B, C) over time.]
+
+### **`merTools::predictInterval`**
+
+[Plot showing predicted values with confidence intervals for three groups (A, B, C) over time.]
+
+### **Parametric bootstrap using `bootMer`**
+
+[Plot showing predicted values with confidence intervals for three groups (A, B, C) over time.]
+
+[Plot showing two density curves, one dark and one lighter, representing 'y' and 'y_rep'.]
+
+[Plot showing two density curves, one dark and one lighter, representing 'y' and 'y_rep', and a bell curve on the right.]
+
+### **Testing significance of random effects**
+
+Mostly from GLMM FAQ
+http://bbolker.github.io/mixedmodels-misc/glmmFAQ.html#testing-
+significance-of-random-effects
+
+### **Sources of variability and level of shrinkage**
+
+[Diagram illustrating the concepts of less pooling and more pooling, showing how individual estimates become more reliable with less pooling and overall estimates become more reliable with more pooling. It includes formulas for $\hat{\alpha}_j^{multilevel}$ and visualizations of distributions.]
+
+*   Less pooling
+*   Individual estimate more reliable
+*   More pooling
+*   Overall estimate more reliable
+
+### **Psychological experiment of pilots on flight simulators.**
+
+*   n=40 observations of success rates
+*   J=5 treatments (groups)
+*   K=8 different airports (scenarios)
+
+[Image: Cockpit view from a flight simulator.]
+[Image: Heatmap with color scale from 0 to 1, showing values for different combinations of scenario and group.]
+
+$Y_i = \mu + \sum_{j[i]} \hat{\beta}^{[j]} + \sum_{k[i]} \hat{\gamma}^{[k]} + \epsilon_i$
+$\epsilon_i \sim N(0, \sigma^2_y)$
+$\hat{\beta}^{[j]} \sim N(0, \sigma^2_\beta)$
+$\hat{\gamma}^{[k]} \sim N(0, \sigma^2_\gamma)$
+
+### **None nested random effect model**
+
+*   None nested model for group and scenario effects:
+
+```R
+lmer(formula = y ~ 1 + (1 | group.id) + (1 | scenario.id))
+```
+
+| coef.est | coef.se |
+| :------- | :------ |
+| 0.44     | 0.12    |
+
+**Error terms:**
+
+| Groups       | Name        | Std.Dev. |
+| :----------- | :---------- | :------- |
+| scenario.id  | (Intercept) | 0.32     |
+| group.id     | (Intercept) | 0.00     |
+| Residual     |             | 0.22     |
+
+number of obs: 40, groups:
+scenario.id, 8; group.id, 5
+AIC = 20.3, DIC = 7.3
+deviance = 9.8
+
+*   Result suggests small variability across treatments means.
+
+### **Going back to the flight simulator example**
+
+*   Do I need to remove the random effect if they are not significant?
+*   It's better to keep them if you can.
+
+```R
+lmer(formula = y ~ 1 + (1 | scenario.id))
+```
+
+| coef.est | coef.se |
+| :------- | :------ |
+| 0.44     | 0.12    |
+
+**Error terms:**
+
+| Groups       | Name        | Std.Dev. |
+| :----------- | :---------- | :------- |
+| scenario.id  | (Intercept) | 0.32     |
+| Residual     |             | 0.22     |
+
+number of obs: 40, groups: scenario.id, 8
+AIC = 18.3, DIC = 7.3
+deviance = 9.8
+
+```R
+lmer(formula = y ~ 1 + (1 | group.id) + (1 | scenario.id))
+```
+
+| coef.est | coef.se |
+| :------- | :------ |
+| 0.44     | 0.12    |
+
+**Error terms:**
+
+| Groups       | Name        | Std.Dev. |
+| :----------- | :---------- | :------- |
+| scenario.id  | (Intercept) | 0.32     |
+| group.id     | (Intercept) | 0.00     |
+| Residual     |             | 0.22     |
+
+number of obs: 40, groups: scenario.id, 8; group.id, 5
+AIC = 20.3, DIC = 7.3
+deviance = 9.8
+
+### **Likelihood Ratio Test (LRT) using `anova`**
+
+*   Fit the full and reduced models.
+
+```R
+> anova(M0, M1)
+refitting model(s) with ML (instead of REML)
+Data: NULL
+Models:
+M0: y ~ 1 + (1 | scenario.id)
+M1: y ~ 1 + (1 | group.id) + (1 | scenario.id)
+    Df  AIC BIC  logLik deviance Chisq Chi Df Pr(>Chisq)
+M0  3 15.834 20.901 -4.9171   9.8342
+M1  4 17.834 24.590 -4.9171   9.8342   0     1          1
+```
+
+*   But not recommended.
+
+### **Tricky details about `anova`**
+
+*   What happens if you call `anova(M00, M0, M1)`?
+
+```R
+> anova (M00,M0,M1)
+Error: $ operator not defined for this S4 class
+> M00 <- lmer(y ~ 1)
+refitting model(s) with ML (instead of REML)
+Error: No random effects terms specified in formula
+> display(M00)
+lm(formula = y ~ 1)
+Coefficients:
+            Estimate Std. Error df   t value Pr(>|t|)
+(Intercept)  0.44       0.12       ...
+...
+n = 40, k = 1
+residual sd = 0.37, R-Squared = 0.00
+
+       Df  AIC BIC logLik deviance Chisq Chi Df Pr(>Chisq)
+M00    2 37.706 41.084 -16.8530  33.706
+M0     3 15.834 20.901 -4.9171   9.8342 23.872     1 1.03e-06 ***
+object 4 17.834 24.590 -4.9171   9.8342  0.000     1          1
+---
+Signif. codes: 0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+```
+
+### **Exact Restricted LRT**
+
+```R
+> library(RLRsim)
+> ## compare m0 and m1
+> exactRLRT(M0)
+simulated finite sample distribution of
+RLRT.
+(p-value based on 10000 simulated values)
+
+data:
+RLRT = 25.212, p-value < 2.2e-16
+```
+
+```R
+> M1 <- lmer(y ~ 1 + (1 | group.id) + (1 | scenario.id), data=ddx)
+> M0s <- lmer(y ~ 1 + (1 | scenario.id), data=ddx)
+> M0g <- lmer(y ~ 1 + (1 | group.id), data=ddx)
+> exactRLRT(m=M0g, mA=M1, m0=M0s)
+simulated finite sample distribution of RLRT.
+(p-value based on 10000 simulated values)
+
+data:
+RLRT = 0, p-value = 1
+```
+
+### **Parametric Bootstrap LRT test**
+
+*   Fit the reduced model, then repeatedly simulate from it and compute the differences between the deviance of the reduced and the full model for each simulated data set.
+*   Compare this null distribution to the observed deviance difference.
+*   This procedure is implemented in the `pbkrtest` package.
+
+```R
+> (pb <- pbkrtest::PBmodcomp(M1, M0, seed=101))
+Parametric bootstrap test; time: 17.79 sec; samples: 1000 extremes: 387;
+Requested samples: 1000 Used samples: 660 Extremes: 387
+large : y ~ 1 + (1 | group.id) + (1 | scenario.id)
+small : y ~ 1 + (1 | scenario.id)
+
+      stat df p.value
+LRT      0  1   1.000
+PBtest   0  0   0.587
+```
+
+## **Multiple Comparison or lack there of**
+
+### **Which county has "significantly" high/low radon level?**
+
+*   How would you go about answering this question?
+*   Under complete pooling you don't have that information.
+*   Under no pooling you have 85 intercepts and you need to do all pairwise comparisons.
+
+```R
+library(multcomp)
+county <- factor(county)
+m01 <- lm(formula = y ~ x + county)
+glht(m01, linfct = mcp("county" = "Tukey"))
+```
+
+### **Using Dunnet's method because using Tukey crashed with 85*84/2 comparisons...**
+
+```R
+> m01 <- lm(formula = y ~ x + county)
+> aa <- glht(m01, linfct = mcp("county" = "Dunnet"))
+> summary(aa)
+Simultaneous Tests for General Linear Hypotheses
+
+Multiple Comparisons of Means: Dunnett Contrasts
+
+Fit: lm(formula = y ~ x + county)
+
+Linear Hypotheses:
+    Estimate Std. Error t value Pr(>|t|)
+2 - 1 == 0  -0.029065  0.355250  -0.082    1.000
+3 - 1 == 0  -0.064448  0.342779  -0.188    1.000
+4 - 1 == 0  -0.859387  0.411564  -2.088    0.658
+5 - 1 == 0  -0.081225  0.373421  -0.218    1.000
+6 - 1 == 0  -0.907167  0.411564  -2.204    0.558
+7 - 1 == 0  -0.180951  0.333369  -0.543    1.000
+```
+
+[Plot of confidence intervals for differences between means.]
+
+95% family-wise confidence level
+
+### **Which county has "significantly" high/low radon level?**
+
+*   But what if I only want to compare 3 counties.
+*   Or after fitting the model we just want to know the difference in some of more obvious counties.
+*   Do I have to correct for all the possible comparison?
+*   Or do I need to throwaway 82 counties in fitting the model?
+*   If I do a two stage inference do I need to take that into account?
+
+[Plot showing confidence intervals, labeled "Using Tukey HSD 95% family-wise confidence level."]
+
+### **Random effects as alternative to MC**
+
+*   If you use random effects for each county the county average is pooled to the state average.
+*   You can do a simulation of the random effects in place of multiple comparison "correction".
+*   The procedure is calibrated and has accurate false positive rate.
+*   We will come back to this issue later.
+
+[Plot showing confidence intervals for different groups, with a central line.]
+
+### **Ice skating example**
+
+**Performance**
+
+[Plot showing performance data for pairs 1-7, with confidence intervals.]
+
+**Performance**
+
+[Plot showing performance data for pairs 1-7, with confidence intervals.]

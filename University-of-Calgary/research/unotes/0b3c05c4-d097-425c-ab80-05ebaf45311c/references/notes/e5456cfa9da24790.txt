@@ -1,0 +1,545 @@
+# 9.1
+
+Consider the following second-order ODE:
+$$\frac{d^2y}{dx^2} = y + x^2$$
+
+**(a)** Using the central difference formula for approximating the second derivative, discretize the ODE (rewrite the equation in a form suitable for solution with the finite difference method).
+
+**(b)** If the step size is $h = 1$, what is the value of the diagonal elements in the resulting matrix of coefficients of the system of linear equations that has to be solved?
+
+## Solution
+
+**(a)** The central difference formula for the second derivative at the point $x = x_i$ is given by
+$$\frac{d^2y}{dx^2} \approx \frac{y_{i-1} - 2y_i + y_{i+1}}{h^2}$$
+Substituting this into the ODE yields:
+$$\frac{y_{i-1} - 2y_i + y_{i+1}}{h^2} = y_i + x_i^2$$
+Collecting like terms gives:
+$$y_{i-1} - (2 + h^2)y_i + y_{i+1} = h^2x_i^2$$
+which is the discretized form of the ODE.
+
+**(b)** The discretized form of the ODE obtained in part (a) is a tridiagonal system of equations with the $y_i$ as the unknowns. The diagonal elements are the coefficients of the $y_i$ terms: $-(2 + h^2)$. For $h = 1$, the diagonal elements are equal to $-3$.
+
+Excerpts from this work may be reproduced by instructors for distribution on a not-for-profit basis for testing or instructional purposes only to students enrolled in courses for which the textbook has been adopted. Any other reproduction or translation of this work beyond that permitted by Sections 107 or 108 of the 1976 United States Copyright Act without the permission of the copyright owner is unlawful.
+
+---
+
+# 9.2
+
+Consider the following second-order ODE:
+$$\frac{d^2y}{dr^2} + \frac{y}{r} = C$$
+where $C$ is a constant.
+
+**(a)** Using the central difference formula for approximating the second derivative, discretize the ODE (rewrite the equation in a form suitable for solution with the finite difference method).
+
+**(b)** If the step size is $h = 0.5$, what is the value of the diagonal elements in the resulting matrix of coefficients of the system of linear equations that has to be solved?
+
+## Solution
+
+**(a)** The central difference formula for the second derivative at the point $x = x_i$ is given by
+$$\frac{d^2y}{dx^2} \approx \frac{y_{i-1} - 2y_i + y_{i+1}}{h^2}$$
+Substituting this into the ODE yields:
+$$\frac{y_{i-1} - 2y_i + y_{i+1}}{h^2} + \frac{y_i}{r_i} = C$$
+Collecting like terms gives:
+$$r_i y_{i-1} + (h^2 - 2r_i)y_i + r_i y_{i+1} = Ch r_i$$
+which is the discretized form of the ODE.
+
+**(b)** The discretized form of the ODE obtained in part (a) is a tridiagonal system of equations with the $y_i$ as the unknowns. The diagonal elements are the coefficients of the $y_i$ terms: $h^2 - 2r_i$. For $h = 0.5$, the diagonal elements are equal to $0.25 - 2r_i$.
+
+Excerpts from this work may be reproduced by instructors for distribution on a not-for-profit basis for testing or instructional purposes only to students enrolled in courses for which the textbook has been adopted. Any other reproduction or translation of this work beyond that permitted by Sections 107 or 108 of the 1976 United States Copyright Act without the permission of the copyright owner is unlawful.
+
+---
+
+# 9.3
+
+Consider the following second-order ODE:
+$$\frac{d^2y}{dx^2} + x \frac{dy}{dx} + y = 2x \quad \text{for } 0 \le x \le 1, \text{ with } y(0) = 1 \text{ and } y(1) = 1$$
+
+**(a)** Using the central difference formulas for approximating the derivatives, discretize the ODE (rewrite the equation in a form suitable for solution with the finite difference method).
+
+**(b)** What is the expression for the diagonal terms in the resulting matrix of coefficients of the tridiagonal system of linear equations that has to be solved?
+
+## Solution
+
+**(a)** The central difference formula for the second derivative at the point $x = x_i$ is given by
+$$\frac{d^2y}{dx^2} \approx \frac{y_{i-1} - 2y_i + y_{i+1}}{h^2}$$
+The central difference formula for the first derivative at the point $x = x_i$ is given by
+$$\frac{dy}{dx} \approx \frac{y_{i+1} - y_{i-1}}{2h}$$
+Substituting these into the ODE yields:
+$$\frac{y_{i-1} - 2y_i + y_{i+1}}{h^2} + x_i \frac{y_{i+1} - y_{i-1}}{2h} + y_i = 2x_i$$
+Collecting like terms, the discretized form of the ODE is:
+$$\left(\frac{1}{h^2} - \frac{x_i}{2h}\right)y_{i-1} + \left(-\frac{2}{h^2} + 1\right)y_i + \left(\frac{1}{h^2} + \frac{x_i}{2h}\right)y_{i+1} = 2x_i$$
+This can be rewritten as:
+$$\frac{2 - hx_i}{2h^2}y_{i-1} + \frac{-2 + h^2}{h^2}y_i + \frac{2 + hx_i}{2h^2}y_{i+1} = 2x_i$$
+Multiplying through by $2h^2$:
+$$(2 - hx_i)y_{i-1} + (-2 + h^2)2y_i + (2 + hx_i)y_{i+1} = 4x_ih^2$$
+which simplifies to
+$$(2 - hx_i)y_{i-1} + (h^2 - 2)2y_i + (2 + hx_i)y_{i+1} = 4x_ih^2$$
+or
+$$(2 - hx_i)y_{i-1} + (2h^2 - 4)y_i + (2 + hx_i)y_{i+1} = 4x_ih^2$$
+
+This forms the following system of equations:
+$$
+\begin{bmatrix}
+(2-hx_2) & (2h^2 – 4) & (2 + hx_2) & 0 & 0 & 0 \\
+0 & (2-hx_3) & (2h^2-4) & (2+hx_3) & 0 & 0 \\
+0 & 0 & (2-hx_4) & (2h^2-4) & (2+hx_4) & 0 \\
+& \dots & & \dots & & \dots \\
+0 & 0 & 0 & (2-hx_{n-1}) & (2h^2 – 4) & (2 + hx_{n-1}) \\
+0 & 0 & 0 & 0 & (2-hx_n) & (2h^2-4) & (2+hx_n)
+\end{bmatrix}
+\begin{bmatrix}
+y_1 \\
+y_2 \\
+y_3 \\
+\vdots \\
+y_{n-1} \\
+y_n
+\end{bmatrix}
+=
+\begin{bmatrix}
+4x_2h^2 \\
+4x_3h^2 \\
+4x_4h^2 \\
+\vdots \\
+4x_{n-1}h^2 \\
+4x_nh^2
+\end{bmatrix}
+$$
+Note that $y_1 = y(0) = 1$ and $y_{n+1} = y(1) = 1$. Substituting into the above system and rewriting the first and last equations (rows) yields the following tridiagonal system of equations:
+$$
+\begin{bmatrix}
+(2h^2-4) & (2+hx_2) & 0 & \dots & 0 & 0 \\
+(2-hx_3) & (2h^2-4) & (2 + hx_3) & \dots & 0 & 0 \\
+0 & (2-hx_4) & (2h^2 – 4) & \dots & 0 & 0 \\
+\vdots & \vdots & \vdots & \ddots & \vdots & \vdots \\
+0 & 0 & 0 & \dots & (2h^2 – 4) & (2 + hx_{n-1}) \\
+0 & 0 & 0 & \dots & (2-hx_n) & (2h^2-4)
+\end{bmatrix}
+\begin{bmatrix}
+y_2 \\
+y_3 \\
+y_4 \\
+\vdots \\
+y_{n-1} \\
+y_n
+\end{bmatrix}
+=
+\begin{bmatrix}
+4x_2h^2 - (2-hx_2)y_1 \\
+4x_3h^2 \\
+4x_4h^2 \\
+\vdots \\
+4x_{n-1}h^2 \\
+4x_nh^2 - (2+hx_n)y_{n+1}
+\end{bmatrix}
+$$
+
+**(b)** From part (a) above, it can be seen from the resulting tridiagonal matrix that the diagonal terms are $(2h^2 - 4)$.
+
+Excerpts from this work may be reproduced by instructors for distribution on a not-for-profit basis for testing or instructional purposes only to students enrolled in courses for which the textbook has been adopted. Any other reproduction or translation of this work beyond that permitted by Sections 107 or 108 of the 1976 United States Copyright Act without the permission of the copyright owner is unlawful.
+
+---
+
+# 9.4
+
+Consider the following boundary value problem:
+$$\frac{d^2y}{dx^2} + ay + by^4 = 0 \quad \text{for } 0 \le x \le 1, \text{ with the boundary conditions: } \frac{dy}{dx}\bigg|_{x=0} = 0 \text{ and } y(1) = 1$$
+where $a$ and $b$ are constants. Discretize the second-order ODE using:
+
+**(a)** Second-order accurate forward difference.
+
+**(b)** Second-order accurate backward difference.
+
+**(c)** Discretize the boundary condition at $x = 0$ using the second-order accurate forward difference.
+
+## Solution
+
+**(a)** The second-order accurate forward difference formula for the second derivative is the four-point formula given in Table 6-1, $f''(x_i) = \frac{2f(x_i) - 5f(x_i + 1) + 4f(x_i + 2) - f(x_i+3)}{h^2}$, which in the present case would be written as
+$$\frac{d^2y}{dx^2} \approx \frac{2y_i - 5y_{i+1} + 4y_{i+2} - y_{i+3}}{h^2}$$
+Substituting into the ODE yields the following discretized form:
+$$\frac{2y_i - 5y_{i+1} + 4y_{i+2} - y_{i+3}}{h^2} + ay_i + by_i^4 = 0$$
+Note that $y_{n+1} = y(1) = 1$.
+
+**(b)** The second order backward difference formula for the second derivative is the four-point formula
+$$f''(x_i) = \frac{-f(x_{i-3}) + 4f(x_{i-2}) – 5f(x_{i-1}) + 2f(x_i)}{h^2}$$
+which in the present case would be written as
+$$\frac{d^2y}{dx^2} \approx \frac{-y_{i-3} + 4y_{i-2} - 5y_{i-1} + 2y_i}{h^2}$$
+Substituting into the ODE yields the following discretized form:
+$$\frac{-y_{i-3} + 4y_{i-2} - 5y_{i-1} + 2y_i}{h^2} + ay_i + by_i^4 = 0$$
+
+**(c)** The boundary condition at $x = 0$ discretized using a second-order accurate difference formula, i.e. the three-point forward difference formula, yields
+$$\frac{dy}{dx}\bigg|_{x=0} \approx \frac{-3y_0 + 4y_1 - y_2}{2h} = 0$$
+Since $y_0 = y(0)$, is unknown, the latter equation can be solved to yield:
+$$y_0 = \frac{4y_1 - y_2}{3}$$
+
+Excerpts from this work may be reproduced by instructors for distribution on a not-for-profit basis for testing or instructional purposes only to students enrolled in courses for which the textbook has been adopted. Any other reproduction or translation of this work beyond that permitted by Sections 107 or 108 of the 1976 United States Copyright Act without the permission of the copyright owner is unlawful.
+
+---
+
+# 9.5
+
+Consider the following boundary value problem:
+$$\frac{d^3y}{dx^3} + \frac{dy}{dx} + \sin y = 0 \quad \text{for } 0 \le x \le 1, \text{ with the boundary conditions: } y(0) = 0, \frac{dy}{dx}\bigg|_{x=0} = 0 \text{ and } y(1) = 10$$
+Discretize the third-order ODE using second-order central differences. When the boundary conditions are discretized, make sure that the order of the truncation error is compatible with that of the ODE.
+
+## Solution
+
+The second-order accurate central difference formula for the third derivative is given in Table 6-1 as
+$$f'''(x_i) = \frac{-f(x_{i-2}) + 2f(x_{i-1}) - 2f(x_{i+1}) + f(x_{i+2})}{2h^3}$$
+which in the present case may be written as
+$$\frac{d^3y}{dx^3} \approx \frac{-y_{i-2} + 2y_{i-1} - 2y_{i+1} + y_{i+2}}{2h^3}$$
+Similarly, the second order accurate central difference formula for the first derivative is
+$$\frac{dy}{dx} \approx \frac{y_{i+1} - y_{i-1}}{2h}$$
+Substituting these into the ODE yields the following discretized equation:
+$$\frac{-y_{i-2} + 2y_{i-1} - 2y_{i+1} + y_{i+2}}{2h^3} + \frac{y_{i+1} - y_{i-1}}{2h} + \sin y_i = 0$$
+
+Taking $y_1 = y(0) = 0$ and $y_{n+1} = y(1) = 10$, the only boundary condition that must be discretized is
+$$\frac{dy}{dx}\bigg|_{x=0} = 0$$
+If the second order accurate central difference formula is used, $\frac{y_2 - y_0}{2h} = 0$ or $y_0 = y_2$, where $y_0$ is an additional point that is introduced outside the original domain. Note that $y_0$ will appear in the equation relating $y_0, y_1, y_2, y_3$, and $y_4$. But, this is not useful because it introduces another unknown without providing another equation. Consequently, the derivative boundary condition must be discretized using the second order accurate forward difference formula
+$$\frac{dy}{dx}\bigg|_{x=0} \approx \frac{-3y_1 + 4y_2 - y_3}{2h} = 0$$
+or
+$$4y_2 - y_3 = 0$$
+Incorporating these boundary conditions, the system of equations that results from the discretized form of the ODE is:
+$$4y_2 - y_3 = 0$$
+For $i = 2$:
+$$\frac{-y_0 + 2y_1 - 2y_3 + y_4}{2h^3} + \frac{y_3 - y_1}{2h} + \sin y_2 = 0$$
+Substituting $y_0 = y_2$:
+$$\frac{-y_2 + 2y_1 - 2y_3 + y_4}{2h^3} + \frac{y_3 - y_1}{2h} + \sin y_2 = 0$$
+$$(-y_2 + 2y_1 - 2y_3 + y_4) + h^2(y_3 - y_1) + 2h^3 \sin y_2 = 0$$
+$$2y_1 - h^2y_1 + (2h^3 - 1)y_2 + (h^2 - 2)y_3 + y_4 = 0$$
+For $i = 4, 5, \dots, n-2$:
+$$\frac{-y_{i-2} + 2y_{i-1} - 2y_{i+1} + y_{i+2}}{2h^3} + \frac{y_{i+1} - y_{i-1}}{2h} + \sin y_i = 0$$
+For $i = n-1$:
+$$\frac{-y_{n-3} + 2y_{n-2} - 2y_n + y_{n+1}}{2h^3} + \frac{y_n - y_{n-2}}{2h} + \sin y_{n-1} = 0$$
+Substituting for $y_1$ and $y_{n+1}$ yields the following simplified system of equations:
+
+For $i=2$:
+$$(-y_2 + 2y_1 - 2y_3 + y_4) + h^2(y_3 - y_1) + 2h^3 \sin y_2 = 0$$
+$$ (2h^3 - 1)y_2 + (h^2-2)y_3 + y_4 = -2y_1 + h^2y_1 = 0 $$
+
+For $i=4, 5, \dots, n-2$:
+$$\frac{-y_{i-2} + 2y_{i-1} - 2y_{i+1} + y_{i+2}}{2h^3} + \frac{y_{i+1} - y_{i-1}}{2h} + \sin y_i = 0$$
+Multiplying by $2h^3$:
+$$-y_{i-2} + 2y_{i-1} - 2y_{i+1} + y_{i+2} + h^2(y_{i+1} - y_{i-1}) + 2h^3 \sin y_i = 0$$
+$$-y_{i-2} + (2-h^2)y_{i-1} + (h^2-2)y_{i+1} + y_{i+2} + 2h^3 \sin y_i = 0$$
+
+For $i=n-1$:
+$$\frac{-y_{n-3} + 2y_{n-2} - 2y_n + y_{n+1}}{2h^3} + \frac{y_n - y_{n-2}}{2h} + \sin y_{n-1} = 0$$
+$$(-y_{n-3} + 2y_{n-2} - 2y_n + y_{n+1}) + h^2(y_n - y_{n-2}) + 2h^3 \sin y_{n-1} = 0$$
+Substitute $y_{n+1} = 10$:
+$$-y_{n-3} + (2-h^2)y_{n-2} + 2h^3 \sin y_{n-1} + (h^2-2)y_n + 10 = 0$$
+
+The boundary condition $4y_2 - y_3 = 0$ needs to be included.
+
+The system of equations is:
+$$
+\begin{cases}
+4y_2 - y_3 = 0 \\
+(-y_2 + 2y_1 - 2y_3 + y_4) + h^2(y_3 - y_1) + 2h^3 \sin y_2 = 0 \\
+\frac{-y_{i-2} + 2y_{i-1} - 2y_{i+1} + y_{i+2}}{2h^3} + \frac{y_{i+1} - y_{i-1}}{2h} + \sin y_i = 0 \quad \text{for } i = 4, 5, \dots, n-2 \\
+\frac{-y_{n-3} + 2y_{n-2} - 2y_n + y_{n+1}}{2h^3} + \frac{y_n - y_{n-2}}{2h} + \sin y_{n-1} = 0
+\end{cases}
+$$
+Substituting $y_1=0$ and $y_{n+1}=10$:
+$$
+\begin{cases}
+4y_2 - y_3 = 0 \\
+-y_2 + (h^2-2)y_3 + y_4 + 2h^3 \sin y_2 = 0 \\
+\frac{-y_{i-2} + 2y_{i-1} - 2y_{i+1} + y_{i+2}}{2h^3} + \frac{y_{i+1} - y_{i-1}}{2h} + \sin y_i = 0 \quad \text{for } i = 4, 5, \dots, n-2 \\
+\frac{-y_{n-3} + 2y_{n-2} - 2y_n + 10}{2h^3} + \frac{y_n - y_{n-2}}{2h} + \sin y_{n-1} = 0
+\end{cases}
+$$
+
+Excerpts from this work may be reproduced by instructors for distribution on a not-for-profit basis for testing or instructional purposes only to students enrolled in courses for which the textbook has been adopted. Any other reproduction or translation of this work beyond that permitted by Sections 107 or 108 of the 1976 United States Copyright Act without the permission of the copyright owner is unlawful.
+
+---
+
+# 9.6
+
+Consider the following boundary value problem.
+$$\frac{d^2y}{dx^2} + \frac{1}{x}\frac{dy}{dx} = -Q \quad \text{for } 0 \le x \le 1, \text{ with the boundary conditions: } \frac{dy}{dx}\bigg|_{x=0} = 0 \text{ and } \frac{dy}{dx}\bigg|_{x=1} = a y(1) + b y^4(1)$$
+where $a$ and $b$ are constants. Discretize the ODE using second-order accurate central differences for the derivatives. When the boundary conditions are discretized, make sure that the order of the truncation error is compatible with that of the ODE.
+
+## Solution
+
+Using second order accurate central differences,
+$$\frac{y_{i-1} - 2y_i + y_{i+1}}{h^2} + \frac{1}{x_i} \frac{y_{i+1} - y_{i-1}}{2h} = -Q$$
+Collecting like terms,
+$$(2x_i - h)y_{i-1} - 4x_i y_i + (2x_i + h)y_{i+1} = -2Qh^2x_i$$
+Note that the entire equation has been multiplied by $x_i$ to accommodate the singularity at $x = 0$. The boundary conditions are also discretized using the one-sided, second-order accurate difference formulae given in Table 6-1:
+
+For the boundary condition at $x=0$:
+$$\frac{-3y_1 + 4y_2 - y_3}{2h} = 0$$
+where $y_1$ is the value of $y$ at $x=0$, $y_2$ is the value of $y$ at $x=h$, and $y_3$ is the value of $y$ at $x=2h$. This boundary condition can be simplified to:
+$$y_1 = \frac{4y_2 - y_3}{3}$$
+
+The second order backward difference formula is used for the other boundary condition:
+$$\frac{y_{N-2} - 4y_{N-1} + 3y_N}{2h} = ay_N + by_N^4$$
+Collecting terms,
+$$y_{N-2} - 4y_{N-1} + (3 - 2ah)y_N - 2hby_N^4 = 0$$
+Note that since $y_N$ is unknown, and the associated boundary condition at $x=x_N$ is nonlinear, the solution methods described in Chapter 3 will have to be used in solving this set of equations.
+
+Excerpts from this work may be reproduced by instructors for distribution on a not-for-profit basis for testing or instructional purposes only to students enrolled in courses for which the textbook has been adopted. Any other reproduction or translation of this work beyond that permitted by Sections 107 or 108 of the 1976 United States Copyright Act without the permission of the copyright owner is unlawful.
+
+---
+
+# 9.7
+
+Consider the following boundary value problem:
+$$\frac{d^2u}{dx^2} - \pi^2 u = 2\pi^2 \sin(\pi x) \quad \text{for } 0 \le x \le 1, \text{ with the boundary conditions: } u(0) = 1 \text{ and } u(1) = -1$$
+What are the diagonal elements of the resulting tridiagonal matrix when the finite difference method with first-order accurate central differences is applied to solve the problem with a step size of $1/4$?
+
+## Solution
+
+The discretized form of the ODE is:
+$$\frac{u_{i-1} - 2u_i + u_{i+1}}{h^2} - \pi^2 u_i = 2\pi^2 \sin(\pi x_i)$$
+Multiplying through by $h^2$ and collecting like terms yields:
+$$-u_{i-1} + (2 + h^2\pi^2)u_i - u_{i+1} = 2\pi^2h^2\sin(\pi x_i)$$
+The diagonal elements of this tridiagonal system are $(2 + h^2\pi^2)$. For a step size of $h = 1/4$, the diagonal elements are $2 + (1/16)\pi^2 \approx 2.154213$.
+
+Excerpts from this work may be reproduced by instructors for distribution on a not-for-profit basis for testing or instructional purposes only to students enrolled in courses for which the textbook has been adopted. Any other reproduction or translation of this work beyond that permitted by Sections 107 or 108 of the 1976 United States Copyright Act without the permission of the copyright owner is unlawful.
+
+---
+
+# 9.8
+
+Consider the second-order ODE of the form:
+$$\frac{d^2y}{dx^2} + p \frac{dy}{dx} + qy = r(x)$$
+where $p$ and $q$ are constants, and $r(x)$ is a given function. Using second-order accurate central differences for the derivatives, discretize the ODE.
+
+## Solution
+
+Using Table 6-1,
+$$\frac{y_{i-1} - 2y_i + y_{i+1}}{h^2} + p \frac{y_{i+1} - y_{i-1}}{2h} + qy_i = r(x_i)$$
+Multiplying through by $h^2$ and collecting like terms,
+$$(2 - ph)y_{i-1} + (2 + ph)y_{i+1} + (2qh^2 - 4)y_i = 2h^2r(x_i)$$
+
+Excerpts from this work may be reproduced by instructors for distribution on a not-for-profit basis for testing or instructional purposes only to students enrolled in courses for which the textbook has been adopted. Any other reproduction or translation of this work beyond that permitted by Sections 107 or 108 of the 1976 United States Copyright Act without the permission of the copyright owner is unlawful.
+
+---
+
+# 9.9
+
+Given the boundary value problem
+$$\frac{d^2y}{dx^2} - 2\frac{dy}{dx} + y = 0 \quad \text{with } \frac{dy}{dx}\bigg|_{x=0} = 0 \text{ and } y(1) = 1$$
+Set up the problem for solving using the shooting method. Use the bisection method to determine the value of $y(0)$ such that the boundary condition at $x=1$ is met within a specified error defined as $E_y = |y_c(1) - 1|$ where $y_c(1)$ is the calculated value of the solution at $x=1$. Set up the equations to be solved but do not solve.
+
+## Solution
+
+First, re-write the ODE as two first order ODEs:
+$$\frac{dy}{dx} = w \quad \text{with } y(0) = Y_1$$
+$$\frac{dw}{dx} = 2w - y \quad \text{with } w(0) = 0$$
+where $Y_1$ is the initial guess for $y$ at $x=0$. Solve the system to find $y_c(1)$. Suppose the value $Y_1$ is such that the calculated value $y_c(1)$ is below 1. Next, find a value $Y_2$ such that integrating the two ODEs with $y(0)=Y_2$ yields a calculated value of $y_c(1)$ above 1. Then set:
+$$Y_3 = \frac{Y_1 + Y_2}{2}$$
+and apply the bisection method until $|y_c(1)-1|<E_y$.
+
+Excerpts from this work may be reproduced by instructors for distribution on a not-for-profit basis for testing or instructional purposes only to students enrolled in courses for which the textbook has been adopted. Any other reproduction or translation of this work beyond that permitted by Sections 107 or 108 of the 1976 United States Copyright Act without the permission of the copyright owner is unlawful.
+
+---
+
+# 9.10
+
+Given the boundary value problem
+$$\frac{d^2y}{dx^2} - 2\frac{dy}{dx} + y = 0 \quad \text{with } y(0) = 0 \text{ and } \frac{dy}{dx}\bigg|_{x=1} = 5$$
+Discretize the problem using second-order accurate central differences for the derivatives and a second-order accurate one-sided difference for the boundary condition at $x = 1$. For a constant step size $h$, what is the term on the right hand side of the last of the simultaneous equations that result?
+
+## Solution
+
+Using Table 6-1, the central difference formulae for the derivatives yields:
+$$\frac{y_{i-1} - 2y_i + y_{i+1}}{h^2} - 2 \frac{y_{i+1} - y_{i-1}}{2h} + y_i = 0$$
+Collecting like terms,
+$$\left(\frac{1}{h^2} + \frac{1}{h}\right)y_{i-1} + \left(1 - \frac{2}{h^2}\right)y_i + \left(\frac{1}{h^2} - \frac{1}{h}\right)y_{i+1} = 0$$
+The discretized boundary conditions are $y(0)=0$ and $\frac{dy}{dx}\bigg|_{x=1} = 5$. If the points are labeled $x_1=0, x_2, x_3, \dots, x_n=1$. Thus, $y_1=0$ and the boundary condition at $x=1$ is discretized using a second order accurate one-sided difference formula. For the derivative at $x=1$, we can use a backward difference formula:
+$$\frac{y_{n-2} - 4y_{n-1} + 3y_n}{2h} = 5$$
+Solving for $y_n$:
+$$y_n = \frac{10h - y_{n-2} + 4y_{n-1}}{3}$$
+
+For $i=2$:
+$$\left(\frac{1}{h^2} + \frac{1}{h}\right)y_{1} + \left(1 - \frac{2}{h^2}\right)y_2 + \left(\frac{1}{h^2} - \frac{1}{h}\right)y_3 = 0$$
+Since $y_1=0$:
+$$\left(1 - \frac{2}{h^2}\right)y_2 + \left(\frac{1}{h^2} - \frac{1}{h}\right)y_3 = 0$$
+
+For $i=3,4, \dots, n-2$:
+$$\left(\frac{1}{h^2} + \frac{1}{h}\right)y_{i-1} + \left(1 - \frac{2}{h^2}\right)y_i + \left(\frac{1}{h^2} - \frac{1}{h}\right)y_{i+1} = 0$$
+
+For $i=n-1$:
+$$\left(\frac{1}{h^2} + \frac{1}{h}\right)y_{n-2} + \left(1 - \frac{2}{h^2}\right)y_{n-1} + \left(\frac{1}{h^2} - \frac{1}{h}\right)y_n = 0$$
+
+The term on the right hand side of the last equation, which corresponds to the boundary condition at $x=1$, is obtained from:
+$$y_{n-2} - 4y_{n-1} + 3y_n = 10h$$
+So, the last equation in the system will have a right-hand side. If we rewrite the discretized ODE for $i=n-1$ and incorporate the boundary condition, we get the last equation.
+Let's look at the last equation in the system, which corresponds to the boundary condition at $x=1$.
+The discretized boundary condition is $\frac{y_{n-2} - 4y_{n-1} + 3y_n}{2h} = 5$.
+This means $y_{n-2} - 4y_{n-1} + 3y_n = 10h$.
+
+Let's examine the system structure:
+The general discretized equation is:
+$$(\frac{1}{h^2} + \frac{1}{h})y_{i-1} + (1 - \frac{2}{h^2})y_i + (\frac{1}{h^2} - \frac{1}{h})y_{i+1} = 0$$
+This applies for $i=2, \dots, n-1$.
+
+However, the boundary condition at $x=1$ is given for the derivative, not for $y_n$. We have to discretize this condition.
+Using the second-order accurate one-sided difference for the derivative at $x=1$:
+$$\frac{y_{n-2} - 4y_{n-1} + 3y_n}{2h} = 5$$
+This gives $y_{n-2} - 4y_{n-1} + 3y_n = 10h$.
+
+Now consider the equation for $i=n-1$:
+$$\left(\frac{1}{h^2} + \frac{1}{h}\right)y_{n-2} + \left(1 - \frac{2}{h^2}\right)y_{n-1} + \left(\frac{1}{h^2} - \frac{1}{h}\right)y_n = 0$$
+This equation is part of the discretized ODE. The last equation in the simultaneous system will incorporate the boundary condition.
+
+Let's rewrite the matrix form for the problem. The system involves $y_2, y_3, \dots, y_n$.
+The equations are:
+For $i=2$:
+$$(\frac{1}{h^2} + \frac{1}{h})y_{1} + (1 - \frac{2}{h^2})y_2 + (\frac{1}{h^2} - \frac{1}{h})y_3 = 0$$
+Since $y_1 = 0$:
+$$(1 - \frac{2}{h^2})y_2 + (\frac{1}{h^2} - \frac{1}{h})y_3 = 0$$
+
+For $i=3, \dots, n-1$:
+$$(\frac{1}{h^2} + \frac{1}{h})y_{i-1} + (1 - \frac{2}{h^2})y_i + (\frac{1}{h^2} - \frac{1}{h})y_{i+1} = 0$$
+
+The last equation of the system of simultaneous equations corresponds to the boundary condition at $x=1$.
+From the boundary condition: $y_{n-2} - 4y_{n-1} + 3y_n = 10h$. This is the last equation of the system.
+
+Let's check the matrix representation provided in the solution.
+The last equation in the matrix:
+$$ \begin{bmatrix} \dots & (\frac{1}{h^2} + \frac{1}{h}) & (1 - \frac{2}{h^2}) & (\frac{1}{h^2} - \frac{1}{h}) \end{bmatrix} \begin{bmatrix} y_{n-2} \\ y_{n-1} \\ y_n \end{bmatrix} = 0 $$
+This corresponds to the discretized ODE at $i=n-1$.
+
+The solution provided shows a different structure for the last equation.
+Let's re-examine the system for $i=n-1$.
+The boundary condition equation is:
+$y_{n-2} - 4y_{n-1} + 3y_n = 10h$
+
+The system of equations is represented as:
+$$
+\begin{bmatrix}
+(1-\frac{2}{h^2}) & (\frac{1}{h^2}-\frac{1}{h}) & 0 & \dots & 0 & 0 \\
+(\frac{1}{h^2}+\frac{1}{h}) & (1-\frac{2}{h^2}) & (\frac{1}{h^2}-\frac{1}{h}) & \dots & 0 & 0 \\
+0 & (\frac{1}{h^2}+\frac{1}{h}) & (1-\frac{2}{h^2}) & \dots & 0 & 0 \\
+\vdots & \vdots & \vdots & \ddots & \vdots & \vdots \\
+0 & 0 & 0 & \dots & (\frac{1}{h^2}+\frac{1}{h}) & (1-\frac{2}{h^2}) & (\frac{1}{h^2}-\frac{1}{h}) \\
+0 & 0 & 0 & \dots & 0 & 1 & -4 & 3
+\end{bmatrix}
+\begin{bmatrix}
+y_2 \\
+y_3 \\
+y_4 \\
+\vdots \\
+y_{n-1} \\
+y_n
+\end{bmatrix}
+=
+\begin{bmatrix}
+0 \\
+0 \\
+0 \\
+\vdots \\
+0 \\
+10h
+\end{bmatrix}
+$$
+The term on the right hand side of the last equation is $10h$.
+
+However, the provided solution in the document shows a matrix with coefficients that seem different, and a right-hand side term that is not just $10h$.
+
+Let's look at the provided matrix again.
+The last row of the matrix is:
+$$ \begin{bmatrix} 0 & 0 & \dots & (\frac{2}{3h^2} + \frac{4}{3h}) & (\frac{4}{3h^2} - \frac{2}{3h}) & \frac{10}{3} \end{bmatrix} $$
+This implies the last equation is:
+$$(\frac{2}{3h^2} + \frac{4}{3h})y_{n-2} + (\frac{4}{3h^2} - \frac{2}{3h})y_{n-1} + \frac{10}{3}y_n = 0$$
+This does not match our derivation.
+
+Let's re-examine the provided solution's matrix and right-hand side for the last equation.
+The last row of the matrix is:
+$$
+\begin{bmatrix}
+\dots & 0 & 0 & (\frac{2}{3h^2} + \frac{4}{3h}) & (\frac{4}{3h^2} - \frac{2}{3h}) & \frac{10}{3}
+\end{bmatrix}
+$$
+And the last element of the right-hand side vector is $\frac{10}{3} (\frac{1}{h} - 1)$.
+
+Let's assume the provided solution's matrix structure and right-hand side are correct and try to understand where they come from.
+The last equation in the system derived from the ODE is for $i=n-1$:
+$$(\frac{1}{h^2} + \frac{1}{h})y_{n-2} + (1 - \frac{2}{h^2})y_{n-1} + (\frac{1}{h^2} - \frac{1}{h})y_n = 0$$
+
+The boundary condition is:
+$$y_{n-2} - 4y_{n-1} + 3y_n = 10h$$
+
+There must be a combination of the discretized ODE and the boundary condition to form the last equation of the system. The problem asks for the term on the right hand side of the LAST of the simultaneous equations. This usually means the equation that incorporates the boundary condition at $x=1$.
+
+Let's consider the possibility that the equation for $i=n-1$ has been modified using the boundary condition.
+
+If the problem asks for the right hand side of the LAST equation of the resulting linear system, and this system is formed by discretizing the ODE and the boundary conditions, then the last equation must be the one corresponding to the boundary condition at $x=1$.
+
+The boundary condition is $\frac{y_{n-2} - 4y_{n-1} + 3y_n}{2h} = 5$, which simplifies to $y_{n-2} - 4y_{n-1} + 3y_n = 10h$.
+This equation is a linear equation in $y_{n-2}, y_{n-1}, y_n$. It is the last equation.
+
+Let's look at the image again. The last equation in the matrix form is presented.
+$$
+\begin{bmatrix}
+\dots & 0 & 0 & (\frac{2}{3h^2} + \frac{4}{3h}) & (\frac{4}{3h^2} - \frac{2}{3h}) & \frac{10}{3}
+\end{bmatrix}
+\begin{bmatrix}
+y_{n-2} \\
+y_{n-1} \\
+y_n
+\end{bmatrix}
+= \frac{10}{3} (\frac{1}{h} - 1)
+$$
+This implies the last equation is:
+$$(\frac{2}{3h^2} + \frac{4}{3h})y_{n-2} + (\frac{4}{3h^2} - \frac{2}{3h})y_{n-1} + \frac{10}{3}y_n = \frac{10}{3h} - \frac{10}{3}$$
+
+This equation does not seem to directly match our derived boundary condition $y_{n-2} - 4y_{n-1} + 3y_n = 10h$.
+
+Let's assume the question is asking for the right-hand side of the equation that arises from the boundary condition at $x=1$. That equation is:
+$y_{n-2} - 4y_{n-1} + 3y_n = 10h$.
+The term on the right hand side is $10h$.
+
+However, if we look at the provided matrix and vector, the last row of the matrix contains coefficients for $y_{n-2}, y_{n-1}, y_n$. The last element of the right-hand side vector is $\frac{10}{3}(\frac{1}{h} - 1)$.
+
+The problem asks for "the term on the right hand side of the last of the simultaneous equations that result".
+
+Let's reconsider the provided matrix structure.
+The last row of the matrix is:
+$0 \dots 0 \quad (\frac{2}{3h^2} + \frac{4}{3h}) \quad (\frac{4}{3h^2} - \frac{2}{3h}) \quad \frac{10}{3}$
+This row is associated with $y_{n-2}, y_{n-1}, y_n$.
+So the last equation is:
+$$(\frac{2}{3h^2} + \frac{4}{3h})y_{n-2} + (\frac{4}{3h^2} - \frac{2}{3h})y_{n-1} + \frac{10}{3}y_n = \text{RHS}$$
+The RHS vector has a single element: $\frac{10}{3}(\frac{1}{h} - 1)$.
+
+The term on the right hand side of the last equation is $\frac{10}{3}(\frac{1}{h} - 1)$.
+
+Let's re-read the question carefully. "what is the term on the right hand side of the last of the simultaneous equations that result?"
+
+The solution's image shows the final matrix and vector. The last equation in the system is represented by the last row of the matrix multiplied by the vector of unknowns, equaling the last element of the RHS vector.
+
+The last row of the matrix is:
+$$
+\begin{bmatrix}
+0 & \dots & 0 & (\frac{2}{3h^2} + \frac{4}{3h}) & (\frac{4}{3h^2} - \frac{2}{3h}) & \frac{10}{3}
+\end{bmatrix}
+$$
+The last element of the RHS vector is:
+$$ \frac{10}{3} (\frac{1}{h} - 1) $$
+Therefore, the term on the right hand side of the last of the simultaneous equations is $\frac{10}{3} (\frac{1}{h} - 1)$.
+
+The provided text also states:
+"The term on the right hand side of the last equation is $\frac{10}{3} (\frac{1}{h} - 1)$."
+
+Excerpts from this work may be reproduced by instructors for distribution on a not-for-profit basis for testing or instructional purposes only to students enrolled in courses for which the textbook has been adopted. Any other reproduction or translation of this work beyond that permitted by Sections 107 or 108 of the 1976 United States Copyright Act without the permission of the copyright owner is unlawful.
+
+---
+
+# 9.11
+
+Write the BVP in Problem 9.10 as a set of two first-order ODEs, ready to be solved using the shooting method. Use the linear interpolation method described in Section 9.2 to set up the equation for determining $dy/dx$ at $x = 0$ such that the boundary condition at $x = 1$ may be satisfied to a desired error defined as $E_H = |\frac{dy_c}{dx}\bigg|_{x=1} - 5|$, where $\frac{dy_c}{dx}\bigg|_{x=1}$ is the calculated value of the derivative at $x = 1$. Set up the equations to be solved but do not solve.
+
+## Solution
+
+First, re-write the ODE as two first order ODEs:
+$$\frac{dy}{dx} = w \quad \text{with } y(0) = 0$$
+$$\frac{dw}{dx} = 2w - y \quad \text{with } w(0) = W_1$$
+where $W_1$ is the initial guess for the slope of $y$ at $x=0$. Solve the system to find $w_1(1)$ and $y_1(1)$. Suppose the value $W_1$ is such that the calculated value $w_1(1)$ is below 5. Next, find a value $W_2$ such that integrating the two ODEs with $w(0)=W_2$ yields $y_2(1)$ and a calculated value of $w_2(1)$ above 5. Then set:
+$$W_n = W_1 + \frac{(y_c(1) – y_1(1))}{(y_2(1) - y_1(1))} (W_2 – W_1)$$
+The new value $W_n$ is then used in the next calculation with a new solution at the endpoint until $|w_n(1)-5| \le E_H$.
+
+Excerpts from this work may be reproduced by instructors for distribution on a not-for-profit basis for testing or instructional purposes only to students enrolled in courses for which the textbook has been adopted. Any other reproduction or translation of this work beyond that permitted by Sections 107 or 108 of the 1976 United States Copyright Act without the permission of the copyright owner is unlawful.

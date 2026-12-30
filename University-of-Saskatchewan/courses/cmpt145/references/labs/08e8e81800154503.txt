@@ -1,0 +1,259 @@
+# **File I/O**
+
+## Reading Roundup
+
+What are two types of text file formats?
+What method is used to open a file? Close a file?
+How do we read lines from a file?
+What is the data type of a line read from a file?
+What always appears at the end of a line read from a file?
+
+## Reading Files
+
+**Demo**
+
+Tabular file `ext_directory_data.txt` contains data mapping phone extensions to employee names. e.g.:
+
+```
+225,Friar Tuck
+242,Robin Hood
+```
+
+Read in the file data to create dictionary `extensions` that maps extension numbers to employees, like so:
+
+```python
+extensions = {
+    225: "Friar Tuck",
+    242: "Robin Hood"
+}
+```
+
+**Solution**
+
+```python
+# open file for reading
+f = open("ext_directory_data.txt", "r")
+
+# read in all phone extension to employee mappings
+extensions = {}
+
+for line in f:
+    # to contain mapping of phone extensions to employees
+    # remove trailing newline and parse file data
+    # into list data
+    mapping = line.rstrip()
+    mapping = mapping.split(',')
+
+    # assign mapping to phone extension directory data
+    # phone ext is first data item, employee name second
+    extensions[int(mapping[0])] = mapping[1]
+
+# done reading, close file
+f.close()
+```
+
+```python
+print(extensions)
+```
+
+This code can be found in `cmpt141-ch12-py/cmpt141-ch12-demo-01.py`.
+
+Input file `ext_directory_data.txt` can be found in directory `cmpt141-ch12-py`.
+
+**Exercise**
+
+Tabular file `scientists_data.txt` contains the name, year of birth, and year of death of scientists (one scientist per line). e.g.:
+
+```
+Isaac Newton,1643,1727
+Albert Einstein,1879,1955
+```
+
+Read in the file data to create a list `scientists` of scientist records, like so:
+
+```python
+scientists = [
+    {
+        "name": "Isaac Newton",
+        "birth_year": 1643,
+        "death_year": 1727
+    },
+    {
+        "name": "Albert Einstein",
+        "birth_year": 1879,
+        "death_year": 1955
+    }
+]
+```
+
+**Solution**
+
+```python
+# CMPT 141 - File I/0
+# Topic(s): Reading Files
+
+# open file for reading
+f = open("scientists_data.txt", "r")
+
+# read in all scientist data as list of records
+scientists = []  # to contain listing of scientist records
+
+for line in f:
+    # removing trailing newline & parse data as list
+    record = line.rstrip()
+    record = record.split(',')
+
+    # create scientist record
+    scientist = {
+        "name": record[0],
+        "birth_year": int(record[1]),
+        "death_year": int(record[2])
+    }
+
+    # add scientist record to scientists listing
+    scientists.append(scientist)
+
+# done reading, close file
+f.close()
+```
+
+This code can be found in `cmpt141-ch12-py/cmpt141-ch12-exercise-01.py`.
+
+Input file `scientists_data.txt` can be found in directory `cmpt141-ch12-py`.
+
+## Writing Files
+
+**Demo**
+
+List `books` contains records of books. Every book record has a title, author, and year the book was first published.
+
+```python
+books = [
+    {
+        "title": "Don Quixote",
+        "author": "Miguel de Cervantes",
+        "year_published": 1605
+    },
+    {
+        "title": "Animal Farm",
+        "author": "George Orwell",
+        "year_published": 1945
+    }
+]
+```
+
+Write books out to file `my_books.txt` (one book per line). Every line should have a book's title, author, and year of publication in that order.
+
+Expected `my_books.txt` data:
+
+```
+Don Quixote,Miguel de Cervantes,1605
+Animal Farm,George Orwell,1945
+```
+
+**Solution**
+
+```python
+# CMPT 141 - File I/O
+# Topic(s): Writing Files
+# DEMO
+
+# records of books to write to file
+books = [
+    {"title": "The Cat in the Hat", "author": "Dr. Seuss", "year_published": 1605},
+    {"title": "The Cat in the Hat Comes Back", "author": "Dr. Seuss", "year_published": 1859},
+    {"title": "The Adventures of Tom Sawyer", "author": "Mark Twain", "year_published": 1876},
+    {"title": "The Prince and the Pauper", "author": "Mark Twain", "year_published": 1881},
+    {"title": "To Kill a Mockingbird", "author": "Harper Lee", "year_published": 1960},
+    {"title": "Animal Farm", "author": "George Orwell", "year_published": 1945},
+    {"title": "The Catcher in the Rye", "author": "J.D. Salinger", "year_published": 1951},
+    {"title": "Pride and Prejudice", "author": "Jane Austen", "year_published": 1813}
+]
+
+# open for writing
+f = open("my_books.txt", "w")
+
+# for each book, write its title, author, year published in that order
+for book in books:
+    data = [book["title"], book["author"], str(book["year_published"])]
+    f.write(",".join(data))
+    f.write("\n")
+
+# done writing, close file
+f.close()
+```
+
+This code can be found in `cmpt141-ch12-py/cmpt141-ch12-demo-02.py`.
+
+**Exercise**
+
+Inventory is a list of item records for a store. Item records consist of an item's name, description, cost, weight, and stock count.
+
+If a store does not carry an item, its record won't have a "stock" key (zero stock means the item is sold out).
+
+```python
+inventory = [
+    {
+        "name": "Healing Herb",
+        "desc": "Heals minor wounds",
+        "cost": 25,
+        "weight": 0.25,
+        "stock": 5
+    },
+    {
+        "name": "Smoke Cloud",
+        "desc": "Creates distraction",
+        "cost": 65,
+        "weight": 1.15
+    }
+]
+```
+
+Write inventory out to file `store_inventory.txt` (one item per line). Every line should have an item's name, description, cost, weight, and stock count in that order.
+
+Expected `store_inventory.txt` data:
+
+```
+Healing Herb,Heals minor wounds,25,0.25,5
+Smoke Cloud,Creates distraction,65,1.15,
+```
+
+There must be five data entries per line; the trailing comma at the end of the second line is not a typo.
+
+**Solution**
+
+```python
+# CMPT 141 - File I/O
+# Topic(s): Writing Files
+
+# store's item inventory to write (no "stock" means not carried by store)
+inventory = [
+    {"name": "Healing Herb", "desc": "Heals minor wounds", "cost": 25, "weight": 0.25, "stock": 5},
+    {"name": "Antidote Vial", "desc": "Cures poisonous wounds", "cost": 50, "weight": 1.25, "stock": 3},
+    {"name": "Paralysis Herb", "desc": "Paralyzes enemy when thrown", "cost": 75, "weight": 0.35},
+    {"name": "Smoke Cloud", "desc": "Creates distraction for escape", "cost": 65, "weight": 1.15},
+    {"name": "Fairie Dust", "desc": "Casts light in the darkness", "cost": 100, "weight": 0.4, "stock": 3}
+]
+
+# open file for writing
+f = open("store_inventory.txt", "w")
+
+# for every item in inventory, write out its details on its own line
+for item in inventory:
+    # every item has a name, desc, cost, weight to write
+    f.write(",".join([item["name"], item["desc"], str(item["cost"]), str(item["weight"])]))
+    # one more attribute to write! SO write an extra comma
+    f.write(",")
+
+    # if store carries item, write its stock, otherwise leave blank column
+    if ("stock" in item):
+        f.write(str(item["stock"]))
+
+    # end line
+    f.write("\n")
+
+# done writing, so close the file
+f.close()
+```
+
+This code can be found in `cmpt141-ch12-py/cmpt141-ch12-exercise-02.py`.

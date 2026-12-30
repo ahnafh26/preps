@@ -1,0 +1,545 @@
+# **Intermediate Data Structures and Algorithms**
+## Lists, Testing,
+### Mark Eramian
+### Course readings for CMPT 280
+
+Copyright c 2014 Mark Eramian
+PRODUCED BY THE AUTHOR FOR STUDENTS IN CMPT 280.
+CS.USASK.CA
+LaTeX style files used under the Creative Commons Attribution-NonCommercial 3.0 Unported Li-
+cense, Mathias Legrand ([redacted])downloaded from WWW.LATEXTEMPLATES.COM.
+Chapter heading image reproduced with permission, downloaded from wwW.FREEDIGITALPHOTOS.NET.
+Licensed under the Creative Commons Attribution-NonCommercial 3.0 Unported License (the
+"License"). You may not use this file except in compliance with the License. You may obtain a
+copy of the License at http://creativecommons.org/licenses/by-nc/3.0. Unless required
+by applicable law or agreed to in writing, software distributed under the License is distributed on
+an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+express or implied. See the License for the specific language governing permissions and limitations
+under the License.
+First edition, January 2014
+
+# **Contents**
+[Image: Abstract drawing of electronic components and circuits]
+
+**1 Lists** 5
+1.1 Abstract Data Type: List 5
+1.2 List Implementations 6
+1.2.1 Array-based Lists 6
+1.2.2 Linked Lists 7
+1.3 Linked List Variants 8
+
+**2 Testing** 11
+2.1 Regression Testing 11
+2.1.1 Characteristics of a Good Regression Test 11
+2.1.2 Test Cases 12
+2.1.3 Steps for Creating an Individual Test Case 12
+2.2 Techniques to Identify Test Cases 13
+2.2.1 Black-box Testing 13
+2.2.2 White-box Testing 13
+2.2.3 Black or White-Box Testing? 14
+2.2.4 Things to focus on when generating test cases. 14
+2.2.5 Things that don't need to be tested 14
+2.3 Regression Test Programs in Java 14
+2.3.1 Testing Methods that Return a Value 15
+2.3.2 Testing Methods that Change the State 15
+2.3.3 Testing Methods that Throw Exceptions 16
+
+**3 Cursors and Iterators** 19
+3.1 Postion and Iteration 19
+3.2 Cursors 19
+3.3 A Cursor Interface 20
+3.3.1 Implementing Cursors in a List 21
+3.3.2 Linear Iteration with Cursors 22
+3.4 Iterators 22
+
+**4 Timing Analysis** 25
+4.1 Algorithm Analysis 25
+4.2 Counting Out Time 26
+4.2.1 Statement Counting 26
+4.2.2 The Active Operation Approach 27
+4.2.3 OPTIONAL READING: Counting Primitive Operations 28
+4.3 Big-Oh Notation 28
+4.4 Big-Theta Notation 30
+4.5 Obtaining Tight Upper Bounds (Big-Oh) By Inspection 30
+4.6 Putting It All Together 31
+4.7 Interlude: Summation Notation and Common Closed Forms 32
+4.7.1 Manipulating Summation Notation 32
+4.7.2 Closed Forms of Common Summations 32
+
+**5 Abstract Data Types** 35
+5.1 Data Structures 35
+5.1.1 Data Type vs Data Structure 36
+5.2 Abstract Data Types 36
+5.2.1 Why do we use ADTS? 37
+5.2.2 Why do we encapsulate the implementation of an ADT? 37
+5.3 ADT Specification 37
+5.3.1 Set-based Specification 38
+5.3.2 Components of the Specification 38
+5.3.3 Specifying the Sets used in the Specification 38
+5.3.4 Specifying the Name of the ADT 39
+5.3.5 Specifying the Signatures of Operations 39
+5.3.6 Specifying the Preconditions 40
+5.3.7 Specifying the Semantics 41
+5.3.8 More Examples? 41
+
+**6 Trees** 43
+6.1 Properties of Trees 43
+6.2 Object-Oriented Design for a Binary Tree ADT 45
+6.2.1 A SimpleTree280 Interface 46
+6.2.2 Implmenting the SimpleTree280<I> Interface 47
+
+**7 Cloning ADTS** 49
+7.1 Cloning 49
+7.2 Shallow Clones 49
+7.3 Deep Clones 50
+7.4 Cloning in Java 50
+
+**8 Tree Traversals** 53
+8.1 Tree Traversals 53
+8.1.1 Traversals for General Trees 53
+8.1.2 Traversals for Binary Trees 55
+8.2 Visits 56
+
+**9 Ordered Binary Trees** 57
+9.1 Ordered Binary Trees 57
+9.1.1 Review: Searching an Ordered Binary Tree 58
+9.1.2 Review: Insertion into a binary search tree. 58
+9.2 A Full-featured Ordered Binary Tree 60
+
+**10 Deletion from Ordered Binary Trees** 63
+10.1 Deletion of Elements from Ordered Binary Trees 63
+10.1.1 Deleting a Node with Zero Children 64
+10.1.2 Deleting a Node with One Child 64
+10.1.3 Deleting a Node with Two Children 64
+
+**11 AVL Trees** 69
+11.1 Balanced Trees 69
+11.1.1 Imbalance and Maximum Imbalance 71
+11.2 AVL Trees 71
+11.2.1 AVL Imbalance Cases 72
+11.2.2 Repairing Imbalance 73
+
+**12 2-3 Trees** 75
+12.1 Prelude: Key-item Pairs 75
+12.2 2-3 Trees 76
+12.2.1 Searching 2-3 Trees 76
+12.2.2 Insertion of Key-element Pairs into a 2-3 Tree 77
+12.3 Additional Example 85
+
+**13 k-D Trees** 89
+13.1 Range Searching 89
+13.2 1-D Trees for One Dimensional Range Search 90
+13.3 2-D Trees 91
+13.3.1 2D Ranges 93
+13.4 Higher-dimensional k-D Trees 93
+13.5 Building k-D Trees 95
+13.6 Inserting and Deleting Elements from an Existing k-D Tree 95
+
+**14 Other Trees** 97
+14.1 B+ Trees 97
+14.2 B Trees 98
+14.3 Red-Black Trees 100
+14.4 Trie Trees 101
+
+**15 Graphs** 105
+15.1 What is a graph? 105
+15.1.1 Formal Definition 105
+15.1.2 Relationship to Trees 107
+15.2 Basic Graph Properties and Terminology 107
+15.2.1 Properties of Vertices and Edges 107
+15.2.2 Walks, Trails, Paths, Circuits, and Cycles 108
+15.2.3 Subgraphs and Connected Components 108
+15.3 Graph Applications 109
+15.3.1 Networks 109
+15.3.2 Printed Circuits 110
+15.3.3 Path Planning 111
+15.3.4 Games 111
+
+**16 Data Structures for Graphs** 113
+16.1 Data Structures for Graphs 113
+16.1.1 Storing Nodes 113
+16.1.2 Storing Edges 114
+16.2 Adjacency Matrix Representation of Edges 114
+16.3 Adjacency List Representation of Edges 115
+16.4 Summary of Space and Time Tradeoffs for Graph Representations 116
+
+**17 Graph Traversals** 117
+17.1 Graph Traversals 117
+17.1.1 Breadth-first Traversal 117
+17.1.2 Depth-first Traversal 119
+17.2 Specific Traversals 121
+
+**18 Graph Algorithms - Paths** 123
+18.1 Path Algorithms for Graphs 123
+18.1.1 Number of Walks of a Specific Length Between Two Nodes 124
+18.1.2 Path Existence 125
+18.1.3 Path Existence: Warshall's Algorithm 125
+18.2 Path Algorithms for Weighted Graphs 127
+18.2.1 Shortest Paths in a Weighted Graph 128
+18.2.2 All-pairs Shortest Paths - Floyd's Algorithm 128
+18.2.3 Single-source Shortest Paths with Non-Negative Weights - Dijkstra's Algorithm 129
+
+[Image: Partial view of the top of a circuit board with green and black components]
+
+**18 — Graph Algorithms - Paths**
+
+**Learning Objectives**
+After studying this chapter, a student should be able to:
+* Explain Warshall's algorithm.
+* Define what a weighted graph is.
+* Explain Floyd's algorithm, and its similarities to and differences from Warshall's algorithm.
+* Trace through Dijkstra's algorithm by hand showing how the tentative distances and predeces-
+sor nodes change as each graph vertex is processed.
+
+Note: The time complexities, and the types of graphs to which these algorithms can or should be
+applied to is very important. However, discussions of these things are not presented here in the
+pre-class readings. Instead, we discuss them in the course of doing the in-class exercises related
+to this topic. Do not forget to review the solutions to the in-class exercises and discussions when
+they are posted! Therein you will find a full discussion of the important points pertaining to time
+complexities and appropriate uses of the algorithms. You could also come to class to listen to and/or
+participate in the discussions. If you haven't been coming to class, I suggest you give it a try!
+
+**18.1 Path Algorithms for Graphs**
+In the previous chapter, we saw that the breadth-first search algorithm can be modified to find the
+shortest path from a given start node s to a given target node t. Paths between nodes in a graph, and
+particularly shortest paths, are frequently of great importance in graph-based algorithms. In this
+chapter, you will learn about a number of classic graph algorithms which can answer questions like:
+* Is there a path between two nodes s and t?
+* Is there a path of a specific length between s and t?
+* What is the shortest path between s and t?
+* What is the shortest path between a node s and every other node in the graph?
+* What is the shortest path between all pairs of nodes in the graph?
+
+### 18.1.1 Number of Walks of a Specific Length Between Two Nodes
+The first algorithm we will examine determines how many walks of a specific length r are between
+two nodes i and j in a graph. Suppose the graph has n vertices.
+The solution for r = 1 is easy. Let A be the n × n adjacency matrix of the graph in which we
+know that a(i, j) is 1 if nodes i and j are connected by an edge. Thus A is a matrix in which each
+entry a(i, j) is the number of walks of length 1 from i to j.
+In general, we want to be able to compute a matrix A' where each entry a'(i, j) is the number of
+walks of length r from nodes i to node j. A is just the identity matrix (a matrix where each diagonal
+entry is 1 and all other entries are 0) which represents that there is a walk of length 0 from every
+node to itself, and no other walks of length 0. A¹ is just A, the adjacency matrix for the graph. But
+we want to find A2, A3, . . ., A' for any r we want.
+In order to see how to do this, let's consider how to construct A². Let's consider the possible
+walks of length 2 from i to j; this is the number we would need to store in entry a²(i, j) of A². If
+there is a walk of length 2 from i to j then it must pass through an intermediate node k. This walk
+exists only if the edges (i,k) and (k, j) are in the graph. The adjacency matrix entries a(i,k) and
+a(k, j) are equal to 1 if these edges are in the graph. This means that there is a walk from i to j that
+passes through k only if a(i,k) · a(k, j) = 1. To say it another way, the number of walks from i to j
+of length 2 that pass through k is equal to a(i,k) · a(k, j). Now, the total number of walks of length 2
+from i to j is equal to the sum of these products for each possible k. That looks like this:
+$$ \sum_{k=1}^{n} a(i, k) \cdot a(k, j) $$
+Look closely at the above sum! It is exactly the product of the i-th row and the j-th column of
+standard matrix multiply!!! From this we can immediately conclude that the matrix multiplication of
+A with itself is A²:
+$$ A^2 = AA $$
+In general:
+$$ A^r = A^{r-1} \cdot A $$
+To see that this is true, make a similar argument as above, but this time for computing A' from A-1.
+The number of walks of length r from i to j through the intermediate vertex k is equal to the product
+of the number of length r – 1 walks from i to k and the number of walks of length 1 from k to j. This
+is equivalent to
+$$ a^{r-1}(i, k) \cdot a(k, j) $$
+To get a'(i, j) we need the sum of the above over all k:
+$$ \sum_{k=1}^{n} a^{r-1}(i, k) \cdot a(k, j) $$
+and we again see that this is just the product of the i-th row of Ar-1 and the j-th column of A in
+standard matrix multiplication.
+In a nutshell, this section shows that the r-th power of the adjacency matrix gives us Ar whose
+entries a" (i, j) tell us how many walks of length r there are from i to j. The algorithm follows.
+
+```
+// Find the number of walks in the graph of length r between
+// nodes i and j
+Algoirthm numWalksij(i, j, r, A)
+i, j pair of nodes
+r desired walk length
+A adjacency matrix for the graph
+Ar = the r-th power of A
+return Ar(i,j)
+```
+
+### 18.1.2 Path Existence
+The algorithm for path existence computes the answer to the question: "Is there a path from node i
+to node j (of any length)?" for two given nodes i and j. We can use the powers of the adjacency
+matrix from the previous section to answer this question. To see how, we must first establish the
+following claim:
+If there is a walk from i to j of length r, then there must be a path from i to j of
+length n – 1 or less. (n = number of nodes in the graph)
+Why is this true? Well, if r < n- 1 the statement is trivially true. But what if r >= n? If this is true,
+then the walk contains at least n edges which means the walk contains at least n+1 nodes. If the
+walk contains at least n + 1 nodes, then there must be some nodes that are repeated on the walk. If a
+node on the walk is repeated, then the walk must contain a repeating cycle, which means there must
+be a path from i to j from among the first n – 1 nodes in the walk. Therefore there is a path from i to
+j of length n – 1.
+This observation tells us that if there are no paths from i to j of length n – 1 or less, then there is
+no path from i to j of any length. We can use powers of the adjacency matrix to determine if there is
+a path from i to j with length n – 1 or less. Let B = A¹ + A² + ··· +Aⁿ⁻¹. If there is a path from i to j
+with length n – 1 or less, then entry b(i, j) of B will be non-zero. If there is not a path from i to j
+with length n – 1 or less, then entry b(i, j) will be zero. The algorithm follows.
+
+```
+// Is there a path from node i to node j?
+Algoirthm isPath(i, j, A)
+i, j pair of nodes
+A adjacency matrix for the graph
+B = A + A^2 + A^3 + ... + A^(n-1)
+return B(i,j) > 0
+```
+It turns out that this algorithm is very inefficient. We will see just how inefficient in the lectures.
+The next section discusses Warshall's algorithm, which improves upon the algorithm from this
+section.
+
+### 18.1.3 Path Existence: Warshall's Algorithm
+Warshall's algorithm (1962) computes path existence in a faster, but less obvious fashion. Again,
+this algorithm operates on a graph with n nodes. To see how this algorithm works, we need to define
+a new kind of matrix. Let P(k) be a binary matrix (entries are 0 or 1 only) where P(k)(i, j) = 1 if and
+only if there is a path from i to j that passes through intermediate vertices {1, 2, . . ., k} only. That is,
+P(k)(i, j) = true only if there is a path that starts with i, ends with j, and contains no other vertex
+numbered higher than k. Note that if we can compute P(n) then we have solved the problem because
+there are no nodes in the graph numbered higher than n; P(n)(i, j) would be true only if there was a
+path in the graph from i to j.
+So how do we compute P(n)? Let's start with an easier question. How do we compute P(0)? The
+graph's adjacency matrix is P(0). An entry in this matrix is 1 only if there is a path from i to j that
+doesn't pass through any intermediate vertex (and therefore doesn't pass through any intermediate
+vertex numbered higher than 0). Perfect! That's just what P(0) should be.
+Now let's think about how to compete P(1). If there is a path from i to j that passes through an
+intermediate vertex numbered no higher than 1, then it either goes through node 1, or it doesn't:
+[Diagram showing a graph with nodes i, 1, and j. Edges are labeled p(0)(i,1), p(0)(1,j) and p(0)(i,j)]
+therefore, P(1)(i, j) = max(P(0)(i, 1) ? P(0)(1, j), P(0)(i, j)). Knowing this, it's easy now to construct
+P(1) from P(0) = A. We just perform this computation once to get each entry of P(1).
+Now let's consider the general case. Suppose we have computed P(r-1) and now we want to
+compute P(r). The argument is similar to the one we made above. If there is a path from i to j that
+passes through a vertex numbered no higher than r, then it either uses vertex r or it doesn't:
+[Diagram showing a graph with nodes i, r, and j. Edges are labeled p(r-1)(i,r), p(r-1)(r,j) and p(r-1)(i,j)]
+We know the number of paths from i to r that don't pass through a node higher than r-1, that's
+p(r-1)(i,r). We know the number of paths from r to j that don't pass through a node higher than
+r-1, that's P(r-1)(r, j), and we know the number of paths from i to j that don't pass through a
+vertex numbered higher than r – 1, that's P(r-1)(i, j). Thus, there is a path from i to j that passes
+through a vertex numbered no higher than r if and only if either both P(r-1)(i,r) and P(r-1)(r, j) are
+true, or P(r-1)(i, j) is true. Therefore
+$$ P^{(r)}(i, j) = \max(P^{(r-1)}(i, r)?P^{(r-1)}(r, j), P^{(r-1)}(i, j)) $$
+Since we now know how to compute P(r) from P(r-1) for any r, it is easy to compute P(n). We
+start with P(0) = A, then from that we compute P(1). From P(1) we compute P(2), and so on, all the
+way up to P(n). Then P(n)(i, j) tells us if there is a path from i to j. We can even do this without
+using any intermediate storage! The pseudocode for Warshall's algorithm follows.
+
+```
+// Warshall's algorithm for determine path existence.
+Algorthm pathExistenceWarshall (A)
+A adjacency matrix of a graph
+P = A
+for r=1 to n
+  for i = 1 to n
+    for j = 1 to n
+      P(i,j) = max(P(i,r) * P(r,j), P(i,j) )
+return P
+```
+Note that Warshall's algorithm for path existence is actually an "all-pairs" algorithms in that it
+determines whether a path exists between all pairs of nodes.
+
+**Optional Reading: Transitive Closure**
+This section is optional reading and will not appear on any examinations.
+The transitive closure of a graph G is the graph that results if you add to G a direct edge between
+every pair of nodes in G which are connected by a path of any length. This is what Warshall's
+algorithm is actually computing! If you treat P(n)(i, j) as an adjacency matrix, then it represents the
+transitive closure of the graph represented by A.
+
+**18.2 Path Algorithms for Weighted Graphs**
+[Diagram of a weighted graph with nodes 1, 2, 3, 4, 5 and edges labeled with weights. A corresponding weight matrix is shown.]
+Figure 18.1: A undirected weighted graph and its weight matrix.
+
+A weighted graph is a graph in which each edge has an associated real number called a weight. This
+weight represents the cost of traversing the edge in the context of whatever is being modelled by the
+graph, for example, the distance in kilometres of the road between two cities, the data transmission
+time between two nodes in a network, the cost of airfare for a direct flight between two cities, etc.
+An adjacency matrix is not sufficient to represent a weighted graph. Instead we use a weight
+matrix, W, in which each entry w(i, j) is the weight of the edge from i to j. In general, a weight can
+be any real, finite value, so the lack of an edge has to be indicated with some special value, such
+as +∞. One could also use an adjacency list representation for a weighted graph where each node
+in the adjacency list stores both the index of the adjacent node and the weight of the edge. Figure
+18.1 shows an undirected weighted graph and its corresponding weight matrix. A directed weighted
+graph is represented in the same way; the only difference is that the weight matrix is not symmetric.
+
+### 18.2.1 Shortest Paths in a Weighted Graph
+In a weighted graph, a shortest path between two nodes (if a path exists at all) is not the path with the
+fewest edges but rather the path from i to j with the smallest sum of weights along the edges of the
+path. For example, in Figure 18.1, the shortest path from node 1 to node 4 is 1, 2, 3, 4, even though
+the path 1, 2, 4 has fewer edges. This is because the sum of the weights of the edges along the former
+path, (1,2), (2,3), and (3,4) is 6, and the sum of the edges (1,2), (2,4) along the latter path is 7.
+
+### 18.2.2 All-pairs Shortest Paths - Floyd's Algorithm
+Floyd's algorithm (1962) determines the length of the shortest paths between all pairs of nodes in a
+weighted graph. The derivation of the algorithm is very similar to that of Warshall's algorithm (and
+with good reason). Let D(k) be a matrix in which entry d(k)(i, j) is the length of the shortest path
+from node i to node j that does not pass through any other nodes numbered higher than k.
+D(0) is easy to compute, it is just W, because entry w(i, j) of W is the length of the shortest path
+from i to j that doesn't pass through any other intermediate nodes. The generalization is very similar
+to that of Warshall's algorithm. If we know Dr-1 then d(r)(i, j) is equal to the smaller of:
+* the length of the shortest path from i to k + the length of the shortest path from k to j (i.e.
+d(r-1)(i,r) +d(r-1)(r, j)); and
+* the length of the shortest path from i to j that doesn't go through r (i.e. d(r-1)(i, j)).
+In other words:
+$$ d^{(r)}(i, j) = \min(d^{(r-1)}(i, r) + d^{(r-1)}(r, j), d^{(r-1)}(i, j)) $$
+For the same reasons as for Warshall's algorithm, it is sufficient to compute D(n) to find the shortest
+paths, otherwise we are just repeating vertices on cycles (which will then no longer be paths). Entry
+d(n)(i, j) of D(n) contains the length of the shortest path from i to j in the graph. To find D(n) we
+start with D(0) = W, use that to compute D(1), use D(1) to compute D(2), and so on up to D(n).
+Like Warshall's algorithm, we can do this without any additional storage. Pseudocode for Floyd's
+algorithm follows.
+
+```
+// Floyd's algorithm for all-pairs shortest paths in a weighted graph.
+Algorthm shortestPathFloyd (W)
+W weight matrix of a weighted graph
+D = W
+for r=1 to n
+  for i = 1 to n
+    for j = 1 to n
+      D(i,j) = min( D(i,j), D(i,r) + D(r,j) )
+return P
+```
+There's a reason that Floyd's algorithm and its derivation looks so similar to Warshall's algorithm.
+It's because they're the same algorithm! Warshall discovered the algorithm for unweighted graphs
+independently from Floyd who invented it for weighted graphs. Warshall's algorithm is really just a
+special case of Floyd's algorithm where the weight of every edge is 1. For this reason, what we have
+presented as "Floyd's algorithm" is often referred to as the Floyd-Warshall algorithm.
+Note that Floyd's algorithm only determines the lengths of the shortest paths. With some
+modification and an additional n × n matrix, the actual shortest paths can be reconstructed. This is
+beyond the scope of our course, but those interested might wish to consult the Wikipedia article on
+the Floyd-Warshall algorithm.
+
+### 18.2.3 Single-source Shortest Paths with Non-Negative Weights - Dijkstra's Algorithm
+Single-source shortest paths is the problem of finding the shortest path from a single start node to
+each other node in the graph. Note that Floyd's algorithm solves this problem for every possible start
+vertex. But if we only need to know the shortest paths from a single start vertex, it is better to solve
+the single-source shortest paths problem because it requires a lot less time. The best algorithm for
+solving single-source shortest paths is Dijkstra's algorithm, published by Edsgar Dijkstra in 1959.
+The most efficient implementation of Dijkstra's algorithm was published in 1984 by Fredman and
+Tarjan (teaser: it uses a priority queue!).
+Before we look at the pseudocode algorithm for Dijkstra's algorithm, let's do an example.
+Consider the following graph G = (V,E) where V is the set of node {a,b,c,d,e, f}:
+[Diagram of a weighted graph with nodes labeled a, b, c, d, e, f and edges labeled with weights.]
+Suppose we want to know the shortest paths from node a to every other node. Initially the start
+node is the current node and is marked as "visited," and all other nodes are marked "unvisited." For
+each node i, we will keep track of the length of the shortest path found so far from a to i (this will be
+shown by a yellow number in the lower half of the node) and the node immediately prior to i on the
+shortest path to i found so far (this will be shown by yellow node letter in the upper half of the node).
+We will call the former the tentative distance and the latter the predecessor node.
+Initially, we only know this information for the start vertex. We know that the shortest path from
+a to itself is of length 0, and that there is no previous vertex on the path from a to a. Unvisited nodes
+will be shown lightened, so our initial situation looks like this:
+[Diagram showing the initial state of Dijkstra's algorithm. Node 'a' is visited with tentative distance 0. Other nodes are unvisited with tentative distance infinity.]
+For nodes other than the start node a, the initial tentative distance is ∞ because we don't know
+any paths from a to those nodes yet, and there are no predecessor nodes for the same reason (denoted
+by a '?'). The algorithm proceeds by processing the current node, which, at present, is a. To process
+the current node, we always will look at all unvisited nodes that are adjacent to the current node.
+
+Let's consider node c, unvisited, and adjacent to a. We can now record that we know a path from
+a to c which has a cost of 8, and on which the predecessor of c is a. So we can record that, now
+showing edges that belong to (tentative) shortest paths in black:
+[Diagram showing Dijkstra's algorithm progressing. Node 'a' is visited. Node 'c' is now visited with tentative distance 8 and predecessor 'a'.]
+The next unvisited vertex adjacent to a is b. We now know that there is a path of length 11 from
+a to b, on which b's predecessor is a. So we can record that too:
+[Diagram showing Dijkstra's algorithm progressing. Node 'a' is visited. Nodes 'c' and 'b' are visited with tentative distances and predecessors.]
+The last unvisited vertex adjacent to a is d, so we record the fact that there is a path from a to d
+of length 5, on which the predecessor of d is a:
+[Diagram showing Dijkstra's algorithm progressing. Node 'a' is visited. Nodes 'c', 'b', and 'd' are visited with tentative distances and predecessors.]
+This concludes the processing of node a. Once a vertex is visited and processed, it is never
+visited and processed again. The big question now is, which unvisited node becomes the next
+current node which we then process? The answer is: we always choose the unvisited node with the
+smallest tentative distance. In the above graph, this is node d, with a tentative distance of 5. So now
+we visit d and start processing it's adjacent, unvisited vertices.
+The first unvisisted vertex adjacent to d is f. Now we know that there is a path from a to f with
+cost equal to the tentative distance to d (5), plus the cost of the edge from d to f (8), or 13, and on
+which the predecessor of f is d. So we record that:
+[Diagram showing Dijkstra's algorithm progressing. Node 'd' is now the current node. Node 'f' is visited with tentative distance 13 and predecessor 'd'.]
+The next unvisisted node adjacent to d is e. We now know that there is a path from a to e with
+cost equal to the tentative distance to d (5) plus the cost of the edge from d to e (6), or 11. So we
+record that:
+[Diagram showing Dijkstra's algorithm progressing. Node 'd' is current. Node 'e' is visited with tentative distance 11 and predecessor 'd'.]
+The last unvisited node adjacent to d is b. Now, notice that the contents of node b tell us that
+we already know there is a path from a to b with a cost of 11, and on which the predecessor of b
+is a. But what is the cost of the path from a to b that passed through our current node d? It's the
+cost of the tentative distance to d (5) plus the cost of the edge from d to b (2), or 7! We've found a
+shorter path to b than we previously knew! If this happens, we update the data in b with the details
+of the shorter path, in this case, that there is a path from a to b with cost 7, on which the predecessor
+of b is d:
+[Diagram showing Dijkstra's algorithm progressing. Node 'b's tentative distance has been updated to 7, and its predecessor to 'd'.]
+Now we are finished processing node d. To find the next current node, we choose the unvisited
+node with the smallest tentative distance; this is now node b. So we mark b as visited, and process
+it's unvisited adjacent vertices.
+The first unlisted vertex adjacent to b is c. We have just discovered a new path to c which goes
+via b, whose cost is the tentative distance to b (7) plus the cost of the edge from b to c (2) or 9. This
+cost of this path is not shorter than the tentative distance stored in c, so we know that we already
+know a shorter path to c than the current path to c, so we do not update anything (only difference
+now is that b is marked visited):
+[Diagram showing Dijkstra's algorithm progressing. Node 'b' is now current. Node 'c's tentative distance and predecessor remain unchanged.]
+Now we consider f which is adjacent to b and unvisited. The cost of the path from a to f is the
+tentative distance to b (7) plus the cost of the edge from b to f (10) or 17. This is not shorter than
+the existing tentative distance to f, so again, nothing gets changed because we didn't find a shorter
+path to f than the one we already knew. Finally, we consider e which is adjacent to f and unvisited.
+The existing tentative distance in e is 11, which means that we have found a shorter path to e. It has
+cost equal to the tentative distance to b (7) plus the cost of the edge from b to e (3) or 10. So we
+record in node e that we know a path from a to e of cost 10, on which the predecessor of e is b:
+[Diagram showing Dijkstra's algorithm progressing. Node 'e's tentative distance has been updated to 10, and its predecessor to 'b'.]
+We are now finished processing node b. The next current node will be c because it has the
+smallest tentative distance of the unvisited nodes. So we mark c as visited, and the consider its only
+adjacent unvisited node, e. The path from a to e via c has a cost equal to the tentative distance to c
+(8) plus the cost of the edge from c to e (1) or 9. We have now found a shorter path to e than we
+already knew because the contents of e are a tentative distance of 10, via the path from node b. So
+we update the contents of e to reflect this new, shorter path via c:
+[Diagram showing Dijkstra's algorithm progressing. Node 'c' is now current. Node 'e's tentative distance has been updated to 9, and its predecessor to 'c'.]
+Now we are done processing node c. The next current node will be e because it has the smallest
+tentative distance (9) from among the remaining unvisited nodes. So we mark e as visited and
+consider its only adjacent unvisited node, f. The cost of the path from a to f via e is the tentative
+distance to e (9) plus the cost of the edge from e to f (2), or 11. Thus, the path from a to f via e is
+shorter than the path from a to f via d that we had previously recorded, so we replace the contents
+of node f to reflect that:
+[Diagram showing Dijkstra's algorithm progressing. Node 'e' is now current. Node 'f's tentative distance has been updated to 11, and its predecessor to 'e'.]
+We are now finished processing node c. The next current node will be f because it is the only
+unvisited vertex remaining, and therefore must have the lowest tentative distance of the remaining
+unvisited nodes. So we mark f as visited. Since there are no unvisited nodes adjacent to f, we are
+immediately finished processing node f. Since there are no remaining unvisited nodes, we are done,
+and the final result looks like this:
+[Diagram showing the final state of Dijkstra's algorithm. All nodes are visited with their final tentative distances and predecessors.]
+At the conclusion of this process, the tentative distances are now final distances—these are
+the costs of the shortest paths to each node. The shortest paths themselves can be found using the
+predecessor nodes recorded in each node. Note that the edges that participate in shortest paths (the
+black edges) form a tree. The actual shortest path from a node can be reconstructed by following
+the predecessor nodes. For example, if we want the shortest path from a to f, we start at f. Its
+predecessor is e. e's predecessor is c, c's predecessor is a, and a has no predecessor. Concatenating
+these in reverse order gives us the shortest path from a to f: a,c,e, f.
+So the key points to remember are:
+* The current vertex v is processed by considering each unvisited vertex u adjacent to v, and
+checking whether the path from a to u via v is shorter than the current tentative distance from
+a to u. If it is, update u's tentative distance and predecessor accordingly.
+* When finished processing a vertex, the next vertex to process is always the unvisited vertex
+with the smallest tentative distance.
+Below is the pseudocode for Dijkstra's algorithm. Dijkstra's algorithm works regardless of
+whether the graph is directed or undirected, weighted or unweighted. An unweighted graph is treated
+like a weighted graph where all of the weights are 1. In a directed graph, a node u is only adjacent to
+v if (v,u) is an edge. However, Dijkstra's algorithm does not work at all if the graph contains any
+negative weights. Try to re-do the previous example on paper while tracing through the pseudocode:
+
+```
+Algoirthm dijkstra (G, s)
+G is a weighted graph with non-negative weights.
+s is the start vertex.
+Let V be the set of vertices in G.
+For each v in V
+  v. tentative Distance = infinity
+  v.visited = false
+  v. predecessor Node = null
+s. tentative Distance = 0
+while there is an unvisited vetex
+  cur = the unvisited vertex with the smallest tentative distance.
+  cur.visited = true
+  // update tentative distances for adjacent vertices if needed
+  // note that w(i,j) is the cost of the edge from $i$ to $j$.
+  For each z adjacent to cur
+    if (z is unvisited and
+        z. tentative Distance > cur. tentative Distance + w(cur,z) )
+      z. tentative Distance = cur. tentative Distance + w(cur,z)
+      z. predecessor Node = cur
+```

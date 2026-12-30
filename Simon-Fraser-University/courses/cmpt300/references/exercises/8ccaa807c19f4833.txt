@@ -1,0 +1,189 @@
+# **CMPT 300**
+## **In-class activity 1**
+
+### **Submission**
+
+*   You must submit a PDF (scanned PDF) on canvas. No late submission allowed
+*   Grades based on effort.
+
+1.  Give one example of fork() in common applications.
+    An application of fork() can be web servers, such as Apache, using fork() to create multiple
+    server processes. Each process can handle requests in its own address space.
+
+2.  When a process is created using fork(), the \_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_ is not inherited by the child process.
+
+3.  In general, we always call fork () and then exec (). Let us assume that you write a shell, but your code
+    first calls exec () and then calls fork () like the following code. Does it work? Explain.
+
+    ```c
+    Shell() {
+        // Some command, args
+        exec(command, args);
+        fork();
+    }
+    ```
+
+    **Answer:**
+
+    This does not work as exec() is called before fork().
+    As exec() is first called, this replaces the current process
+    with a new program, and fork() will not be executed. Since
+    there is no child process created, the shell will terminate after
+    calling exec().
+
+4.  Explain how a system call is different from a typical procedure call?
+    A system call requests services from the OS whereas a typical procedure call invokes functions
+    within the same program.
+
+5.  Assume that the root process has pid = 1000; what can you say about the pid of a child?
+    a) It will be greater than 1001
+    b) Any number greater than 1000
+    c) It Could be any random number. We cannot predict.
+
+    Give reason.
+    The pid of a child is greater than the pid of the root process
+
+6.  Let's say we put the parent process to sleep, and meanwhile, the child process exits. What will
+    happen in this scenario?
+    The child is now in zombie state. Since the parent process did not call wait(), the zombie process
+    would be left in the process table, creating a resource leak.
+
+7.  Why should we call wait(NULL) in the parent process? What if we didn't call wait() in the parent
+    process?
+    Calling wait(NULL) will block the parent process until any of its children has finished.
+    This allows the parent process to collect the exit status of its child processes. If we didn't
+    call wait() in the parent process, the child process goes in zombie state, which might lead to
+    resource leak.
+
+8.  Suppose we modify our global variable in the parent process to 100 and print it in the child process
+    what will be the output (select one or more)?
+    a) If parent modifies before child print global_var will be 100
+    b) If child prints before parent modifies global_var will be 50
+    c) global_var will be 100 always
+    d) global_var will be 50 always
+
+    Give reason.
+    Given that our global variable in the parent process is 100, if parent modifies before child,
+    the output of global_var will be 100. The child process copies the content of the parent's
+    address space, which has the global_var value of 100.
+
+9.  Fill in the correct boolean expression to complete the fragments.
+    if(getppid != 1
+    printf( "I am not an orphan child \n" );
+
+10. Consider the given code
+
+    ```c
+    #include <stdio.h>
+    #include <sys/types.h>
+    #include <unistd.h>
+    #include <stdlib.h>
+    #include <string.h>
+    #include <sys/wait.h>
+
+    int global_var = 50;
+
+    int main(int argc, char **argv) {
+        pid_t pid;
+
+        pid = fork();
+
+        if (pid == 0) {
+            // Child process
+            printf("I'm child...\n");
+        } else {
+            // Parent process
+            printf("I'm parent...\n");
+            wait(NULL);
+        }
+        return 0;
+    }
+    ```
+
+    ```c
+    //dummy.c
+    #include <stdio.h>
+
+    int main(int argc, char **argv) {
+        printf("executing dummy...");
+        return 0;
+    }
+    ```
+
+    a) Which process will execute the print statement first? Parent process or the child process?
+    Parent process
+
+    b) What will be the output of the program?
+    ```
+    I'm parent...
+    I'm child...
+    ```
+
+    c) What will be the output if we move execv() just after calling fork?
+    ```
+    I'm parent...
+    executing dummy...
+    ```
+
+    d) What would happen if we move execv() before calling fork? What will be the output then?
+    ```
+    executing dummy...
+    ```
+
+    e) What will be output if we put one more execv after the current execv in main.c ?
+    It will not execute because the 1st execv replaces the current process with the dummy program
+    and will not return anything.
+
+11. Suppose we have 3 different files, same as dummy.c as mentioned below:
+    Dummy1.c printf("executing Dummy1 \n");
+    Dummy2.c printf("executing Dummy2 \n");
+    Dummy3.c printf("executing Dummy3 \n");
+
+    Now consider the following pseudocode to execute these dummy files with execv.
+
+    ```pseudocode
+    main ()
+    {
+        for (i from 1 to 3)
+        {
+            Pid fork ();
+            if (child)
+            {
+                execv()
+                //call ith dummy file here
+            }
+        }
+    }
+    ```
+
+    What will be the output of the following program here?
+    ```
+    executing Dummy1
+    executing Dummy2
+    executing Dummy3
+    ```
+
+12. How many times does the following program print "Hello World"? Draw a simple tree diagram to
+    show the parent-child hierarchy of the spawned processes.
+
+    ```c
+    int main ()
+    {
+        int i;
+        for (i = 0; i < 3; i++)
+            fork ();
+        printf("test\n");
+        return 0;
+    }
+    ```
+    [Figure: This will print Hello World 0 times, but will print test 8 times]
+
+    [Figure: Tree diagram showing a main process with children child1, child2, child3. child1 has children child4, child5. child2 has children child6. child3 has children child7.]
+    main()
+    ├── child1
+    │   ├── child4
+    │   └── child5
+    ├── child2
+    │   └── child6
+    └── child3
+        └── child7

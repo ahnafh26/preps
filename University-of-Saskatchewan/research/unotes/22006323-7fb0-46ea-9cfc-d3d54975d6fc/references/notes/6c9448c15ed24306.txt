@@ -1,0 +1,215 @@
+# Chapter 13 - Multiple Regression
+
+Multiple regression is an extension of simple regression
+
+*   it allows us to take into account more than one predictor variable
+
+Even if we are interested in the effect of only one variable, x, on the response variable, y, it is usually wise to include other predictor variables in a multiple regression for two reasons:
+
+1.  In observational studies, it is essential to eliminate the bias of some of the "lurking" variables by including them as predictor variables (this, of course, is assuming that these "lurking" variables can actually be identified and measured).
+2.  In both observational studies and randomized experiments, including additional predictor variables can:
+    *   Reduce the value of $\sigma$<sub>s</sub> which
+    *   Strengthens our hypothesis tests (which means we are more likely to reject H<sub>0</sub>: $\beta_1$ = 0
+    *   Makes our confidence intervals and prediction intervals narrower
+
+To illustrate point 1, consider the following example:
+
+## Example 13.1
+
+An observational study was undertaken to determine the effect of fertilizer on wheat yields. Seven different farms in Ontario were observed with the following results:
+
+y = yield of wheat (bushels per acre) $\rightarrow$ response variable
+x = amount of fertilizer (pounds per acre) $\rightarrow$ predictor variable
+
+| x   | 98  | 152 | 272 | 380 | 455 | 563 | 684 |
+| :-- | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
+| y   | 39  | 48  | 52  | 71  | 64  | 68  | 78  |
+
+Simple regression calculations:
+
+n = 7, $\bar{x}$ = 372, $\bar{y}$ = 60, $\Sigma xy$ = 172,764, $\Sigma x^2$ = 1,242,942, $\Sigma y^2$ = 26,374,
+$\Sigma x$ = 2604, $\Sigma y$ = 420
+
+$$ SS_{xy} = 172,764 - \frac{(2604)(420)}{7} = 16,524 $$
+
+$$ SS_{xx} = 1,242,942 - \frac{(2604)^2}{7} = 274,254 $$
+
+$$ SS_{yy} = 26,374 - \frac{(420)^2}{7} = 1174 $$
+
+1
+
+Thus,
+
+$$ b_1 = \frac{SS_{xy}}{SS_{xx}} = \frac{16,524}{274,254} = 0.0602507 \approx 0.06 $$
+
+$$ b_0 = \bar{y} - b_1\bar{x} = 60 - (0.0602507)(372) = 37.6 $$
+
+$$ \hat{y} = 37.6 + 0.06 x $$
+
+You should also confirm that r = 0.9209 (strong, positive linear relationship) and r² = 0.848 (84.8% of the observed variation in the wheat yield values is explained by the linear relationship yield has with fertilizer).
+
+**Interpretation of b<sub>1</sub>**
+If one more pound of fertilizer is added per acre, then we expect/predict the resulting yield of wheat will increase by 0.06 bushels per acre.
+
+### Further Analysis
+
+In example 13.1, we are assuming the values of x were not chosen by the researcher
+*   instead they represent the values of fertilizer used by the 7 farmers that were observed by the researcher
+
+However, farmers that had more productive farms are likely more able to afford fertilizer (thus, they tend to use more).
+
+**What other things influence the productivity of farm land?**
+*   One of the things that we can measure and that we believe influences the wheat yield is the amount of rainfall the land receives.
+
+So, it is likely that farmers with higher values of y (wheat yield) received more rainfall and used more fertilizer
+$\Rightarrow$ the resulting high yields were due to both factors (not just the level of fertilizer)
+
+Thus, there is some bias in our simple linear regression equation
+$\Rightarrow$ The bias comes from saying that increasing the amount of fertilizer causes the yield to increase, when part of this increase is due to rainfall
+$\Rightarrow$ In this situation, rainfall would be a "lurking" variables and currently we are ignoring it in our regression equation
+$\Rightarrow$ It could well be that b₁ = 0.06 is overestimating the impact fertilizer has on wheat yield since part of this impact may be due to rainfall
+
+2
+
+To help reduce the bias, we need to know how yield, y, changes due to fertilizer, while the amount of rainfall is held constant.
+
+To do this, we must:
+
+1.  Bring a second predictor variable, rainfall, into our analysis
+    and
+2.  Use multiple linear regression to analyze the data and determine how fertilizer (and rainfall) affects wheat yields.
+
+### Multiple Regression Equation (section 13.1)
+
+The multiple regression equation for two predictor variables is given by:
+
+$$ y = \beta_0 + \beta_1 x_1 + \beta_2 x_2 + \epsilon $$
+
+where,
+
+*   $\beta_0$ = true intercept coefficient
+*   $\beta_1$ = true slope coefficient for $x_1$
+*   $\beta_2$ = true slope coefficient for $x_2$
+*   $\epsilon$ = random error term
+*   y = response (dependent) variables
+*   $x_1$, $x_2$ = predictor (independent) variables
+
+_this is the true, but unknown population regression equation; if you graphed this equation, it would exist in 3-dimensonal space (it would be a plane, not a line)_
+
+### Sample Multiple Regression Equation
+
+To estimate the population regression equation, we gather data in a sample of size n.
+
+The resulting equation is:
+
+$$ \hat{y} = b_0 + b_1 x_1 + b_2 x_2 $$
+
+3
+
+### Interpretation of the Coefficients
+
+1.  **b<sub>0</sub>** is the point estimate of $\beta_0$
+    *   it is the estimated value of y when both $x_1$ = 0 and $x_2$ = 0
+2.  **b<sub>1</sub>** is the point estimate of $\beta_1$
+    *   b₁ represents how much y is predicted to change for a one unit increase in $x_1$, holding the value of $x_2$ constant
+3.  **b<sub>2</sub>** is the point estimate of $\beta_2$
+    *   b₂ represents how much y is predicted to change for a one unit increase in $x_2$, holding the value of $x_1$ constant
+4.  **e = y<sub>i</sub> - $\hat{y}$<sub>i</sub>** is the point estimate of $\epsilon$
+    *   graphing this e's gives the residual plot
+
+In simple linear regression, $\hat{y} = b_0 + b_1 x_1$, $b_1$ is the expected change in y if you increase $x_1$ by one unit, ignoring the value of $x_2$.
+
+### The Least Squares Fit
+
+To determine $b_0$, $b_1$ and $b_2$ using the method of least squares, we begin with:
+
+$$ SSE = \Sigma (\text{residual})^2 = \Sigma e^2 = \Sigma (y - \hat{y})^2 = \Sigma (y - b_0 - b_1x_1 - b_2x_2)^2 $$
+
+To obtain the formulas for $b_0$, $b_1$ and $b_2$ requires the use of calculus
+*   however the resulting formulas are rather complex
+
+These formulas will not be given here
+*   instead, calculations of $b_0$, $b_1$ and $b_2$ are generally done using a statistical computing package
+
+### What you need to be able to do is:
+
+1.  Interpret the results of a computer output $\rightarrow$ be able to write out the equation
+2.  Interpret the resulting slope coefficients
+3.  Use the regression equation for prediction
+4.  Determine whether the regression equation fits the data well and perform a few additional statistical tests and intervals (section 13.2)
+
+4
+
+## Example 13.2
+
+In example 13.1, the amount of rainfall was recorded at each of the seven fields, with the following results:
+
+| y (yield) | x<sub>1</sub> (fertilizer in pounds) | x<sub>2</sub> (rainfall in inches) |
+| :-------- | :------------------------------- | :----------------------------- |
+| 39        | 98                               | 9                              |
+| 48        | 152                              | 18                             |
+| 52        | 272                              | 11                             |
+| 71        | 380                              | 27                             |
+| 64        | 455                              | 21                             |
+| 68        | 563                              | 23                             |
+| 78        | 684                              | 31                             |
+
+(a) Calculate the multiple regression equation.
+(b) Interpret the slope coefficients.
+(c) What wheat yield is expected for a farm that uses 200 lbs of fertilizer per acre and receives 20 inches of rain.
+
+### Solution to 13.2
+
+Using the statistical package of SPSS, the following output was obtained:
+
+**Model Summary**
+
+| Model | R   | R Square | Adjusted R Square | Std. Error of the Estimate |
+| :---- | :-- | :------- | :---------------- | :------------------------- |
+| 1     | .978 | .957     | .936              | 3.538                      |
+
+a Predictors: (Constant), RAINFALL, FERTILIZ
+
+**ANOVA**
+
+| Model | Sum of Squares | df | Mean Square | F       | Sig.    |
+| :---- | :------------- | :- | :---------- | :------ | :------ |
+| 1     | Regression     | 1123.938 | 2           | 561.969 | 44.902 | .002 |
+|       | Residual       | 50.062  | 4           | 12.516  |         |        |
+|       | Total          | 1174.000 | 6           |         |         |        |
+
+a Predictors: (Constant), RAINFALL, FERTILIZ
+b Dependent Variable: YIELD
+
+**Coefficients**
+
+_p-values (for section 13.2 and 13.4)_
+_this is given in scientific notation; move decimal 2 spots to the left_
+
+| Model |                | Unstandardized Coefficients B | Std. Error | Standardized Coefficients Beta | t       | Sig.    |
+| :---- | :------------- | :---------------------------- | :--------- | :----------------------------- | :------ | :------ |
+| 1     | (Constant)     | 29.621                        | 3.928      |                                | 7.541   | .002    |
+|       | FERTILIZ       | 3.313E-02                     | .012       | .903                           | .506    | 2.765   | .051 |
+|       | RAINFALL       | .903                          | .319       | .518                           | 2.826   | .048    |
+
+a Dependent Variable: YIELD
+
+5
+
+(a) We define: $x_1$ = fertilizer, $x_2$ = rainfall. From the output, we obtain the multiple linear regression equation:
+
+$$ \hat{y} = 29.621 + 0.0313 x_1 + 0.903 x_2 $$
+
+(b) $b_1 = 0.0313$
+If rainfall is held constant, then if we increase fertilizer by 1 pound per acre, we expect wheat yield to increase by 0.0313 bushels per acre (if we increase fertilizer by 100 pounds per acre, we expect yield to increase by 3.13 bushels per acre)
+
+**Note:** In example 13.1, the simple linear regression equation determined that $b_1 = 0.06$; yield was expected to rise by 0.06 bushels per acre for every 1 pound increase in fertilizer, ignoring rainfall $\rightarrow$ we see that the simple regression equation overestimated the impact fertilizer has on yield.
+
+$b_2 = 0.903$
+If fertilizer is held constant, then if rainfall is increased by 1 inch per growing season, we expect wheat yield to increase by 0.903 bushels per acre (if we increase rainfall by 10 inches per growing season, we expect yield to increase by 9.03 bushels per acre).
+
+(c) If $x_1 = 200$ and $x_2 = 20$, then
+
+$$ \hat{y} = 29.621 + 0.0313(200) + 0.903(20) = 54.307 \text{ bushels per acre} $$
+
+6

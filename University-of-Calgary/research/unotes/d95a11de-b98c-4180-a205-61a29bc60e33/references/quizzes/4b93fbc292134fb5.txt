@@ -1,0 +1,182 @@
+# ENCM 335 F18 Quiz 2 Questions
+
+page 1 of 4
+
+## University of Calgary
+## Department of Electrical and Computer Engineering
+
+**ENCM 335: Programming Fundamentals for Electrical Engineers**
+Lecture Instructor: Steve Norman
+
+**Fall 2018 Quiz #2**
+October 18
+
+NAME (printed):
+SIGNATURE:
+
+### Instructions
+
+*   To help with recording of marks, please be sure to fill out name and UCID information
+    at the top of page 2.
+*   The duration of the quiz is **50 minutes**.
+*   In order to minimize distraction to other students, you may not leave your seat during
+    the last 5 minutes of the quiz.
+*   You may **not** use electronic calculators or computers during the quiz.
+*   The quiz is **closed-book**. You may not refer to books or notes during the quiz.
+*   Write all answers on the question paper and hand in the question paper when you are
+    done.
+*   Please print or write your answers legibly. What cannot be read cannot be marked.
+*   If you write anything you do not want marked, put a large X through it and write
+    "rough work" beside it.
+*   You may use the backs of pages for rough work.
+
+---
+
+page 2 of 4
+[redacted]
+
+| question 1 | question 2 | question 3 | TOTAL |
+| :--------: | :--------: | :--------: | :---: |
+|    / 6     |    / 7     |    / 7     | / 20  |
+
+### QUESTION 1 (total of 6 marks). In the spaces to the right of the program listings, show
+what the program output would be.
+
+**Part a** (3 marks). For this part, assume that an `int` uses 4 bytes of memory and a pointer
+uses 8 bytes of memory.
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    int x[ ] = {100, 201, 302, 403} ;
+    int *a = &x[0], *b = &x[3] ;
+    printf("di vision results: %d, %d\n",
+           (int) (sizeof(x) / sizeof(x[0])),
+           (int) (sizeof(a) / sizeof(*a)) );
+    while (*b > 250)
+        b--;
+    printf("*b: %d\n", *b);
+    printf("first diff: %d\n", (int) (*a - *b));
+    printf("second diff: %d\n", (int) (a - b));
+    return 0;
+}
+```
+
+**Part b** (3 marks). Reminder: `%f` will cause `printf` to print a value of type `double` with
+6 digits after the decimal point.
+
+```c
+#include <stdio.h>
+#define ALPHA 2.0
+#define BETA(a, b) b / a
+
+int main(void) {
+    double x = 100;
+    x += 14 / BETA(ALPHA, 4);
+    printf("100 + 14 / BETA(ALPHA, 4) is %f\n",x);
+#ifndef ALPHA
+    printf("foo\n");
+#endif
+#ifdef BETA
+    printf("bar\n");
+#endif
+    return 0;
+}
+```
+
+---
+
+page 3 of 4
+
+### QUESTION 2 (total of 7 marks)
+
+**Part a** (3 marks). In the space beside the program listing, draw a memory diagram for
+the second time point one is reached.
+
+```c
+void swap(int *p, int *q) {
+    int t = *p;
+    *p = *q;
+    // point one
+    *q = t;
+}
+
+int main(void) {
+    int x[ ] = {30, 10, 20, 25, 15};
+    int *a = x, *b = x + 4;
+    while (a < b) {
+        swap(a, b);
+        a++;
+        b--;
+    }
+    return 0;
+}
+```
+
+**Part b** (4 marks). In the space beside the program listing, draw a memory diagram for
+the second time point one is reached. Clearly label stack and static storage
+regions.
+
+```c
+struct thing {
+    int i;
+    char foo[3];
+    char bar [3];
+};
+
+void copy(char *d, const char *s) {
+    int i;
+    for (i = 0; s[i] != '\0'; i++)
+        d[i] = s[i];
+    // point one (after loop has finished)
+    d[i] = '\0';
+}
+
+void fill (struct thing *t) {
+    t->i = 42;
+    copy(t->foo, "A");
+    copy(t->bar, "BC");
+}
+
+int main(void) {
+    struct thing x;
+    fill(&x);
+    return 0;
+}
+```
+
+---
+
+page 4 of 4
+
+### QUESTION 3 (total of 7 marks) For each of the given function interfaces, complete the
+function definition.
+
+**Part a** (3 marks). In mathematics a sequence of numbers
+$a_0, a_1,..., a_{n−2}, a_{n-1}$ is said to
+be strictly increasing if and only if all of $a_0 < a_1, a_1 < a_2,..., a_{n−2} < a_{n−1}$ are true.
+
+```c
+// REQUIRES: n > 1. Elements x [0] ... x[n-1] exist.
+// PROMISES: Return value is 1 if x [0], x [1], ..., x[n-1] form
+//           a strictly increasing sequence, and 0 otherwise.
+int is_strictly_increasing(const int *x, int n)
+```
+
+**Part b** (4 marks) .
+
+```c
+struct date {
+    int year;
+    char month [4];
+    int day;
+};
+
+// REQUIRES: a and b point to structure objects representing dates.
+//           a->month and b->month both contain strings matching one of these
+//           12 3-letter abbreviations: jan, feb, mar, ..., nov, dec.
+// PROMISES: Return value is 1 if *a and *b represent the same date,
+//           and is 0 otherwise.
+int same_date(const struct date *a, const struct date *b)
+```

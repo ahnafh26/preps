@@ -1,0 +1,204 @@
+# **BUS 336: Big White Ski and Snowboard School Demand Forecast Report**
+Daniel Chen
+
+This is a work sample that utilizes analytical forecasting methods for business decision making with data provided from a Business Decisions course at Simon Fraser University. The dataset used to create this forecasting report can be viewed starting at Page 8.
+
+## **Introduction**
+
+This report addresses the business case of Big White Ski and Snowboard School and utilizes the data provided in the situation to generate forecasting models that may be beneficial for management to gauge real demand. The forecasting methods that were utilized are listed below.
+*   Simple Linear Regression (SLR)
+*   Multiple Linear Regression (MLR)
+*   Simple Exponential Smoothing (SES)
+*   Moving Average (MA)
+*   Holt's Method
+*   Holt-Winter's Method
+
+The forecasts were utilized to estimate the demand of ski and snowboarding lessons for February 21st. The model with the least difference between actual and forecasted demand values is considered as the best model. This error value is quantified through Mean Squared Error (MSE) and Root Mean Squared Error (RMSE).
+
+In addition to forecasting, we will also consider weather-based influences on demand, and identify other possible factors that may affect demand.
+
+## **Forecasting Analyses**
+
+### **Simple Linear Regression (SLR)**
+
+When conducting Simple Linear Regression on each of the variables that affect demand, we found that pre-booking was the strongest individual predictor of actual demand. This was quantified by looking at the R-squared value, which is 0.9647.
+
+### **Multiple Linear Regression (MLR)**
+
+When performing Multiple Linear Regression (MLR) to predict the demand for ski lessons, we utilized a backward stepwise regression approach when examining all of the explanatory variables together. These variables were the day of the season, day of the week, week of the season, pre-bookings, 2018-2019 matched DOW, Holiday, and Exchange rates. To illustrate, we eliminated the explanatory variable with the highest p-value (if it was greater than 0.05) after every regression analysis. This process was repeated until there were no remaining p-values greater than 0.05. This elimination process is done to reduce the standard error generated from the regression. Although the RMSE grew slightly as we continued with the regression, we prioritized reducing the standard error of the regression output. As a result, we found removing 2018-19 matched DOW, holidays, and exchange rate was optimal. Thus, the following equation generated from MLR that can be utilized to predict the demand for ski lessons is:
+
+Predicted Demand = -37.0144 - 6.9332*Day of Season + 7.0654*Tue + 12.2270*Wed + 19.5645*Thu + 27.8690*Fri + 11.9773*Sat + 41.2203*Sun + 48.5380*Week of Season + 1.0179*Prebooking
+
+Using the formula above, the predicted demand for Feb 21 AM is 61.6092, or 62 rounded to the nearest whole number.
+
+Furthermore, we created a residual plot to identify problems associated with the MLR analysis. Through conducting this, we were able to determine that the MAD equals 2.1971, MSE equals 8.5699, and RMSE equals 2.9274.
+
+### **Simple Exponential Smoothing (SES)**
+
+The simple exponential smoothing (SES) forecasting method is for smaller ranges where we assume a stable mean. We forecasted the demand for Feb 21 using an optimized SES function through 'solver', and the estimated demand was 58.92, using an optimized alpha value of 0.6967. The minimized MSE was equal to 91.2355, and the RMSE was equal to 9.5517.
+
+### **Moving Average (MA)**
+
+We also experimented with using the moving average (MA) method to forecast demand. We tried k values of 3, 7, and 14. We discovered that using a lower k value was more appropriate for this data set, given that it changes rapidly. Using a k value of 3, the forecasted demand for Feb 21 was 49.67.
+
+### **Holt's Method**
+
+Using the two-parameter model known as Holt's method, we implemented the idea of a trend into our analysis. We used 'solver' in excel to optimize the values of alpha and beta to minimize our MSE term. The alpha and beta parameters calculated by 'solver' were 0.7939 and 0 respectively. These parameters resulted in a forecasted value of 62.10 for Feb 21. The minimized MSE was equal to 89.3669, and the RMSE was 9.4534. Looking at the graph, it appears that Holt's follows the actual demand pattern, but is consistently behind the current numbers. Essentially, this iteration of Holt's doesn't predict the exact value, it only slightly changes the value of the previous period.
+
+### **Holt-Winter's Method**
+
+We also used Holt-Winter's method for seasonality. Originally we figured that this method would be appropriate for this data set, but the graph showed otherwise. Again, we used 'solver' to optimize the values of alpha, beta, and gamma to minimize MSE. The values for those parameters were 0.4434, 0.4737, and 0.1881 respectively. This resulted in a predicted value of 61.16 for Feb 21. The corresponding MSE was equal to 430.3062, and RMSE was equal to 20.7438.
+
+## **Weather and Other Possible Concerns**
+
+### **Impact of Weather on Demand**
+
+Weather is another important factor affecting ski lesson demand, but it is extremely hard to quantify. Weather variables include temperature, wind, snowfall, rainfall, and visibility. For example, warmer temperatures are generally preferred over colder temperatures. Snowfall is a huge variable to consider for demand. Days where there are high winds are relatively unfavourable. Days in which a significant snowfall occurs, the demand will likely increase with other factors held constant. Conversely, rainfall will hurt demand. Finally, visibility also affects demand. Sunny days where there is no fog is much preferred to days in which there is thick fog, thus limiting visibility.
+
+### **Unaccounted Factors in the Forecast Influencing Demand**
+
+The potential factors influencing demand are the Covid-19 pandemic, promotional events hosted by Big White, the price of lift tickets and accommodations, and local construction and traffic. It is crucial to consider the current 2020-21 COVID restrictions as this may severely limit the demand for ski lessons due to physical distancing and capacity requirements. Additionally, this does not consider promotional events that Big White may have that can influence demand. For instance, if the ski resort decided to put on a massive light show, more people will come up to the mountain, and ski lesson demand will likely go up as well. The cost of lift tickets and accommodations will also influence demand. If lift tickets and hotel stays are more expensive, then demand could potentially decrease as well. It is important to note that the demand for ski lessons is inelastic in the Okanagan region due to the scarcity of ski resorts in the area, so this may not have as drastic of an effect on demand as some of the other factors listed. Local construction and traffic may also have a small effect, as the time it takes for locals in Kelowna to get to Big White will increase with traffic, and families may decide to stay home if they think there's too much traffic.
+
+## **Recommendation**
+
+With the data that Roman has provided, we recommend that the management at Big White Ski and Snowboard School consider utilizing the multiple linear regression model with a 95% confidence interval. From the analyses we conducted, we can conclude that the recommended model is the most accurate in comparison to the other forecasting models, as it has the lowest RMSE value of 2.9274. It is important for the forecast to have a low RMSE as this means that the forecasted values are accurate to the real demand. When forecasting the demand of February 21st, the predicted demand was 61.6092. With this taken in consideration, Roman should not staff according to the exact number of forecasted participants as there are many unaccounted factors in the forecast influencing demand due to the lack of data. Therefore, we should apply a 95% confidence level to the multiple linear regression model. Expected real demand will be within the range of 61.6092 Â± 1.96(3.0968), which is 61.6092 Â± 6.069728.
+
+Therefore, we are 95% confident that real demand will be between 55.5395 and 67.6789 and roman should staff accordingly.
+
+This recommendation was based on data from previous years and may not account for the current Covid-19 situation. As a result, the recommended model should be utilized with judgement to gauge demand and determine if it is applicable in the current business climate.
+
+## **Appendix A - SLR of Prebooking vs Demand**
+
+[Figure: Scatter plot showing the relationship between Prebooking and Demand]
+
+## **Appendix B - Multiple Linear Regression**
+
+[Figure: Line graph showing Actual Demand and Predicted Demand over time]
+
+## **Appendix C - Simple Exponential Smoothing**
+
+[Figure: Line graph showing Actual and Forecasted demand using Simple Exponential Smoothing]
+
+## **Appendix D. Moving Averages**
+
+[Figure: Line graph showing Actual demand and forecasted demand using Moving Averages with different values of K]
+
+## **Appendix E.**
+
+[Figure: Line graph showing Actual Demand (for AM) and Forecast using Holt's Optimized method]
+
+## **Appendix F.**
+
+[Figure: Line graph showing Actual Demand (for AM) and Forecast using Holt-Winter's Optimized method]
+
+---
+
+## **Dataset:**
+
+**Big White Ski and Snowboard School**
+
+**Exhibit 1: Historical data table for the 2019-2020 season**
+
+| Day | Week | Day off of Seas | Date | Day | Actual Demand | Holiday | 2018-2xlc@hang Rate |
+| :-- | :--- | :-------------- | :--- | :-- | :------------ | :------ | :------------------ |
+| Nov | 19 | 1 | Mon | 1 | 3 | 5 | 2 | 0.7388 |
+| Nov | 20 | 2 | Tue | 1 | 5 | 4 | 3 | 0.7421 |
+| Nov | 21 | 3 | Wed | 1 | 6 | 8 | 4 | 0.7441 |
+| Nov | 22 | 4 | Thu | 1 | 7 | 11 | 7 | 0.7446 |
+| Nov | 23 | 5 | Fri | 1 | 4 | 9 | 5 | 0.7422 |
+| Nov | 24 | 6 | Sat | 1 | 12 | 20 | 8 | 0.7415 |
+| Nov | 25 | 7 | Sun | 1 | 15 | 28 | 12 | 0.7400 |
+| Nov | 26 | 8 | Mon | 2 | 11 | 16 | 16 | 0.7396 |
+| Nov | 27 | 9 | Tue | 2 | 3 | 8 | 5 | 0.7394 |
+| Nov | 28 | 10 | Wed | 2 | 2 | 4 | 3 | 0.7455 |
+| Nov | 29 | 11 | Thu | 2 | 3 | 5 | 7 | 0.7437 |
+| Nov | 30 | 12 | Fri | 2 | 2 | 4 | 4 | 0.7441 |
+| Dec | 11 | 3 | Sat | 2 | 1 | 2 | 6 | 0.7503 |
+| Dec | 21 | 4 | Sun | 2 | 3 | 6 | 9 | 0.7519 |
+| Dec | 31 | 5 | Mon | 3 | 2 | 8 | 8 | 0.7523 |
+| Dec | 41 | 6 | Tue | 3 | 5 | 14 | 5 | 0.7524 |
+| Dec | 51 | 7 | Wed | 3 | 3 | 7 | 4 | 0.7539 |
+| Dec | 61 | 8 | Thu | 3 | 3 | 8 | 7 | 0.7526 |
+| Dec | 71 | 9 | Fri | 3 | 4 | 12 | 6 | 0.7546 |
+| Dec | 82 | 0 | Sat | 3 | 4 | 12 | 4 | 0.7564 |
+| Dec | 92 | 1 | Sun | 3 | 4 | 9 | 4 | 0.7595 |
+| Dec | 10 | 22 | Mon | 4 | 7 | 16 | 15 | 0.7587 |
+| Dec | 11 | 23 | Tue | 4 | 7 | 10 | 17 | 0.7586 |
+| Dec | 12 | 24 | Wed | 4 | 4 | 6 | 13 | 0.7610 |
+| Dec | 13 | 25 | Thu | 4 | 4 | 6 | 10 | 0.7623 |
+| Dec | 14 | 26 | Fri | 4 | 7 | 8 | 17 | 0.7624 |
+| Dec | 27 | Sat | 4 | 8 | 10 | 19 | 0.7460 |
+
+| Day | Week | Day off of Seas | Date | Day | Actual Demand | Holiday | 2018-2xlc@hang Rate |
+| :-- | :--- | :-------------- | :--- | :-- | :------------ | :------ | :------------------ |
+| Dec | 15 | 28 | Sun | 4 | 7 | 10 | 24 | 0.7504 |
+| Dec | 16 | 29 | Mon | 5 | 16 | 21 | 29 | 0.7498 |
+| Dec | 17 | 30 | Tue | 5 | 25 | 31 | 27 | 0.7498 |
+| Dec | 18 | 31 | Wed | 5 | 34 | 35 | 40 | 0.7463 |
+| Dec | 19 | 32 | Thu | 5 | 42 | 44 | 63 | 0.7476 |
+| Dec | 20 | 33 | Fri | 5 | 46 | 50 | 68 | 0.7468 |
+| Dec | 21 | 34 | Sat | 5 | 41 | 44 | Christmas / New Year | 60 | 0.7422 |
+| Dec | 22 | 35 | Sun | 5 | 48 | 50 | Christmas / New Year | 45 | 0.7392 |
+| Dec | 23 | 36 | Mon | 6 | 31 | 35 | Christmas / New Year | 59 | 0.7381 |
+| Dec | 24 | 37 | Tue | 6 | 43 | 53 | Christmas / New Year | 75 | 0.7381 |
+| Dec | 25 | 38 | Wed | 6 | 67 | 77 | Christmas / New Year | 100 | 0.7270 |
+| Dec | 26 | 39 | Thu | 6 | 68 | 72 | Christmas / New Year | 95 | 0.7378 |
+| Dec | 27 | 40 | Fri | 6 | 75 | 83 | Christmas / New Year | 91 | 0.7375 |
+| Dec | 28 | 41 | Sat | 6 | 56 | 56 | Christmas / New Year | 79 | 0.7412 |
+| Dec | 29 | 42 | Sun | 6 | 55 | 59 | Christmas / New Year | 50 | 0.7452 |
+| Dec | 30 | 43 | Mon | 7 | 14 | 15 | Christmas / New Year | 49 | 0.744 1 |
+| Jan | 1 | 44 | Tue | 7 | 27 | 31 | Christmas / New Year | 26 | 0.744 1 |
+| Jan | 2 | 45 | Wed | 7 | 15 | 17 | Year | 28 | 0.7438 |
+| Jan | 3 | 46 | Thu | 7 | 17 | 18 | Year | 24 | 0.7446 |
+| Jan | 4 | 47 | Fri | 7 | 17 | 22 | Year | 19 | 0.7518 |
+| Jan | 5 | 48 | Sat | 7 | 20 | 21 | Year | 24 | 0.7565 |
+| Jan | 6 | 49 | Sun | 7 | 15 | 20 | Year | 28 | 0.7568 |
+| Jan | 7 | 50 | Mon | 8 | 12 | 20 | Year | 15 | 0.7552 |
+| Jan | 8 | 51 | Tue | 8 | 15 | 19 | Year | 13 | 0.7554 |
+| Jan | 9 | 52 | Wed | 8 | 16 | 18 | Year | 36 | 0.7563 |
+| Jan | 10 | 53 | Thu | 8 | 12 | 15 | Year | 19 | 0.7572 |
+| Jan | 11 | 54 | Fri | 8 | 11 | 16 | Year | 17 | 0.7570 |
+| Jan | 12 | 55 | Sat | 8 | 18 | 20 | Year | 8 | 0.7615 |
+| Jan | 13 | 56 | Sun | 8 | 16 | 20 | Year | 24 | 0.7612 |
+| Jan | 14 | 57 | Mon | 9 | 20 | 32 | Year | 39 | 0.7625 |
+| Jan | 15 | 58 | Tue | 9 | 25 | 33 | Year | 19 | 0.7625 |
+| Jan | 16 | 59 | Wed | 9 | 4 | 13 | Year | 16 | 0.7597 |
+| Jan | 17 | 60 | Thu | 9 | 16 | 25 | Year | 17 | 0.7657 |
+| Jan | 18 | 61 | Fri | 9 | 13 | 14 | Year | 20 | 0.7590 |
+| Jan | 19 | 62 | Sat | 9 | 18 | 20 | Year | 21 | 0.7501 |
+| Jan | 20 | 63 | Sun | 9 | 11 | 14 | Year | 20 | 0.7497 |
+
+| Day | Week | Day off of Seas | Date | Day | Actual Demand | Holiday | 2018-2xlc@hang Rate |
+| :-- | :--- | :-------------- | :--- | :-- | :------------ | :------ | :------------------ |
+| Jan | 21 | 64 | Mon | 10 | 14 | 15 | 38 | 0.7502 |
+| Jan | 22 | 65 | Tue | 10 | 13 | 21 | 33 | 0.7502 |
+| Jan | 23 | 66 | Wed | 10 | 24 | 25 | 20 | 0.7518 |
+| Jan | 24 | 67 | Thu | 10 | 19 | 23 | 31 | 0.7601 |
+| Jan | 25 | 68 | Fri | 10 | 21 | 25 | 15 | 0.7650 |
+| Jan | 26 | 69 | Sat | 10 | 17 | 22 | 19 | 0.7629 |
+| Jan | 27 | 70 | Sun | 10 | 16 | 21 | 2 | 0.7628 |
+| Jan | 28 | 71 | Mon | 11 | 24 | 28 | 19 | 0.7602 |
+| Jan | 29 | 72 | Tue | 11 | 18 | 23 | 21 | 0.7605 |
+| Jan | 30 | 73 | Wed | 11 | 14 | 17 | 23 | 0.7640 |
+| Jan | 31 | 74 | Thu | 11 | 28 | 28 | 15 | 0.7671 |
+| Feb | 1 | 75 | Fri | 11 | 32 | 34 | 22 | 0.7639 |
+| Feb | 2 | 76 | Sat | 11 | 34 | 37 | 20 | 0.7682 |
+| Feb | 3 | 77 | Sun | 11 | 33 | 38 | 20 | 0.7690 |
+| Feb | 4 | 78 | Mon | 12 | 30 | 37 | Chinese New Year | 18 | 0.7678 |
+| Feb | 5 | 79 | Tue | 12 | 29 | 31 | Chinese New Year | 24 | 0.7677 |
+| Feb | 6 | 80 | Wed | 12 | 38 | 44 | Year | 31 | 0.7626 |
+| Feb | 7 | 81 | Thu | 12 | 32 | 37 | Year | 24 | 0.7596 |
+| Feb | 8 | 82 | Fri | 12 | 30 | 36 | Year | 31 | 0.7595 |
+| Feb | 9 | 83 | Sat | 12 | 23 | 30 | Year | 28 | 0.7610 |
+| Feb | 10 | 84 | Sun | 12 | 23 | 26 | Year | 39 | 0.7650 |
+| Feb | 11 | 85 | Mon | 13 | 21 | 24 | University y4 9 Br e a 0 k. | 76 4 2 |
+| Feb | 12 | 86 | Tue | 13 | 18 | 21 | University y6 1 B r e a 0 k. | 76 4 4 |
+| Feb | 13 | 87 | Wed | 13 | 22 | 25 | University y5 8 B r e a 0 k. | 76 4 2 |
+| Feb | 14 | 88 | Thu | 13 | 11 | 15 | University y6 1 B r e a 0 k. | 76 3 8 |
+| Feb | 15 | 89 | Fri | 13 | 24 | 40 | University y5 4 B r e a 0 k. | 76 4 5 |
+| Feb | 16 | 90 | Sat | 13 | 17 | 20 | University y5 5 B r e a 0 k. | 7 6 5 9 |
+| Feb | 17 | 91 | Sun | 13 | 23 | 28 | University y5 6 B r e a 0 k. | 76 2 0 |
+| Feb | 18 | 92 | Mon | 14 | 31 | 33 | President's Week | 32 | 0.7637 |
+| Feb | 19 | 93 | Tue | 14 | 44 | 51 | President's Week | 38 | 0.7637 |
+| Feb | 20 | 94 | Wed | 14 | 50 | 65 | President's Week | 32 | 0.7638 |
+| Feb | 21 | 95 | Thu | 14 | 49 | ?? | President's Week | 28 | 0.7605 |

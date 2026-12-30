@@ -1,0 +1,158 @@
+# Lec 23
+
+April 6, 2023
+
+[40]: `pro=read.csv("Prostate.csv")`
+[41]: `pro$psa = exp ( pro$lpsa )`
+[42]: `pro$highPSA = ifelse ( test = ( pro$psa >=3) yes =1 , no =0)`
+[43]: `pro [1:5 c ("psa", "highPSA")]`
+
+|   | psa  | highPSA |
+|---|------|---------|
+| 1 | 0.65 | 0       |
+| 2 | 0.85 | 0       |
+| 3 | 0.85 | 0       |
+| 4 | 0.85 | 0       |
+| 5 | 1.45 | 0       |
+
+A data.frame: 5 × 2
+
+[44]: `pro [91:95 c ("psa", "highPSA")]`
+
+|   | psa   | highPSA |
+|---|-------|---------|
+| 91| 56.25 | 1       |
+| 92| 62.15 | 1       |
+| 93| 80.25 | 1       |
+| 94| 108.25| 1       |
+| 95| 171.25| 1       |
+
+A data.frame: 5 × 2
+
+[45]: `#1.`
+[46]: `plot(x=pro$lcavol, y=pro$highPSA)`
+
+[Figure: Scatter plot showing the relationship between `pro$lcavol` on the x-axis and `pro$highPSA` on the y-axis. The y-axis ranges from 0.0 to 1.0, and the x-axis ranges from -1 to 4.]
+
+[47]: `#increase in lacavol will cause higher proportions of highPSA. As the cancer
+volume increases. the probability of highPSA increases.
+#however, there are some points that have high cancer volume and low
+probability of highPSA.
+#thus, we can assume that the relationship is not perfectly linear.`
+[48]: `#2.`
+[49]: `#a)
+#log(p/1-p) = □0 + □1*log(X1:lcavol)
+#b)
+#p: The probability of a highPSA.`
+
+#X1: The log-transformed lcavol.
+#□0: The intercept, log of probability of highPSA when lcavol is 0.
+#□1: slope of lcavol, change in log of probability of highPSA per one-unit
+increase in log lcavol
+
+[50]: `#3: a)`
+[51]:
+```r
+mod.len = glm(formula = highPSA~lcavol, data=pro, family=binomial )
+summary(mod.len)
+confint(mod.len)
+```
+Call:
+`glm(formula = highPSA ~ lcavol, family = binomial, data = pro)`
+
+Deviance Residuals:
+     Min       1Q   Median       3Q      Max
+-2.26742  0.07517  0.18214  0.30656  1.70527
+
+Coefficients:
+            Estimate Std. Error z value Pr(>|z|)
+(Intercept)   1.1737     0.4070   2.884  0.00393 **
+lcavol        1.7531     0.4786   3.663  0.00025 ***
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+(Dispersion parameter for binomial family taken to be 1)
+
+    Null deviance: 64.374  on 96  degrees of freedom
+Residual deviance: 40.824  on 95  degrees of freedom
+AIC: 44.824
+
+Number of Fisher Scoring iterations: 7
+Waiting for profiling to be done...
+
+                   2.5 %   97.5 %
+(Intercept)    0.3980662  2.023761
+lcavol         0.9365414  2.856305
+
+A matrix: 2 × 2 of type dbl
+
+[52]: `summary(pro$lcavol)`
+
+ Min. 1st Qu. Median Mean 3rd Qu. Max.
+-1.3471 0.5128 1.4469 1.3500 2.1270 3.8210
+
+[53]: `#3: b)
+#log(p(highPSA=1)/p(highPSA=0))= 1.1737 + 1.7521*lcavol`
+[54]: `#3: c)
+#The model does detect signifacant evidence relationship between the two.
+#this is evidnet from the p-values for both intercept and slope.
+#these p-values are significantly small, standing at 0.0039 and 0.00025
+respectively.
+#these are smaller than our alpha level: 0.05, thus we conclude a significant
+relationship between the two.`
+[55]: `#3: d)
+#H0: B1 = 0
+#HA: B1 != 0`
+[56]: `#4: a)`
+```r
+mod.len2 = glm(formula = highPSA~lcavol + lweight + age + lbph, data=pro,
+→family=binomial)
+summary(mod.len2)
+round(confint(mod.len2), 2)
+```
+Call:
+`glm(formula = highPSA ~ lcavol + lweight + age + lbph, family = binomial,
+    data = pro)`
+
+Deviance Residuals:
+     Min       1Q   Median       3Q      Max
+-2.50417  0.06608  0.14012  0.31250  1.36822
+
+Coefficients:
+            Estimate Std. Error z value Pr(>|z|)
+(Intercept)   -4.17659     5.29872  -0.788  0.43056
+lcavol         1.56005     0.49953   3.123  0.00179 **
+lweight        1.41723     1.17015   1.211  0.22584
+age            0.01114     0.05746   0.194  0.84625
+lbph           0.34078     0.42551   0.801  0.42321
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+(Dispersion parameter for binomial family taken to be 1)
+
+    Null deviance: 64.374  on 96  degrees of freedom
+Residual deviance: 36.092  on 92  degrees of freedom
+AIC: 46.092
+
+Number of Fisher Scoring iterations: 7
+
+Waiting for profiling to be done...
+
+               2.5 %  97.5 %
+(Intercept) -15.85    5.62
+lcavol        0.70    2.71
+A matrix: 5 × 2 of type dbl
+lweight      -0.74    4.05
+age          -0.11    0.12
+lbph         -0.50    1.26
+
+[57]: `#4: b)
+#l-cavol is the only variable with a significant p-value.
+#moreover, its confidence interval is the only interval that does not contain 0.
+S
+#this indicates strong evidence that the two variables are associated.
+#this is because it suggests that the true effect size is unlikely to be 0 and
+thus making the predictor variable significant.
+#lastly, the confidence interval for lcavol has the smallest interval out of
+all the variables.
+#meaning it is precise.`

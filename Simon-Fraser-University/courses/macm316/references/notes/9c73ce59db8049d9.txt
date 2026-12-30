@@ -1,0 +1,225 @@
+# **What is "Convergence"?**
+* Concept of convergence comes from Calculus II and study of sequences
+* Definition from Stewart's Calculus text (Chapter 11):
+
+**DEFINITION** A sequence {a} has the limit L and we write
+$$ \lim_{n \to \infty} a_n = L $$
+or
+$$ a_n \to L \text{ as } n \to \infty $$
+
+if we can make the terms a as close to L as we like by taking n sufficiently large.
+If $\lim_{n \to \infty} a_n$ exists, we say the sequence converges (or is convergent). Otherwise,
+we say the sequence diverges (or is divergent).
+
+* Alternate form: $\lim_{n \to \infty} |a_n - L| = 0$
+
+* In our notation for sequences of iterates, we replace
+    * Sequence {a} $\implies$ Iterates {$x_k$}
+    * Index n $\implies$ iteration/step k
+    * Limit L $\implies$ root $x^*$
+
+    [Figure: A mathematical expression showing the limit of x_k minus x* as k approaches infinity equals 0]
+
+* Knowing that our sequence of iterates $x_k$ converges to $x^*$ is essential, but it's
+also important to measure the speed of convergence ...
+
+---
+
+# **Our Practical Definition of Convergence**
+
+[One of the most important concepts in MACM 316]
+
+Definition: Suppose that an iterative algorithm generates a sequence $x_k$
+for $k = 0, 1, 2, \dots$ that satisfy
+
+$$ |x_{k+1} - x^*| \le \alpha |x_k - x^*|^p $$
+
+for constants $\alpha, p > 0$. Then $x_k$ converges to $x^*$ as $k \to \infty$ with
+
+*   $p = $ order of convergence
+*   $\alpha = $ (asymptotic) rate of convergence
+
+This definition can be restated in terms of absolute error $E_k = |x_k - x^*|$ as:
+
+$$ E_{k+1} \le \alpha E_k^p $$
+
+Warning: My definition of convergence (and rate / order) differs from the text!!
+$n = \#$ of its $O(\frac{1}{n^p}) = O(\frac{1}{n^p})$
+
+---
+
+# **Convergence of Bisection Method**
+
+Apply convergence definition to address speed / efficiency of Bisection Method:
+
+*   Recall that the bisection iterates satisfy
+
+    $$ |x_{k+1} - x^*| \le \frac{1}{2} |x_k - x^*| $$
+
+*   This fits the definition $|x_{k+1} - x^*| \le \alpha |x_k - x^*|^p$
+
+*   Convergence properties for Bisection Method:
+    *   algorithm is essentially guaranteed to converge
+        (under "weak" assumptions: $f(x)$ is continuous and $f(a) \cdot f(b) < 0$!)
+    *   convergence is *linear, first order since p=1*
+    *   rate of convergence is $\frac{1}{2}$
+
+*   This guarantee of convergence is a nice feature, but we'll see that bisection is
+    still very slow compared to other methods.
+
+---
+
+# **Estimating the Number of Iterations**
+
+The error estimate can also be used to approximate the number of steps needed to
+obtain $x^*$ within a specified accuracy:
+
+*   Compute number of bisection iterations needed so that absolute error is
+    guaranteed to be less than some tolerance $\epsilon$:
+
+    $$ \epsilon_k \le \frac{b-a}{2^k} $$
+
+*   Solve this inequality for $k$:
+
+    $$ \frac{b-a}{2^k} \le \epsilon $$
+    $$ 2^k \ge \frac{b-a}{\epsilon} $$
+
+    $$ k \ge \log_2\left(\frac{b-a}{\epsilon}\right) $$
+    $$ k \ge \log_2(b-a) - \log_2(\epsilon) $$
+    (using $\lceil \cdot \rceil$)
+
+Example: Consider the pizza cutting problem with interval $a = 0.2$,
+$b = 0.3$ and tolerance $\epsilon = 0.0002$. The minimum number of steps required is
+
+$$ k \ge \lceil \log_2(10') - \log_2(0.0002) \rceil $$
+$$ = \lceil - \log_2(10) - \log_2(2) - \log_2(10^{-1}) \rceil $$
+$$ = \lceil - \log_2(10) - 1 + \log_2(10) \rceil = \lceil 3 \log_2(10) - 1 \rceil $$
+
+---
+
+# **Example 1:**
+
+Which of the following is a suitable initial interval for computing a positive root of
+the equation
+
+$$ g(x) = 2x \cos(\pi x) - e^{x^{-1}} $$
+
+using the bisection method?
+
+A. [-1, 0]
+B. [-1, 1]
+C. [0, 1] *sing does not change*
+D. [0, 2] *IVT*
+
+Calculation:
+$g(-1) = -2(-1)\cos(-\pi) - e^{-1}$
+$g(-1) = 2(1) - e^{-1} = 2 - \frac{1}{e} > 0$
+
+---
+
+# **Example 2:**
+
+Suppose you apply the bisection method to solve
+
+$$ g(x) = 2x \cos(\pi x) - e^{x^{-1}} = 0 $$
+
+within the interval $[0,2]$. How many steps are required to ensure that your
+approximate root has an absolute error that is at most 0.01?
+Hint: $\log_2(10) \approx 3.3$.
+
+$$ \epsilon_k \le \frac{b-a}{2^k} $$
+$$ \frac{2}{2^k} = 2^{1-k} $$
+
+$$ \epsilon = 0.01 = 10^{-2} $$
+$$ 2^{1-k} \le 10^{-2} $$
+$$ 1-k \le -2 \log_2(10) $$
+$$ k \le 2 \log_2(10) + 1 $$
+$$ k \le 2(3.3)+1 = 7.6 $$
+$$ k \ge 8 $$
+
+---
+
+# **Aside: Iterating on a Calculator**
+
+*   You may not realize that you have probably encountered convergent and
+    divergent iterations before.
+
+*   Many of us have played around with our calculators (or Calculator apps on our
+    smartphones) by pressing keys repeatedly.
+
+[Figure: A table showing calculator outputs for repeated sine and cosine functions, with labels like "radians mode", "steps", and "This means that cos(0.739085) ≈ 0.739085"]
+
+Try this:
+*   1 $\xrightarrow{\sin}$ $\sin$ ...
+    reaches 0.2 (one digit correct)
+    after $\approx$ 50 steps
+    $\implies$ converges very slowly to 0
+
+*   1 $\xrightarrow{\tan}$ $\tan$ ...
+    jumps around erratically
+    $\implies$ diverges
+
+*   This means that $\cos(0.739085) \approx 0.739085$
+
+*   In other words $x^* \approx 0.739085$ rad $\approx 42.346^\circ$ is a root of $\cos(x) - x = 0$
+
+*   This button-pressing is an algorithm called the fixed point iteration
+    $$ x_{k+1} = \cos(x_k) $$
+
+---
+
+# **Fixed Point Method**
+
+Convergence of Bisection Method is too slow in practice, so we propose an
+alternate iteration for finding $x^*$:
+
+*   Assume $f(x) = 0$ has a root $x^*$ on the interval $[a, b]$.
+*   Rearrange $f(x) = 0$ into the equivalent form $x = g(x)$.
+    Can this always be done?
+*   Then it follows that $x^* = g(x^*)$, which is called a fixed point of $g$.
+    $\implies$ roots of $f$ are fixed points of $g$!
+
+*   This suggests setting up the iteration
+    $$ x_{k+1} = g(x_k) \quad \text{for } k = 0, 1, 2, \dots $$
+    which is repeated given some initial guess $x_0$.
+
+Problems:
+*   Choice of $g(x)$ is not unique... which is best?
+*   For what $g$ does this iteration converge? When does $\lim_{k \to \infty} g(x_k) = x^*$?
+
+---
+
+# **Fixed Point Example 1**
+
+Solve $f(x) = 0$ with $f(x) = 5 + 2x - x^2$:
+
+[Pretend we don't know that $x^* = 1 + \sqrt{6} \approx 3.449489742783$ is a root]
+
+*   Rearrange the equation to isolate $x$ on the left hand side:
+    $$ f(x) = 5 + 2x - x^2 = 0 $$
+    $$ \implies x = \sqrt{5+2x} = g(x) $$
+    $x = g(x)$
+
+    [Notice that $g(3.4494897) \approx 3.4494897 \approx 1 + \sqrt{6}$, as expected]
+
+*   Start with initial guess $x_0 = 12$ and iterate:
+    $x_0 = 12.0$
+    $x_1 = g(x_0) = \sqrt{5+2(12)} = \sqrt{29} \approx 5.38516$
+    $x_2 = g(x_1) \approx \sqrt{5+2(5.38516)} \approx \sqrt{15.77032} \approx 3.97119$
+    $x_3 = g(x_2) \approx \sqrt{5+2(3.97119)} \approx \sqrt{12.94238} \approx 3.59755$
+    $x_4 = g(x_3) \approx \sqrt{5+2(3.59755)} \approx \sqrt{12.1951} \approx 3.49215$
+    $x_5 = g(x_4) \approx \sqrt{5+2(3.49215)} \approx \sqrt{11.9843} \approx 3.46183$
+    $x_6 = g(x_5) \approx \sqrt{5+2(3.46183)} \approx \sqrt{11.92366} \approx 3.45307$
+
+    It converges.
+
+*   MATLAB code "fixedpt.m" is posted on Canvas:
+    `[r, n, rlist] = fixedpt(@(x) sqrt(5+2*x), 12.0)`
+    [converges in 14 iterations with default tolerance tol = 1e-6]
+
+---
+
+[Function definition for `fixedpt(gfunc, xguess, tol)`]
+[Comments within the code including "FIXEDPT: Fixed point iteration for x=gfunc(x).", "Sample usage:", "First, do some error checking on parameters.", "must be called with at least two arguments", "Stopping tolerance for x only"]
+
+Note: the different stopping criterion!

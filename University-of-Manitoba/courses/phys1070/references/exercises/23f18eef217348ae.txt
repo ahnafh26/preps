@@ -1,0 +1,995 @@
+# **Encrypting and Decrypting String with Random Value and Key**
+
+; AUTHOR: Daniel Turon, 7918040
+; COURSE: COMP 2280, Emmanuel Wiens
+; ASSIGNMENT 4, QUESTION 2
+; PURPOSE:
+; This program repeatedly encrypts and decrypts the string "All the world's a stage,
+And all the men and women merely players."
+;(Shakespeare, foretelling the coming of social media...). The routines and
+algorithms to implement this are detailed below.
+; Generate a 16-bit random value and use the key to encrypt and then decrypt the
+string.
+; Then print the key and random number used (nicely formatted with descriptive text)
+followed by the original string,
+; the encrypted string, and finally the decrypted string.
+; To encrypt the string we take a 16-bit random value and exclusive-OR it to the
+first character of the string.
+; Then take that value and apply permute to it, using the 'key' as the writeStep
+parameter.
+; The result is the first encrypted character, which is then exclusive-ORed to the
+next character in the string.
+; Take that value and apply permute to it (with the same key). Repeat this chaining
+until all of the string's characters have been encrypted.
+; To decrypt a string encrypted with the above algorithm and key do the following.
+; We take the first character of the string and apply inversePermute to it, using
+the same key as used for encryption.
+; Take the result and exclusive-OR it with the same random value used for the
+encryption. This is the first decrypted character.
+; Take the next character of the string and apply inversePermute to it (with the
+same key).
+; Exclusive-OR the result with the previous character of the encrypted string. This
+is the second decrypted character.
+; Repeat this chaining until all the string's characters have been decrypted.
+
+.orig x3000
+LD R6, SB ;initialize stack
+
+; Main part of code
+; R1 current key
+; R2 random integer
+; R3 key array
+; R6 Stack Pointer
+
+JSR Set_STR_LEN ; needed for random numbers usage
+LEA R3, Keys ; Load key array
+LDR R1, R3, #0 ; Load first key from array
+BRn Done_Main ; -1 in array indicates the end
+LEA R0, StrBreak
+trap x22 ; print seperator
+
+Main_Loop
+; print 'Key used: (key)'
+LEA R0, StrKey
+trap x22
+ADD R0, R1, #0
+JSR push
+
+JSR print
+LEA R0, StrN
+trap x22
+
+; First obtain random integer
+JSR push ; make room for return
+JSR rand16 ; 16-bit random integer (positive)
+JSR pop
+ADD R2, R0, #0 ; save our random integer into R2
+
+; print 'Random number: (16-bit random integer)'
+LEA R0, StrRand
+trap x22
+ADD R0, R2, #0
+JSR push
+JSR print
+LEA R0, StrN
+trap x22
+
+; print 'Original string: (pre-encryption)'
+LEA R0, StrOriginal
+trap x22
+LEA R0, SecretCode
+trap x22
+LEA R0, StrN
+trap x22
+
+; Now we will encrypt our string
+LEA R0, SecretCode
+JSR push ; Pointer to our string we will encrypt
+ADD R0, R2, #0
+JSR push ; push our 16-bit random int to stack
+ADD R0, R1, #0
+JSR push ; push our key to the stack
+JSR push ; null return
+JSR Encrypt
+
+; remove null return and 3 inputs
+JSR pop
+JSR pop
+JSR pop
+JSR pop
+
+; print 'Encrypted string: (post-encryption)'
+LEA R0, StrEncrypted
+trap x22
+LEA R0, SecretCode
+trap x22
+LEA R0, StrN
+trap x22
+
+; Now we will decrypt our string
+LEA R0, SecretCode
+JSR push
+ADD R0, R2, #0
+JSR push ; push our 16-bit random int to stack
+ADD R0, R1, #0
+JSR push ; push our key to the stack
+JSR push ; null return
+JSR Decrypt
+
+; remove null return and 3 inputs
+JSR pop
+JSR pop
+JSR pop
+JSR pop
+
+; print 'Decrypted string: (post-decryption)'
+LEA R0, StrDecrypted
+trap x22
+LEA RO, SecretCode
+trap x22
+LEA RO, StrN
+trap x22
+LEA R0, StrBreak
+trap x22
+ADD R3, R3, #1
+LDR R1, R3, #0
+BRzp Main_Loop ; point to next index in array
+; Load next key from array
+; -1 in array indicates the end
+
+Done_Main
+HALT
+
+StrBreak .stringz "-------------------------------------------\n"
+StrN .stringz "\n"
+StrKey .stringz "Key used: "
+StrRand .stringz "Random number: "
+StrOriginal .stringz "Original string: "
+StrEncrypted .stringz "Encrypted string: "
+StrDecrypted .stringz "Decrypted string: "
+SB .fill XFD00 ;start of stack
+
+; Data section
+Keys .fill #13
+.fill #3
+.fill #201
+.fill #-1
+
+SecretCode .stringz "All the world's a stage, And all the men and women merely
+players."
+StrUnderflow .stringz "\nStack Underflow, SP will not be changed."
+Space .fill #32 ; space character
+
+chPound .fill #-35 ; negative of the ASCII code for the '#' character
+ch0 .fill #-48 ; negative of the ASCII code for the '0' character
+ch9 .fill #-57 ; negative of the ASCII code for the '9' character
+cha .fill #-65 ; negative of the ASCII code for the 'A' character
+chF .fill #-70 ; negative of the ASCII code for the 'F' character
+chLittleA .fill #-97 ; negative of the ASCII code for the 'a' character
+
+; Subroutine Push
+; pushes the contents of RO onto the stack
+; RO contains data to be pushed.
+Push
+ADD R6, R6, #-1
+STR RO, R6, #0
+RET
+
+; Subroutine Pop
+; checks for stack underflow
+; pops the contents of Top of Stack into RO
+; RO will contain value of data popped.
+Pop
+; load stackbase and negate it
+LD R0, SB
+NOT R0, R0
+ADD R0, R0, #1
+; if(R6>R0) -> Not underflow/valid pop
+ADD R0, R0, R6
+BRn Good_Pop
+LEA R0, StrUnderflow ; print msg
+trap x22
+BR Done_Pop
+Good_Pop
+; pop item
+LDR R0, R6, #0
+ADD R6, R6, #1
+Done_Pop
+RET
+
+; Subroutine XOR
+; R5 Frame pointer
+; R6 Stack Pointer
+; R1 holds A
+; R2 holds B
+; R3 used to calculate A or B
+; R4 will store our result
+calculate the exclusive or of 2 inputs
+; Stack Frame:
+; R5+0 return value (A XOR B)
+; R5+1 Parameter 2 (B)
+; R5+2 Parameter 1 (A)
+XOR
+ADD R0, R7, #0 ;save R7, important since this routine may be called from
+JSR push ; another routine.
+ADD R0, R5, #0
+JSR push ;save R5, important since this routine may be called from
+ADD R5, R6, #2 ;make R5 point to return value
+ADD R0, R1, #0 ;save R1, we will use it
+JSR push
+ADD R0, R2, #0 ;save R2, we will use it
+JSR push
+ADD R0, R3, #0 ;save R3, we will use it
+JSR push
+ADD R0, R4, #0 ;save R4, we will use it
+JSR push
+LDR R1, R5, #2 ;load A into R1
+LDR R2, R5, #1 ;load B into R2
+; Store NOT (A & B) in R4
+AND R4, R1, R2
+NOT R4, R4
+; Negate R1 and R2 and store NOT(A) & NOT(B) in R3
+NOT R1, R1
+NOT R2, R2
+AND R3, R1, R2
+; Negate R3 to get NOT(NOT(A) & NOT(B)) == A OR B
+NOT R3, R3
+; (A OR B) & NOT(A & B) == A XOR B
+AND R4, R3, R4
+; Now our XOR result is in R4
+STR R4, R5, #0 ;put result onto stack
+JSR pop
+ADD R4, R0, #0 ; restore R4
+JSR pop
+ADD R3, R0, #0 ; restore R3
+JSR pop
+ADD R2, R0, #0 ; restore R2
+JSR pop
+ADD R1, R0, #0 ; restore R1
+JSR pop
+ADD R5, R0, #0 ; restore R5
+JSR pop
+ADD R7, R0, #0 ; restore R7
+RET ;return from subroutine
+
+; Subroutine Encrypt
+; R5 - Frame pointer
+; R6 - Stack Pointer
+; R1 holds last encrypted char/random int
+; R2 holds current char location
+encrypt a string in place
+; Stack Frame:
+; R5+0 - return value (permuted data)
+; R5+1 - Parameter 3 (16-bit key)
+; R5+2 - Parameter 2 (16-bit random number)
+; R5+3 - Parameter 1 (Pointer to String to permute)
+Encrypt
+ADD R0, R7, #0 ;save R7, important since this routine may be called from
+JSR push ; another routine.
+ADD R0, R5, #0 ;save R5, important since this routine may be called from
+JSR push ; another routine.
+ADD R5, R6, #2 ;make R5 point to return value
+ADD R0, R1, #0 ;save R1, we will use it
+JSR push
+ADD R0, R2, #0 ;save R2, we will use it
+JSR push
+LDR R1, R5, #2 ; R1 = rand16
+LDR R2, R5, #3 ; R2 = &str
+LDR R0, R2, #0 ; char = str.charAt(0)
+BRz Done_Encrypt_Char ; check for null terminator
+Encrypt_Char
+JSR push ; add char to stack
+ADD R0, R1, #0
+JSR push ; add last encrypted char/rand16 to stack
+JSR push ; make room for return
+JSR XOR
+JSR pop ; get return value
+ADD R1, R0, #0 ; R1 = char XOR last encyrpted char
+JSR pop ; Get rid of 2 inputs
+JSR pop
+ADD R0, R1, #0 ; R0 = char XOR last encyrpted char
+JSR push ; push to stack
+LDR R0, R5, #1 ; Push key to stack as writestep
+JSR push
+JSR push ; make room for result
+JSR Permute
+JSR pop
+ADD R1, R0, #0 ; Get result
+; R1 = new encrypted char
+JSR pop
+JSR pop ; Get rid of two inputs
+STR R1, R2, #0 ; Store encypted char in string
+ADD R2, R2, #1 ; move to next char in str
+LDR R0, R2, #0 ; char = str.charAt(x)
+BRnp Encrypt_Char ; While not at end of string, encrypt char
+Done_Encrypt_Char
+JSR pop ; restore R2
+ADD R2, R0, #0
+JSR pop ; restore R1
+ADD R1, R0, #0
+JSR pop ; restore R5
+ADD R5, R0, #0
+JSR pop ; restore R7
+ADD R7, R0, #0
+RET ;return from subroutine
+
+; Subroutine Decrypt
+; R5 - Frame pointer
+; R6 - Stack Pointer
+; R1 holds last encrypted char/random int
+; R2 holds current char location
+; R3 holds inverse permute value
+; R4 holds the current encrypted char
+Decrypt a string in place
+; Stack Frame:
+; R5+0 - return value (permuted data)
+; R5+1 - Parameter 3 (16-bit key used in encryption)
+; R5+2 - Parameter 2 (16-bit random number used in encryption)
+; R5+3 - Parameter 1 (Pointer to String to Decrypt)
+Decrypt
+ADD R0, R7, #0 ;save R7, important since this routine may be called from
+JSR push ; another routine.
+ADD R0, R5, #0 ;save R5, important since this routine may be called from
+JSR push ; another routine.
+ADD R5, R6, #2 ;make R5 point to return value
+ADD R0, R1, #0 ;save R1, we will use it
+JSR push
+ADD R0, R2, #0 ;save R2, we will use it
+JSR push
+ADD R0, R3, #0 ;save R3, we will use it
+JSR push
+ADD R0, R4, #0 ;save R4, we will use it
+JSR push
+LDR R1, R5, #2 ; R1 = rand16
+LDR R2, R5, #3 ; R2 = &str
+LDR R0, R2, #0 ; encrypted_char = str.charAt(0)
+ADD R4, R0, #0 ; Store this encrypted char, we will need it for next
+char decryption
+BRz Done_Decrypt_Char ; check for null terminator
+Decrypt_Char
+JSR push ; push encrypted_char to stack
+LDR R0, R5, #1 ; Push key to stack as readstep
+JSR push
+JSR push ; make room for return
+JSR Inv_Permute
+JSR pop ; Get result
+ADD R3, R0, #0 ; R3 = Inv_Permute(encrypted_char)
+JSR pop ; Get rid of two inputs
+JSR pop
+ADD R0, R3, #0 ; R0 = Inv_Permute(encrypted_char)
+JSR push ; add to stack
+ADD R0, R1, #0 ; add last decrypted char/rand16 to stack
+JSR push
+JSR push ; make room for return
+; get return value =
+; Inv_Permute(encrypted_char) XOR last encyrpted char = decrypted_char
+JSR XOR
+JSR pop
+STR R0, R2, #0 ; Store decrypted char in string
+JSR pop ; Get rid of 2 inputs
+JSR pop
+ADD R2, R2, #1 ; move to next char in str
+ADD R1, R4, #0 ; Last encrypted char
+LDR R0, R2, #0 ; char = str.charAt(x)
+ADD R4, R0, #0 ; Store this encrypted char, we will need it
+for next char decryption
+BRnp Decrypt_Char ; While not at end of string, decrypt char
+Done_Decrypt_Char
+JSR pop ;restore R4
+ADD R4, R0, #0
+JSR pop ;restore R3
+ADD R3, R0, #0
+JSR pop ;restore R2
+ADD R2, R0, #0
+JSR pop ;restore R1
+ADD R1, R0, #0
+JSR pop ;restore R5
+ADD R5, R0, #0
+JSR pop ;restore R7
+ADD R7, R0, #0
+RET ;return from subroutine
+
+; Subroutine Permute
+; R5 - Frame pointer
+; R6 - Stack Pointer
+; R1 holds data to permute
+; R2 holds current bit for reading
+execute a permutation on input data
+; R3 holds our manipulated data/intermediate result
+; R4 holds current bit for writing
+; Stack Frame:
+; R5+0 - return value (permuted data)
+; R5+1 - Parameter 2 (Write Step)
+; R5+2 - Parameter 1 (Data to permute)
+permute
+ADD R0, R7, #0 ;save R7, important since this routine may be called from
+JSR push ; another routine.
+ADD R0, R5, #0 ;save R5, important since this routine may be called from
+JSR push ; another routine.
+ADD R5, R6, #2 ;make R5 point to return value
+ADD R0, R1, #0 ;save R1, we will use it
+JSR push
+ADD R0, R2, #0 ;save R2, we will use it
+JSR push
+ADD R0, R3, #0 ;save R3, we will use it
+JSR push
+ADD R0, R4, #0 ;save R4, we will use it
+JSR push
+LDR R1, R5, #2 ;load Data into R1
+AND R2, R2, #0
+AND R3, R3, #0
+AND R4, R4, #0
+ADD R2, R2, #1 ; Start with reading LSB
+ADD R4, R4, #1 ; Start pointed at writing to LSB before shifting
+Permute_Loop
+LDR R0, R5, #1 ;load Write step into RO
+BRnz Done_Shift_Write_Bit
+Shift_Write_Bit
+ADD R4, R4, R4 ; Write_Bit <<
+BRnp Non_Zero
+ADD R4, R4, #1
+Non_Zero
+ADD R0, R0, #-1 ; If we got to the end, redo cycle
+BRp Shift_Write_Bit
+Done_Shift_Write_Bit
+AND R0, R1, R2 ; While steps left > 0
+BRz End_If_Write ; If non-zero we want to write a 1
+If_Write
+ADD R3, R3, R4 ; Write a 1 to our manipulated data for this
+End_If_Write
+ADD R2, R2, R2 ; Shift our reading bit once to the left
+BRnp Permute_Loop ; Once we write all bits R2 will be zero
+; Now our permuted result is in R3
+STR R3, R5, #0 ; put result onto stack
+JSR pop
+ADD R4, R0, #0 ; restore R4
+JSR pop
+ADD R3, R0, #0 ; restore R3
+JSR pop
+ADD R2, R0, #0 ; restore R2
+JSR pop
+ADD R1, R0, #0 ; restore R1
+JSR pop
+ADD R5, R0, #0 ; restore R5
+JSR pop
+ADD R7, R0, #0 ; restore R7
+RET ;return from subroutine
+
+; Subroutine Inverse_Permute
+; R5 - Frame pointer
+; R6 - Stack Pointer
+; R1 holds data to unpermute
+; R2 holds current bit for writing
+return permuted data to original
+; R3 holds our manipulated data/intermediate result
+; R4 holds current bit for reading
+; Stack Frame:
+; R5+0 - return value (permuted data)
+; R5+1 - Parameter 2 (Read Step)
+; R5+2 - Parameter 1 (Data to unpermute)
+Inv_Permute
+ADD R0, R7, #0 ;save R7, important since this routine may be called from
+JSR push ; another routine.
+ADD R0, R5, #0 ;save R5, important since this routine may be called from
+JSR push ; another routine.
+ADD R5, R6, #2 ;make R5 point to return value
+ADD R0, R1, #0 ;save R1, we will use it
+JSR push
+ADD R0, R2, #0 ;save R2, we will use it
+JSR push
+ADD R0, R3, #0 ;save R3, we will use it
+JSR push
+ADD R0, R4, #0 ;save R4, we will use it
+JSR push
+LDR R1, R5, #2 ;load Data into R1
+AND R2, R2, #0
+AND R3, R3, #0
+AND R4, R4, #0
+ADD R2, R2, #1 ; Start with reading LSB
+ADD R4, R4, #1 ; Start pointed at writing to LSB before shifting
+Inv_Permute_Loop
+LDR R0, R5, #1 ;load Read step into RO
+BRnz Done_Shift_Read_Bit
+Shift_Read_Bit
+ADD R4, R4, R4 ; Read_Bit <<
+BRnp Non_Zero_Inv
+ADD R4, R4, #1
+Non_Zero_Inv
+ADD R0, R0, #-1 ; If we got to the end, redo cycle
+BRp Shift_Read_Bit
+Done_Shift_Read_Bit
+AND R0, R1, R4 ; While steps left > 0
+BRz End_If_Write_Inv ; If non-zero we want to write a 1
+If_Write_Inv
+ADD R3, R3, R2 ; Write a 1 to our manipulated data for this
+round
+End_If_Write_Inv
+ADD R2, R2, R2 ; Shift our writing bit once to the left
+BRnp Inv_Permute_Loop ; Once we write all bits R2 will be zero
+; Now our permuted result is in R3
+STR R3, R5, #0 ;put result onto stack
+JSR pop
+ADD R4, R0, #0 ;restore R4
+JSR pop
+ADD R3, R0, #0 ;restore R3
+JSR pop
+ADD R2, R0, #0 ;restore R2
+JSR pop
+ADD R1, R0, #0 ;restore R1
+JSR pop
+ADD R5, R0, #0 ;restore R5
+JSR pop
+ADD R7, R0, #0 ;restore R7
+RET ;return from subroutine
+
+; Subroutine Rand16
+;
+generates a 16-bit positive random integer
+; To make it positive we simply force the msb to be zero, which means we only need
+; to produce 15 random bits per number.
+; R5 - Frame pointer
+; R6 - Stack Pointer
+; R1 holds the random number we are building/return value at end
+; R2 holds number of random bits remaining to add
+; Stack Frame:
+; R5+0 - return value
+Rand16
+ADD R0, R7, #0 ;save R7, important since this routine may be called from
+JSR push ; another routine.
+ADD R0, R5, #0 ;save R5, important since this routine may be called from
+JSR push ; another routine.
+ADD R5, R6, #2 ; make R5 point to return value
+ADD R0, R1, #0 ;save R1, we will use it
+JSR push
+ADD R0, R2, #0 ;save R2, we will use it
+JSR push
+; Start Rand16 protocol
+AND R1, R1, #0 ; rand_pos = 0
+AND R2, R2, #0
+ADD R2, R2, #15 ; i = 15
+; do{
+Add_Rand_Bit
+ADD R1, R1, R1 ; rand_pos <<
+JSR push ; make room for return
+JSR Rand1
+JSR pop
+ADD R1, R1, R0 ; rand_pos += rand1
+ADD R2, R2, #-1 ; i--
+BRp Add_Rand_Bit ; }while(i>0)
+Done_Rand16
+STR R1, R5, #0 ; put result onto stack
+JSR pop ;restore R2
+ADD R2, R0, #0
+JSR pop ;restore R1
+ADD R1, R0, #0
+JSR pop ;restore R5
+ADD R5, R0, #0
+JSR pop ;restore R7
+ADD R7, R0, #0
+RET ;return from subroutine
+
+;static variables for Rand1
+StrSeed .stringz "asdfghjkl;' `1234567890-= ~!@#$%^&*()_+ qwertyuiop[]\
+QWERTYUIOP{}| zxcvbnm,./ ASDFGHJKL: ZXCVBNM<>?"
+Count . BLKW 1 ; create a static variable used for current position in string/bits
+STR_LEN. BLKW 1 ; create a static variable used to store StrSeed string length, set
+by void function Set_STR_LEN
+
+; Subroutine Set_STR_LEN
+; R1 holds current location in string
+; R2 holds length of string
+Set_STR_LEN
+ADD R0, R7, #0 ;save R7, important since this routine may be called from
+JSR push ; another routine.
+ADD R0, R1, #0 ;save R1, we will use it
+JSR push
+ADD R0, R2, #0 ;save R2, we will use it
+JSR push
+AND R2, R2, #0 ; length = 0
+LEA R1, StrSeed
+; R1 = StrSeed
+LDR R0, R1, #0 ; R0 = StrSeed[0]
+; check for null char
+BRz End_Of_Str
+Search_For_End
+ADD R2, R2, #1 ; length += 1
+ADD R1, R1, #1
+LDR R0, R1, #0 ; R0 = StrSeed[length]
+; check if null char
+BRnp Search_For_End
+End_Of_Str
+ST R2, STR_LEN ; store length in static variable
+JSR pop ;restore R2
+ADD R2, R0, #0
+JSR pop ;restore R1
+ADD R1, R0, #0
+JSR pop ;restore R7
+ADD R7, R0, #0
+RET ;return from subroutine
+
+; Subroutine Get Char Bit
+; This takes the next character from StrSeed and returns the appropiate bit
+; R0 - Return Value, next char bit
+; R5 - Frame pointer
+; R6 - Stack Pointer
+; R1 holds string length/index of character to use
+; R2 holds count/index of bit in char to use
+; Stack Frame:
+; R5+0 - return value (the bit we obtain in our protocol)
+Get Char Bit
+ADD R0, R7, #0 ;save R7, important since this routine may be called from
+JSR push ; another routine.
+ADD R0, R5, #0 ;save R5, important since this routine may be called from
+JSR push ; another routine.
+ADD R5, R6, #2 ;make R5 point to return value
+ADD R0, R1, #0 ;save R1, we will use it
+JSR push
+ADD R0, R2, #0 ;save R2, we will use it
+JSR push
+count
+LD R1, STR_LEN
+LD R2, Count
+; Store the incremented Count for next time, then decrement back to current
+ADD R2, R2, #1
+ST R2, Count
+ADD R2, R2, #-1
+ADD R0, R2, #0
+JSR push ;push Count to stack
+ADD R0, R1, #0
+JSR push ;push STR_LEN to stack
+JSR push ;make room for return
+JSR Modulo
+JSR pop
+ADD R1, R0, #0 ; R1 = Count%STR LEN
+JSR pop
+JSR pop ; Get rid of two arguments from stack
+ADD R0, R2, #0
+JSR push ;push Count to stack
+AND R0, R0, #0
+ADD R0, R0, #8 ;push #8 to stack (want one of first 8 bits)
+JSR push
+JSR push ;make room for return
+JSR Modulo
+JSR pop
+ADD R2, R0, #0 ; R2 = Count%8
+JSR pop
+JSR pop ; Get rid of two arguments from stack
+LEA R0, StrSeed
+ADD R0, R0, R1
+LDR R0, R0, #0 ; R0 = StrSeed[Count%STR_LEN]
+AND R1, R1, #0
+ADD R1, R1, #1 ; R1 = 1 (curr bit to read)
+; Set condition code register
+Brnz Done_Shift_Bit ; while (i>0){left shift bit to read)
+Left_Shift_Bit
+ADD R1, R1, R1
+ADD R2, R2, #-1
+BRp Left_Shift_Bit
+Done_Shift_Bit
+; Read R0 at bit from R1
+AND R0, R0, R1
+BRz Done_Get_Char_Bit
+; If we read a 0, return 0
+AND R0, R0, #0
+ADD R0, R0, #1 ; else return 1
+Done_Get_Char_Bit
+STR R0, R5, #0 ;put result onto stack
+JSR pop ;restore R2
+ADD R2, R0, #0
+JSR pop ;restore R1
+ADD R1, R0, #0
+JSR pop ;restore R5
+ADD R5, R0, #0
+JSR pop ;restore R7
+ADD R7, R0, #0
+RET ;return from subroutine
+
+;Subroutine Rand1 - generates a random bit according to the rules specified in the
+assignment
+;R5 - Frame pointer
+;R6 - Stack Pointer
+; R1 holds 2 bit int to create rand1, then at the end our rand1 int
+;Stack Frame:
+;R5+0 - return value (the random bit in bit position 0)
+Rand1
+ADD R0, R7, #0 ;save R7, important since this routine may be called from
+JSR push ; another routine.
+ADD R0, R5, #0 ;save R5, important since this routine may be called from
+JSR push ; another routine.
+ADD R5, R6, #2 ;make R5 point to return value
+ADD R0, R1, #0 ;save R1, we will use it
+JSR push
+; Start Rand1 protocol
+Get_Random_Candidate
+JSR push ;make room for return
+JSR Get_Char_Bit
+JSR pop
+ADD R1, R0, #0 ; R1 = our first bit from string
+ADD R1, R1, R1 ; left shift R1
+JSR push ;make room for return
+JSR Get_Char_Bit
+ADD R1, R1, R0 ; R1 = (first_bit)(second_bit)
+; If R1 = 00, retry
+BRz Get_Random_Candidate
+ADD R1, R1, #-3
+BRz Get_Random_Candidate
+ADD R1, R1, #2
+; If R1 was 11 (#3), retry
+; If R1 was 10, then it is now 01, If R1 was 01, then it is now 00. As
+desired.
+Done_Rand1
+STR R1, R5, #0 ;put result onto stack
+JSR pop ;restore R1
+ADD R1, R0, #0
+JSR pop ;restore R5
+ADD R5, R0, #0
+JSR pop ;restore R7
+ADD R7, R0, #0
+RET ;return from subroutine
+
+;Subroutine Modulo - finds the remainder when dividing a non-negative number by a
+positive number
+;
+; implemented as A% B = A - (A/B) * B
+; R0 - Return Value A%B
+; R5 - Frame pointer
+; R6 - Stack Pointer
+; R1 - will hold A
+; R2 - will hold B
+; R3 - will hold A/B
+; Stack Frame:
+; R5+0 - return value (will hold the value of A % B)
+; R5+1 - Parameter 2 (B)
+; R5+2 - Parameter 1 (A)
+Modulo
+ADD R0, R7, #0 ;save R7, important since this routine may be called from
+JSR push ; another routine.
+ADD R0, R5, #0 ;save R5, important since this routine may be called from
+JSR push ; another routine.
+ADD R5, R6, #2 ;make R5 point to return value
+ADD R0, R1, #0 ;save R1, we will use it
+JSR push
+ADD R0, R2, #0 ;save R2, we will use it
+JSR push
+ADD R0, R3, #0 ;save R3, we will use it
+JSR push
+LDR R1, R5, #2 ;load A into R1
+LDR R2, R5, #1 ;load B into R2
+ADD R0, R1, #0 ;push A to stack
+JSR push
+ADD R0, R2, #0 ;push B to stack
+JSR push
+JSR push ;make room for return
+JSR Divide
+; R0 = A/B
+JSR pop ; get return value and store in R3
+ADD R3, R0, #0
+JSR pop ; Get rid of two arguments from stack
+JSR pop
+ADD R0, R3, #0 ;push A/B to stack
+JSR push
+ADD R0, R2, #0 ;push B to stack
+JSR push
+JSR push ;make room for return
+JSR Multiply
+; R0 = (A/B) * B
+JSR pop ; get return value and store in R3
+ADD R3, R0, #0
+JSR pop ; Get rid of two arguments from stack
+JSR pop
+NOT R3, R3
+ADD R3, R3, #1
+ADD R0, R1, R3 ;R0 = A - (A/B) *B = A% B
+Done_Modulo
+STR R0, R5, #0 ;put result onto stack
+JSR pop ;restore R3
+ADD R3, R0, #0
+JSR pop ;restore R2
+ADD R2, R0, #0
+JSR pop ;restore R1
+ADD R1, R0, #0
+JSR pop ;restore R5
+ADD R5, R0, #0
+JSR pop ;restore R7
+ADD R7, R0, #0
+RET ;return from subroutine
+
+; Subroutine Divide - Divides a non-negative number by a positive number
+; Data Dictionary
+; R0 - Return Value A/B
+; R5 - Frame pointer
+; R6 - Stack Pointer
+; R1 - will hold remainder of A
+; R2 - will hold -B
+; Stack Frame:
+; R5+0 - return value (will hold the value of paramter 1 / parameter 2)
+; R5+1 - Parameter 2 (The divisor)
+; R5+2 - Parameter 1 (The Dividend)
+Divide
+ADD R0, R7, #0 ;save R7, important since this routine may be called from
+JSR push ; another routine.
+ADD R0, R5, #0 ;save R5, important since this routine may be called from
+JSR push ; another routine.
+ADD R5, R6, #2 ;make R5 point to return value
+ADD R0, R1, #0 ;save R1, we will use it
+JSR push
+ADD R0, R2, #0 ;save R2, we will use it
+JSR push
+; Do A/B
+LDR R1, R5, #2 ;load A into R1
+LDR R2, R5, #1 ;load B into R2
+NOT R2, R2
+ADD R2, R2, #1 ;take -B
+AND R0, R0, #0 ;R1 = A-B
+ADD R1, R1, R2
+BRn Done_Divide
+Divide_Loop
+ADD R0, R0, #1 ; Another B fit into the remainder of A, therefore
+increment quotient
+ADD R1, R1, R2 ;R1 = remainder(A) - B
+BRzp Divide_Loop
+Done_Divide
+STR R0, R5, #0 ;put result onto stack
+JSR pop ;restore R2
+ADD R2, R0, #0
+JSR pop ;restore R1
+ADD R1, R0, #0
+JSR pop ;restore R5
+ADD R5, R0, #0
+JSR pop ;restore R7
+ADD R7, R0, #0
+RET ;return from subroutine
+;End of Subroutine Divide
+
+; Subroutine Multiply - Multiplies 2 non-negative numbers
+; Data Dictionary
+; R0 - Return Value A*B
+; R5 - Frame pointer
+; R6 - Stack Pointer
+; R1 - will hold A
+; R2 - will hold remainder of times to add A to RO
+; Stack Frame:
+; R5+0 - return value (will hold the value of paramter 1 * parameter 2)
+; R5+1 - Parameter 2 (B)
+; R5+2 - Parameter 1 (A)
+Multiply
+ADD R0, R7, #0 ;save R7 (since we will be using it)
+JSR Push
+ADD R0, R5, #0 ;save R5, important since this routine may be called from
+another routine.
+JSR Push
+ADD R5, R6, #2 ;make R5 point to return value
+ADD R0, R1, #0 ;save R1, we will use it
+JSR push
+ADD R0, R2, #0 ;save R2, we will use it
+JSR push
+; Do A*B
+LDR R1, R5, #2 ;load A into R1
+LDR R2, R5, #1 ;load B into R2
+AND R0, R0, #0 ;result=0
+ADD R2, R2, #0 ;set condition code reg
+BRnz Done_Multiply
+Multiply_Loop
+ADD R0, R0, R1 ;result+=A
+ADD R2, R2, #-1 ;Decrement the amount of A's left to add
+BRp Multiply_Loop
+Done_Multiply
+STR R0, R5, #0 ;put result onto stack
+JSR pop ;restore R2
+ADD R2, R0, #0
+JSR pop ;restore R1
+ADD R1, R0, #0
+JSR pop ;restore R5
+ADD R5, R0, #0
+JSR pop ;restore R7
+ADD R7, R0, #0
+RET ;return from subroutine
+;End of Subroutine Multiply
+
+; Constants required by print
+ASCII MINUS SIGN .fill #45 ; ASCII CODE for '-'
+ASCII ZERO .fill #48 ; ASCII CODE for '0'
+
+; Subroutine Print - Prints the argument on the stack onto the console. Will print
+both postive and negative numbers and zero.
+; Data Dictionary
+; R0 - Used for printing (should point to start of string before printing), and
+scratch register
+; R5 - Frame pointer
+; R6 - Stack Pointer
+; R1 - parameter (which I call n)
+; R2 - pointer to the local string allocated on the stack
+; R3 - copy of the parameter value
+; R4 - holds result of division
+; R7 - return address to caller
+; Stack Frame:
+; R5-13 - Start of string for holding number to be printed.
+; R5-6 - Saved R7
+; R5-5 - Saved R4
+; R5-4 - Saved R3
+; R5-3 - Saved R2
+; R5-2 - Saved R1
+; R5-1 - Saved R5
+; R5+0 - Number to be printed (which I'll call n)
+Print
+ADD R0, R7, #0 ;save R7 (since we will be using it)
+JSR Push
+ADD R0, R5, #0 ;save R5, important since this routine may be called from
+JSR Push ; another routine.
+ADD R5, R6, #2 ;make R5 point to return value
+ADD R0, R1, #0 ;save R1 (since we will be using it)
+JSR Push
+ADD R0, R2, #0 ;save R2 (since we will be using it)
+JSR Push
+ADD R0, R3, #0 ;save R3 (since we will be using it)
+JSR Push
+ADD R0, R4, #0 ;save R4 (since we will be using it)
+JSR Push
+ADD R6, R6, #-7 ;set aside 7 bytes on stack for string (number is at most 5
+digits, optional -, and must have a null terminator)
+ADD R2, R5, #-8 ;point to end of allocated space for string
+AND R0, R0, #0
+STR R0, R2, #0 ;put ascii code 0 into end of string memory
+LDR R1, R5, #0 ;get arg (at R5+0)
+ADD R3, R1, #0 ;make a copy of the parameter
+;need to determine if number is negative or not
+BRzp PosPrint
+NOT R1, R1
+ADD R1, R1, #1
+PosPrint
+ADD R2, R2, #-1 ;R2 points to the spot in string to place next digit
+;We will use standard div/mod by 10 to extract the digits of n.
+;Also the string needs to be built backwards, starting list the least significant
+digit.
+;For example, in the number 123, we need to get the 3 first, 2 second and the 1
+last.
+ADD R0, R1, #0
+JSR Push
+AND R0, R0, #0
+ADD R0, R0, #10 ;push R1 onto stack
+JSR Push ;push #10 onto stack
+ADD R6, R6, #-1 ;set space for return value
+JSR Divide
+JSR Pop
+ADD R1, R0, #0 ;R1 is now old R1 divide by 10
+; no need to remove the arguments, we're using them again anyway
+ADD R6, R6, #2
+ADD R6, R6, #-1
+JSR Modulo
+JSR Pop
+ADD R6, R6, #2
+LD R4, ASCII ZERO
+ADD R0, R0, R4
+STR R0, R2, #0 ;R0 contains ASCII code for the digit
+;store the digit (ASCII Code) into the string
+ADD R1, R1, #0 ;test value of number n.
+BRp PosPrint ;continue if it is positive
+DonePrint
+;deal with - sign if necessary
+ADD R3, R3, #0 ;look at n (recall R3 contains it)
+BRzp NoMinus ;see if it is non-negative, if so, do nothing
+;otherwise, add a '-' to the string.
+SIGN
+LD R0, ASCII MINUS
+STR R0, R2, #0
+NoMinus
+;Now print the string
+ADD R0, R2, #0
+trap x22 ;R0 now contains the
+;print string.
+ADD R6, R6, #7 ;remove space for string on stack
+;remove space for string on stack
+;restore stack before returning
+JSR Pop
+ADD R4, R0, #0 ;retore R4
+JSR Pop
+ADD R3, R0, #0 ;retore R3
+JSR Pop
+ADD R2, R0, #0 ;retore R2
+JSR Pop
+ADD R1, R0, #0 ;retore R1
+JSR Pop
+ADD R5, R0, #0 ;retore R5
+ADD R7, R0, #0 ;retore R7
+RET
+.end

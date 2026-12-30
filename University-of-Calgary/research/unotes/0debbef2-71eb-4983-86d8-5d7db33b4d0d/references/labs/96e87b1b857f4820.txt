@@ -1,0 +1,425 @@
+# **Solution Lab 7**
+Christian Chan, Tylar Jia
+2023-03-09
+
+```r
+library(knitr)
+```
+
+## Warning: package 'knitr' was built under R version 4.0.5
+
+```r
+opts_chunk$set(tidy.opts=list(width.cutoff=70), tidy=TRUE)
+```
+
+## General Comments
+
+* If the significance level $\alpha$ is not specified in the question, always assume $\alpha = 0.05$.
+
+# **Question 1: Confidence Interval and Hypothesis Testing for Two population means**
+
+a)
+The null and alternative hypotheses are:
+$H_0: \mu_1 = \mu_2$
+$H_A: \mu_1 \neq \mu_2$,
+
+where $\mu_1$ and $\mu_2$ represents the population mean of fuel economy of US cars and Japanese cars. We will use the two sample t-test, where the test statistic is
+
+$t = \frac{\bar{X}_1 - \bar{X}_2}{se(\bar{X}_1 - \bar{X}_2)} \sim t_{df}$
+
+Let's first read the data and remove the NA's in the dataset.
+
+```r
+autodata <- read.table("data_auto.txt", header = TRUE) [-1,]
+autodata$Japan [which (autodata$Japan == -999)] <- NA
+Xbar_Japan = mean (autodata$Japan, na.rm = TRUE) #sample mean
+Xbar_US = mean (autodata$US, na.rm = TRUE)
+Var_Japan = var (autodata$Japan, na.rm = TRUE) #sample variance
+```
+
+```r
+Var_US = var (autodata$US, na.rm = TRUE)
+
+n_Japan = length (autodata$Japan [!is.na (autodata$Japan))) #n_2
+n_US = length(autodata$US[!is.na(autodata$US))) #n_1
+c(sqrt(Var_Japan), sqrt(Var_US))
+```
+
+## [1] 6.107710 6.414699
+
+The sample standard deviation of Japanese and American are similar. Therefore,
+
+$se (\bar{X}_1-\bar{X}_2) = \sqrt{\frac{(n_1 - 1)s^2 + (n_2 - 1)s^2}{n_1 + n_2 - 2} \left(\frac{1}{n_1} + \frac{1}{n_2}\right)}$
+
+, and the degree of freedom is $n_1+n_2-2$.
+
+```r
+SE = sqrt(((n_Japan - 1) * Var_Japan + (n_US - 1) * Var_US)/(n_Japan +
+n_US - 2)) * sqrt(1/n_Japan + 1/n_US)
+test = (Xbar_US - Xbar_Japan)/SE
+df = n_Japan + n_US - 2
+pval = 2 * pt(test, df)
+cat("The pvalue is", pval, "\n")
+```
+
+## The pvalue is 5.272935e-30
+
+Because the p-value is incredibly small, there is very strong evidence to reject $H_0$ in favor for $H_1$. Therefore, we conclude that there is a significance difference between the fuel economies of Japanese and American cars at the 5% significance level.
+
+# OR
+
+```r
+t.test(autodata$US, autodata$Japan, alternative = "two.sided", paired = FALSE,
+var.equal = TRUE)
+```
+
+## ## Two Sample t-test ## ## data: autodata$US and autodata$Japan ## t = -12.621, df = 326, p-value < 2.2e-16 ## alternative hypothesis: true difference in means is not equal to 0 ## 95 percent confidence interval: ## -11.947653 -8.725216 ## sample estimates: ## mean of x mean of y ## 20.14458 30.48101
+
+b)
+The null and alternative hypotheses are:
+$H_0: \mu_2 - \mu_1 = 10$
+$H_A : \mu_2 - \mu_1 > 10$
+
+The test statistic is
+
+$t = \frac{(\bar{X}_2 - \bar{X}_1) - 10}{\sqrt{\frac{(n_1-1)s^2+(n_2-1)s^2}{n_1+n_2-2}\left(\frac{1}{n_1}+\frac{1}{n_2}\right)}} \sim t_{n_1+n_2-2}$
+
+```r
+test2 = (Xbar_Japan - Xbar_US - 10)/SE
+pt (test2, df, lower.tail = FALSE)
+```
+
+## [1] 0.3407519
+
+```r
+cat("The p-value is", pt(test2, df, lower.tail = FALSE), "\n")
+```
+
+## The p-value is 0.3407519
+
+Because the p-value > 0.05, there is not enough evidence to reject $H_0$ in favor for $H_1$.
+
+# OR
+
+```r
+t.test(autodata$Japan, autodata$US, alternative = "greater", mu = 10, paired = FALSE,
+var.equal = TRUE)
+```
+
+## ## Two Sample t-test ## ## data: autodata$Japan and autodata$US ## t = 0.41078, df = 326, p-value = 0.3408 ## alternative hypothesis: true difference in means is greater than 10 ## 95 percent confidence interval: ## 8.985438 Inf ## sample estimates: ## mean of x mean of y ## 30.48101 20.14458
+
+c)
+The 95% confidence interval of $\mu_1 - \mu_2$ is
+
+$(\bar{X}_1 - \bar{X}_2) \pm t_{328, 0.975} \times \sqrt{\frac{(n_1 - 1)s^2 + (n_2 - 1)s^2}{n_1 + n_2 - 2} \left(\frac{1}{n_1} + \frac{1}{n_2}\right)}$
+
+```r
+diff = Xbar_US - Xbar_Japan
+CI = diff + c(-1, 1) * qt(0.975, df, lower.tail = TRUE) * SE
+cat("The confidence interval is", c(CI [1], CI[2]), "\n")
+```
+
+## The confidence interval is -11.94765 -8.725216
+
+# **Question 2: Confidence interval and hypothesis testing for two pop- ulation means in paired samples**
+
+a) Test whether the module leads to improvements in scores with 90 percent confidence
+
+$H_0: \mu_2 - \mu_1 = 0$ OR$\mu_d = 0$
+$H_A: \mu_2 - \mu_1 > 0$OR$\mu_d > 0$
+
+This is a paired t-test. The associated test statistic is
+
+$t = \frac{\bar{X}_2 - \bar{X}_1}{s_d / \sqrt{n}} \sim t_{n-1}$
+
+```r
+pre = c(18, 21, 16, 22, 19, 24, 17, 21, 23, 18, 14, 16, 16, 19, 18, 20,
+12, 22, 15, 17)
+#pre module score
+post = c(22, 25, 17,
+24, 16, 29, 20, 23, 19, 20, 15, 15, 18, 26, 18, 24,
+#post module score
+18, 25, 19, 16)
+diff2 = mean(post - pre)
+var_diff = var (post - pre)
+df = length(pre) - 1
+SE = sqrt(var_diff)/sqrt(length(pre))
+test3 = diff2/SE
+cat("The p-value is", pt(test3, df, lower.tail = FALSE), "\n")
+```
+
+## The p-value is 0.002197483
+
+At the significance level of $\alpha = 0.1$, there is strong evidence to reject $H_0$ in favor for $H_1$. We can conclude the module leads to improvement.
+
+# OR
+
+```r
+t.test(post, pre, alternative = "greater", paired = TRUE)
+```
+
+## ## Paired t-test ## ## data: post and pre ## t = 3.2313, df = 19, p-value = 0.002197 ## alternative hypothesis: true difference in means is greater than 0 ## 95 percent confidence interval: ## 0.9529882 Inf ## sample estimates: ## mean of the differences ## 2.05
+
+b)
+
+```r
+CI2 = diff2 + c(-1, 1) * qt(0.95, df, lower.tail = TRUE) * SE
+CI2
+```
+
+## [1] 0.9529882 3.1470118
+
+The 90% confidence interval is (0.953,3.147).
+
+# **Question 3: Confidence interval and hypothesis testing for two pop- ulation proportions**
+
+a)
+The null and alternative hypotheses are:
+
+$H_0 : p_1 = p_2$
+$H_A : p_1 \neq p_2$.
+
+We have to perform the two-sample proportion test. The associated test statistic is
+
+$z = \frac{\hat{p}_1 - \hat{p}_2}{\sqrt{\hat{p}(1-\hat{p})(\frac{1}{n_1} + \frac{1}{n_2})}} \sim N(0,1)$,
+
+where $\hat{p} = \frac{x_1 + x_2}{n_1 + n_2}$
+
+```r
+n_adults = 69
+n_teens = 40
+x_adults = 40 #number of adults who said yes
+x_teens = 101 #number of teens who said yes
+p_adults = x_adults/n_adults
+p_teens = x_teens/n_teens
+
+p = (x_adults + x_teens)/(n_adults + n_teens)
+z2 = ((p_adults - p_teens) * sqrt( (1/(n_adults)) + (1/n_teens) ))/sqrt(p*(1-p))
+cat ("The p-value is", 2 * pnorm(z2, lower.tail = TRUE), "\n")
+```
+
+## The p-value is 0.004805755
+
+Because the p-value is less than 0.05, there is strong evidence to reject $H_0$ in favor for $H_1$. The proportion are not the same between the two groups
+
+b)
+The null and alternative hypotheses are
+
+$H_0 : p_1 = p_2$
+$H_A : p_1 < p_2$.
+
+```r
+cat ("The p-value is", pnorm(z2, lower.tail = TRUE), "\n")
+```
+
+## The p-value is 0.002402877
+
+Because the p-value is less than 0.05, there is strong evidence to reject $H_0$ in favor for $H_1$. The proportion of adults returning 100 dollars is less than the proportion of teens returning 100 dollars.
+
+c)
+Null and alternative hypotheses are
+
+$H_0: p_1 - p_2 = -0.1$ OR $p_2 - p_1 = 0.1$
+$H_A: p_1 - p_2 \leq -0.1$ OR $p_2 - p_1 \geq 0.1$
+
+The test statistic will be
+
+$z = \frac{(\hat{p}_1 - \hat{p}_2) + 0.1}{\sqrt{\frac{p_1(1-p_1)}{n_1} + \frac{p_2(1-p_2)}{n_2}}} \sim N(0, 1)$
+
+```r
+z2 = ((p_adults - p_teens) + 0.1)/sqrt(p_adults*(1-p_adults)/n_adults + p_teens*(1-p_teens)/n_teens)
+cat("The p-value is", pnorm(z2, lower.tail = TRUE), "\n") #OR:pvalue: pnorm(z2, lower.tail = FALSE)
+```
+
+## The p-value is 0.08921085
+
+Because the p-value is greater than 0.05, there is strong evidence to reject $H_0$ in favor for $H_1$.
+
+d)
+The 95% CI for $p_1 - p_2$ has the equation
+
+$(\hat{p}_1 - \hat{p}_2) \pm z_{0.025} \cdot SE$
+
+```r
+CI = (p_adults - p_teens) + c(-1, 1) * qnorm(0.025, lower.tail = TRUE) * 
+sqrt(p_adults*(1-p_adults)/n_adults + p_teens*(1-p_teens)/n_teens)
+CI
+```
+
+## [1] -0.32423838 -0.05832606
+
+The 95% CI for $p_1 - p_2$ is (-0.324,-0.058).
+
+# **Question 4: Comparing Two Independent Proportions Association Between Categorical Variables:** $\chi^2$ test
+
+a) Construct a two-way table
+
+```r
+Leisuredata <- read.table("data-genderLeisure.txt", header = TRUE)
+sum(Leisuredata$gender == "male" & Leisuredata$leisure == "dance")
+```
+
+## [1] 10
+
+```r
+sum(Leisuredata$gender == "male" & Leisuredata$leisure == "sports")
+```
+
+## [1] 20
+
+```r
+sum(Leisuredata$gender == "male" & Leisuredata$leisure == "TV")
+```
+
+## [1] 15
+
+```r
+sum(Leisuredata$gender == "male" & Leisuredata$leisure == "reading")
+```
+
+## [1] 5
+
+```r
+sum(Leisuredata$gender == "female" & Leisuredata$leisure == "dance")
+```
+
+## [1] 15
+
+```r
+sum(Leisuredata$gender == "female" & Leisuredata$leisure == "sports")
+```
+
+## [1] 16
+
+```r
+sum(Leisuredata$gender == "female" & Leisuredata$leisure == "TV")
+```
+
+## [1] 14
+
+```r
+sum(Leisuredata$gender == "female" & Leisuredata$leisure == "reading")
+```
+
+## [1] 15
+
+|         | Dance | Sports | TV | Reading |
+| :------ | :---- | :----- | :- | :------ |
+| Male    | 10    | 20     | 15 | 5       |
+| Female  | 15    | 16     | 14 | 15      |
+
+b)
+$H_0 : p_1 - p_2 = 0.05$
+$H_1: p_1 - p_2 > 0.05$
+
+The associated test statistic for the two independent proportion test
+
+$z = \frac{(\hat{p}_1 - \hat{p}_2) - 0.05}{\sqrt{\frac{\hat{p}(1-\hat{p})}{n_1} + \frac{\hat{p}(1-\hat{p})}{n_2}}} \sim N(0,1)$,
+
+where $\hat{p} = \frac{X_1 + X_2}{n_1 + n_2}$
+
+```r
+X1 = 20
+X2 = 16
+n1 = length(Leisuredata$gender [Leisuredata$gender == "male"])
+n2 = length (Leisuredata$gender [Leisuredata$gender == "male"])
+p_sportsmale = X1/n1
+p_sportsfemale = X2/n2
+phat = (X1 + X2)/(n1 + n2)
+SE = sqrt(phat * (1/n1 + 1/n2))
+z = ((p_sportsmale - p_sportsfemale) - 0.05)/SE
+cat("The p-value is", pnorm(z, lower.tail = FALSE), "\n")
+```
+
+## The p-value is 0.4012937
+
+Because the p-value is greater than 0.05, there is not enough evidence to reject $H_0$ in favor for $H_1$. The proportion of males and females playing sports are equal.
+
+c)
+The null and alternative hypotheses are:
+$H_0$ : There is no association between gender and type of leisure activity
+$H_1$ : There is association between gender and type of leisure activity
+
+```r
+# Using the chisq.test() function
+tab = matrix(c(10, 20, 15, 5, 15, 16, 14, 15), nrow = 2, ncol = 4, byrow = TRUE)
+chisq.test(tab, correct = FALSE)
+```
+
+## ## Pearson's Chi-squared test ## ## data: tab ## X-squared = 5.6163, df = 3, p-value = 0.1318
+
+The test statistic of the chi-squared test is
+
+$\chi^2 = \sum_{i=1}^{r} \sum_{j=1}^{c} \frac{(O_{ij} - E_{ij})^2}{E_{ij}}$
+
+where $r$ and $c$ are the number of rows and columns of the contigency table, respectively.
+
+```r
+# Manually
+test = (chisq.test(tab, correct = FALSE)$observed - chisq.test(tab, correct = FALSE)$expected)^2/chisq.test(tab, correct = FALSE)$expected
+nr = 2
+nc = 4
+df = (nr - 1) * (nc - 1)
+pchisq(sum(test), df, lower.tail = FALSE)
+```
+
+## [1] 0.1318485
+
+Using both methods, there is not enough evidence to reject $H_0$ in favor for $H_1$ as the p-value is greater than 0.05. There is no association between gender and type of leisure activity.
+
+d)
+```r
+Active = ifelse(Leisuredata$leisure == "dance" | Leisuredata$leisure ==
+"sports", 1, 0)
+Leisuredata$Active = Active
+sum(Leisuredata$gender == "male" & Leisuredata$Active == 1)
+```
+
+## [1] 30
+
+```r
+sum(Leisuredata$gender == "male" & Leisuredata$Active == 0)
+```
+
+## [1] 20
+
+```r
+sum(Leisuredata$gender == "female" & Leisuredata$Active == 1)
+```
+
+## [1] 31
+
+```r
+sum(Leisuredata$gender == "female" & Leisuredata$Active == 0)
+```
+
+## [1] 29
+
+|         | Active | Not active |
+| :------ | :----- | :--------- |
+| Male    | 30     | 20         |
+| Female  | 31     | 29         |
+
+e)
+$H_0$ : There is no association between gender and activity level
+$H_1$ : There is association between gender and activity level
+
+```r
+tab2 = matrix(c(30, 20, 31, 29), nrow = 2, ncol = 2, byrow = TRUE)
+chisq.test(tab2, correct = FALSE)
+```
+
+## ## Pearson's Chi-squared test ## ## data: tab2 ## X-squared = 0.7667, df = 1, p-value = 0.3812
+
+# Manually
+```r
+test = (chisq.test(tab2, correct = FALSE)$observed - chisq.test(tab2, correct = FALSE)$expected)^2/chisq.test(tab2, correct = FALSE)$expected
+nr = 2
+nc = 2
+df = (nr - 1) * (nc - 1)
+pchisq(sum(test), df, lower.tail = FALSE)
+```
+
+## [1] 0.3812398
+
+Using both methods, there is not enough evidence to reject $H_0$ in favor for $H_1$ as the p-value is greater than 0.05. There is no association between gender and activity level.

@@ -1,0 +1,725 @@
+# BUS464
+## Business Data Management
+## Week 3
+
+---
+
+# Agenda
+1. Recap Week 2
+    - Select (where, =, like)
+    - 'in', sorting, functions, subqueries, distinct
+2. Week 3 -
+    - Relationships between entities
+    - Grouping, Having, Joins
+3. In-class assignment
+    - help on Assignment 1
+
+---
+
+# Chapter 4
+## The One-to-Many Relationship
+
+---
+
+# Recap
+
+### CREATE TABLE
+* Create TABLE Table1 (column1 varchar(20), column2 int(5));
+
+### INSERT DATA INTO TABLE
+* Insert into Table1 (column1, column2) values ('Joe', 15);
+
+### SELECT DATA FROM TABLE
+* Select column1, column2
+  from Table
+  Where column1='Joe'
+  order by column2;
+* Select column1, column2
+  from Table
+  Where Column3='Smith'; //Also valid
+
+* Project, restrict, and order
+* restrict ( = , >, < and, or, in not in like)
+
+* Primary key? Why is it really important?
+    - Not Null
+    - Others? Coming today!
+
+---
+
+# Good coding habits
+
+* Case, Spaces, Comments
+* Fully qualified names
+* 'use' schema
+* label output columns using 'AS' (important for output and readability)
+    - Can leave As out
+    - E.g. select price AS total == select price total
+* Careful with multi-line statements don't split in middle of quoted value
+* Indentation (will become more important as queries get more complicated)
+
+```sql
+SELECT column1
+       column2
+FROM table1
+WHERE column3 IN
+(
+SELECT TOP(1) column4
+FROM table2
+INNER JOIN table3
+ON table2.column1 = table3.column1
+)
+```
+
+---
+
+# Comments
+
+```sql
+/* This will
+all be
+ignored */
+Select * from products;
+# This will be ignored
+Select * from customers;
+-- This will be ignored
+```
+
+---
+
+# Indentation
+
+```sql
+SELECT column1
+       , column2
+FROM table1
+WHERE column3 IN
+(
+SELECT TOP(1) column4
+FROM table2
+INNER JOIN table3
+ON table2.column1 = table3.column1
+)
+```
+
+---
+
+# Like vs Regexp
+
+For this course we will just use like. You can use REGEXP if you want.
+
+-- Contains
+SELECT *FROM Employees WHERE firstname like '%e%';
+SELECT *FROM Employees WHERE firstname REGEXP 'e'; -- 12
+-- 12
+
+-- Starts with
+SELECT *FROM Employees WHERE firstname like 'G%';
+SELECT *FROM Employees WHERE firstname REGEXP '^G'; -- 0
+-- 3
+
+[Figure: Visual representation of 'Vs']
+
+-- Ends with
+SELECT *FROM Employees WHERE firstname like '%e';
+SELECT *FROM Employees WHERE firstname REGEXP 'e$'; -- 7
+-- 7
+
+---
+
+# Some additional commands
+the dangerous ones ;)
+'with great power comes great responsibility' - spiderman?
+
+### UPDATE - changing information
+* Update Table1 set column1='Joseph' where column1='Joe'
+* Update Table1 set column1='Joseph' (changes everyone,
+  no undo) (careful!)
+
+### DELETE - removing information
+* Delete from Table1 where column2=15;
+* Delete from Table1 (deletes every row, no
+  undo) (seriously, be careful!)
+
+---
+
+# Some tips/tricks
+* Type the word "where" before writing "update table1.." or "delete from table1"
+* Write the update/delete as a select first to check how many rows will be affected
+
+permalink embed save parent give gold
+load more comments (4 replies)
+> I always type "DELETE WHERE id="blah";" first, then fill in the middle. Same with updates.
+
+permalink embed save parent give gold
+-kenluken 292 points 1 year ago
+If I'm running the delete manually, I always write it as a SELECT first, verify it, and then change it to a DELFTF.
+
+permalink embed save parent give gold
+x-duminmy-lights 20 points 1 year ago
+This is usually what I do as well. That way you can see exactly what you're wiping.
+
+---
+
+# Lessons from the real world
+
+Two great examples of how easy it is to mess up big time...
+
+1.  "Today was my first day on the job as a Junior Software Developer and was my first non-internship position after university. Unfortunately i screwed up badly..... While what i had done was sinking in. The CTO told me to leave and never come back. He also informed me that apparently legal would need to get involved due to severity of the data loss."
+    https://np.reddit.com/r/cscareerquestions/comments/6ez8ag/accidentally_destroyed_production_database_on/
+2.  "Summary of the December 24, 2012 Amazon ELB Service Event in the US-East Region......Unfortunately, the developer did not realize the mistake at the time. After this data was deleted, the ELB control plane began experiencing high latency and error rates for API calls to manage ELB load balancers
+    https://aws.amazon.com/message/680587/
+
+---
+
+# Aggregation / Summarizing
+
+* Last week we learned some aggregate functions (sum, count, avg, min, max)
+* But we aggregated across the entire entity and produced a single number
+    - Select sum (orderamt) from orders
+      $15345
+What if we wanted to show the total value, grouped by customer (subtotals)
+
+```sql
+select customer, sum(orderamt) as Total
+from orders
+Group by customer
+```
+
+| Customer | Total   |
+| :------- | :------ |
+| C1234    | $10342  |
+| C4531    | $934    |
+| C3011    | $1205   |
+
+---
+
+# Group By - very important
+
+* An extremely important function for data summarization (used in a select statement)
+* Used whenever we want to aggregate (sum, avg, min..) a numeric column but group the aggregation by one or more categorical columns
+* For example, show Total revenue (grouped) by country and city
+
+---
+
+# Group By
+
+* NOTEall non-aggregated columns should be in the GROUP BY statement.
+* For example, if I wanted to see total sales by split by country and province, I would write
+
+```sql
+Select country, province, sum(amount)
+from sales group by country, province
+```
+
+* If I wanted to see average student grade by city and gender, I would write
+
+```sql
+Select city, gender, avg(grade)
+from students group by city, gender
+```
+
+---
+
+# Practice on Group By (10 mins)
+
+* Create a table that has columns where grouping will be appropriate:
+* For example a table of population with columns as Population, City, State, Country
+* Choose your own table - please do not simply use the above table
+* Fill this table with 10 values
+* Think through 2 queries where group by makes sense. For example:
+    * What is the sum of population of cities grouped by province
+    * What is the average population of all provinces in Canada all provinces in US
+* Answer the above queries
+
+---
+
+# So where are we at with SELECT
+
+```sql
+SELECT a, b, sum(c), avg(d)
+FROM table
+WHERE a=1
+GROUP BY a,b
+ORDER BY b DESC
+```
+
+---
+
+# So where are we at with SELECT
+
+```sql
+SELECT province, city, sum(revenue) as Sales
+FROM sales
+WHERE country = 'Canada'
+GROUP BY province, city
+ORDER BY province, Sales
+```
+
+Let's walk through the above:
+
+Now, what if we want to only see cities with total sales > $100,000?
+
+---
+
+# Cities with total sales > $100,000???
+
+```sql
+SELECT province, city, sum(revenue) as Sales
+FROM sales
+WHERE country='Canada' and Sales>100000
+GROUP BY province, city
+ORDER BY province, Sales
+```
+
+```sql
+SELECT province, city, sum(revenue) as Sales
+FROM sales
+WHERE country='Canada' and revenue>100000
+GROUP BY province, city
+ORDER BY province, Sales
+```
+
+Or Something else? (why are the above wrong?)
+
+---
+
+# HAVING is the WHERE clause of groups
+
+```sql
+SELECT province, city, sum(revenue) as Sales
+FROM sales
+WHERE country='Canada'
+GROUP BY province, city
+HAVING Sales>100000
+ORDER BY province, Sales
+```
+
+Think about the order of processing the data, filtering row by row (where), then aggregating (group), then filtering (having), then sorting (order)
+
+---
+
+# Practice (15 mins)
+
+- Go back to your previous dataset that you created
+- Introduce a condition on the aggregation
+- For example, write the queries to get the following:
+    - Which provinces in Canada that have a population of 4million or more ?
+    - Which countries in the world have a population more than the population of Canada ?
+
+---
+
+# Back to modelling entities (and their relationships)
+
+[Figure: Two red squares]
+
+---
+
+# The one-to-many relationship
+
+* Entities are related to other entities
+* A 1:m (One: Many) relationship
+* Create a second entity
+
+| NATION              | STOCK                 |
+| :------------------ | :-------------------- |
+| *nation code        | *stock code           |
+| Nation name         | stock firm            |
+| exchange rate       | stock price           |
+|                     | Stock quantity        |
+|                     | Stock quantity        |
+|                     | Stock dividend        |
+|                     | Stock PE              |
+
+---
+
+# Hierarchical relationships
+
+* Occur frequently
+* Multiple 1:m relationships
+
+[Figure: Diagram showing FIRM -> DIVISION -> DEPARTMENT -> SECTION]
+
+* Nested
+* 1-M is NOT used when we have a hierarchy of things of the same type, only one entity type (e.g. family tree)
+
+---
+
+# Consider the data below
+
+Q: Why do we need additional entities / tables to capture this data instead of just one table?
+Think: redundancy and integrity
+
+| stock   |         |         |      |      |      |           |          |
+| :------ | :------ | :------ | :--- | :--- | :--- | :-------- | :------- |
+| **stkcode** | **stkfirm** | **stkprice** | **stkqty** | **stkdiv** | **stkpe** | **natname** | **exchrate** |
+| FC      | Freedonia Copper | 27.50 | 10529 | 1.84 | 16 | United Kingdom | 1.00     |
+| PT      | Patagonian Tea | 55.25 | 12635 | 2.50 | 10 | United Kingdom | 1.00     |
+| AR      | Abyssinian Ruby | 31.82 | 22010 | 1.32 | 13 | United Kingdom | 1.00     |
+| SLG     | Sri Lankan Gold | 50.37 | 32868 | 2.68 | 16 | United Kingdom | 1.00     |
+| ILZ     | Indian Lead &Zinc | 37.75 | 6390 | 3.00 | 12 | United Kingdom | 1.00     |
+| BE      | Burmese Elephant | .07 | 154713 | 0.01 | 3 | United Kingdom | 1.00     |
+| BS      | Bolivian Sheep | 12.75 | 231678 | 1.78 | 11 | United Kingdom | 1.00     |
+| NG      | Nigerian Geese | 35.00 | 12323 | 1.68 | 10 | United Kingdom | 1.00     |
+| CS      | Canadian Sugar | 52.78 | 4716 | 2.50 | 15 | United Kingdom | 1.00     |
+| ROF     | Royal Ostrich Farms | 33.75 | 1234923 | 3.00 | 6 | United Kingdom | 1.00     |
+| MG      | Minnesota Gold | 53.87 | 816122 | 1.00 | 25 | USA | 0.67     |
+| GP      | Georgia Peach | 2.35 | 387333 | .20 | 5 | USA | 0.67     |
+| NE      | Narembeen Emu | 12.34 | 45619 | 1.00 | 8 | Australia | 0.46     |
+| QD      | Queensland Diamond | 6.73 | 89251 | .50 | 7 | Australia | 0.46     |
+| IR      | Indooroopilly Ruby | 15.92 | 56147 | .50 | 20 | Australia | 0.46     |
+| BD      | Bombay Duck | 25.55 | 167382 | 1.00 | 12 | India | 0.0228   |
+
+---
+
+# Two issues!
+
+1.  **Redundancy**
+    *   Other 'simpler' ways of representing this aka the classic excel sheet
+2.  **Integrity / Anomalies**
+    *   Now that we are relating things, what does this mean for data integrity?
+
+| NATION              | STOCK                 |
+| :------------------ | :-------------------- |
+| *nation code        | *stock code           |
+| Nation name         | stock firm            |
+| Exchange rate       | Stock price           |
+|                     | Stock quantity        |
+|                     | Stock dividend        |
+|                     | Stock PE              |
+
+---
+
+# Integrity/Anomalies
+
+If we have multiple entities in one table we get
+
+### Insert anomalies
+Cannot insert data about nation without a stock (would we put null for other fields? PK can't be null)
+
+### Delete anomalies
+Deleting data about a stock will also delete the information about nation/exchange rate. If it's the last record for that nation, the nation disappears too
+
+### Update anomalies
+Updating nation records (e.g. exchange rate) requires multiple rows to be updated. What if they aren't all done - inconsistency.
+
+---
+
+# Model database
+
+* Each entity becomes a table
+* The entity name becomes the table name
+* Each attribute becomes a column
+* How do we know which records link to which?
+* We add a "foreign key" column to the "many" table which corresponds to the primary key of the "one" table
+    (we'll draw this to make more sense)
+
+| NATION              | STOCK                 |
+| :------------------ | :-------------------- |
+| *nation code        | *stock code           |
+| Nation name         | stock firm            |
+| Exchange rate       | Stock price           |
+|                     | Stock quantity        |
+|                     | Stock dividend        |
+|                     | Stock PE              |
+
+---
+
+# NATION and STOCK
+
+| stock   |         |         |      |      |      | natcode | nation        | natname        | exchrate |
+| :------ | :------ | :------ | :--- | :--- | :--- | :------ | :------------ | :------------- | :------- |
+| **stkcode** | **stkfirm** | **stkprice** | **stkqty** | **stkdiv** | **stkpe** |       |               |                |          |
+| FC      | Freedonia Copper | 27.50 | 10529 | 1.84 | 16 | UK | United Kingdom | United Kingdom | 1.00     |
+| PT      | Patagonian Tea | 55.25 | 12635 | 2.50 | 10 | UK | United Kingdom | United Kingdom | 1.00     |
+| AR      | Abyssinian Ruby | 31.82 | 22010 | 1.32 | 13 | UK | United Kingdom | United Kingdom | 1.00     |
+| SLG     | Sri Lankan Gold | 50.37 | 32868 | 2.68 | 16 | UK | United Kingdom | United Kingdom | 1.00     |
+| ILZ     | Indian Lead &Zinc | 37.75 | 6390 | 3.00 | 12 | UK | United Kingdom | United Kingdom | 1.00     |
+| BE      | Burmese Elephant | .07 | 154713 | 0.01 | 3 | UK | United Kingdom | United Kingdom | 1.00     |
+| BS      | Bolivian Sheep | 12.75 | 231678 | 1.78 | 11 | UK | United Kingdom | United Kingdom | 1.00     |
+| NG      | Nigerian Geese | 35.00 | 12323 | 1.68 | 10 | UK | United Kingdom | United Kingdom | 1.00     |
+| CS      | Canadian Sugar | 52.78 | 4716 | 2.50 | 15 | UK | United Kingdom | United Kingdom | 1.00     |
+| ROF     | Royal Ostrich Farms | 33.75 | 1234923 | 3.00 | 6 | UK | United Kingdom | United Kingdom | 1.00     |
+| MG      | Minnesota Gold | 53.87 | 816122 | 1.00 | 25 | USA | USA | United States | 0.67     |
+| GP      | Georgia Peach | 2.35 | 387333 | .20 | 5 | USA | USA | United States | 0.67     |
+| NE      | Narembeen Emu | 12.34 | 45619 | 1.00 | 8 | AUS | AUS | Australia | 0.46     |
+| QD      | Queensland Diamond | 6.73 | 89251 | .50 | 7 | AUS | AUS | Australia | 0.46     |
+| IR      | Indooroopilly Ruby | 15.92 | 56147 | .50 | 20 | AUS | AUS | Australia | 0.46     |
+| BD      | Bombay Duck | 25.55 | 167382 | 1.00 | 12 | IND | IND | India | 0.0228   |
+
+---
+
+# Foreign keys
+
+* A foreign key is a column that is a primary key of another table
+  natcode in stock is a foreign key because
+  natcode is the primary key of nation
+* Captures a 1:m relationship
+
+---
+
+# Why do we have foreign key constraints?
+
+* We want no orphans
+
+---
+
+# Referential integrity constraint
+
+* For every value of a foreign key there is a primary key with that value
+* For every value of natcode in stock there is a value of natcode in nation
+* A primary key must exist before the foreign key can be defined
+    Must create the nation table before the stock table
+* don't make orphans! (cascading delete)
+
+---
+
+# Creating tables - foreign keys
+
+```sql
+CREATE TABLE nation (
+  natcode CHAR(3),
+  natname VARCHAR(20),
+  exchrate DECIMAL(9,5),
+  PRIMARY KEY (natcode));
+
+CREATE TABLE stock (
+  stkcode CHAR(3),
+  stkfirm VARCHAR(20),
+  stkprice DECIMAL(6,2),
+  stkqty DECIMAL(8),
+  stkdiv DECIMAL(5,2),
+  stkpe DECIMAL(5),
+  natcode CHAR(3),
+  PRIMARY KEY(stkcode),
+  CONSTRAINT fk_has_nation FOREIGN
+  KEY(natcode)
+  REFERENCES nation(natcode));
+```
+
+---
+
+# Quick note about column names
+
+* Primary and Foreign key can be same or different name
+* If they are named the same then sql join statements need to be fully qualified
+  e.g. student.facID vs faculties.facID
+* Why? Otherwise SQL doesn't know whichfacID you mean so you'll get an error saying
+  "ambiguous column name"
+
+---
+
+# Representing a 1:m relationship in MySQL Workbench
+
+[Figure: Diagram showing the 'nation' and 'stock' tables with a relationship line in MySQL Workbench]
+
+---
+
+# Querying Related Tables
+
+* Ok so what if we now want to see data from a set of 2 or more related tables
+* Want to see all stocks with nation name
+* We need some fields from nation and some from stock
+* We need to tell the query that these two are related
+
+| NATION              | STOCK                 |
+| :------------------ | :-------------------- |
+| *nation code        | *stock code           |
+| Nation name         | stock firm            |
+| Exchange rate       | Stock price           |
+|                     | Stock quantity        |
+|                     | Stock dividend        |
+|                     | Stock PE              |
+
+---
+
+# Joins
+
+* We can 'join' two or more tables together and select columns from both tables in a single
+  query
+* Join 'creates' a new table from two existing tables by matching on a column common to both
+  tables
+* If we have these two tables and we want a report showing the nation name and the stock
+  code we need to join the tables
+
+[Figure: Diagram showing the 'NATION' and 'STOCK' tables with a connection line.]
+
+| stkcode | natname       |
+| :------ | :------------ |
+| NE      | Australia     |
+| IR      | Australia     |
+| QD      | Australia     |
+| BD      | India         |
+| ROF     | United Kingdom |
+| ...     | ...           |
+
+---
+
+# Join
+
+If we wanted a report that shows all columns from the nation and the stock table here is what we do
+
+```sql
+SELECT
+  *
+FROM stock JOIN nation
+ON stock.natcode = nation.natcode;
+```
+
+| stkcode | stkfirm          | stkprice | stkqty  | stkdiv | stkpe | natcode | natcode | natname        | exchrate |
+| :------ | :--------------- | :------- | :------ | :----- | :---- | :------ | :------ | :------------- | :------- |
+| NE      | Narembeen Emu    | 12.34    | 45619   | 1.00   | 8     | AUS     | AUS     | Australia      | 0.46000  |
+| IR      | Indooroopilly Ruby | 15.92    | 56147   | 0.50   | 20    | AUS     | AUS     | Australia      | 0.46000  |
+| QD      | Queensland Diamond | 6.73     | 89251   | 0.50   | 7     | AUS     | AUS     | Australia      | 0.46000  |
+| BD      | Bombay Duck      | 25.55    | 167382  | 1.00   | 12    | IND     | IND     | India          | 0.02280  |
+| ROF     | Royal Ostrich Farms| 33.75    | 1234923 | 3.00   | 6     | UK      | UK      | United Kingdom | 1.00000  |
+| CS      | Canadian Sugar   | 52.78    | 4716    | 2.50   | 15    | UK      | UK      | United Kingdom | 1.00000  |
+| FC      | Freedonia Copper | 27.50    | 10529   | 1.84   | 16    | UK      | UK      | United Kingdom | 1.00000  |
+| BS      | Bolivian Sheep   | 12.75    | 231678  | 1.78   | 11    | UK      | UK      | United Kingdom | 1.00000  |
+| BE      | Burmese Elephant | 0.07     | 154713  | 0.01   | 3     | UK      | UK      | United Kingdom | 1.00000  |
+| ILZ     | Indian Lead & Zinc| 37.75    | 6390    | 3.00   | 12    | UK      | UK      | United Kingdom | 1.00000  |
+| SLG     | Sri Lankan Gold  | 50.37    | 32868   | 2.68   | 16    | UK      | UK      | United Kingdom | 1.00000  |
+| AR      | Abyssinian Ruby  | 31.82    | 22010   | 1.32   | 13    | UK      | UK      | United Kingdom | 1.00000  |
+| PT      | Patagonian Tea   | 55.25    | 12635   | 2.50   | 10    | UK      | UK      | United Kingdom | 1.00000  |
+| NG      | Nigerian Geese   | 35.00    | 12323   | 1.68   | 10    | UK      | UK      | United Kingdom | 1.00000  |
+| MG      | Minnesota Gold   | 53.87    | 816122  | 1.00   | 25    | US      | US      | United States  | 0.67000  |
+| GP      | Georgia Peach    | 2.35     | 387333  | 0.20   | 5     | US      | US      | United States  | 0.67000  |
+
+---
+
+# Join
+
+Report the value of each stock holding in UK pounds. Sort the report by nation and firm.
+
+```sql
+SELECT natname, stkfirm, stkprice, stkqty, exchrate,
+       stkprice*stkqty*exchrate AS stkvalue
+FROM stock JOIN nation ON stock.natcode = nation.natcode
+ORDER BY natname, stkfirm;
+```
+
+| natname        | stkfirm          | stkprice | stkqty  | exchrate | stkvalue      |
+| :------------- | :--------------- | :------- | :------ | :------- | :------------ |
+| Australia      | Indooroopilly Ruby | 15.92    | 56147   | 0.46000  | 411175.71     |
+| Australia      | Narembeen Emu    | 12.34    | 45619   | 0.46000  | 258951.69     |
+| Australia      | Queensland Diamond | 6.73     | 89251   | 0.46000  | 276303.25     |
+| India          | Bombay Duck      | 25.55    | 167382  | 0.02280  | 97506.71      |
+| United Kingdom | Abyssinian Ruby  | 31.82    | 22010   | 1.00000  | 700358.20     |
+| United Kingdom | Bolivian Sheep   | 12.75    | 231678  | 1.00000  | 2953894.50    |
+| United Kingdom | Burmese Elephant | 0.07     | 154713  | 1.00000  | 10829.91      |
+| United Kingdom | Canadian Sugar   | 52.78    | 4716    | 1.00000  | 248910.48     |
+| United Kingdom | Freedonia Copper | 27.50    | 10529   | 1.00000  | 289547.50     |
+| United Kingdom | Indian Lead & Zinc| 37.75    | 6390    | 1.00000  | 241222.50     |
+| United Kingdom | Nigerian Geese   | 35.00    | 12323   | 1.00000  | 431305.00     |
+| United Kingdom | Patagonian Tea   | 55.25    | 12635   | 1.00000  | 698083.75     |
+| United Kingdom | Royal Ostrich Farms| 33.75    | 1234923 | 1.00000  | 41678651.25   |
+| United Kingdom | Sri Lankan Gold  | 50.37    | 32868   | 1.00000  | 1655561.16    |
+| United States  | Georgia Peach    | 2.35     | 387333  | 0.67000  | 609855.81     |
+| United States  | Minnesota Gold   | 53.87    | 816122  | 0.67000  | 29456209.73   |
+
+---
+
+# JOIN with GROUP BY - reporting by groups
+
+Report by nation the total value of stockholdings.
+
+```sql
+SELECT natname, SUM(stkprice*stkqty*exchrate) AS stkvalue
+FROM stock, nation WHERE stock.natcode = nation.natcode
+GROUP BY natname;
+```
+
+| natname        | stkvalue      |
+| :------------- | :------------ |
+| Australia      | 946430.65     |
+| India          | 97506.71      |
+| United Kingdom | 48908364.25   |
+| United States  | 30066065.54   |
+
+---
+
+# Subqueries
+
+* A query nested within another query
+Report the names of all Australian stocks.
+
+```sql
+SELECT stkfirm FROM stock
+WHERE natcode IN
+(SELECT natcode FROM nation
+WHERE natname = 'Australia');
+```
+
+A lot of times you can avoid a JOIN, and instead just use a Sub Query
+
+| stkfirm             |
+| :------------------ |
+| Narembeen Emu       |
+| Queensland Diamond  |
+| Indooroopilly Ruby  |
+
+---
+
+# Views
+
+[Figure: Diagram showing the anatomy of a view, with 'Table A' and 'Table B' feeding into a 'Query' which then creates a 'View' with 'Rows' and 'Columns'.]
+
+Characteristics
+* One or more source tables make up a view
+* Query follows "SELECT STATEMENT" format
+* Views generally read-only
+* Views don't require additional storage
+
+---
+
+# Views
+
+```sql
+CREATE VIEW sktvalue
+  (nation, firm, price, qty, exchrate, value)
+AS SELECT natname, stkprice,stkqty,exchrate,
+          Stkprice*stkqty*exchrate
+   FROM stock join nation
+   On stock.natcode=nation.natcode
+```
+
+---
+
+# Views
+
+* The following SQL creates a view that selects every product in the "Products" table with a
+  price higher than the average price:
+* CREATE VIEW [Products Above Average Price] AS
+  SELECT ProductName, Price
+  FROM Products
+  WHERE Price>
+    (SELECT AVG(Price) FROM Products);
+
+---
+
+# Views
+
+[Figure: Diagram showing how a view can be created from multiple tables.]
+
+View is created from Table 1 (Column 1, Column 2)
+and Table 2 (Column 3).
+
+---
+
+# Views - Key characteristics
+
+* View is a virtual dynamic computed from data in the database.
+* View is NOT a part of the relational schema
+
+---
+
+# Advantages of Views
+
+* Views can subset the data contained in a table
+* Views can join and simplify tables in a single virtual table
+* Views can act as aggregate tables, where aggregated data (sum,
+  average etc.) are calculated and presented as part of data
+* Views can hide the complexity of database
+* Views do not require any extra storage
+* Views can provide extra security from unauthorizes users and illegal
+  access

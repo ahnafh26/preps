@@ -1,0 +1,106 @@
+# Applied Cryptography
+
+## Authenticated Encryption
+
+Let us assume that Alice and Bob have exchanged a session key *k*. Alice sends a message *m* to Bob encrypted with the key *k* using AES with an Authenticated Encryption mode (encrypt-then-mac method).
+
+**1. How does Alice encrypt *m* with the key *k*?**
+
+A → *k* → B
+1.  Encrypt: E(msg, nonce) = ctxt
+2.  MAC: hash function : HMAC
+    a.  HMAC(ctxt, *k*) = MAC
+
+**2. What does she send over to Bob?**
+
+Alice sends the ciphertext and MAC to Bob.
+
+**3. How does Bob decrypt that ciphertext while making sure that Mallory has not tampered with the message?**
+
+Decrypt and check:
+D(*k*, nonce, ctxt); MAC
+
+1.  Check hash function HMAC
+    a.  HMAC(ctxt, *k*) = hashB
+    Alice also sent MAC; hashA
+    Compare hashA and hashB
+    *   If they are equal, the message is from Alice and so we will decrypt D(ctxt, nonce).
+    *   If this is not equal, this is not from Alice, and so we don't decrypt it.
+
+## Asymmetric Cryptography
+
+Let us assume the following:
+
+*   Alice has an asymmetric key pair (*ksA*, *KpA*)
+*   Bob has an asymmetric key pair (*ksB*, *KpB*)
+*   They have each other's public key i.e Alice knows *KpB* and Bob knows *KpA*.
+
+To simplify the exercise, let us assume that we can use these asymmetric keys to encrypt and decrypt any message of any length easily (though this is not true in practice).
+
+**1. Alice wishes to send a signed but not encrypted message to Bob, how does she generates the signature *s* and what does she send over to Bob?**
+
+Alice: *ksA* *kpA*
+Bob: *ksB* *kpB*
+
+Say we have a message, msg
+↓
+Hash(msg)
+↓
+Encrypt with *ksA*: EksA(Hash(msg)) [signature]
+
+She then sends sig and msg [plaintext].
+
+**2. How does Bob verifies the signature?**
+
+Bob: gets EksA(hash(msg))
+↓
+Decrypt signature with Alice public key *kpA*
+↓
+DkpA(signature) = H(msg) = hashA
+H(m) = hashB
+Compare both hashes
+*   If they are the same, the msg is from Alice
+*   If they are not the same, the msg is not from Alice
+
+**3. Alice wishes to send an encrypted and signed message to Bob, how does she "sign-then-encrypt" the message and what does she send over to Bob?**
+
+Sign: same as 2. [EksA(H(msg))]
+Encrypt: EkpB(m) = ctxt
+*   We use Bob's public key because we only want Bob to read it and Bob's private key is the only one that can actually decrypt the encryption from its own public key.
+
+**4. How does Bob extract the message and verify the signature?**
+
+Decrypt: DksB(ctxt) = ptxt = msg
+Verify: DkpA(signature) = hashA
+Hash(m) = hashB
+We compare hashA and hashB
+*   If they are the same, the msg is indeed from Alice
+*   Otherwise, it's not from Alice
+
+## Key exchange
+
+In practice, it is too slow to use public-key cryptography on large messages. One solution is to use public-key cryptography to exchange a public key but it is usually not recommended.
+
+**1. Why is it better to exchange a session key using the Diffie-Hellman protocol rather than using public cryptography directly?**
+
+For public cryptography:
+1.  Generate key pairs (public, private) → send public keys to people
+    a.  If we are to send secret key, then Mallory can get it with a man in the middle attack and then the encryption will get compromised. Mallory can basically read all the messages after that point unless a new key-pair is generated.
+
+For Diffie-Hellman:
+2.  No keys on network → Mallory cannot get anything by attacking
+    a.  Called "perfect forward secrecy".
+
+Diffie-Hellman: Indirectly exchange information A & B will have shared secrets without actually exchanging the key.
+
+## Public Key Infrastructure Trust model
+
+**1. In TLS/SSL, how does Alice's browser trust a certificate supplied by Bob's website?**
+
+Alice trusts certificate authorities.
+Then, if the certificate authority signed a certificate for Bob, Alice can trust Bob by the above claim.
+
+**2. Describe how a man-in-the-middle attack could succeed on TLS/SSL?**
+
+If Mallory takes control of certificate authority
+Mallory can sign whatever, then everyone will trust that whatever and...

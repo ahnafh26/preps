@@ -1,0 +1,928 @@
+# CMPT225 Midterm review ppt1-10
+
+## 考试范围:
+- ppt 1-21
+- Lab 0-7
+- Assignment 1-3
+- Course website codes
+
+---
+
+### Four steps of software development process
+- For example:
+  - Design classes and methods that have a single responsibility
+  - Test cases
+
+---
+
+### Introducing Abstract Data Type (ADT)
+- How to achieve data abstraction (the walls)
+- What makes a class an ADT class
+- How to design a data collection ADT (in general)
+- Implication of using ADT class versus non-ADT class from the client code's perspective
+
+---
+
+### Value-oriented data collection and Searching & Sorting
+- Value-oriented List
+- Searching algorithms
+- Sorting algorithms
+  - Selection sort
+  - Insertion sort
+  - Quick sort
+  - Tree Sort
+- How does the algorithm function
+- Time efficiency of best/average/worst case scenarios
+- What data looks like for best/average/worst case scenarios in terms of time efficiency
+- Space efficiency
+- How to improve time/space efficiency (if needed)
+
+---
+
+### ADTs
+- Stack ADT
+- Queue ADT
+- Dictionary ADT
+- List ADT
+- BST ADT
+  - (characteristics, public interface, implementation, graph, time efficiency, when to use)
+
+---
+
+## Tools for Study
+
+- **Learning Outcomes** -> at the beginning our each lecture notes
+  - Use them to check your understanding and to determine what you need to study
+- **Reference Textbook**
+  - Check Point Questions throughout sections of our textbook
+    - See links to solutions to check point questions from our textbook on our Resources web page
+  - Exercises and Programming Problems
+    - See links to solutions to selected exercises from our textbook on our Resources web page
+- **Practice midterm**
+  - Lab 7 next Tuesday!
+
+---
+
+## Format of Midterm
+
+- **First section:** questions that require short answers
+  - For example:
+    - "Yes/no" or
+    - "fill in the blank" or
+    - a few words
+    - etc...
+- **Second section:** questions that require written answers
+  - For example:
+    - Drawing a data structure/collection
+    - Writing an algorithm or code
+    - Writing an answer (in English)
+    - etc...
+
+---
+
+## ppt复习目录:
+1. Intro
+2. ADT
+3. List, Array
+4. Stack, Heap
+5-6. Linked list (traverse, 头加头删,尾加尾删, singly/doubly headed singly/doubly linked list)
+7. BigO, List ADT class comparison (position/value oriented)
+8. Stack intro
+9. Stack (array/linked based)
+10. Queue (array/linked based)
+11. Searching (linear, binary), Sorting (selection, insertion), (BigO, # of comparisons/swaps, best/aver/worst cases)
+12. Quick sort (Lomuto/Hoare partition scheme), Non-tail recursion vs Tail recursion
+13. 无 13
+14. Tree intro (path, depth, height, degree, level), N-ary tree (full tree, complete tree, balanced tree)
+15. Binary tree, BST (insert, search, remove)
+16. Binary tree traverse (pre/in/post order)
+17. Dictionary, BST implementation (array/linked based)
+18. BST insertion (wrapper/recursive insert)
+19. Balanced tree, AVL tree (rebalancing: RR, LL, RL, LR)
+20. AVL tree (insert, BigO)
+21. Tree sort (BigO), Sorting algorithm summary
+
+---
+
+## ppt1: 课程介绍
+## ppt2: ADT
+
+1.  **Four steps of software development process:**
+    *   **step 1 Problem statement & requirement**
+        *   why important: no room for misinterpretation
+    *   **step2 Design solution**
+        *   UML class diagram (class name, attributes, operations)
+        *   Application-related method
+    *   **step3 Implement solution**
+        *   header file: 含 class definition, private, public -- .h文件, wall 后
+        *   implementation file: 含 main --.cpp文件, wall 前
+    *   **step4 Test solution**
+        *   implementation file: 含 test driver --.cpp 文件
+
+2.  **Design classes and methods that have a single responsibility**
+
+    **Temperature.h**
+    ```c++
+    /* Class definition */
+    class Temperature {
+    // class invariant 是什么?
+    private:
+        double myDegrees;
+        char myScale;
+        bool isValidTemperature (const double degrees, const char scale);
+    public:
+        // Constructor
+        Temperature (); // default constructor
+        Temperature (double degrees, char scale); // 含参数的自定义 constructor
+
+        // Getter
+        double getDegrees () const;
+        char getScale () const;
+
+        // Setter
+        void setDegrees (const double degrees);
+
+        // Application-related method
+        Temperature inFahrenheit () const;
+        Temperature inCelsius () const;
+        void raise (const double amount);
+    };
+    // 以上写在.h文件
+    ```
+
+    **以下写在.cpp 文件**
+
+    **Temperature.cpp:**
+    ```c++
+    Temperature::Temperature (): myDegrees(0.0), myScale('C') { }
+
+    Temperature Temperature::inFahrenheit () const {
+        Temperature result;
+        if (myScale == 'F')
+            result = Temperature(myDegrees, 'F');
+        else if (myScale == 'C')
+            result = Temperature(myDegrees * 1.8 + 32.0, 'F');
+        return result;
+    }
+    // ......
+    ```
+
+    **TemperatureConverter.cpp**
+    ```c++
+    int main () {
+        // display menu
+        // read user choice
+        // ask user for and read temperature degrees
+        // create a temperature object of required scale
+        // convert temperature object to other scale
+        // display resulted conversion
+        // repeat above until user quits
+        return 0;
+    }
+    ```
+
+    **TemperatureTestDriver.cpp**
+    ```c++
+    /* Test cases */
+    int main () {
+        // create a valid Celsius temperature
+        // create an invalid Celsius temperature
+        // create a valid Fahrenheit temperature
+        // create an invalid Fahrenheit temperature
+        // convert a valid Celsius temperature to Fahrenheit temperature
+        // raise a valid Celsius temperature to an invalid degrees
+        return 0;
+    }
+    ```
+
+3.  **ADT 的优缺点:**
+    **优点:**
+    1.  Preserve control of integrity of a class' data (expressed as class invariant)
+        [Image: Diagram illustrating "Class Invariant" with text: "Definition: A class invariant is a statement (part of class documentation) describing characteristics of a class that are always true (do not vary -> invariant) for all objects instantiated from this class." Below this, an example is given for temperature: "For example: All temperature objects instantiated from the Temperature class always have their data member myDegrees >= ABSOLUTE_ZERO_CELSIUS if their myScale --> 'c' or have their data member myDegrees >= ABSOLUTE_ZERO_FAHRENHEIT if their myScale --> 'F'."]
+    2.  Ease s/w development team work
+        --all working at the same time on their own section of the s/w project in parallel
+    3.  Ease modification
+        --making changes to the private section of a class does not require changes to the public section of that class
+    4.  Reduce complexity (from a client code's perspective)
+        --software developer who writes client code does not need to the class' implementation
+    5.  Ease reusability
+        --can be application-independent, hence reusable in another application
+
+    **缺点:**
+    1.  More code to write,
+        --must have getter/ setter methods, more testing, more possibility for introducing bugs
+    2.  Limited access:
+        --user of the class may feel limited by the class' public methods
+        --there may be operations are on the class' objects but not in the class' public interface
+
+---
+
+## ppt3: List, Array
+
+1.  **Data collection vs Data structure:**
+
+    |       | ADT                    | CDT                                         |
+    | :---- | :--------------------- | :------------------------------------------ |
+    | 全称  | Abstract data type     | Concrete data type                          |
+    | 定义  | ADT models a collection of data, which is behind the wall | Data structures are constructed as part of a programming language |
+    | 例子  | List                   | Array, Linked list                          |
+
+2.  **Data organization 分类:**
+    1.  **Linear**
+        each element has a unique predecessor and a unique successor
+        一个前一个后
+    2.  **Non-linear**
+        there is no first element, no last element, and no concept of a predecessor and a successor
+        没有前没有后
+    3.  **Hierarchical**
+        each element has only one predecessor -> its parent and many successors
+        一个前多个后
+    4.  **Graph**
+        each element have many predecessors and many successors
+        多个前多个后
+
+3.  **List:**
+    **List分类:**
+    -   **Position-oriented:**
+        --operations done based on position of data
+    -   **Value-oriented:**
+        --operations done based on value of data
+
+    **List operations: (ppt4 pg4-5)**
+    **Position-oriented list:**
+    -   insert(element, position )
+    -   append(element) // 尾加
+    -   remove(position) //删已知位置的元素
+    -   removeAll()
+    -   element get( position) //获取已知位置的元素
+    -   swap(position1, position2)//互换已知位置的两个元素
+    -   integer getElementCount()
+
+    **Value-oriented list:**
+    -   insert(element)
+    -   remove(element) //删已知值的元素
+    -   removeAll()
+    -   element get( element) //获取已知值的元素
+    -   integer getElementCount()
+
+    **List ADT:**
+    [Image: Diagram showing "List ADT class" with "Public interface (Specifications)" on top, "Application or test driver (client code) i.e. other classes" on the left, and "Data collection" in the center. "Private data members concrete data structure" is shown on the right side of "Data collection". A wall is depicted between "Public interface" and "Private data members". A question box asks: "Which CDT can we use to implement our List?". The text below the diagram reads: "The wall of a data collection ADT isolates its data structure from the client code that uses it."]
+
+4.  **List ADT implementation 所使用的 CDT: Array**
+    **Array定义:**
+    -   indexed data structure or CDT
+    -   contiguous memory locations are used when an array is allocated 占用连续内存不空位
+    -   direct access (direct access vs sequential access)
+    [Image: Two diagrams titled "Direct Access versus Sequential Access". The left diagram is labeled "(array)" and shows blocks in memory with direct labels (0, 1, 2, 3, 4). The right diagram is labeled "(linked list)" and shows nodes connected by arrows, with a "null" at the end. The memory for the linked list is depicted more spread out.]
+
+    **Array operations:**
+    -   insert, remove, traverse, search, expand (expandable array: dynamic allocation)
+
+    **Expandable Array**
+    *   An expandable array is a data structure that changes size, as needed, as elements are inserted
+    *   To be expandable, an array must have been dynamically-allocated
+    *   There is usually no limit on the size of such arrays, other than the size of the main memory (heap)
+    *   **How we "expand" an array:**
+        1.  When an array is full, dynamically create a larger array
+        2.  Copy over the values from the old array to the new array
+        3.  Delete the old array using `delete []`
+        4.  Assign the new array to the existing array variable (pointer)
+    **NOTE:**
+    *   Also called dynamic array, growable array, resizable array, dynamic table, mutable array
+
+    **结论:**
+    Q: expandable array 应该 expand 到多大?
+    A: doubling the number of cells (旧 array size * 2) --> O(1)
+
+    **Array的优缺点:**
+    **优点:**
+    1.  Indexing
+        --time efficient
+    2.  Simple to traverse
+        --array cells are assigned contiguous memory locations
+    **缺点:**
+    1.  Array members must have the same data type
+    2.  Must keep track of array size using a variable
+    3.  Array size is required when creating an array
+        --If overestimate array size -> waste memory
+        --If underestimate array size of our array -> risk running out of space
+        --Solution: expandable array (but expensive)
+    4.  Must ensure index < array size
+
+---
+
+## ppt4: Stack, Heap
+
+1.  **C++书写要求:**
+    **Header comment block:**
+    *   class/file name
+    *   class description
+    *   class invariant (if any)
+    *   author
+    *   creation/modification date
+
+    **For each public and private methods:**
+    *   description (single responsibility)
+    *   precondition (what must be true before the method is called)
+    *   postcondition (what is true after the method has executed)
+
+    **For test cases:**
+    *   specific test data
+    *   expected results
+    *   actual results
+
+2.  **Stack vs Heap memory allocation:**
+
+    |           | Stack                                                                         | Heap                                                                                                                                                            |
+    | :-------- | :---------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+    | **特点**  | •内存空间较小<br>•function call 结束后,内存自动释放<br>•快<br>•threaded-safe | •内存空间较大<br>•function call 结束后,内存要手动用 `delete[]` 释放<br>•慢<br>•not threaded-safe (data are visible to all threads)                                |
+    | **存什么** | •local variables (stack 只存 function 中用到的 variable)<br>•stack push 和 pop 的元素 | •global variables<br>•`new` operator<br>•`delete []` operator (记得加[],不然表示只释放了一个元素,造成 memory leak)<br>•destructor method |
+
+---
+
+## ppt5-6: Linked list
+
+1.  **LL 定义:**
+    *   made of pointers and nodes
+    *   **优点:** flexible/unbounded size
+    *   **缺点:** sequential access
+        --elements must be accessed in some specific order dictated by the links
+    [Image: Diagram of a singly-linked list with nodes labeled "Head", "Node", "Node", "Node". Each node has a data part and a next pointer. The last node's next pointer is null.]
+
+2.  **LL operations: 原理**
+    *   头加 prepend
+    *   尾加 append
+    *   insert in sort order
+    *   insert at particular position
+    *   头删
+    *   尾删
+        (no shifting required)
+    *   traverse
+    *   search a particular element:
+        --return a pointer to it
+        --return its position (index)
+    *   concatenate linked list 合并
+
+    **注意:**
+    List ADT class 的 data member: head, tail
+    Node class 的 data member: next, back
+    List ADT class 的 method 中用于控制 linked list 的 local variable: current, previous
+    (见后面几页的 code)
+
+    **Singly-headed singly-linked list:**
+    **Insert**
+
+    **头加 prepend:**
+    [Image: Diagram showing insertion at the front of a linked list. The new node is inserted after the head. Text box above: "Time efficiency of this operation: (expressed in Big O notation)".]
+
+    **pseudocode**
+    ```
+    ... prepend(int newElement) // prepend into a List
+        Node newNode = new Node (newElement);
+        if (newNode != NULL)
+            newNode->next = head;
+            head = newNode; // Head will NOT be null
+            elementCount++;
+    ```
+
+    **尾加 append:**
+    [Image: Diagram showing insertion at the end of a linked list. The new node is appended after the last node. Text box above: "Time efficiency of this operation: (expressed in Big O notation)".]
+
+    **pseudocode**
+    ```
+    append(int newElement)
+        Node newNode = new Node(newElement);
+        if (newNode != NULL)
+            if (head == NULL) // list is empty
+                head = newNode;
+            else // move to the end of the list
+                Node* current = head;
+                while (current->next != NULL)
+                    current = current->next;
+                current->next = newNode;
+        elementCount++;
+    ```
+    [Image: Copyright notice.]
+
+    **Insert an element at specific position:**
+    *   LL for position-oriented list ADT:
+        --position is a parameter of the insert method --> `insert(position)`
+    *   LL for value-oriented list ADT:
+        *   用 singly-headed singly-linked list 插入一个排一次序
+            1.  prepend --> O(1)
+            2.  sort the list --> O(n^2) or O(n log(n))
+                .. not time efficient
+        *   用 doubly-headed singly-linked list:
+            ......
+
+    **Traverse**
+    **有 current 做 anchor 的 traverse:**
+    [Image: Diagram showing traversal of a linked list using a `current` pointer that starts at `head`. Text box above: "Time efficiency of this operation: (expressed in Big O notation)".]
+
+    **pseudocode**
+    ```
+    // Anchor head of linked list
+    if (head == NULL)
+        return;
+    Node* current = head;
+    while (current != NULL)
+        // Visit current
+        current = current->next;
+    ```
+
+    **没有 current 做 anchor 的 traverse:**
+    [Image: Diagram showing traversal of a linked list without a separate `current` anchor, iterating directly from `head`. Text box: "Traverse - Do we need the anchor?"]
+
+    **pseudocode**
+    ```
+    // Traverse linked list
+    if (head == NULL)
+        return;
+    while (head != NULL)
+        // Visit head
+        head = head->next;
+    ```
+
+    **Remove**
+    **头删:**
+    [Image: Diagram showing removal from the front of a linked list. Text box above: "Time efficiency of this operation: (expressed in Big O notation)".]
+
+    **pseudocode**
+    ```
+    remove()
+        if (head == NULL)
+            return; // list is empty
+        Node* nodeToRemove = head;
+        head = head->next;
+        // Return node to the system
+        nodeToRemove->next = NULL;
+        delete nodeToRemove;
+        elementCount--;
+    ```
+    [Image: Copyright notice.]
+
+    **尾删:**
+    [Image: Diagram showing removal from the end of a linked list. Text box above: "Time efficiency of this operation: (expressed in Big O notation)".]
+
+    **pseudocode**
+    ```
+    remove()
+        if (head == NULL)
+            return; // list is empty
+
+        Node* current = head; // Anchor
+        while (current->next != NULL)
+            current = current->next;
+        // Then what???
+    ```
+    [Image: Copyright notice.]
+
+    **Remove an element at specific position:**
+    *   LL for position-oriented list ADT:
+        --position is a parameter of the remove method --> `remove(position)`
+    *   LL for value-oriented list ADT:
+        --search key is a parameter of the remove method --> `remove(searchKey)`
+
+    **Doubly-headed singly-linked list:**
+    **Doubly-headed singly-linked list的优缺点:**
+    **优点:**
+    **缺点:**
+    [Image: Diagram of a doubly-headed singly-linked list with `head` and `tail` pointers. It also shows `elementCount` as 4.]
+
+    **尾加 append:**
+    [Image: Diagram showing insertion at the end of a doubly-headed singly-linked list. Text box: "Improving the insertion of an element @ end O(n) -> O(1)".]
+
+    **pseudocode**
+    ```
+    append(int newElement)
+        Node newNode = new Node(newElement);
+        if (newNode != NULL)
+            if (tail == NULL) // list is empty
+                head = tail = newNode;
+            else
+                tail->next = newNode;
+                newNode->prev = tail; // For doubly linked list
+                tail = newNode;
+        elementCount++;
+    ```
+    [Image: Copyright notice.]
+
+    **尾删:**
+    1.  用 previous: current + previous + head
+    2.  用 look ahead: current->next->next + head
+    3.  用 doubly-headed doubly-linked list: head + tail, 没有 current
+
+    1.  **Removal - with previous**
+        [Image: Diagram illustrating removal from the end of a doubly-headed singly-linked list using `previous` and `current` pointers.]
+    2.  **Removal - with Look Ahead**
+        [Image: Diagram illustrating removal from the end of a linked list using `look ahead` (current->next->next).]
+    3.  **Removal - adding another link into the List**
+        [Image: Diagram showing removal from the end of a linked list.]
+
+    **Singly-headed doubly-linked list:**
+    **Singly-headed doubly-linked list的优缺点:**
+    **优点:**
+    **缺点:**
+    [Image: Diagram of a singly-headed doubly-linked list with `head` pointer. Each node has a `next` and `previous` pointer. It also shows `elementCount` as 4.]
+
+---
+
+## Implementation - Node Class
+
+**Node.h**
+```c++
+/*
+ * Node.h
+ *
+ * Class Definition: Node of a singly linked list
+ * in which the data is of "int" data type.
+ *
+ * Created on:
+ * Author:
+ */
+class Node {
+public:
+    // Public attributes - Why are the attributes public?
+    int data;       // The data in the node
+    Node* next;     // Pointer to next node
+
+    // Constructors and destructor
+    Node ();
+    Node (int theData);
+    Node (int theData, Node* theNextNode);
+}; // end Node
+```
+
+**Node.cpp**
+```c++
+/*
+ * Node.cpp
+ *
+ * Class Definition: Node of a singly linked list
+ * in which the data is of "int" data type.
+ *
+ * Created on:
+ * Author:
+ */
+Node::Node () {
+    data = 0; // Assuming default value for int
+    next = NULL;
+}
+
+Node::Node(int theData) {
+    data = theData;
+    next = NULL;
+}
+
+Node::Node(int theData, Node* theNextNode) {
+    data = theData;
+    next = theNextNode;
+} // end Node.cpp
+```
+
+---
+
+## List ADT class
+
+**List.h**
+```c++
+/*
+ * List.h
+ *
+ * Class Description: A list ADT - inspired from List from our textbook. position-oriented
+ * Class Invariant: List position of elements start at 1 (not 0).
+ * Note 1: This is a link-based implementation of a data collection List ADT class
+ * as its underlying data structure is a singly-headed singly-linked list (SHSL).
+ * Note 2: The public methods have the same declaration as the methods of the array-
+ * based implementation of List class ADT. Public Interface does not change!
+ *
+ * Inspired on: January 2019
+ * Author: AL
+ */
+#pragma once
+#include "Node.h"
+using namespace std;
+
+class List {
+private:
+    int elementCount; // Number of elements currently stored in the list.
+    Node* head;       // Pointer to the first node in the list
+
+public:
+    // Constructor
+    List() : elementCount(0), head(NULL) {}
+
+    // Destructor
+    ~List() {
+        Node* current = head;
+        while (current != NULL) {
+            Node* nextNode = current->next;
+            delete current;
+            current = nextNode;
+        }
+        head = NULL;
+        elementCount = 0;
+    }
+
+    // Other public methods... (insert, remove, getElementCount, etc.)
+    // For example, a simplified insert:
+    bool insert(int position, int element) {
+        if (position < 1 || position > elementCount + 1) {
+            return false; // Invalid position
+        }
+
+        Node* newNode = new Node(element);
+        if (newNode == NULL) {
+            return false; // Memory allocation failed
+        }
+
+        if (position == 1) { // Insert at the beginning
+            newNode->next = head;
+            head = newNode;
+        } else { // Insert at position > 1
+            Node* current = head;
+            for (int i = 1; i < position - 1; ++i) {
+                current = current->next;
+            }
+            newNode->next = current->next;
+            current->next = newNode;
+        }
+        elementCount++;
+        return true;
+    }
+
+    // Placeholder for other methods
+    int getElementCount() const {
+        return elementCount;
+    }
+
+    bool remove(int position) {
+        if (position < 1 || position > elementCount || head == NULL) {
+            return false; // Invalid position or empty list
+        }
+
+        Node* nodeToRemove = NULL;
+        if (position == 1) { // Remove from the beginning
+            nodeToRemove = head;
+            head = head->next;
+        } else { // Remove from position > 1
+            Node* current = head;
+            for (int i = 1; i < position - 1; ++i) {
+                current = current->next;
+            }
+            nodeToRemove = current->next;
+            current->next = nodeToRemove->next;
+        }
+        delete nodeToRemove;
+        elementCount--;
+        return true;
+    }
+};
+```
+
+**Construct a List object - constructor (containing an empty linked list)**
+[Image: Diagram showing an "object of List class" with `head` pointing to NULL and `elementCount` as 0.]
+
+**CODE:**
+```c++
+elementCount = 0;
+head = NULL;
+```
+
+---
+
+## ppt7: BigO, List ADT class comparison (position/value oriented)
+
+1.  **BigO 结论:**
+
+    **Big O Notation - Arithmetic**
+    *   **Sequential statements**
+        *   `O(s1 + s2) = max(O(s1), O(s2))`
+        *   Ignore smaller powers: `O(n^k + n^(k-1)) = max[ O(n^k), O(n^(k-1))] = O(n^k)`
+    *   **Examples:**
+        *   `max(O(n), O(log n))` => `O(n)`
+        *   `max(O(n log n), O(n))` => `O(n log n)`
+        *   `max(O(n log n), O(n^2))` => `O(n^2)`
+    *   Logarithms count less than a power
+
+    *   **Repeated statements**
+        *   `O(k*s1) = O(s1)` if k is constant
+        *   Ignore constants (k): `O(k*n) = k * O(n) = O(n)`
+    *   **Nested statements**
+        *   `O(s1 * s2) = O(s1) * O(s2)`
+
+2.  **List ADT class BigO (position/value oriented):**
+
+    **Position-oriented:**
+
+    | Operations    | array-based (stack/heap) | linked-based (LL) |
+    | :------------ | :----------------------- | :---------------- |
+    | getElementCount | O(1)                     | O(1)              |
+    | insert        | O(n)                     | O(n)              |
+    | remove        | O(n)                     | O(n)              |
+    | removeAll     | O(1)                     | O(n)              |
+    | retrieve/get  | O(1)                     | O(n)              |
+
+    **Value-oriented:**
+
+    | Operations    | array-based (stack/heap) | linked-based (LL) |
+    | :------------ | :----------------------- | :---------------- |
+    | getElementCount | O(1)                     | O(1)              |
+    | insert        | O(n)                     | O(n)              |
+    | remove        | O(n)                     | O(n)              |
+    | removeAll     | O(1)                     | O(n)              |
+    | retrieve/get  | O(logn)                  | O(n)              |
+
+---
+
+## ppt8: intro to stack
+## ppt9: Stack
+
+1.  **Stack rules:**
+    *   allows elements to be inserted and removed at one end -> top
+    *   先进后出 Last In First Out (LIFO)
+    *   access to other elements in the stack is not allowed
+    *   stack is a linear data collection
+    *   stack is not a general-purpose data collection
+
+2.  **Stack operations:**
+    *   push: insert element to the top
+    *   pop: remove the topmost element
+    *   peek: retrieve the topmost element but not remove it
+    *   isEmpty: is the stack empty
+
+    **注意:**
+    must indicate where the top of stack is located
+    class invariant: LIFO
+
+3.  **Stack ADT implementation 所使用的 CDT:**
+    **(1) Array-based:**
+    [Image: Diagram showing an array-based implementation of a stack. An array of size 10 is shown with indices 0-9. A `top` pointer indicates the current top of the stack, pointing to index 3.]
+    ```c++
+    private:
+        const unsigned int size;
+        ElementType* stack;
+        unsigned int top;
+    ```
+    **(2) Linked-based:**
+
+    **(3) List ADT-based implementation: position-oriented**
+    ```c++
+    class Stack {
+    private:
+        List * elements;
+    public: /* Stack public interface */
+        bool isEmpty() const {
+            return elements->getElementCount() == 0;
+        }
+
+        bool push(const ElementType& newElement) {
+            if ( elements == NULL )
+                elements = new List();
+            // If we consider the top of the Stack being
+            // the front of the List
+            return elements->insert(1, newElement);
+            // OR
+            // If we consider the top of the Stack being
+            // the end of the List
+            // return elements->insert(elements->getElementCount() + 1, newElement);
+        }
+
+        bool pop() {
+            // If we consider the top of the Stack" being
+            // the front of the List
+            return elements->remove(1);
+            // OR
+            // If we consider the top of the Stack being
+            // the end of the List
+            // return elements->remove(elements->getElementCount());
+        }
+
+        bool popAll() {
+            return elements->clear();
+        }
+
+        ElementType peek() const
+        throw(EmptyStackException) {
+            // If we consider the top of the Stack being the
+            // front of the List
+            // return elements->getElement(1);
+            // OR
+            // If we consider the top of the Stack being the
+            // end of the List
+            return elements->getElement(elements->getElementCount());
+        }
+    };
+    ```
+
+    **Stack: List ADT-based implementation的优缺点:**
+    **优点:**
+    *   Simple implementation
+    *   Using code (List ADT class) that has already been tested
+    **缺点:**
+    *   not be able to guaranty that the Stack public methods (calling List ADT class public methods) will execute in O(1)
+
+4.  **Stack ADT operations BigO:**
+
+    | Operations | array-based | linked-based | list-based |
+    | :--------- | :---------- | :----------- | :--------- |
+    | isEmpty    | O(1)        | O(1)         |            |
+    | push       | O(1)        | O(1)         |            |
+    | pop        | O(1)        | O(1)         |            |
+    | peek       | O(1)        | O(1)         |            |
+    | popAll     | O(1)        | O(n)         |            |
+
+---
+
+## ppt10: Queue
+
+1.  **Queue rules:**
+    *   allows elements to be inserted at one end -> back and removed at the other -> front
+    *   先进先出 First In First Out (FIFO)
+    *   access to other elements in the queue is not allowed
+    *   queue is not a general-purpose data collection
+
+2.  **Queue operations:**
+    *   enque: insert element to the back
+    *   deque: remove element at the front
+    *   peek: retrieve element at the front but not remove it
+    *   isEmpty: is the queue empty
+
+    **注意:**
+    must indicate where the front and the back of queue are located
+    class invariant: FIFO
+
+3.  **Queue ADT implementation 所使用的 CDT:**
+    **(1) Array-based:**
+    [Image: Diagram of a circular array representing a queue. `Front` and `Rear` pointers are shown, along with values 0, 10, 20, 30, 50, 40. The circular array has indices 0-7.]
+    --circular array
+
+    **(2) Linked-based: doubly-headed singly-linked list**
+    [Image: Diagram of a doubly-headed singly-linked list with `head` and `tail` pointers, representing a queue.]
+    (图中的head 和 tail 可以用 front 和 back 替代)
+
+    **(3) List ADT-based implementation: position-oriented**
+    ```c++
+    class Queue {
+    private:
+        List * elements;
+    public: /* Queue public interface */
+        bool isEmpty() const {
+            return elements->getElementCount() == 0;
+        }
+
+        bool enqueue(const ElementType& newElement) {
+            if ( elements == NULL)
+                elements = new List();
+            // If we consider the back of the Queue
+            // being the front of the List
+            // return elements->insert(1, newElement);
+            // OR
+            // If we consider the back of the Queue
+            // being the end of the List
+            return elements->insert(elements->getElementCount() + 1, newElement);
+        }
+
+        bool dequeue() {
+            // If we consider the back of the Queue
+            // being the front of the List
+            return elements->remove(1);
+            // OR
+            // If we consider the back of the Queue
+            // being the end of the List
+            // return elements->remove(elements->getElementCount());
+        }
+
+        bool dequeueAll() {
+            return elements->clear();
+        }
+
+        ElementType peek() const
+        throw(EmptyStackException) {
+            // If we consider the back of the Queue
+            // being the front of the List
+            // return elements->getElement(1);
+            // OR
+            // If we consider the back of the Queue
+            // being the end of the List
+            return elements->getElement(elements->getElementCount());
+        }
+    };
+    ```
+
+    **Queue: List ADT-based implementation的优缺点: (同 Stack)**
+    **优点:**
+    *   Simple implementation
+    *   Using code (List ADT class) that has already been tested
+    **缺点:**
+    *   not be able to guaranty that the Queue public methods (calling List ADT class public methods) will execute in O(1)
+
+4.  **Queue ADT operations 的BigO: (同 Stack)**
+
+    | Operations | array-based | linked-based | list-based |
+    | :--------- | :---------- | :----------- | :--------- |
+    | isEmpty    | O(1)        | O(1)         |            |
+    | enqueue    | O(1)        | O(1)         |            |
+    | dequeue    | O(1)        | O(1)         |            |
+    | peek       | O(1)        | O(1)         |            |
+    | dequeueAll | O(1)        | O(n)         |            |

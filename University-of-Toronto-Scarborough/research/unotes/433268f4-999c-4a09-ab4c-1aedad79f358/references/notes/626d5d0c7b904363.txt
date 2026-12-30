@@ -1,0 +1,139 @@
+# STAB57 Weekly Course: Week 10
+
+## STAB57
+### An Introduction to Statistics
+
+---
+
+### Agenda:
+
+1.  知识点 1: bayesian inference
+2.  知识点2: inference
+3.  知识点 3: prior 分类
+
+---
+
+## 知识点 1: BAYESIAN INFERENCE
+
+1.  Idea:
+    *   回顾
+        1.  marginal distribution:
+            Continous RV - PDF: $f_X(x) = \int f_{X,Y}(x, y) dy$
+            Discrete RV- PMF: $f_X(x) = \sum_y f_{X,Y}(x, y)$
+        2.  conditional distribution
+            $f_{Y|X}(y|x) = \frac{f_{X,Y}(x, y)}{f_X(x)}$
+        3.  joint PMF:
+            $f_{X,Y}(x, y) = f_{Y|X}(y|x)f_X(x) = f_{X|Y}(x|y)f_Y(y)$
+
+### EXAMPLE
+
+A traffic control engineer believes that the cars passing through a particular intersection arrive at a mean rate $\lambda$ equal to either 3 or 5 for a given time interval. Prior to collecting any data, the engineer believes that it is much more likely that the rate $\lambda = 3$ than $\lambda = 5$. In fact, the engineer believes that the prior probabilities are: $P(\lambda = 3) = 0.7$, $P(\lambda = 5) = 0.3$.
+
+One day, during a randomly selected time interval, the engineer observes $x = 7$ cars pass through the intersection. In light of the engineer's observation, what is the probability that $\lambda = 3$? And what is the probability that $\lambda = 5$?
+
+*   prior probability: probability that the parameter takes a particular value prior to taking into account any new information.
+*   posterior probability: 加上附加条件后。
+
+---
+
+*   Frequentist approach:
+    Likelihood function 来estimate
+    average height of UT students.
+    height of single student ~N(µ, σ²).
+    用MLE estimate µ, L(µ)
+    µ~(100, 200) ⇒ prior pdis
+
+2.  Bayesian inference:
+    *   $\theta$ 是 random variable, 并且相信有 distribution
+    *   这个 distribution 叫 prior distribution of $\theta$, 记为 $\pi(\theta)$
+    *   是 $\theta$ 的 PDF
+    *   用 $\pi(\theta|s)$ 来研究 data s
+    *   $\pi(\theta|s)$ 为 posterior distribution of $\theta$
+    *   summarizes what you know after the data has been observed.
+
+3.  Marginal distribution of s
+    $m(s) = \int \pi(\theta) f(\theta|s) d\theta = \int \pi(\theta) L(\theta|s) d\theta$ (Likelihood func)
+
+4.  Posterior density of $\theta$:
+    $\pi(\theta|s) = \frac{\pi(\theta)f(s|\theta)}{m(s)} = \frac{\pi(\theta)L(s|\theta)}{m(s)}$
+    $f(\theta|s) \propto f(s|\theta) \pi(\theta)$.
+
+---
+
+### EXAMPLE
+
+Suppose that $(x_1, x_2, ..., x_n)$ in a sample from a uniform $[s, \theta]$ distribution with $\theta > s$ unknown.
+If the prior distribution of $\theta$ is $\text{Gamma}(\alpha, \beta)$, then obtain the form of the posterior density of $\theta$.
+
+1.  Likelihood func
+    $L(x_1, ..., x_n|\theta) = \frac{1}{\theta^n}$
+2.  prior dis of $\theta$:
+    $\pi(\theta) = \frac{\beta^\alpha}{\Gamma(\alpha)} \theta^{\alpha-1} e^{-\beta\theta}$
+3.  posterior dis:
+    $\pi(\theta|s) \propto L(s|\theta) \times \pi(\theta)$
+    $\propto \theta^{-\alpha} \times \theta^{\alpha-1} e^{-\beta\theta}$
+    $\propto \theta^{\alpha-n-1} e^{-\beta\theta}$
+    $\sim \text{Gamma}(\alpha-n, \beta)$ (Note: There seems to be a typo in the handwritten work, it should likely be Gamma(alpha+n, beta) if x_i came from Uniform(theta, s) or Gamma(alpha, beta+sum(x_i)) if x_i came from Exponential(theta) as typical examples. Given the Gamma posterior form and the likelihood form for Uniform, this might indicate an error in the original problem statement or the handwritten solution's interpretation).
+
+---
+
+## 知识点 2: INFERENCE - ESTIMATION USING POSTERIOR DISTRIBUTION
+
+1.  Posterior distribution 可以计算对应的 posterior mean, posterior variance, ...
+2.  Posterior median 可以通过 posterior distribution 的 median 计算
+3.  Posterior mode 可以通过计算什么 $\theta$ 可以使 posterior density 最大
+4.  Bayesian 的 CI 称为 credible interval
+5.  HPD intervals:
+    Credible interval 中的一个, 满足 $C(s) = \{\varphi: \omega(\varphi|s) \ge c\}$
+    $\omega(\varphi|s)$ 是 marginal posterior density of $\varphi$, $c$ 要满足 credible interval
+
+---
+
+### EXAMPLE
+
+Suppose that Y follows a binomial distribution with parameters n and $p = \theta$, so that the p.m.f. of Y given $\theta$ is:
+$P(Y=y|\theta) = \binom{n}{y} \theta^y (1-\theta)^{n-y}$ for $y = 0, 1, ..., n$. Suppose that the prior p.d.f. of the parameter $\theta$ is the beta p.d.f., that is:
+$h(\theta) = \frac{\Gamma(\alpha+\beta)}{\Gamma(\alpha)\Gamma(\beta)} \theta^{\alpha-1} (1-\theta)^{\beta-1}$ for $0 < \theta < 1$. Find the posterior p.d.f of $\theta$, given that $Y = y$.
+
+*   Joint PDF.
+    $L(y_1, ..., y_n | \theta) = \binom{n}{y} \theta^y (1-\theta)^{n-y}$
+    [Figure: Handwritten calculation combining likelihood and prior]
+    $(\frac{y}{n})$ $\frac{\Gamma(\alpha+\beta)}{\Gamma(\alpha)\Gamma(\beta)}$ $\theta^{\alpha+y-1}$ $(1-\theta)^{\beta+n-y-1}$
+
+*   Marginal PDF.
+    $k(y) = \frac{\Gamma(\alpha+\beta)}{\Gamma(\alpha)\Gamma(\beta)} \int_0^1 \theta^{\alpha+y-1} (1-\theta)^{\beta+n-y-1} d\theta$
+    $= \frac{\Gamma(\alpha+\beta)}{\Gamma(\alpha)\Gamma(\beta)} \frac{\Gamma(\alpha+y)\Gamma(\beta+n-y)}{\Gamma(\alpha+y+\beta+n-y)}$
+    $= \text{Beta}(\alpha+y, \beta+n-y)$.
+
+*   posterior density
+    $k(\theta|y) = \frac{L(y|\theta) \pi(\theta)}{k(y)}$
+    $= \frac{\binom{n}{y} \theta^y (1-\theta)^{n-y} \times \frac{\Gamma(\alpha+\beta)}{\Gamma(\alpha)\Gamma(\beta)} \theta^{\alpha-1} (1-\theta)^{\beta-1}}{\frac{\Gamma(\alpha+y)\Gamma(\beta+n-y)}{\Gamma(\alpha+y+\beta+n-y)}}$
+    $= \frac{\Gamma(\alpha+\beta+n)}{\Gamma(\alpha+y)\Gamma(\beta+n-y)} \theta^{\alpha+y-1} (1-\theta)^{\beta+n-y-1}$
+    $\sim \text{Beta}(\alpha+y, \beta+n-y)$.
+
+---
+
+### EXAMPLE
+
+Suppose that in a population of students in course with large enrollment the mark, out of 100, on final exam is approximately distributed as $N(\mu, \sigma^2)$.
+The instructor places a prior $\mu \sim N(\mu_0, m)$ on unknown parameter. A sample of 10 marks is obtained as given below.
+
+46, 68, 34, 86, 75, 56, 77, 73, 53, 64
+
+a.  Determine the 95% credible interval for $\mu$.
+b.  Use the 95% credible interval for $\mu$ to test the hypothesis $H_0: \mu = \mu_0$.
+c.  What is the mode of the posterior distribution of $\mu$?
+
+---
+
+## 知识点 3: PRIOR 分类
+
+1.  Conjugate prior:
+    result in a posterior distribution that belongs to the same family of distribution as the prior.
+2.  Improper priors:
+    *   (-) 不是 proper PDF.
+3.  Non-informative priors:
+    If we have no prior information, we want a prior with minimal influence on the inference. We then use priors that are non-informative or vague.
+    没有 information.
+
+---

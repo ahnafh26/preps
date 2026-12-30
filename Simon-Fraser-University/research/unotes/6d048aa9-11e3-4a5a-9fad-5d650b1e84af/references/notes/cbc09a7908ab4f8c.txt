@@ -1,0 +1,105 @@
+# Lec 22
+
+April 6, 2023
+
+[1]: `hsc=read.csv("HorseshoeCrabs.csv")`
+[4]: `hsc$Color <- factor(hsc$Color, labels=c("light medium", "medium", "dark medium", "dark"))`
+[5]: `head(hsc)`
+
+| Color       | Spine | Width | Weight | Sat |
+|-------------|-------|-------|--------|-----|
+| <fct>       | <int> | <dbl> | <dbl>  | <int> |
+| 1 medium    | 3     | 28.3  | 3.05   | 8   |
+| 2 dark medium | 3     | 26.0  | 2.60   | 4   |
+| 3 dark medium | 3     | 25.6  | 2.15   | 0   |
+| 4 dark      | 2     | 21.0  | 1.85   | 0   |
+| 5 medium    | 3     | 29.0  | 3.00   | 1   |
+| 6 light medium| 2     | 25.0  | 2.30   | 3   |
+
+A data.frame: 6 × 5
+
+[6]: `mod.fit = lm(Sat~Color, data=hsc)`
+
+[13]: #1) α.
+
+[7]: `library(emmeans)`
+
+[8]: `means1 = emmeans(mod.fit, specs=c("Color"))`
+`means1`
+
+| Color       | emmean | SE    | df  | lower.CL | upper.CL |
+|-------------|--------|-------|-----|----------|----------|
+| light medium| 4.08   | 0.899 | 169 | 2.310    | 5.86     |
+| medium      | 3.29   | 0.319 | 169 | 2.664    | 3.93     |
+| dark medium | 2.23   | 0.469 | 169 | 1.301    | 3.15     |
+| dark        | 2.05   | 0.664 | 169 | 0.735    | 3.36     |
+
+Confidence level used: 0.95
+
+[14]: #1) b.
+
+[9]: `pairs(means1)`
+
+| contrast           | estimate | SE    | df  | t.ratio | p.value |
+|--------------------|----------|-------|-----|---------|---------|
+| light medium - medium | 0.789    | 0.954 | 169 | 0.827   | 0.8416  |
+| light medium - dark medium| 1.856    | 1.014 | 169 | 1.831   | 0.2625  |
+| light medium - dark | 2.038    | 1.117 | 169 | 1.824   | 0.2655  |
+| medium - dark medium| 1.067    | 0.568 | 169 | 1.881   | 0.2403  |
+| medium - dark       | 1.249    | 0.736 | 169 | 1.696   | 0.3288  |
+| dark medium - dark  | 0.182    | 0.813 | 169 | 0.224   | 0.9960  |
+
+P value adjustment: tukey method for comparing a family of 4 estimates
+
+[11]:
+#Let * represent the mean number of satellites for light medium crabs.
+#Let ** represent the mean number of satellites for the medium crabs.
+#Let @ represent the mean number of satellites for the dark medium crabs.
+#Let @@ represent the mean number of satellites for the dark crabs.
+
+[12]:
+#1. HO: * = **, t-stat= 0.83, p-val=0.84
+#2. HO: * = @, t-stat= 1.83, p-val=0.26
+#3. HO: * = @@, t-stat= 1.82, p-val=0.27
+#4. HO: ** = @, t-stat= 1.88, p-val=0.24
+#5. HO: ** = @@, t-stat= 1.69, p-val=0.32
+#6. HO: @ = @@, t-stat= 0.22, p-val=0.99
+
+[15]: #1) с.
+
+[16]:
+#It is evident that the relationship between statelities and the colours of
+#crab is insignifacnt.
+#In each pair of data comparision the p-value is significantly larger than our
+#alpha level that stands at 0.05.
+#Thus, we cannot reject any of the null hypothese. To conclude, there is no
+#signifacnt relationship here.
+
+[18]: #1) d. ii.
+
+[19]: `pairs(means1, adjust="none")`
+
+| contrast           | estimate | SE    | df  | t.ratio | p.value |
+|--------------------|----------|-------|-----|---------|---------|
+| light medium - medium | 0.789    | 0.954 | 169 | 0.827   | 0.4094  |
+| light medium - dark medium| 1.856    | 1.014 | 169 | 1.831   | 0.0689  |
+| light medium - dark | 2.038    | 1.117 | 169 | 1.824   | 0.0699  |
+| medium - dark medium| 1.067    | 0.568 | 169 | 1.881   | 0.0617  |
+| medium - dark       | 1.249    | 0.736 | 169 | 1.696   | 0.0917  |
+| dark medium - dark  | 0.182    | 0.813 | 169 | 0.224   | 0.8233  |
+
+[20]:
+#1) d. ii.
+#The conclusions from part one are not changed as the p-values are still larger
+#than the alpha level.
+
+#However, the p-values have signifcantly decreased specially for the middle
+#four.
+#With the adjustments they were sitting at a range of 0.24- 0.32, without
+#adjusments they dropped to 0.06-0.07, which is much closer to our
+#significant level.
+#This could be extrenly troublesome for more sensitive data. If the treshold of
+#acceptenace is small, the adjusment would make all the difference in the
+#concluding takes and the comparison of the p-value to the alpha level.
+
+[]:

@@ -1,0 +1,340 @@
+# CMPT 354 Spring 2023
+## Database Systems I
+### Martin Ester
+### Sample Exam Questions
+
+## Problem 1
+
+Consider the following schema of a Company database:
+
+*   `Employees`(eid: integer, ename: string, address: string, supereid: integer)
+*   `Departments`(did: integer, dname: string)
+*   `Projects`(pid: integer, pname: string, did: integer)
+*   `Works_on`(eid: integer, pid: integer, hours: integer)
+
+Each Employee has a supervisor (another Employee) referenced by his/her supereid. Projects are uniquely assigned to a Department. The `Works_on` relation records which Employee works on which Project for how many hours a week.
+
+Formulate each of the following queries in relational algebra (RA):
+
+a)  For each Employee, find their name and the name of their supervisor.
+b)  Find the eids of Employees who work on a project of every Department, i.e. find the eids of Employees who work for at least one project of every Department.
+c)  Find the pid of Projects for which at least two different Employees work.
+
+## Problem 2
+
+Consider the schema of the Company database from Problem 1.
+
+*   `Employees`(eid: integer, ename: string, address: string, supereid: integer)
+*   `Departments`(did: integer, dname: string)
+*   `Projects`(pid: integer, pname: string, did: integer)
+*   `Works_on`(eid: integer, pid: integer, hours: integer)
+
+Formulate each of the following queries in SQL (both, standard SQL and MS SQL notation are acceptable):
+
+a)  For each Employee, find their name and the name of their supervisor.
+b)  Find the eids of Employees who work on a project of every Department, i.e. find the eids of Employees who work for at least one project of every Department.
+c)  Find the total number of hours worked per project in the Marketing Department, and the pid, for all projects for which that number is at least 100.
+
+## Problem 3
+
+Consider the following relation 'Grades' and the query given below:
+
+[redacted]
+| :-------- | :----------- | :----------- |
+| A         | 45           | NULL         |
+| B         | NULL         | 90           |
+| C         | 100          | 80           |
+
+```sql
+[redacted]
+WHERE (CMPT354grade>CMPT225grade AND CMPT225grade>75 AND
+CMPT354grade>90) OR (CMPT354grade<50);
+```
+
+Which students' tuples are returned?
+
+a) B and C only.
+b) A and C only.
+c) A only.
+d) A, B, and C.
+
+## Problem 4
+
+Consider the following query on the relation R (A, B, C, D)
+
+```sql
+SELECT [ ]
+FROM R
+GROUP BY A, B;
+```
+
+Assume A,B,C, D are of datatype integer.
+
+Which of the following can appear in the position marked as [...]
+
+I. MIN(C+D)
+II. A,B
+III. C,D
+
+a) II only.
+b) I and II only.
+c) I, II, and III.
+d) None.
+
+## Problem 5
+
+Assume a `Dealership_table` with the following data:
+
+| Dealership     | Cars\_sold | Profit\_millions |
+| :------------- | :--------- | :--------------- |
+| Best cars ever | 100        | $100             |
+| Awesome rides! | 200        | $20              |
+| Only BMW!      | NULL       | $89              |
+| FORD           | 50         | $55              |
+
+We are trying to figure how many cars have been sold so far, so we query the database via the following:
+
+```sql
+SELECT COUNT(Cars_sold) from Dealership_table;
+```
+
+What does the query return?
+
+a) 350
+b) NULL
+c) 3
+d) None of the above
+
+## Problem 6
+
+Consider the following table `Xbox_Games`(name, price) and assume that these values already exist in the database ('ok_game', 40), ('good_game', 50), ('AWESOME_game', 60). We consider the following two transactions:
+
+T1:
+```sql
+BEGIN TRANSACTION
+UPDATE Xbox_Games SET price=22 WHERE name='ok_game';
+INSERT INTO Xbox_Games VALUES ('BAD_Game', 0);
+UPDATE Xbox_Games SET price=38 WHERE name='ok_game';
+COMMIT;
+```
+
+T2:
+```sql
+BEGIN TRANSACTION
+SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;
+SELECT AVG(price) AS average_price FROM Xbox_Games;
+COMMIT;
+```
+
+The above two transactions are hitting the DBMS roughly at the same time, i.e. they are executed concurrently. What are the possible values for average_price after the execution of both transactions?
+
+I. 50
+II. 44
+III. 37
+
+a) I only.
+b) II only.
+c) I & II only.
+d) I & III only.
+
+## Problem 7
+
+We assume the relation `Time_Table`(a, b) and the following triggers:
+
+```sql
+CREATE TRIGGER T
+AFTER INSERT ON Time_Table
+REFERENCING NEW ROW AS NNN
+FOR EACH ROW
+WHEN(NNN.a * NNN.b > 10)
+INSERT INTO Time_Table VALUES(NNN.a - 1, NNN.b + 1);
+```
+
+Which one of the tuples below, inserted into an empty `Times_table`, would NOT result in `Time_Table` containing exactly 3 tuples?
+
+a) (3,5)
+b) (4,3)
+c) (3,4)
+d) (3,8)
+
+## Problem 8
+
+Translate the following ER diagram of an Airport database into an equivalent relational schema.
+
+Your relational schema should satisfy the following two design criteria:
+*   The number of tables should be minimal.
+*   As many integrity constraints from the ER diagram as possible should be expressed.
+
+Note: Use INTEGER as domain for all the numerical attributes, VARCHAR(10) for all the text attributes, and dateTime for attribute date. You do not need to specify the actions for violations of foreign key constraints such as ON DELETE CASCADE.
+
+[ER Diagram of an Airport Database showing entities Employees, Traffic_Control_Staff, Technicians, Models, Planes, Tests, Test_Info, and relationships like ISA, COVER, NOT OVERLAPS, Expert_For.]
+
+```sql
+CREATE TABLE Traffic_Control_Staff
+(sin VARCHAR(10),
+name VARCHAR (20),
+phone_number VARCHAR (20),
+PRIMARY KEY (sin));
+
+CREATE TABLE Technicians
+(sin VARCHAR(10),
+name VARCHAR (20),
+date_of_exam dateTime,
+PRIMARY KEY (sin));
+
+CREATE TABLE Models
+(modelNo VARCHAR(10),
+weight INTEGER,
+capacity INTEGER,
+PRIMARY KEY (modelNo));
+
+CREATE TABLE Planes
+(regNo VARCHAR(10),
+modelNo VARCHAR(10) NOT NULL,
+PRIMARY KEY (regNo),
+FOREIGN KEY (modelNo) REFERENCES Models);
+
+CREATE TABLE Expert_For
+(sin VARCHAR(10),
+modelNo VARCHAR(10),
+PRIMARY KEY (sin, modelNo),
+FOREIGN KEY (sin) REFERENCES Technicians,
+FOREIGN KEY (modelNo) REFERENCES Models);
+
+CREATE TABLE Tests
+(faaNo VARCHAR(10),
+name VARCHAR(10),
+PRIMARY KEY (faaNo));
+
+CREATE TABLE Test_Info
+(faaNo VARCHAR(10),
+regNo VARCHAR(10),
+sin VARCHAR(10),
+date dateTime,
+score INTEGER,
+PRIMARY KEY (faaNo, regNo, sin),
+FOREIGN KEY (faaNo) REFERENCES Tests,
+FOREIGN KEY (regNo) REFERENCES Planes,
+FOREIGN KEY (sin) REFERENCES Technicians);
+```
+
+## Problem 9
+
+Convert the E/R diagram below to a relational database schema, using the "E/R" style.
+
+[ER Diagram showing entities E, R, F, G, S, H and relationships connecting them. E has attributes a, b. R has attribute c. F has attribute d. G has attribute e. S has attributes f. H has attributes g, h. isa relationship between E and G. Relationship R between E and F. Relationship S between G and H.]
+
+What is the sum of the number of attributes of all tables in the relational schema?
+
+a) 12
+b) 13
+c) 14
+d) 15
+
+## Problem 10
+
+Which of the following statements about E/R models is/are correct?
+
+I. Many-to-many relationships cannot be represented in E/R-diagrams
+II. Relationship sets can have attributes of their own.
+III. All many-to-one relationships are represented by a relationship between a weak and a non-weak entity set.
+
+a) II only.
+b) III only.
+c) II and III only.
+d) I and II only.
+
+## Problem 11
+
+Consider a table R with the following set of attributes and set of functional dependencies:
+
+R(A, B, C, D, E)
+A, B -> C
+C -> D
+D -> B
+D -> E
+
+a) What is the closure of A, B under the given functional dependencies?
+What is the closure of C under the given functional dependencies?
+What is the only primary key of R? Why?
+
+b) Design a sequence of decompositions that transforms the table R into a set of tables that are all in BCNF. For every decomposition,
+*   state the input table to be decomposed,
+*   list the primary key of the input table,
+*   list a FD A1, . . ., An -> B1, . . ., Bm that violates BCNF,
+*   add all attributes to the right side of the FD that are (indirectly) functionally dependent from A1, . . ., An, and
+*   list the attribute sets of the two tables resulting from the decomposition.
+
+Finally, list the set of tables that result from your sequence of decompositions and underline their primary keys.
+
+## Problem 12
+
+Given relation R(A, B, C) and the following functional dependencies (FDs): AB -> C, BC -> A, and AC -> B. The closure of A (i.e., A+) is
+
+a) A
+b) AB
+c) AC
+d) ABC
+
+## Problem 13
+
+Consider relation R(A,B,C,D,E) with FDs
+A-> B, AB->CD, D->ABCE
+
+Which of the following are keys of the relation R?
+I A
+II AB
+III CD
+
+a) I only.
+b) I and II only.
+c) II, and III only.
+d) I, II, and III.
+
+## Problem 14
+
+Assume user A is the owner of the relation to which privilege P refers. After the following steps...
+
+| Step | By | Action                   |
+| :--- | :- | :----------------------- |
+| 1    | A  | GRANT P TO B WITH GRANT OPTION |
+| 2    | A  | GRANT P TO D WITH GRANT OPTION |
+| 3    | B  | GRANT P TO C WITH GRANT OPTION |
+| 4    | C  | GRANT P TO B WITH GRANT OPTION |
+| 5    | D  | GRANT P TO C             |
+| 6    | A  | REVOKE P FROM B CASCADE  |
+| 7    | A  | REVOKE P FROM D RESTRICT |
+
+...which user(s), besides A, have privilege P?
+
+a) C only.
+b) D only.
+c) C and D only.
+d) B, C, and D.
+
+## Problem 15
+
+Given a data cube with dimensions Products and Suppliers and measure Sales and the following ROLAP implementation:
+
+*   Products (pid, pname, category, class)
+*   Suppliers (sid, sname, city, address)
+*   Sales (pid,sid, sales)
+
+List all SQL queries that need to be executed to create the data cube.
+
+## Problem 16
+
+Consider the following transaction database:
+
+| TransID | Items         |
+| :------ | :------------ |
+| T100    | A, B, C, D    |
+| T200    | A, B, C, E    |
+| T300    | A, B, E, F, H |
+| T400    | A, C, H       |
+
+Suppose that minimum support is set to 50% and minimum confidence to 60%.
+
+a) List all frequent itemsets together with their support.
+
+b) For all frequent itemsets of maximal length, list all corresponding association rules satisfying the requirements on minimum confidence together with their confidence.

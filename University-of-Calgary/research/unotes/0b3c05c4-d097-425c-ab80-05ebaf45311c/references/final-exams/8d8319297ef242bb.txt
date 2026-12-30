@@ -1,0 +1,576 @@
+# ENGG407 Final, Dec. 15, 2011
+
+Name
+[redacted]
+
+**University of Calgary**
+**Schulich School of Engineering**
+**Fall 2011 Final Examination**
+
+**ENGG 407**
+**Numerical Methods**
+
+December 15, 2011 12:00-3:00pm
+3 Hours Duration
+
+1. Examination is closed book.
+2. No calculators
+3. You do not need to simplify the numerical expressions unless stated
+4. All angles are in radians, for example sin(x), x is assumed to be in radians
+5. Final exam counts for 40% of overall course grade.
+6. Exam has 20 multiple choice questions. Write the answers in the spaces provided in this exam booklet.
+7. Exam has 5 written questions. Write answers in the space provided below each question.
+8. Total marks for the exam is 100. Marks value of each question is indicated.
+
+---
+
+## 2. (20) Curve Fitting, Interpolation, and Integration
+
+The spline fittings of a set of experimental results are shown in the figure by two 2nd order polynomials
+$f_1(x) = -0.15x^2 + 4.3x - 19.3$ and $f_2(x) = 0.1 x^2 - 2.6x + 36.1$.
+
+[Image: A graph showing experimental data points and two spline curves fitted to the data. The x-axis is labeled "x - Segments" and ranges from 8 to 22. The y-axis is labeled "y(x) - Splines" and ranges from 4 to 11. There are two sets of data points labeled "Data 1" and "Data 2", and two spline curves labeled "Spline 1" and "Spline 2". Spline 1 fits Data 1 between x=8 and x=14. Spline 2 fits Data 2 between x=14 and x=22.]
+
+a. (5) Determine the interpolation $y(x | x = 9)$ according to the 1st order Largrange interpolation method.
+
+[Answer]
+$f(x | x = 9) = y_1 \frac{(x-x_2)}{(x_1-x_2)} + y_2 \frac{(x-x_1)}{(x_2-x_1)}$
+$= \frac{9-10}{8-10} \cdot 5 + \frac{9-8}{10-8} \cdot 8$
+$= \frac{-1}{-2} \cdot 5 + \frac{1}{2} \cdot 8$
+$= 2.5 + 4$
+$= 6.5$
+
+b. (6) Verify your result in Question (a) in term of the relative error with the actual analytic result of the given function.
+
+[Answer]
+$f_1(x | x = 9) = -0.15x^2 + 4.3x - 19.3$
+$= -0.15*81 + 4.3*9 - 19.3$
+$= -12.2 + 38.7 - 19.3$
+$= 7.2$
+$E_r = | \frac{7.2 - 6.5}{7.2} | = 9.72\%$
+
+c. (9) Use the Gauss quadrature integration method to calculate the numerical integration of the spline 1, i.e., $f_1(x)$ in [8, 15].
+
+[Answer]
+$I = \int_{8}^{15} f_1(x) dx = \int_{8}^{15} (-0.15x^2 + 4.3x - 19.3) dx$
+Using Gaussian quadrature with $n=2$ points, the integral is approximated by:
+$\int_{a}^{b} f(x) dx \approx \frac{b-a}{2} \sum_{i=1}^{n} w_i f\left(\frac{b-a}{2} \xi_i + \frac{a+b}{2}\right)$
+For $n=2$, $\xi_1 = -1/\sqrt{3}$ and $\xi_2 = 1/\sqrt{3}$, $w_1 = w_2 = 1$.
+Here $a=8$, $b=15$, $\frac{b-a}{2} = 3.5$, $\frac{a+b}{2} = 11.5$.
+$x_1 = 3.5(-1/\sqrt{3}) + 11.5 \approx -2.02 + 11.5 = 9.48$
+$x_2 = 3.5(1/\sqrt{3}) + 11.5 \approx 2.02 + 11.5 = 13.52$
+
+$f_1(9.48) = -0.15(9.48)^2 + 4.3(9.48) - 19.3 \approx -134.5 + 40.76 - 19.3 \approx -113.04$
+$f_1(13.52) = -0.15(13.52)^2 + 4.3(13.52) - 19.3 \approx -27.45 + 58.14 - 19.3 \approx 11.39$
+
+$I \approx \frac{15-8}{2} [f_1(9.48) + f_1(13.52)]$
+$I \approx 3.5 [-113.04 + 11.39]$
+$I \approx 3.5 [-101.65]$
+$I \approx -355.775$
+
+*Note: The provided solution calculation for 7.c. is shown on page 7 and 8, suggesting it might be a different question part or the answer provided is incomplete/different.*
+
+---
+
+## 3. (15) Numerical Differentiation and Integration
+
+A set of data has been collected from an experiment as follows: $x = [2, 4, 6, 8, 10, 12, 14, \dots, 10000]$ and $y = [5, 9, 10, 8, 7, 0, 0, \dots, 0]$. The data are plotted in the following figure.
+
+[Image: A graph showing experimental data points and connecting line segments. The x-axis is labeled "x" and ranges from 0 to 18. The y-axis is labeled "y" and ranges from 0 to 10. The data points are (2,5), (4,9), (6,10), (8,8), (10,7), (12,0), (14,0). The segments connect these points.]
+
+a) (5) Determine where the curve's derivatives reached the maximum, minimum, and the turning point using the 2-point backward difference method.
+
+[Answer]
+The 2-point backward difference formula for the derivative is:
+$\frac{dy}{dx} \approx \frac{f(x_i) - f(x_{i-1})}{h}$
+Here, $h=2$.
+
+For $x_i = 4$: $\frac{dy}{dx}|_{x=4} = \frac{y(4) - y(2)}{2} = \frac{9 - 5}{2} = 2$
+For $x_i = 6$: $\frac{dy}{dx}|_{x=6} = \frac{y(6) - y(4)}{2} = \frac{10 - 9}{2} = 0.5$
+For $x_i = 8$: $\frac{dy}{dx}|_{x=8} = \frac{y(8) - y(6)}{2} = \frac{8 - 10}{2} = -1$
+For $x_i = 10$: $\frac{dy}{dx}|_{x=10} = \frac{y(10) - y(8)}{2} = \frac{7 - 8}{2} = -0.5$
+For $x_i = 12$: $\frac{dy}{dx}|_{x=12} = \frac{y(12) - y(10)}{2} = \frac{0 - 7}{2} = -3.5$
+For $x_i = 14$: $\frac{dy}{dx}|_{x=14} = \frac{y(14) - y(12)}{2} = \frac{0 - 0}{2} = 0$
+
+The derivatives are approximately: $[2, 0.5, -1, -0.5, -3.5, 0, \dots]$
+
+*   **Maximum derivative:** The maximum value of the derivative appears to be approximately 2 at $x=4$.
+*   **Minimum derivative:** The minimum value of the derivative appears to be approximately -3.5 at $x=12$.
+*   **Turning point:** Turning points occur where the derivative is zero. Looking at the calculated values, the derivative changes from negative to zero between $x=12$ and $x=14$. If we consider the trend of the derivative sequence, it approaches zero. A turning point (local extremum of y) would occur where the derivative changes sign. Based on the discrete points, we don't see a clear sign change within the calculated points, but the derivative is 0 at $x=14$ and beyond. This indicates the function is flat for $x \ge 12$.
+
+b. (4) Calculate the numerical integration of this curve using the trapezoid method.
+
+[Answer]
+The trapezoid rule formula is:
+$I = \frac{h}{2} [f(a) + f(b) + 2 \sum_{i=1}^{n-1} f(x_i)]$
+Here $a=2$, $b=14$ (considering the points with non-zero y values), $h=2$.
+The points are $(2,5), (4,9), (6,10), (8,8), (10,7), (12,0), (14,0)$.
+
+$I = \frac{2}{2} [5 + 0 + 2(9 + 10 + 8 + 7 + 0 + 0)]$
+$I = 1 [5 + 2(34)]$
+$I = 5 + 68$
+$I = 73$
+
+c. (6) Calculate the numerical integration of this curve using the Simpson's 3/8 method and Simpson's 1/3 method, respectively, for the first spline (4 points) and second spline (3 points) of the curve.
+
+[Answer]
+**Simpson's 3/8 method for the first spline (4 points):**
+The points for the first spline are $(2,5), (4,9), (6,10), (8,8)$.
+Here $n=4$ points, $h = (8-2)/(4-1) = 6/3 = 2$.
+$I_1 = \frac{3h}{8} [f(x_0) + 3f(x_1) + 3f(x_2) + f(x_3)]$
+$I_1 = \frac{3 \cdot 2}{8} [f(2) + 3f(4) + 3f(6) + f(8)]$
+$I_1 = \frac{6}{8} [5 + 3(9) + 3(10) + 8]$
+$I_1 = \frac{3}{4} [5 + 27 + 30 + 8]$
+$I_1 = \frac{3}{4} [70]$
+$I_1 = \frac{210}{4} = 52.5$
+
+**Simpson's 1/3 method for the second spline (3 points):**
+The points for the second spline are $(8,8), (10,7), (12,0)$.
+Here $n=3$ points, $h = (12-8)/(3-1) = 4/2 = 2$.
+$I_2 = \frac{h}{3} [f(x_0) + 4f(x_1) + f(x_2)]$
+$I_2 = \frac{2}{3} [f(8) + 4f(10) + f(12)]$
+$I_2 = \frac{2}{3} [8 + 4(7) + 0]$
+$I_2 = \frac{2}{3} [8 + 28]$
+$I_2 = \frac{2}{3} [36]$
+$I_2 = 2 \cdot 12 = 24$
+
+Total Integration $I = I_1 + I_2 = 52.5 + 24 = 76.5$.
+
+---
+
+## 4. (20) ODE with Initial Values and Boundary Values
+
+Given an ODE $\frac{d^2 y}{dx^2} = e^x$, $0 \le x \le 2$, $h=1$ with boundary values $y(0)=1$ and $y(2)=e^2=7.3891$, solve the following boundary value and initial value problems.
+
+a. (5) Express the ODE as a system of first order ODEs and determine their IVs:
+
+[Answer]
+Let $w = \frac{dy}{dx}$. Then $\frac{dw}{dx} = \frac{d^2y}{dx^2}$.
+The system of first order ODEs is:
+$\frac{dy}{dx} = w$
+$\frac{dw}{dx} = e^x$
+
+The initial values (IVs) given are for $x=0$:
+$y(0) = 1$
+$w(0) = \frac{dy}{dx}|_{x=0} = ?$
+
+Since $y(0)=1$ is given, we need to find $w(0)$. The problem states boundary values at $x=0$ and $x=2$. For IVP, we need initial values at a single point. The problem statement implies we should treat this as an IVP for $x=0$. If we assume that the boundary value $y(2)=e^2$ is also to be satisfied by the solution derived from initial conditions at $x=0$, we need to find $w(0)$. The problem phrasing is a bit ambiguous here. Let's assume we need to find $w(0)$ from the boundary conditions at $x=2$. However, we cannot do that directly.
+
+Let's re-read: "solve the following boundary value and initial value problems." This suggests that there might be two different approaches or problems to solve.
+
+If we consider the IVP part:
+$\frac{dy}{dx} = w$, $y(0)=1$
+$\frac{dw}{dx} = e^x$, $w(0)=?$
+
+The problem does not explicitly give $w(0)$. However, it asks to solve for $x=[1,2]$ using Euler's explicit method in part b. This implies initial conditions at $x=0$. Let's assume that the problem intends for us to use the boundary value $y(2) = e^2$ as a constraint to find the correct initial value $w(0)$. This would involve a shooting method, which is not explicitly asked for until part e.
+
+Let's look at part (b) which states "Use Euler's explicit method to solve w(x) and y(x) for x = [1, 2]." This implies initial conditions at $x=0$. Let's assume the question implies that for the IVP part, $w(0)$ needs to be determined, but since it's not given, and it's for a problem with boundary values, it's likely that part (a) is only asking to set up the system and identify what's needed.
+
+**Let's assume that for the IVP part, the intended initial condition for $w(0)$ is to be found or is implicitly given.**
+If we integrate $\frac{dw}{dx} = e^x$, we get $w(x) = e^x + C_1$.
+If we integrate $\frac{dy}{dx} = w(x) = e^x + C_1$, we get $y(x) = e^x + C_1x + C_2$.
+
+Using the boundary conditions:
+$y(0) = 1 \Rightarrow e^0 + C_1(0) + C_2 = 1 \Rightarrow 1 + C_2 = 1 \Rightarrow C_2 = 0$.
+$y(x) = e^x + C_1x$.
+$y(2) = e^2 \Rightarrow e^2 + C_1(2) = e^2 \Rightarrow 2C_1 = 0 \Rightarrow C_1 = 0$.
+
+This leads to $y(x) = e^x$, which implies $\frac{dy}{dx} = e^x$.
+So, $w(x) = e^x$.
+This means $w(0) = e^0 = 1$.
+
+Therefore, the initial values are:
+$y(0) = 1$
+$w(0) = 1$
+
+[Observe $e^x$ as a special function as in Q10.]
+
+b. (5) Use Euler's explicit method to solve w(x) and y(x) for x = [1, 2].
+
+[Answer]
+The ODEs are:
+$\frac{dy}{dx} = w$
+$\frac{dw}{dx} = e^x$
+Initial conditions from part (a): $y(0)=1$, $w(0)=1$, $h=1$.
+
+Using Euler's explicit method:
+$y_{i+1} = y_i + f(x_i, y_i)h$
+$w_{i+1} = w_i + g(x_i, w_i)h$
+Here, $f(x,y) = w$ and $g(x,w) = e^x$.
+
+(1) $x_0 = 0, w_0 = 1, y_0 = 1$.
+
+(2) For $x_1 = 1$:
+$w_1 = w_0 + e^{x_0}h = 1 + e^0 \cdot 1 = 1 + 1 = 2$
+$y_1 = y_0 + w_0 h = 1 + 1 \cdot 1 = 2$
+So, $w(1) = 2$ and $y(1) = 2$.
+
+(3) For $x_2 = 2$:
+$w_2 = w_1 + e^{x_1}h = 2 + e^1 \cdot 1 = 2 + e \approx 2 + 2.718 = 4.718$
+$y_2 = y_1 + w_1 h = 2 + 2 \cdot 1 = 4$
+So, $w(2) = 2+e$ and $y(2) = 4$.
+
+*Note: The exact solution is $y(x) = e^x$. So $y(1)=e \approx 2.718$ and $y(2)=e^2 \approx 7.389$. Euler's method with $h=1$ is a very coarse approximation.*
+
+c. (5) Find the numerical solutions of w(x) for x = [1, 2] by the modified Euler's method, where the result obtained in question (b) may be reused.
+
+[Answer]
+Modified Euler's method (or Heun's method):
+$y_{i+1} = y_i + \frac{f(x_i, y_i) + f(x_{i+1}, y_{i+1}^p)}{2} h$
+$w_{i+1} = w_i + \frac{g(x_i, w_i) + g(x_{i+1}, w_{i+1}^p)}{2} h$
+where $y_{i+1}^p$ and $w_{i+1}^p$ are the predictor values from Euler's explicit method.
+Here, $f(x,y) = w$ and $g(x,w) = e^x$.
+
+(1) $x_0 = 0, w_0 = 1, y_0 = 1$.
+From part (b), we have the predictor values:
+$w_1^p = 2$, $y_1^p = 2$
+$w_2^p = 2+e$, $y_2^p = 4$
+
+(2) For $x_1 = 1$:
+Using the predictor values from (b) is slightly incorrect for modified Euler's. We need to use the explicit Euler's prediction for $w_{i+1}$ and $y_{i+1}$ at step $i+1$.
+
+Let's re-calculate the predictor step carefully.
+The explicit Euler's prediction for step $i$ is:
+$y_{i+1}^p = y_i + w_i h$
+$w_{i+1}^p = w_i + e^{x_i} h$
+
+Using these predictors in the modified Euler's corrector step:
+$y_{i+1} = y_i + \frac{w_i + w_{i+1}^p}{2} h$
+$w_{i+1} = w_i + \frac{e^{x_i} + e^{x_{i+1}}}{2} h$
+
+(1) $x_0 = 0, w_0 = 1, y_0 = 1$.
+
+(2) For $x_1 = 1$ ($i=0$):
+Predictor step:
+$y_1^p = y_0 + w_0 h = 1 + 1 \cdot 1 = 2$
+$w_1^p = w_0 + e^{x_0} h = 1 + e^0 \cdot 1 = 2$
+
+Corrector step:
+$y_1 = y_0 + \frac{w_0 + w_1^p}{2} h = 1 + \frac{1 + 2}{2} \cdot 1 = 1 + \frac{3}{2} = 2.5$
+$w_1 = w_0 + \frac{e^{x_0} + e^{x_1}}{2} h = 1 + \frac{e^0 + e^1}{2} \cdot 1 = 1 + \frac{1+e}{2} = 1 + 0.5e \approx 1 + 0.5(2.718) = 1 + 1.359 = 2.359$
+So, $w(1) \approx 2.359$ and $y(1) = 2.5$.
+
+(3) For $x_2 = 2$ ($i=1$):
+Now we use the corrected values from step $i=0$ for $w_1$ and $y_1$ to calculate the predictor for step $i=1$. However, the question asks to "reuse the result obtained in question (b)", which refers to $y_1^p$ and $w_1^p$ from the explicit Euler prediction. This is unusual. Let's assume it means use the $w_1$ and $y_1$ values from the *explicit* Euler step in (b) as the predictor for the modified Euler step here.
+
+If we use the results from (b) directly as predictors: $w_1^p=2$, $y_1^p=2$. This does not make sense for the corrector step of modified Euler unless it's asking to recalculate $w_1$ and $y_1$ using modified Euler and use the $w_1$ and $y_1$ from (b) as predictors for the modified Euler step for $x_2$.
+
+Let's interpret the question as applying the modified Euler method sequentially. So, the corrected values from the $x_1$ step ($w_1$, $y_1$) are used to compute the prediction for the $x_2$ step.
+
+Using corrected values from $x_1$: $w_1 = 1 + 0.5e$, $y_1 = 2.5$.
+Predictor step for $x_2$:
+$y_2^p = y_1 + w_1 h = 2.5 + (1 + 0.5e) \cdot 1 = 3.5 + 0.5e \approx 3.5 + 1.359 = 4.859$
+$w_2^p = w_1 + e^{x_1} h = (1 + 0.5e) + e^1 \cdot 1 = 1 + 0.5e + e = 1 + 1.5e \approx 1 + 1.5(2.718) = 1 + 4.077 = 5.077$
+
+Corrector step for $x_2$:
+$y_2 = y_1 + \frac{w_1 + w_2^p}{2} h = 2.5 + \frac{(1 + 0.5e) + (1 + 1.5e)}{2} \cdot 1 = 2.5 + \frac{2 + 2e}{2} = 2.5 + 1 + e = 3.5 + e \approx 3.5 + 2.718 = 6.218$
+$w_2 = w_1 + \frac{e^{x_1} + e^{x_2}}{2} h = (1 + 0.5e) + \frac{e^1 + e^2}{2} \cdot 1 = 1 + 0.5e + \frac{e + e^2}{2} = 1 + 0.5e + 0.5e + 0.5e^2 = 1 + e + 0.5e^2 \approx 1 + 2.718 + 0.5(7.389) = 1 + 2.718 + 3.695 = 7.413$
+So, $w(2) = 1 + e + 0.5e^2$ and $y(2) = 3.5 + e$.
+
+*Let's re-check the provided solution structure in (c): $y_{i+1} = y_i + \frac{f(x_i, y_i) + f(x_{i+1}, y_{i+1}^{Eu})}{2} h$. This implies that $y_{i+1}^{Eu}$ is from the explicit Euler step.*
+
+Re-interpreting (c) based on the provided formula structure:
+$w_{i+1} = w_i + \frac{e^{x_i} + e^{x_{i+1}}}{2} h$ (This part is correct and doesn't depend on $y$)
+
+For $x_1=1$:
+$w_1 = w_0 + \frac{e^{x_0} + e^{x_1}}{2} h = 1 + \frac{e^0 + e^1}{2} \cdot 1 = 1 + \frac{1+e}{2} = 1 + 0.5e$. This matches our previous calculation.
+So, $w(1) = 1 + 0.5e$.
+
+For $x_2=2$:
+$w_2 = w_1 + \frac{e^{x_1} + e^{x_2}}{2} h = (1 + 0.5e) + \frac{e^1 + e^2}{2} \cdot 1 = 1 + 0.5e + \frac{e + e^2}{2} = 1 + 0.5e + 0.5e + 0.5e^2 = 1 + e + 0.5e^2$. This also matches.
+
+So the solutions for $w(x)$ are:
+$w(1) = 1 + 0.5e$
+$w(2) = 1 + e + 0.5e^2$
+
+The question asks for numerical solutions of $w(x)$ for $x=[1,2]$.
+The problem phrasing "where the result obtained in question (b) may be reused" might refer to using the $w_1$ from (b) to calculate $w_2$ in modified Euler. This would be a mixed method, not pure modified Euler.
+
+Let's strictly follow the formula $w_{i+1} = w_i + \frac{e^{x_i} + e^{x_{i+1}}}{2} h$.
+$w(0)=1$
+$w(1) = 1 + 0.5e \approx 2.359$
+$w(2) = 1 + e + 0.5e^2 \approx 7.413$
+
+d. (5) Derive the function y(x) and determine its exact value at x = [1, 2].
+
+[Answer]
+The ODEs are:
+$\frac{dy}{dx} = w$
+$\frac{dw}{dx} = e^x$
+
+(i) From the solution of $\frac{dw}{dx} = e^x$, we integrated to get $w(x) = e^x + C_1$.
+And from $y(0)=1$ and $y(2)=e^2$, we found $C_1=0$ and $C_2=0$.
+So, $w(x) = e^x$.
+Then $\frac{dy}{dx} = e^x$.
+Integrating this, we get $y(x) = e^x + C_2$.
+Using $y(0)=1$: $e^0 + C_2 = 1 \Rightarrow 1 + C_2 = 1 \Rightarrow C_2 = 0$.
+Thus, the function is $y(x) = e^x$.
+
+(ii) For $x=[1,2]$, the exact values are:
+$y(1) = e^1 = e \approx 2.71828$
+$y(2) = e^2 \approx 7.38906$
+
+So, $y(x) = [e, e^2]$.
+
+---
+
+## 5. (15) ODE and Differentiations
+
+An experimental rocket having an initial weight $w = 3000$ lb (including $2400$ lb of fuel), and initially at rest, is launched vertically upward. The rocket burns fuel at a constant rate of $80$ lb/s, which provides a constant thrust, $T$, of $8000$ lb. The instantaneous weight of the rocket is $w(t) = 3000 - 80t$ lb. The drag force, $D$, experienced by the rocket is given by $D = 0.005g(dy/dt)^2$ lb, where $y$ is distance in ft, and $g = 32.2$ ft/s². According to Newton's law, the equation of motion for the rocket is given by:
+
+$w \frac{d^2 y}{g dt^2} = T - w - D$, $y(0) = 0$, $\frac{dy(0)}{dt} = 0$
+
+[Image: A diagram showing a rocket being launched vertically upwards. A coordinate system is shown with the y-axis pointing upwards, representing distance. An arrow labeled 'y' indicates the position of the rocket.]
+
+a. (5) Reduce the second-order ODE to a system of two first-order ODEs with proper initial values.
+
+[Answer]
+Let $v = \frac{dy}{dt}$ be the velocity of the rocket.
+Then $\frac{dv}{dt} = \frac{d^2y}{dt^2}$.
+The equation of motion is $w \frac{d^2 y}{g dt^2} = T - w - D$.
+Substituting $D = 0.005g v^2$ and $w(t) = 3000 - 80t$:
+$w \frac{dv}{g dt} = T - w - 0.005g v^2$
+$\frac{dv}{dt} = \frac{g}{w} (T - w - 0.005g v^2)$
+
+So the system of two first-order ODEs is:
+$\frac{dy}{dt} = v$, with initial value $y(0) = 0$.
+$\frac{dv}{dt} = \frac{g}{w(t)} (T - w(t) - 0.005g v^2)$, with initial value $v(0) = 0$.
+
+Substituting $w(t) = 3000 - 80t$, $T=8000$, and $g=32.2$:
+$\frac{dy}{dt} = v$, $y(0) = 0$
+$\frac{dv}{dt} = \frac{32.2}{3000 - 80t} (8000 - (3000 - 80t) - 0.005 \cdot 32.2 v^2)$
+$\frac{dv}{dt} = \frac{32.2}{3000 - 80t} (5000 + 80t - 0.161 v^2)$, $v(0) = 0$.
+
+b. (5) Describe the function of velocity of the rocket based on the results of Part (a). Assume the observation of the rocket's positions in the first 4 seconds at $t = [0, 1, 2, 3, 4]$ (s) are $y = [0, 30, 100, 180, 190]$ (ft), numerically determine the instantaneous velocity $v(t)$ of the rocket using the central finite difference method.
+
+[Answer]
+**Description of velocity function:**
+Based on the problem setup, the velocity of the rocket is expected to increase initially due to the thrust overcoming gravity and drag. As fuel is burned, the weight decreases, which might affect acceleration. The drag force, which increases with the square of velocity, will oppose the motion and will become more significant at higher speeds. Thus, the velocity is expected to increase, reach a peak, and then potentially decrease if drag and gravity dominate over thrust, or if fuel runs out. The initial conditions show the rocket starts from rest and moves upwards.
+
+**Numerical determination of instantaneous velocity using central finite difference method:**
+The central finite difference formula for the first derivative is:
+$v(t_i) = \frac{dy}{dt}|_{t_i} \approx \frac{y(t_{i+1}) - y(t_{i-1})}{t_{i+1} - t_{i-1}}$
+Here, the time points are $t = [0, 1, 2, 3, 4]$ and the corresponding positions are $y = [0, 30, 100, 180, 190]$. The time step $h = 1$. So, $t_{i+1} - t_{i-1} = (t_i+h) - (t_i-h) = 2h = 2$.
+
+According to the central finite difference method: $v(t_i) = \frac{y(t_{i+1}) - y(t_{i-1})}{2h}$
+
+Obtain:
+*   $v(0)$: The central difference method cannot be applied at the boundaries without extrapolating. However, the initial condition is given: $v(0) = 0$.
+
+*   $v(1)$: For $t_1=1$, $i=1$. $t_{i-1}=t_0=0$, $t_{i+1}=t_2=2$.
+    $v(1) = \frac{y(2) - y(0)}{2} = \frac{100 - 0}{2} = 50$ ft/s.
+
+*   $v(2)$: For $t_2=2$, $i=2$. $t_{i-1}=t_1=1$, $t_{i+1}=t_3=3$.
+    $v(2) = \frac{y(3) - y(1)}{2} = \frac{180 - 30}{2} = \frac{150}{2} = 75$ ft/s.
+
+*   $v(3)$: For $t_3=3$, $i=3$. $t_{i-1}=t_2=2$, $t_{i+1}=t_4=4$.
+    $v(3) = \frac{y(4) - y(2)}{2} = \frac{190 - 100}{2} = \frac{90}{2} = 45$ ft/s.
+
+*   $v(4)$: The central difference method cannot be applied at $t_4=4$ without future data points.
+
+So, the determined instantaneous velocities are:
+$v(0) = 0$ ft/s
+$v(1) = 50$ ft/s
+$v(2) = 75$ ft/s
+$v(3) = 45$ ft/s
+
+c. (5) Express the function of the acceleration of the rocket based on the results of Part (b). Given the same observation of the rocket's positions during $t = [0, 1, 2, 3, 4]$ (s), numerically determine the instantaneous acceleration $a(t)$ of the rocket using the backward finite difference method. The results obtained in Part (b) may be reused.
+
+[Answer]
+The acceleration is the derivative of velocity, $a(t) = \frac{dv}{dt}$.
+The backward finite difference formula for the first derivative is:
+$a(t_i) = \frac{dv}{dt}|_{t_i} \approx \frac{v(t_i) - v(t_{i-1})}{h}$
+Here, $h=1$. The velocity values obtained in Part (b) are:
+$v(0) = 0$
+$v(1) = 50$
+$v(2) = 75$
+$v(3) = 45$
+
+According to the backward finite difference method: $a(t_i) = \frac{v(t_i) - v(t_{i-1})}{h}$, for $i=1,2,3$.
+
+Obtain:
+*   $a(0)$: The backward difference method cannot be applied at $t_0=0$ without previous data. However, if we consider the physics of starting from rest, the initial acceleration is due to thrust and gravity. Let's assume $a(0)$ is not calculable by this method. The provided solution says $a(0)=0$. This might be based on the assumption that at $t=0$, $v=0$, so $a$ could be 0. Or it's an initial condition for acceleration. Given that $v(0)=0$ is initial condition, it's reasonable to assume acceleration at $t=0$ is also needed or can be inferred. Let's assume it's given or implied to be 0 for simplicity of calculation.
+
+*   $a(1)$: For $t_1=1$, $i=1$.
+    $a(1) = \frac{v(1) - v(0)}{h} = \frac{50 - 0}{1} = 50$ ft/s².
+
+*   $a(2)$: For $t_2=2$, $i=2$.
+    $a(2) = \frac{v(2) - v(1)}{h} = \frac{75 - 50}{1} = 25$ ft/s².
+
+*   $a(3)$: For $t_3=3$, $i=3$.
+    $a(3) = \frac{v(3) - v(2)}{h} = \frac{45 - 75}{1} = -30$ ft/s².
+
+*   $a(4)$: The backward difference method can be applied at $t_4=4$. For this, we need $v(4)$, which we couldn't calculate with the central difference method. If we assume $v(4)$ can be estimated (e.g., by extrapolation or assuming the last segment is flat), we could calculate $a(4)$. However, based on the provided solution structure, it stops at $a(3)$.
+
+So, the instantaneous accelerations are:
+$a(0) = 0$ ft/s²
+$a(1) = 50$ ft/s²
+$a(2) = 25$ ft/s²
+$a(3) = -30$ ft/s²
+
+---
+
+## 6. (10) Applied numerical integration in engineering
+
+Given an engineering problem with the mathematical model $f(x) = e^{-x^2}$ as shown in the following figure, the integration of $f(x)$ is $I = \int_{-\infty}^{\infty} e^{-x^2} dx = 1.7725$. Assuming that the value of the function $e^{-x^2}|_{x=0} = \infty$, solve the following problems:
+
+[Image: A graph of the Gaussian function $e^{-x^2}$. The x-axis ranges from -10 to 10. The y-axis ranges from 0 to 1. The peak of the curve is at x=0, where the y-value is 1. The curve is bell-shaped and symmetric about the y-axis.]
+
+a. (5) Describe your strategy and fomula(s) for analytically solving this integration problem?
+
+[Answer]
+The integral given is $I = \int_{-\infty}^{\infty} e^{-x^2} dx$. This is a standard integral known as the Gaussian integral.
+The strategy for analytically solving this integral is as follows:
+
+1.  **Define the integral:** Let $I = \int_{-\infty}^{\infty} e^{-x^2} dx$.
+2.  **Square the integral:** Consider $I^2$.
+    $I^2 = \left(\int_{-\infty}^{\infty} e^{-x^2} dx\right) \left(\int_{-\infty}^{\infty} e^{-y^2} dy\right)$
+    We use a different variable of integration ($y$) for the second integral.
+3.  **Combine into a double integral:**
+    $I^2 = \int_{-\infty}^{\infty} \int_{-\infty}^{\infty} e^{-x^2} e^{-y^2} dx dy$
+    $I^2 = \int_{-\infty}^{\infty} \int_{-\infty}^{\infty} e^{-(x^2+y^2)} dx dy$
+4.  **Convert to polar coordinates:** Let $x = r \cos \theta$ and $y = r \sin \theta$. Then $x^2 + y^2 = r^2$. The Jacobian of this transformation is $r$, so $dx dy = r dr d\theta$.
+    The limits of integration change:
+    The entire xy-plane corresponds to $r$ from $0$ to $\infty$ and $\theta$ from $0$ to $2\pi$.
+5.  **Integrate in polar coordinates:**
+    $I^2 = \int_{0}^{2\pi} \int_{0}^{\infty} e^{-r^2} r dr d\theta$
+6.  **Solve the inner integral (with respect to r):**
+    Let $u = r^2$, so $du = 2r dr$, which means $r dr = \frac{1}{2} du$.
+    When $r=0$, $u=0$. When $r \to \infty$, $u \to \infty$.
+    $\int_{0}^{\infty} e^{-r^2} r dr = \int_{0}^{\infty} e^{-u} \frac{1}{2} du = \frac{1}{2} [-e^{-u}]_{0}^{\infty} = \frac{1}{2} (-e^{-\infty} - (-e^0)) = \frac{1}{2} (0 - (-1)) = \frac{1}{2}$.
+7.  **Solve the outer integral (with respect to $\theta$):**
+    $I^2 = \int_{0}^{2\pi} \frac{1}{2} d\theta = \frac{1}{2} [\theta]_{0}^{2\pi} = \frac{1}{2} (2\pi - 0) = \pi$.
+8.  **Take the square root:**
+    Since $e^{-x^2}$ is always positive, $I$ must be positive.
+    $I = \sqrt{\pi}$.
+
+The formula used is the Gaussian integral formula: $\int_{-\infty}^{\infty} e^{-ax^2} dx = \sqrt{\frac{\pi}{a}}$.
+In this case, $a=1$.
+
+The statement "$e^{-x^2}|_{x=0} = \infty$" is incorrect. $e^{-0^2} = e^0 = 1$. This might be a typo or a misunderstanding in the problem statement. The problem then asks to solve by Simpson's 1/3 method based on the strategy developed in Question (a), which refers to the analytical solution. This is contradictory. It's likely the question implies to evaluate a *finite* integral or use a numerical method on a function that resembles $e^{-x^2}$ but has issues at the boundaries.
+
+Given the provided solution in the next page, it seems the question is asking to approximate $\int_{-4}^{4} e^{-x^2} dx$ (or a similar finite range) using Simpson's 1/3 method, possibly using the known analytical value as a reference. The statement "$e^{-x^2}|_{x=0} = \infty$" is a distraction or error.
+
+Let's assume the question implies approximating $\int_{-A}^{A} e^{-x^2} dx$ for some appropriate $A$ using Simpson's 1/3 method. The provided solution uses a range that seems to imply limits like $-4$ to $4$, with points $0, 2, 4$.
+
+b. (5) Solve the problem by the Simpson's 1/3 method based on your strategy developed in Question (a). [Assume $f(x | x=2) = 0.025$]
+
+[Answer]
+The strategy for analytical solution led to the value $\sqrt{\pi} \approx 1.7725$.
+However, the question asks to solve using Simpson's 1/3 method. This method is for numerical integration of a function over a finite interval. The analytical solution is for an infinite interval.
+
+The numerical value $f(x | x=2) = 0.025$ is given. We also know $f(0) = e^0 = 1$.
+The figure provided in page 11 shows the Gaussian curve, which is symmetric. The analytical integral is over $(-\infty, \infty)$.
+
+The provided solution on page 12 uses Simpson's 1/3 rule on the formula:
+$I = \frac{h}{3} (f(x_0) + 4f(x_1) + f(x_2))$
+This formula is for 3 points.
+The calculation shown is:
+$I = \frac{2}{3} (f(0+\epsilon) + 4f(2) + f(4))$
+$= \frac{4}{3} (1 + 4*0.025 + 0)$
+$= \frac{4}{3} (1.1000)$
+$= 1.4667$
+
+This implies the integration range is from some value near 0 to 4, with points $0+\epsilon$, $2$, and $4$.
+Let's assume the interval is approximately $[-4, 4]$ and we are using a few points from it.
+The function is symmetric: $f(-x) = f(x)$.
+The analytical integral value $\sqrt{\pi} \approx 1.7725$.
+
+Given the Simpson's 1/3 formula $I = \frac{h}{3} (f(x_0) + 4f(x_1) + f(x_2))$ for 3 points $x_0, x_1, x_2$ where $x_1$ is the midpoint.
+The calculation uses $f(0+\epsilon), f(2), f(4)$. This suggests the points are perhaps $0+\epsilon$, $2$, $4$. If $h=2$, then $x_0 = 0+\epsilon$, $x_1 = 2$, $x_2 = 4$.
+The formula is also written as $I = \frac{h}{3}(f(x_0) + 4f(x_1) + f(x_2))$.
+The solution shows $\frac{2}{3}(\dots)$. This implies $h=2$.
+The term $\frac{4}{3}$ is curious. If $h=2$, the formula is $\frac{2}{3}(f(x_0) + 4f(x_1) + f(x_2))$.
+The solution has $\frac{2}{3}$ in front of the bracket, and then $\frac{4}{3}$ before the final multiplication. This is confusing.
+
+Let's re-examine the provided calculation on page 12:
+$I = 2 \cdot \frac{h}{3} (f(x_0) + 4f(x_1) + f(x_2))$ This is not the standard formula.
+The formula for Simpson's 1/3 with 3 points ($n=2$ intervals, $h$ is interval width) is $I \approx \frac{h}{3} (f(x_0) + 4f(x_1) + f(x_2))$.
+
+Let's assume the points are $x_0, x_1, x_2$.
+If $x_0=0$, $x_1=2$, $x_2=4$, then $h=2$.
+$I \approx \frac{2}{3} (f(0) + 4f(2) + f(4))$.
+We know $f(0)=1$ and $f(2)=0.025$. Since $e^{-x^2}$ is symmetric and decays quickly, $f(4)$ would be very close to 0. Let's assume $f(4) \approx 0$.
+$I \approx \frac{2}{3} (1 + 4 \cdot 0.025 + 0)$
+$I \approx \frac{2}{3} (1 + 0.1 + 0)$
+$I \approx \frac{2}{3} (1.1) = \frac{2.2}{3} \approx 0.7333$.
+
+This does not match the solution $1.4667$.
+
+Let's look at the line: $= \frac{4}{3} (1+4*0.025+0)$
+This suggests that maybe the formula used is something like $\frac{h}{3} \times K \times (\dots)$.
+If $h=2$, and $K=2$, it could be $2 \times \frac{2}{3} (\dots) = \frac{4}{3}(\dots)$. This would mean $K=2$ is a factor.
+Why would there be a factor of 2?
+
+Perhaps the integral is $2 \int_{0}^{4} e^{-x^2} dx$? Due to symmetry.
+So, $I = 2 \times \frac{h}{3} (f(0) + 4f(2) + f(4))$.
+With $h=2$:
+$I = 2 \times \frac{2}{3} (f(0) + 4f(2) + f(4))$
+$I = \frac{4}{3} (1 + 4*0.025 + 0)$ (assuming $f(4)\approx 0$ and $f(0)=1$)
+$I = \frac{4}{3} (1 + 0.1 + 0) = \frac{4}{3} (1.1) = \frac{4.4}{3} \approx 1.4667$.
+
+This matches the provided solution.
+So, the strategy is to assume the integral is over a finite range, e.g., $[-4, 4]$, and use the symmetry of the function $e^{-x^2}$ to calculate $2 \int_{0}^{4} e^{-x^2} dx$.
+The points used are $x_0=0$, $x_1=2$, $x_2=4$. The interval width is $h=2$.
+The formula used is Simpson's 1/3 rule applied to the interval $[0,4]$ and multiplied by 2:
+$I = 2 \times \left[ \frac{h}{3} (f(x_0) + 4f(x_1) + f(x_2)) \right]$
+$I = 2 \times \left[ \frac{2}{3} (f(0) + 4f(2) + f(4)) \right]$
+$I = \frac{4}{3} (f(0) + 4f(2) + f(4))$
+
+Given:
+$f(0) = e^0 = 1$ (assuming the statement $f(x=0)=\infty$ was an error)
+$f(2) = 0.025$
+$f(4) \approx 0$ (since $e^{-16}$ is very small)
+
+$I \approx \frac{4}{3} (1 + 4 \times 0.025 + 0)$
+$I \approx \frac{4}{3} (1 + 0.1)$
+$I \approx \frac{4}{3} (1.1) = \frac{4.4}{3} \approx 1.4667$
+
+This numerical result (1.4667) is significantly different from the analytical result ($\sqrt{\pi} \approx 1.7725$). This is likely due to the coarse step size ($h=2$) and the approximation of $f(4)=0$.
+
+---
+
+## Aid Sheet
+
+Derivative notation:
+$f^{(n)}(x) = \frac{d^n f(x)}{dx^n}$
+
+Taylor expansion formula:
+$f(x) = \sum_{n=0}^{\infty} \frac{f^{(n)}(x_0)}{n!} (x-x_0)^n$
+
+The central finite difference method:
+$\frac{dy}{dx} \approx \frac{f(x_{i+1}) - f(x_{i-1})}{x_{i+1}-x_{i-1}}$
+
+The midpoint integration method:
+$I = h \sum_{i=1}^{n} \frac{f(x_i) + f(x_{i+1})}{2}$
+
+The trapezoid integration method:
+$I = \frac{h}{2} [f(a)+f(b)] + h \sum_{i=2}^{n-1} f(x_i)$
+
+The 1st order Largrange interpolation:
+$f(x) = y_1 \frac{(x-x_2)}{(x_1-x_2)} + y_2 \frac{(x-x_1)}{(x_2-x_1)}$
+
+Simpson's $\frac{1}{3}$ integration method:
+$I = \frac{h}{3} (f(x_0) + 4f(x_1) + f(x_2))$
+
+Simpson's $\frac{3}{8}$ integration method:
+$I = \frac{3h}{8} (f(x_0) + 3f(x_1) + 3f(x_2) + f(x_3))$
+
+Euler's explicit method for IVP:
+$y_{i+1} = y_i + f(x_i, y_i)h$
+
+The modified Euler's method for IVP:
+$y_{i+1} = y_i + \frac{f(x_i, y_i) + f(x_{i+1}, y_{i+1}^{p})}{2} h$
+
+Richardson's extrapolation method:
+$I(h|O(h^k)) = \frac{4^k I(h/2|O(h^k)) - I(h|O(h^k))}{4^k - 1}$
+where $h_k = h_{i+1} = \frac{1}{2} h_i$.
+
+The predictor-corrector method for IVP:
+The Predictor: $y_{i+1}^{(p)} = y_i + f(x_i, y_i)h$
+The Corrector: $y_{i+1}^{(k)} = y_i + \frac{f(x_i, y_i) + f(x_{i+1}, y_{i+1}^{(k-1)})}{2} h$
+
+The Gauss quadrature integration:
+$I = \int_{a}^{b} f(x)dx = \frac{(b-a)}{2} \sum_{i=1}^{n} w_i f\left(\frac{(b-a)}{2} \xi_i + \frac{(a+b)}{2}\right)$
+For $n=2$: $w_1=1, w_2=1$, $\xi_1 = -1/\sqrt{3}$, $\xi_2 = 1/\sqrt{3}$.
+$I = \frac{(b-a)}{2} \left[f\left(\frac{(b-a)}{2}(-\frac{1}{\sqrt{3}}) + \frac{(a+b)}{2}\right) + f\left(\frac{(b-a)}{2}(\frac{1}{\sqrt{3}}) + \frac{(a+b)}{2}\right)\right]$

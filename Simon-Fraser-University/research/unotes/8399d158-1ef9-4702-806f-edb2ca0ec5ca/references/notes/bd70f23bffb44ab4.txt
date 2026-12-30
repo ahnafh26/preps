@@ -1,0 +1,237 @@
+# Week 4 - Mapping and Representing the Earth in 2D and 3D
+
+## Categories of Spatial Referencing Systems
+
+*   **Census Geography** (postal codes, DA, EA)
+    *   Geographic identifier reference system
+        *   Location specified by a label or code
+        *   Location types are hierarchically arranged
+*   **Geocoding** (postal address, COGO)
+    *   Linear reference system
+    *   Location specified by reference to a segment of a linear geographic feature and distance from that segment to a point
+*   **Latitude, Longitude, UTM**
+    *   Coordinate reference system
+    *   Location specified w/ respect to a datum
+    *   Allows GPS point measurements
+
+## Georeferencing
+
+Principles and processes of transforming spatial data from an arbitrary system into geographic or projectile system
+
+[Image: Diagram showing how coordinate reference systems transform 3D spatial data to 2D representations]
+
+### Georeferencing Process
+
+*   1. Define the correct shape of the Earth
+*   2. Project the spherical Earth to a flat plane
+*   3. Transform between coordinate systems and datums
+
+## Shape and Size of the Earth
+
+### Globes as models
+
+*   Historically, the shape of the earth was represented by globes
+*   Globes are highly accurate and preserve shape, size, and relationships
+    *   Difficult to move around
+    *   Time consuming to create
+    *   Convenient for small scales
+    *   Solution: Map projections moves 3D globe to a 2D plane
+*   Mathematical shapes as models
+
+Shape and size is key in determining relationship between digital maps and what they represent
+
+[Image: Diagram comparing a sphere and an ellipsoid]
+
+*   **When sphere parameter a is not equal to b, we have an ellipsoid**
+*   **Ellipsoid shape and bulge accounts for the earth's rotation**
+
+*   3. **GEOID**
+    *   Accurately represents earth's shape and size
+    *   Based on equipotential gravity surfaces at mean sea level
+    *   Rock densities cause the Geoid to deviate from the ellipsoid
+
+### Why So Many Ellipsoids?
+
+*   Many ellipsoids existed before satellite technology
+    *   Each country w/ "local best fit" ellipsoid
+    *   Ex) Canada used "North American Datum 1927 (NAD27)
+*   After satellite technology, Earth centered ellipsoid became common
+    *   The world has "good overall fit" w/ ellipsoid
+    *   Ex) GPS 1980, WGS 1984
+
+## Defining the Datum or Control Network
+
+*   Datum or control network includes a highly accurate and well-designed arrangement of ground points
+*   **Horizontal Datum**
+    *   Provides a frame of reference measuring locations on the surface of the Earth
+    *   Ex) North American Datum 1927 (NAD 27)
+*   **Vertical Datum**
+    *   Provides a frame of reference measuring elevations w.r.t the mean sea level
+    *   Ex) National Vertical Datum 1983 (NVD 83)
+
+## Geographic Coordinate Systems
+
+*   Key lines are the prime meridian and the equator
+*   Geographic coordinate system is related to the 3D earth shape
+
+[Image: Diagram of the Earth showing latitude and longitude lines, prime meridian, and equator]
+
+# Projected Coordinate Systems
+
+Mapping involves determining the geographic locations of features on the Earth's curved surface, and then transforming into positions on a flat map
+
+## How the Projection Distort the Earth?
+
+*   Important distortions result from sphere transformation to a plane
+    *   Distortions can be in shape, size, direction, distance, etc.
+    *   Possible to retain the fidelity of some properties
+    *   1. Accurate transformation of **ANGLES**
+        *   Conformal or orthomorphic projections
+    *   2. Accurate transformation of **AREAS**
+        *   Equal-area or equivalent projections
+    *   3. Accurate transformation of **DISTANCES**
+        *   Equidistant projections
+    *   4. Accurate transformation of **DIRECTIONS**
+        *   Azimuthal and gnomonic projections
+
+## How to Project the Earth - you need a light source
+
+*   1. Gnomonic:
+    *   Light source is at the center of the globe
+*   2. Stereographic:
+    *   Light source is at the point exactly opposite the point of tangency of the projection surface
+*   3. Orthographic:
+    *   At a considerable distance (infinite point). Light rays are parallel
+    *   Often used for perspective views of earth, moon, or other planets
+
+## How to Project the Earth - you need a screen
+
+*   1. When surface is PLANE
+    *   Azimuthal projections
+*   2. When surface is CYLINDER
+    *   Cylindrical projections
+*   3. When the surface is CONE
+    *   Conic projections
+
+## Universal Transverse Mercator (UTM) Grid System
+
+*   World-wide system defined in meters
+*   World is divided into 60 zones, 6 degrees of longitude each, from 84N to 80S latitude
+    *   Zone 1 is at the international data line
+*   Each zone divided by a central meridian and the equator
+
+[Image: World map showing UTM zones]
+
+## Real World to Computer Model (Steps)
+
+1.  Reality (Earth)
+2.  Information Model (conceptual model)
+    *   Objects (discrete features)
+    *   Fields (continuous features)
+3.  Representation or Data Model (logical model)
+    *   Vector, Raster, Networks, TIN, DEM, etc.
+4.  Databases (physical model)
+    *   Object-oriented, geo-relational, geodatabase, etc.
+5.  File Structures (binary model)
+    *   Indexes, arrays, lists, sequential files, etc.
+
+### Objects and Fields (from step 2)
+
+*   **Object-view of the world**
+    *   Collection of well-defined, discrete, spatially referenced objects
+    *   Boundaries are well defined
+    *   Entire geographic space is not occupied, only where objects exist
+    *   Each object is identified and described through the attribute table
+*   **Field-view of the world**
+    *   Events that vary continuously across geographic space
+    *   Boundaries are "fuzzy"
+    *   Geographic space is mutually exclusive and collectively exhaustive
+    *   Each space partition is represented by a category or value
+
+## Spatial Data Models (encoding methods)
+
+[Image: Diagram illustrating Raster and Vector data models]
+
+*   **RASTER**
+*   **VECTOR**
+*   **Real World**
+
+**Ex)**
+Middle column is elements in representing GIS database
+Raster (left column)
+*   Super-imposed a mesh on top of the element and encodes each cell of the mesh to record absence or presence of the element
+
+Vector (right column)
+*   Takes the element and represent it as either a point line or area (polygon)
+
+GIS database can be both vector and raster data layers for more complete description of geographic reality
+
+### Vector Data Model (from above)
+
+*   The layers have names to clearly identify them in the spatial database
+*   There is one geometry per layer in the GIS database
+
+[Image: Diagram showing different types of vector features (point, line, polygon)]
+
+#### Specifying Geometry for the Vector Model
+
+*   Geometry is a branch of mathematics describing the shape, size, relative configurations of objects
+
+#### Specifying Topology for the Vector Model
+
+*   Topology is science and mathematics studying properties of objects that do not change as the object is distorted. (ex. Train route map)
+*   Expresses spatial relationships between connected or adjacent vector features in a GIS database.
+*   Can be missing, system, user-defined
+
+### Raster Data Model (from above)
+
+[Image: Diagram of a raster grid]
+
+*   Images, photos, or scanned maps
+*   Cell or pixel is the basic unit
+*   Columns and rows define the geometry of the arrangement
+*   Resolution is the cell dimension
+*   Pixels are equal-sized. They have a brightness w/ a numeric value given by a Digital Number (DN)
+
+## Comparing Vector and Raster Data Models
+
+*   **Raster (Natural World)**
+    *   Good for continuous data, data derived from remote sensing
+    *   Better representation of spatial variability
+    *   Applications: Forest change, landslide modelling
+*   **Vector (Human World)**
+    *   Good for data w/ definite boundaries
+    *   Network analysis capabilities are possible
+    *   Best for graphic output
+    *   Applications: Census analysis, routing problems
+
+## Choropleth Map
+
+Used to show relative quantity by symbolizing area units such as countries, municipalities, etc. using colour intensities
+
+## Video - Potential Impacts When We Change Map Projections
+
+### Why are we changing maps?
+
+*   Possibility of biased attitude implied to the map
+    *   Ex) Video - Map fostered European imperialist attitude and created an ethnic bias against the third world
+        *   Map was designed for European sailors
+        *   Enlarging areas at the poles to create straight lines of constant bearing or geographic direction for the sailors to easily cross an ocean
+        *   Problem: distorts the relative size of nations and continents
+            *   Ex) Size of Greenland was equal to the size of Africa
+            *   Ex) Europe was larger than the size of South America
+            *   Because of the distortion, not only the sizes are different than the reality, but the positions of the countries were wrong too
+
+### What do maps have to do with social equality?
+
+*   In our society, we unconsciously equate size with importance and even power
+
+## Discussion:
+
+What key georeferencing factor should we consider when designing GIS-based maps to communicate and share data to end-users?
+
+One key georeferencing factor we should consider when designing GIS-based maps is a map scale. Map scale is an important factor that displays the shape, size, location, distance, and enlargement or reduction of ratio of the real-world map. Map scale is an important key georeferencing factor because inaccurate map scale may provide biased and misinterpretation ideas of the real world to the end-users.
+
+Not correctly representing map scales may cause misinterpretation and misunderstanding of the map. An example would be problem discussed in the video, the biased map designed for European sailors did not consider designing with correct map scale which distorted the relative size of nations and continents. The size of the countries and continents were not mapped correctly and led to misunderstanding of actual locations of the countries.
+
+Also, the accurate map scale effects the social equality because "we unconsciously equate size with importance and power" (mentioned in the video) in our society.

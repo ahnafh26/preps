@@ -1,0 +1,132 @@
+# **Programming Workshop I Test #2 Exam Questions and Solutions**
+
+## Exam 26 November 2015, questions - Test 2
+
+### Programming Workshops (University of Ontario Institute of Technology)
+
+---
+
+## **Part I (11 marks)**
+
+**Instructions:**
+* Answer all questions on the pages provided.
+
+### 1. (4 marks) What is the difference between an ordinary (automatic) variable and a dynamic variable.
+
+**SOLUTION:**
+Dynamic variables are created (using the `new` operator) and destroyed (using the `delete` operator) while the program is running. This is not done automatically - it is controlled by the programmer.
+Ordinary or automatic variables are automatically created when the function is called and automatically destroyed when the function ends.
+
+### 2. (3 marks) What is a friend function?
+
+**SOLUTION:**
+A friend function is a nonmember function that has all the same privileges as member functions (e.g., friend functions can access private member variables and functions). Although a friend function is not a member of the class it is declared in the class declaration.
+
+### 3. (4 marks) For each statement below identify if it is true or false in the context of C++ classes.
+
+**SOLUTION:**
+
+a. A class is an instance of an object.
+   **TRUE**   **FALSE**
+
+b. A constructor is called to create an object.
+   **TRUE**   **FALSE**
+
+c. Private member functions cannot be called from outside of the class.
+   **TRUE**   **FALSE**
+
+d. Member variables can be private or public.
+   **TRUE**   **FALSE**
+
+---
+
+## **Part II (11 marks)**
+
+**Instructions:**
+* Answer all questions using your laptop.
+* You are allowed to use:
+    * Linux
+    * A text editor and command-line compiler (e.g., g++)
+* You are not allowed to use:
+    * online materials
+    * resources already on your computer (including the help section of any IDE, course lecture notes and source code from class)
+    * chat programs (or any communications software)
+    * cloud-based software (Dropbox, Google Drive, etc.)
+* If you are unsure if you are allowed to use something you are expected to ask first.
+* Once you have completed Part II submit your answers using Blackboard and hand in your paper copy of the exam questions to the instructor.
+* Failure to follow any of these rules will be viewed as academic dishonesty.
+
+### 4. (3 marks) Using C++ write a program that creates a dynamic integer array of length 10 and fills it with zeroes before deleting the array. Submit your answer in a file named `t2_question4.cpp`.
+
+**SOLUTION:**
+* 1 mark for creating the array
+* 1 mark for filling the array with zeroes
+* 1 mark for deleting the array
+
+```cpp
+#include <iostream>
+using namespace std;
+
+int main() {
+    int SIZE = 10;
+    int *p = new int [SIZE];
+    for (int i=0; i< SIZE; i++) {
+        p[i] = 0;
+    }
+    delete[] p;
+    return 0;
+}
+```
+
+---
+
+### 5. (8 marks) Consider the stack class in `t2_question5.cpp` (available from the Test #2 submission page on Blackboard). Finish implementing the class by completing the following functions:
+
+#### a. (4) `printStack` function - prints the contents of the stack from top to bottom.
+
+**SOLUTION:**
+* 1 mark for empty case
+* 3 marks for nonempty case (1 mark setup, 2 marks for loop)
+
+```cpp
+void Stack::printStack() {
+    if (isEmpty()) {
+        cout << "Stack is empty!" << endl;
+    } else {
+        Node *current;
+        current = top;
+        cout << "--TOP--" << endl;
+        while (current != NULL) {
+            cout << current->data << endl;
+            current = current->next;
+        }
+        cout << "--BOTTOM--" << endl;
+    }
+}
+```
+
+#### b. (4) `pop` function - pops top node off of the stack and returns the integer stored in the top node (or -1 if the stack is empty).
+
+**SOLUTION:**
+* 1 mark for reassigning top pointer
+* 2 marks for deleting old top node
+* 1 mark for returning data
+
+```cpp
+int Stack::pop() {
+    if (isEmpty()) {
+        cout << "ERROR: Can't pop from empty stack" << endl;
+        return -1; //error
+    }
+    else {
+        int temp = top->data;
+        //everything else
+        Node *oldtop;
+        oldtop = top;
+        top = top->next;
+        delete oldtop;
+        return temp;
+    }
+    return 0;
+}
+```

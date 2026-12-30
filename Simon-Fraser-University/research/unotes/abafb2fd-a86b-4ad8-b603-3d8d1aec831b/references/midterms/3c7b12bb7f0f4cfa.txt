@@ -1,0 +1,206 @@
+# Simon Fraser University
+Computing Science 295
+**Midterm Examination 2**
+
+**Time:** 45 minutes
+
+Note: This is a long practice Midterm 2. Our Midterm 2 will not be as long.
+
+Read each question carefully before answering it.
+
+*   No textbooks, cheat sheets, calculators, cell phones, computers, or other material may be used.
+*   All assembly code must be x86-64 assembly code.
+*   Always comment your code.
+*   Feel free to unstaple your scrap sheet from your examination paper as well as unstaple your examination paper itself.
+*   Hand in your scrap sheet(s) along with your examination paper.
+*   The marks for each question are given in [ ]. Use this to manage your time:
+    *   1 mark corresponds to 1 minute of work.
+    *   Do not spend more time on a question than the number of marks assigned to it.
+
+Good luck!
+
+---
+
+## Part 1 - [2 marks each - no part marks] Answer each question in its right column.
+
+### 1. Name all the implicit operand register(s) of the x86-64 ret instruction.
+
+### 2. If the four bytes 0x12, 0x34, 0x56 and 0x78, saved in memory on a computer in CSIL in this order, are interpreted as a 4-byte integer, what value would this integer have?
+
+a. 0x12345678
+b. 0x21436587
+c. 0x87654321
+d. 0x78563412
+e. None of the above
+
+### 3. Consider the following C statements:
+
+```c
+int data[3] = {10, 12, 14};
+int *dataPtr = data;
+```
+
+Once they are executed on a computer in CSIL, which of the following C expressions are true? Select all that are true.
+
+a. `data + 0 == dataPtr`
+b. `dataPtr + 2 == &(data[2])`
+c. `*(dataPtr + 1) == 12`
+d. `sizeof(data) == 3 * sizeof(dataPtr)`
+e. None of the above are true
+
+### 4. What would be the impact on the `popq` instruction (i.e., what would the `popq`'s new meaning or description be) if we were to modify the `pushq` instruction such that this new `pushq` would leave the `%rsp` pointing to the next empty location on the stack as opposed to pointing to the current location (containing the pushed value) as it does now in x86-64?
+
+---
+
+### 5. In which memory segment are local variables most likely to be placed during the execution of a C program?
+
+a. Shared libraries segment
+b. Heap segment
+c. Stack segment
+d. Text segment
+e. None of the above
+
+### 6. Considering the x86-64 `call` instruction, name all the register(s) that is/are written to (i.e., modified) when this instruction is executed?
+
+### 7. What is the value of `%rax` after running the following code? You may assume this x86-64 assembly code does not produce a segmentation fault or otherwise crash.
+
+```assembly
+movq %rsp, %rax
+pushq %rax
+subq %rsp, %rax
+leaq (%rax, %rax, 2), %rax
+```
+
+---
+
+### 8. Consider an instruction set architecture that has the following characteristics:
+
+*   It uses 16 registers.
+*   The word size is 14 bits.
+*   One of its assembly instructions is the copy instruction defined as followed:
+    `COPY rA, rC` (meaning `rC <- rA`)
+    where `rA` and `rC` are registers.
+
+    When this assembly instruction is compiled into a machine code instruction (i.e., transformed into a series of 0's and 1's), this machine code instruction is 1 word wide and requires no padding bits.
+
+Based on these characteristics, what is the maximum number of instructions the instruction set of this instruction set architecture can have?
+
+---
+
+## Part 2 - Answer the following questions in the space provided.
+
+### 1. [14 marks] Below, on the left hand side, is the stack diagram produced by the execution of the function `mystery`, up until (and including) the execution of its call to another function called `func` (but excluding the execution of the function `func` itself). Using this diagram, your task is to reproduce, on the right hand side, the x86-64 assembly code of the function `mystery` as much as you can. Of course, you will not be able to reproduce all of its instructions, so only write the instructions that produce this stack diagram, the instruction that calls the function `func` and the instructions that restore the stack to its original state before the `ret` instruction of the function `mystery` is reached.
+
+**Hint:** The function `mystery` has no parameters, but it has local variables. The function `func` has 7 parameters. You do not have to write the function `func`.
+
+```
+%rsp --> Stack
+        value in %rbx
+        value in %rbp
+        unused
+        7
+        6
+        5
+        unused
+        unused
+        3  2  1  0
+        value in %rax
+        return address in mystery
+```
+
+---
+
+### 2. In linear algebra, the trace of an N by N square matrix A is defined to be the sum of the elements of its main diagonal (the diagonal from the upper left to the lower right). For example, consider the following N by N square matrix A:
+
+$$
+A =
+\begin{pmatrix}
+1 & -2 & 3 & -4 \\
+-5 & 6 & -7 & 8 \\
+-1 & 2 & -3 & 4 \\
+5 & -6 & 7 & -8
+\end{pmatrix}
+$$
+
+The trace of matrix A is $1 + 6 + (-3) + (-8) = -4$
+
+Write an x86-64 assembly function called `trace` that computes the trace of an N by N square matrix A. The prototype of this function is
+
+```c
+char trace(void *A, int N);
+```
+
+where A is an N x N array of `char` elements. In this version of `trace`, we do not concern ourselves with addition overflow.
+
+#### a. [3 marks] First, write down your algorithm:
+
+#### b. [12 marks] Now, write down your x86-64 assembly function:
+
+---
+
+## Table of x86-64 Jumps
+
+| Instruction | Condition       | Description                                  |
+| :---------- | :-------------- | :------------------------------------------- |
+| `jmp`       | `always`        | Unconditional jump                           |
+| `je`/`jz`   | `ZF`            | Jump if equal / zero                         |
+| `jne`/`jnz` | `~ZF`           | Jump if not equal / not zero                 |
+| `js`        | `SF`            | Jump if negative                             |
+| `jns`       | `~SF`           | Jump if nonnegative                          |
+| `jo`        | `OF`            | Jump if overflow                             |
+| `jno`       | `~OF`           | Jump if not overflow                         |
+| `jg`/`jnle` | `~(SF ^ OF) & ~ZF` | Jump if greater (signed >)                   |
+| `jge`/`jnl` | `~(SF ^ OF)`    | Jump if greater or equal (signed ≥)          |
+| `jl`/`jnge` | `SF ^ OF`       | Jump if less (signed <)                      |
+| `jle`/`jng` | `(SF ^ OF) | ZF` | Jump if less or equal (signed ≤)             |
+| `ja`/`jnbe` | `~CF & ~ZF`     | Jump if greater (unsigned >)                 |
+| `jae`/`jnb` | `~CF`           | Jump if greater or equal (unsigned ≥)        |
+| `jb`/`jnae`/`jc` | `CF`          | Jump if less (unsigned <)                    |
+| `jbe`/`jna`/`jnc` | `CF | ZF`      | Jump if less or equal (unsigned ≤)           |
+
+---
+
+## Table of x86-64 Registers
+
+| 64-bit (quad) | 32-bit (double) | 16-bit (word) | 15..8 | 7..0 |         |
+| :------------ | :-------------- | :------------ | :---- | :--- | :------ |
+| `rax`         | `eax`           | `ax`          | `ah`  | `al` | Return value |
+| `rbx`         | `ebx`           | `bx`          | `bh`  | `bl` | Callee saved |
+| `rcx`         | `ecx`           | `cx`          | `ch`  | `cl` | 4th arg      |
+| `rdx`         | `edx`           | `dx`          | `dh`  | `dl` | 3rd arg      |
+| `rsi`         | `esi`           | `si`          |       | `sil`| 2nd arg      |
+| `rdi`         | `edi`           | `di`          |       | `dil`| 1st arg      |
+| `rbp`         | `ebp`           | `bp`          | `bpl` |      | Callee saved |
+| `rsp`         | `esp`           | `sp`          | `spl` |      | Stack pointer |
+| `r8`          | `r8d`           | `r8w`         | `r8b` |      | 5th arg      |
+| `r9`          | `r9d`           | `r9w`         | `r9b` |      | 6th arg      |
+| `r10`         | `r10d`          | `r10w`        | `r10b`|      | Caller saved |
+| `r11`         | `r11d`          | `r11w`        | `r11b`|      | Caller saved |
+| `r12`         | `r12d`          | `r12w`        | `r12b`|      | Callee saved |
+| `r13`         | `r13d`          | `r13w`        | `r13b`|      | Callee saved |
+| `r14`         | `r14d`          | `r14w`        | `r14b`|      | Callee saved |
+| `r15`         | `r15d`          | `r15w`        | `r15b`|      | Callee saved |
+
+---
+
+## Table of Powers of 2
+
+| Power of 2<sup>x</sup> | Value | Power of 2<sup>x</sup> | Value |
+| :--------------------- | :---- | :--------------------- | :---- |
+| 0                      | 1     | -1                     | 1/2   |
+| 1                      | 2     | -2                     | 1/4   |
+| 2                      | 4     | -3                     | 1/8   |
+| 3                      | 8     | -4                     | 1/16  |
+| 4                      | 16    | -5                     | 1/32  |
+| 5                      | 32    | -6                     | 1/64  |
+| 6                      | 64    | -7                     | 1/128 |
+| 7                      | 128   | -8                     | 1/256 |
+| 8                      | 256   | -9                     | 1/512 |
+| 9                      | 512   | -10                    | 1/1024|
+| 10                     | 1024  |                        |       |
+| 11                     | 2048  |                        |       |
+| 12                     | 4096  |                        |       |
+| 13                     | 8192  |                        |       |
+| 14                     | 16384 |                        |       |
+| 15                     | 32768 |                        |       |
+| 16                     | 65536 |                        |       |

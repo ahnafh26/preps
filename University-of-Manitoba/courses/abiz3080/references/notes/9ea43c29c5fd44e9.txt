@@ -1,0 +1,246 @@
+# **ABIZ 3080 LECTURE 9**
+
+## **Lecture 9**
+## **Dummy Variables**
+
+ABIZ 3080
+Introduction to Econometrics
+Dr. J.G. Carlberg
+
+---
+
+# **Topics Covered in this Lecture**
+
+*   reasons to use binary (dummy) variables
+    *   sometimes called "indicator" variables or "binary" variables
+*   intercept-shifting dummy variables
+*   slope-shifting dummy variables
+*   models with both intercept and slope shifters
+*   interactions between qualitative variables
+*   qualitative variables with several categories
+*   the dummy variable trap
+*   the Chow test
+
+---
+
+# **Dummy Variables**
+(or indicator variables)
+(or binary variables)
+
+*   often need to include variables in our models that can take on only a limited \# of values
+    *   gender
+    *   race
+    *   seasons (or sometimes months)
+    *   geographic area (city, province, country, etc.)
+*   so we need a way to quantify something that is inherently qualitative
+
+---
+
+# **Dummy Variable Example**
+
+*   suppose we have the following (simplified) housing model:
+    $P_t = \beta_1 + \beta_2\text{sqft}_t + e_t$
+*   but we think *ceteris paribus* that houses close to U of M are more valuable
+    *   i.e. exact same house worth more in Fort Richmond neighbourhood than in Fort Garry
+
+---
+
+*   we can incorporate this hypothesis into our model for house prices as follows:
+    $P_t = \beta_1 + \beta_2\text{sqft}_t + \beta_3N_t + e_t$
+*   $N_t$ is a dummy variable for neighbourhood
+    *   we assign it a value of 0 for houses in Ft. Garry and a value of 1 for houses in Ft. Richmond
+*   the value we calculate for $\beta_3$ is the "extra" value of a house in Ft. Richmond
+
+---
+
+# **Intercept-Shifting Dummy Variables**
+
+*   the neighbourhood variable is an example of an *intercept-shifting dummy variable*
+    *   the difference between houses in the two areas is a constant amount in this case
+        *   Ft. Garry: $E(P_t) = \beta_1 + \beta_2\text{sqft}_t$
+        *   Ft Richmond: $E(P_t) = \beta_1 + \beta_2\text{sqft}_t + \beta_3N_t$
+*   since $N_t = 1$ for houses in Ft. Richmond, we can rewrite the equation for Ft. Richmond as:
+    $E(P_t) = (\beta_1 + \beta_3) + \beta_2\text{sqft}_t$
+
+---
+
+*   graphically our model looks like this:
+
+[Figure: A graph with P on the y-axis and sqft on the x-axis. Two parallel lines are shown. The lower line is labeled $E(P) = \beta_1 + \beta_2\text{sqft}$. The upper line is labeled $E(P) - (\beta_1 + \beta_3) + \beta_2\text{sqft}$. The intercept of the lower line is $\beta_1$. The intercept of the upper line is $\beta_1 + \beta_3$. The vertical distance between the lines is labeled $\beta_3$.]
+
+---
+
+*   we can think of $\beta_3$ as the "location premium" for being close to the University
+*   interpret the dummy variable coefficient just like any other parameter
+    *   LS properties still hold
+    *   can determine whether location affects price
+        *   test $H_0: \beta_3 = 0$
+*   intercept-shifters are by far the most common type of dummy variable
+
+---
+
+# **Slope-Shifting Dummy Variables**
+
+*   there are cases where it is appropriate to shift the slope rather than the intercept
+*   suppose we think a house in Ft. Richmond is more valuable on a per-square-foot basis
+    *   now we would construct an interaction variable to capture this effect
+    *   so our model would look like the following:
+        $P_t = \beta_1 + \beta_2\text{sqft}_t + \beta_3(\text{sqft}_t \times N_t) + e_t$
+
+---
+
+*   now the expected prices in Ft. Richmond & Ft. Garry, respectively, are:
+    *   Ft Richmond: $E(P_t) = \beta_1 + (\beta_2 + \beta_3)\text{sqft}_t$
+    *   Ft. Garry: $E(P_t) = \beta_1 + \beta_2\text{sqft}_t$
+
+[Figure: A graph with P on the y-axis and sqft on the x-axis. Two lines originating from the same intercept $\beta_1$ are shown, indicating different slopes. The lower line is labeled $E(P) = \beta_1 + \beta_2\text{sqft}$ with a slope of $\beta_2$. The upper line is labeled $E(P) = \beta_1 + (\beta_2 + \beta_3)\text{sqft}$ with a slope of $\beta_2 + \beta_3$. The difference in slopes is labeled $\beta_3$.]
+
+---
+
+# **Combining Intercept & Slope Shifting Dummy Variables**
+
+*   the intercept and slope of our model can be affected by a qualitative variable
+*   would give us the following:
+    $P_t = \beta_1 + \beta_2\text{sqft}_t + \beta_3N_t + \beta_4(\text{sqft}_t \times N_t) + e_t$
+*   now our model has an intercept shifter and a slope shifter
+
+---
+
+*   now our graph looks like the following:
+
+[Figure: A graph with P on the y-axis and sqft on the x-axis. Three lines are shown. The bottom line, representing Ft. Garry, has intercept $\beta_1$ and slope $\beta_2$, labeled $E(P) = \beta_1 + \beta_2\text{sqft}$. The middle line has intercept $\beta_1+\beta_3$ and slope $\beta_2$, labeled $E(P) = (\beta_1 + \beta_3) - \beta_2\text{sqft}$. The top line has intercept $(\beta_1 + \beta_3)$ and slope $\beta_2+\beta_4$, labeled $E(P) = (\beta_1 + \beta_3) + (\beta_2+\beta_4)\text{sqft}$. Note: The labels on the middle and top lines in the figure seem to be misaligned with the description. Assuming the description reflects the intended meaning of the model with intercept and slope shifters.]
+
+*   which suggests there is a lump-sum and a per-foot premium for houses close to U of M
+
+---
+
+# **Other Uses for Dummy Variables**
+
+*   a number of other common uses for dummy variables exist:
+
+## **1. interactions between qualitative factors**
+
+*   suppose we want to test for interactions between demographic variables
+    *   perhaps in a model of professional salaries
+    *   might be interested in whether race/gender gaps exist in how much people earn
+        *   also whether there are interactions between these factors
+
+---
+
+*   we can build the following salary model:
+    $S_t = \beta_1 + \beta_2\text{EXPERIENCE}_t + \beta_3\text{DEGREE}_t + \beta_4\text{RACE}_t + \beta_5\text{GENDER}_t + \beta_6(\text{RACE}_t \times \text{GENDER}_t) + e_t$
+*   degree (1 = have a degree), race (1 = white), and gender (1 = male) are dummy variables
+*   $\beta_6$ tells us the effect of being a caucasian male upon salary (if there is any)
+
+---
+
+## **2. qualitative variables with several categories**
+
+*   many qualitative factors we wish to model have more than two categories
+    *   seasons of the year, neighbourhoods in a city, level of education, ethnicity
+*   suppose we build the following salary model
+    $S_t = \beta_1 + \beta_2\text{EXP}_t + \beta_3E_{1t} + \beta_4E_{2t} + \beta_5E_{3t} + e_t$
+
+---
+
+*   where $E_{0t}$ is less than high school education; $E_{1t}$ is high school diploma; $E_{2t}$ is bachelor's degree, and $E_{3t}$ is graduate degree
+*   every observation (person) fits one of the education categories
+*   each category is a (0,1) dummy variable
+    *   i.e. for someone with a bachelor's degree, $E_{0t} = 0, E_{1t} = 0, E_{2t} = 1$, and $E_{3t} = 0$
+
+---
+
+# **The Dummy Variable Trap**
+
+*   you will note we omitted $E_{0t}$ from our last model
+    *   we have done this deliberately to avoid the *dummy variable trap*
+    *   recall *multicollinearity* occurs when indep. vars. are linear combinations of one another
+    *   in our second salary model, observe that $E_{0t} + E_{1t} + E_{2t} + E_{3t} = 1$ for every observation!
+        *   this is because three of the four categories will be zero, the other will be one for every person
+        *   in other words, the categories are exhaustive
+
+---
+
+*   so in this case if we include all our dummies, we would have perfect *multicollinearity*
+    *   our regression wouldn't even run: the computer would tell us it couldn't calculate estimates
+*   to address this, we omit one of the dummies from the model
+    *   that variable's effect is now said to be contained in the intercept
+        *   in our example, the intercept represents the salary of a person with no experience and less than a high school education
+        *   the coefficients on the other dummies give the salary differentials between no high school diploma and each of the other education categories
+
+---
+
+# **Testing Hypotheses with Dummy Variables**
+
+*   just like with "regular" variables, we can use either a t-test or an F-test with dummies
+    *   t-test for a single dummy or for unrelated dummies
+    *   F-test for testing joint hypotheses
+
+---
+
+# **Structural Change**
+
+*   the econometric models we build ideally represent how the "real world" works
+    *   a dependent variable reacts to changes in a series of independent variables
+*   sometimes a fundamental shift in the way a variable behaves occurs
+    *   this can be a result of *structural change*
+        *   e.g. effects of NAFTA on agri-food trade in N.A.
+        *   e.g. effects of BSE on cattle prices
+
+---
+
+# **The Chow Test**
+
+*   is the most popular test for structural change
+    *   is a test for the equivalence of two regressions
+        *   takes the form of an F-test
+*   creates an intercept & slope dummy for every independent variable in the model
+    *   then simultaneously tests all of these dummies using an F-test
+
+---
+
+*   suppose we want to test whether investment functions for two companies are the same
+*   we have the following model
+    $I_t = \beta_1 + \beta_2V_t + \beta_3K_t + e_t$
+*   where $I$ is the firm's investment; $V$ is market value of the firm, and $K$ is stock of capital
+
+---
+
+*   if we have investment data for two firms, we need to know whether it can be pooled
+    *   need to test for the equivalence of regressions for the two firms' investment functions
+        *   if they are equivalent, we can pool the data
+        *   if not but we pool the data anyway, the resulting parameter estimates are neither unbiased nor best
+*   define a dummy variable $D$ that = 1 for all observations on firm A and = 0 for firm B
+
+---
+
+*   with the intercept and slope dummies that were described above in our model, we have
+    $I_t = \beta_1 + \delta_1D_t + \beta_2V_t + \delta_2(D_tV_t) + \beta_3K_t + \delta_3(D_tK_t) + e_t$
+*   this gives us the *unrestricted* model
+    *   the *restricted* model is our original model now
+
+---
+
+*   the null hypothesis is $H_0: \delta_1 = 0, \delta_2 = 0, \delta_3 = 0$
+    *   the alternative is that at least one $\delta$ is $\neq 0$
+*   now we use our usual F-statistic
+    $F = \frac{(SSE_R - SSE_U)/J}{SSE_U/(T-K)} \sim F_{(J, T-K)}$ if
+*   if $F > F_c$, reject the null hypothesis and conclude the data cannot be pooled (regressions are not equiv.)
+    *   if $F < F_c$, fail to reject the null and conclude it is okay to pool the data (regressions are equivalent)
+
+---
+
+*   a similar process can be used to test for structural change
+    *   usually we think of structural change as taking place at a particular point in time (an event)
+    *   so we would go through the same process, but now our data sets are before and after the event
+*   important to account for structural change—need our model to be accurate
+
+---
+
+# **Next Lecture**
+
+*   Chapter 11: Heteroskedasticity
+    *   nature of heteroskedasticity
+    *   consequences of heteroskedasticity for LS est.
+    *   detecting heteroskedasticity
+    *   correcting heteroskedasticity

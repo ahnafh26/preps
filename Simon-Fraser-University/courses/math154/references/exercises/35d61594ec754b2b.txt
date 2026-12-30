@@ -1,0 +1,113 @@
+# **IQ8**
+
+## **Problem 1: Airflow in the trachea**
+
+When you cough your body increases the the rate at which air is flowing out of your lungs and through your windpipe. The velocity of the air flowing through the windpipe (trachea) depends on the radius of the trachea:
+
+$v(r) = k(r_0 - r)r^2$ where: $0 \le r \le r_0$ (1)
+
+where $r_0$ is the radius of the windpipe at rest (when not coughing), which is the largest the windpipe can be and $k$ is a positive constant that is the strength of the diaphragm.
+
+### **(4)A. At what radius is the velocity of the air maximized? Make sure to show that this maximum is indeed the global maximum on the domain $0 \le r \le r_0$.**
+
+Find Critical Pts: (2)
+$\frac{dv}{dr} = \frac{d}{dr} (kr_0r^2 - kr^3) = 2kr_0r - 3kr^2$
+$= 2k r_0 r - 3kr^2$
+
+$0 = 2kr_0r - 3kr^2$
+$\implies 3kr = 2kr_0$
+$r = \frac{2}{3}r_0$
+
+Max or min? Second Deriv Test (2pt)
+$\frac{d^2v}{dr^2} = \frac{d}{dr} [2kr_0r - 3kr^2] = 2kr_0 - 6kr$
+At $r = \frac{2}{3}r_0$:
+$\frac{d^2v}{dr^2} = 2kr_0 - 6k(\frac{2}{3}r_0) = 2kr_0 - 4kr_0 = -2kr_0$
+
+Negative $\implies$ Maximum
+
+### **B. For $k = 1$ and $r_0 = 1$ plot air velocity as a function of radius.**
+
+| $r$ | $v(r)$ |
+| :-- | :----- |
+| $\frac{2}{3}$ | $0.15$ |
+| $\frac{1}{3}$ | $0.07$ |
+| $0$ | $0$ |
+| $1$ | $0$ |
+
+[Graph: Plot of air velocity (v) as a function of radius (r). The x-axis ranges from 0 to 1, labeled 'r'. The y-axis ranges from 0 to 0.15, labeled 'v'. The graph shows a curve starting at (0,0), rising to a peak around r=2/3, and then decreasing to (1,0). Specific points plotted include (0,0), (1/3, 0.07), (2/3, 0.15), and (1,0).]
+
+### **C. If the radius of the windpipe gets too small then this can lead to suffocation. The minimum trachea radius before airflow is reduced to a life-threatening level is given by the inflection point of equation (1). What is this minimum radius?**
+
+$\frac{d^2v(r)}{dr^2} = 2kr_0 - 6kr$
+
+Solve for inflection
+$2kr_0 - 6kr = 0$
+$2kr_0 = 6kr$
+$r = \frac{2kr_0}{6k} = \frac{1}{3}r_0$
+
+---
+
+## **Problem 2: Optimizing Chemotherapy**
+
+Chemotherapy is a process of controlled poisoning. Application of chemotherapy slows cell division and increases the rate of apoptosis (cell death). Unfortunately, chemotherapy impacts all cells not just cancerous ones. So the goal is to find the optimal amount of chemo that kills the most cancer cells with the lowest level of chemo.
+
+Liu and Crowford (2018) studied the rate of cell division ($\hat{\mu}(c)$), the rate of cell death ($\hat{v}(c)$), and total cell counts ($N(c)$) as a function of the log concentration of chemo c, $-10 < c < -4$.
+
+### **A. The death rate of cell type HCC202 was given by:**
+
+$\hat{v}(c) = 8.37 + 2.81c + 0.77c^2 + 0.051c^3$ (2)
+
+**For what log concentration of chemo, c, is the cell death rate $\hat{v}(c)$ maximized?**
+
+First Deriv
+$\frac{d\hat{v}}{dc} = 2.81 + 2 \cdot 0.77c + 3 \cdot 0.051c^2$
+$\frac{d\hat{v}}{dc} = 0$
+$0.153c^2 + 1.54c + 2.81 = 0$ (quadratic equation)
+$c = -7.67, c = -2.39$
+
+Second Deriv
+$\frac{d^2\hat{v}}{dc^2} = 2 \cdot 0.77 + 3 \cdot 2 \cdot 0.051c = 1.54 + 0.306c$
+$\frac{d^2\hat{v}}{dc^2}|_{c=-7.67} = 1.54 + 0.306(-7.67) = 1.54 - 2.347 \approx -0.81$
+$\frac{d^2\hat{v}}{dc^2}|_{c=-2.39} = 1.54 + 0.306(-2.39) = 1.54 - 0.731 \approx 0.81$
+
+(Max) $\implies c = -7.67$
+(Min) $\implies c = -2.39$
+
+$c = -7.67$
+
+### **B. The total cell counts after one round of chemotherapy is given by the function:**
+
+$N_1(c) = 80000 \frac{e^{-2.15(c+5.94)}}{e^{-2.15(c+5.94)} + 1}$ (3)
+
+The optimal concentration of chemo dosage is given by the inflection point of this $N_1(c)$.
+Given that:
+
+$\frac{d^2N_1(c)}{dc^2} = 8000 \frac{2.15^2 e^{-2.15(5.94+x)} (1 - e^{-2.15(5.94+x)})}{(e^{-2.15(5.94+x)} + 1)^3}$ (4)
+
+**What is this optimal concentration?**
+
+$\frac{d^2N_1(c)}{dc^2} = 0$
+Set $ = 0$
+$8000 \frac{2.15^2 e^{-2.15(5.94+x)} (1 - e^{-2.15(5.94+x)})}{(e^{-2.15(5.94+x)} + 1)^3} = 0$
+
+Multiply both sides by $(e^{-2.15(5.94+x)} + 1)^3 / (800 \cdot 2.15^2)$:
+$e^{-2.15(5.94+x)} (1 - e^{-2.15(5.94+x)}) = 0$
+
+Either
+$e^{-2.15(5.94+x)} = 0$ (No solution for x)
+or
+$1 - e^{-2.15(5.94+x)} = 0$
+$1 = e^{-2.15(5.94+x)}$
+$\ln(1) = -2.15(5.94+x)$
+$0 = -2.15(5.94+x)$
+$\frac{0}{-2.15} = 5.94+x$
+$0 = 5.94+x$
+$x = -5.94$
+
+### **C. What is the cell count at the optimal chemo concentration?**
+
+$N_1(-5.94) = 3993$
+
+### **D. Indicate the location of this inflection point on the following graph.**
+
+[Graph: Plot of Cell Count (N1) as a function of Log Concentration (c). The x-axis ranges from -10 to -4, labeled 'Log Concentration (c)'. The y-axis ranges from 0 to 80000, labeled 'Cell Count'. A curve starts near 80000 at c=-10, decreases sharply, and levels off near 0 at c=-4. An inflection point is marked on the curve around c=-5.94. A horizontal line is drawn from this point to the y-axis, labeled '3993'. A vertical line is drawn from this point to the x-axis, indicating the optimal concentration of -5.94.]

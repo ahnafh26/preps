@@ -1,0 +1,125 @@
+```markdown
+/* Q1 */
+filename Presl "/folders/myfolders/tutorials/President.txt";
+
+data Presidents;
+
+/* Not that the delimiter here is a TAB (09x).
+We use MISSOVER since the last fileds of variables are missing. So that missing values at the end of a record dont corrupt dataset */
+infile Presl dlm='09'x missover;
+input FullName: $22. City: $18. State: $20. AGE DOB: mmddyy10. Term Votes: comma10. PercVote: percent6.;
+/* Setting formats for DOB, Votes and PercVote*/
+format DOB mmddyy10. Votes comma10. PercVote percent10.2;
+run;
+
+title 'Presidentcy Data';
+proc print data = Presidents (obs=10);
+run;
+
+/* Q2 */
+
+data ifcon;
+set Presidents;
+
+if AGE < 50 then Age_Ind = "Less than 50";
+else if AGE >= 50 & Age < 60 then Age_Ind = "50-60";
+else Age_Ind = "Greater than 60";
+
+select;
+when (AGE < 50) Age_Ind_Sel = "Less than 50";
+when (AGE >= 50 & AGE<60) Age_Ind_Sel = "50-60";
+when (AGE >= 60) Age_Ind_Sel = "Greater than 60";
+end;
+run;
+
+title 'Presidentcy Data: with Age Indicator';
+proc print data=ifcon (obs=10);
+run;
+
+title 'Age at Presidentcy - Frquency Table';
+proc freq data=ifcon;
+tables Age_Ind Age_Ind_Sel;
+run;
+
+/* Q3 */
+
+title 'Presidents from Virginia';
+data Virginia_presidents;
+set ifcon;
+where State="Virginia";
+run;
+
+proc print data=Virginia_presidents;
+run;
+
+proc export data=Virginia_presidents
+outfile='/folders/myfolders/tutorials/Virginia_presidents.txt'
+dbms=dlm;
+delimiter=' ';/*space b/w. each two value*/
+run;
+
+/* Q4 */
+
+title 'Presidents from States begin with V';
+data presidents_V;
+set ifcon;
+where State like "V%";
+run;
+
+proc print data=presidents_V;
+run;
+
+proc export data=presidents_V
+outfile='/folders/myfolders/tutorialsPresidents_Sate_V.txt'
+dbms=dlm;
+delimiter=',';
+run;
+
+/* Q5 */
+
+title 'Presidents Vote';
+data presidents_vote;
+set ifcon;
+where Votes >= 1000000;
+run;
+
+proc print data=presidents_vote;
+run;
+
+proc export data=presidents_vote
+outfile='/folders/myfolders/tutorialsPresidents_Vote.csv'
+dbms=csv replace;
+run;
+
+/* Q6 */
+
+title 'Presidents Vote Percentage';
+data presidents_percent;
+set ifcon;
+where PercVote < 0.5;
+run;
+
+proc print data=presidents_percent;
+run;
+
+proc export data=presidents_percent
+outfile='/folders/myfolders/tutorials/Presidents_Percent.xlsx'
+bdms=xlsx replace;
+sheet = "Percent";
+run;
+
+title 'Presidents Vote Percentage - without missing values in percentage columns';
+data presidents_percent2;
+set ifcon;
+where not missing (PercVote) & PercVote < 0.5;
+run;
+
+proc print data=presidents_percent2;
+run;
+
+proc export data=presidents_percent2
+outfile='/folders/myfolders/tutorials/Presidents_Percent_without_missing.xlsx'
+bdms=xlsx replace;
+sheet = "Percent";
+run;
+```

@@ -1,0 +1,107 @@
+# **Cerner Corporation**
+
+Throughout the world, the largest EHR and EMR providers are Cerner and, and Cerner's closest
+competitor, Epic.
+
+## **Worldwide acute EHR market share leader**
+
+[Diagram: A donut chart illustrating worldwide acute EHR market share. The largest segment, labeled "Epic," occupies roughly half the circle. The second largest segment, labeled "Cerner," is smaller than Epic but still significant. Smaller segments represent "MEDITECH," "Allscripts," "cpsi," "MEDHOST," "athenahealth," and "Other."]
+
+Within the United States, Cerner and Epic account for 55% of all EMRs.
+
+Within Healthcare IT, there are some markets where Cerner is more popular and some markets where
+Epic is more popular, but they are #1 and #2 in almost every space. Two of Cerner's largest clients aren't
+part of this comparison though, because they are not private organizations: The United States
+Department of Defense (DOD), and the United States Veteran's Association (VA). The DOD and VA are
+some of the largest providers of healthcare in the Unites states and include hundreds of hospitals and
+thousands of outpatient clinics.
+
+You will not find hospitals or health systems that are purely "Cerner shops". Healthcare systems, such as
+the PHSA are going to use a variety of software solutions from a variety of vendors. They may use Cerner
+as their EMR, lab, pharmacy, etc. - but use Siemens for accounting, and use Allscripts for radiology. Even
+through Cerner creates software for every department, most health systems are going to use dozens of
+different vendors.
+
+A large part of Cerner's workforce is dedicated not just to software and IT, but to consulting. There are a
+lot of challenges involved on the people side of getting things done at a hospital. Most Cerner clients will
+have many Cerner associates on-site that are helping with the implementation of the Cerner system.
+
+Many problems that need to be solved in health healthcare organization are not software challenges,
+but people and workflow challenges.
+
+## **Cerner Millennium, the Electronic Medical Record (EMR)**
+
+Cerner's EMR is called Cerner Millennium. Millennium is the name for the suite of applications, that
+includes PowerChart for charting, Pathnet for Lab, and many other solutions.
+
+[Diagram: A hierarchical diagram illustrating the Cerner Millennium architecture. It shows three tiers: Tier 1: Client Applications (PowerChart, PathNet, Etc.), Tier 2: Middleware (application servers like SCP 901, SCP 902, SCP 903, SCP 239), and Tier 3: Oracle Database. Arrows indicate data flow from devices via an iBus to middleware, then to client applications and the database. A "Legacy (pre-iBus)" section with "Device" elements is shown to the left of the main diagram.]
+
+Cerner Millennium has three tiers of software:
+
+### **Tier 1, the client applications:**
+
+These are windows applications that get used by clinicians. The most well known application is
+PowerChart, which is used by clinicians to view a patient's chart.
+
+### **Tier 3, the database:**
+
+This is where all patient data is stored. The database software the Cerner uses is created by Oracle. The
+Oracle database runs on the Unix / Linux operating system.
+
+### **Tier 2, the middleware:**
+
+The middleware is made up of small helper programs called application servers. They are called
+application servers because they are programs that provide services to the client applications.
+
+The application servers perform many tasks, but on of their primary roles is to send messages back-and-
+forth between the client applications and the database. For example, if PowerChart needs to check a
+username and password, a request will be sent to the application server that is in-charge of
+authentication. That authentication server will check the database for that password, then send
+confirmation back to PowerChart. If PowerChart needs to pull up a lab result, a request will be sent to
+the results server. That server will query the database to find the result, then process that result and
+send it back to PowerChart.
+
+## **Medical Device Interfaces and the iBus**
+
+When connecting medical devices to the EMR, the first solution that was devised was to create new
+application servers that would act as interfaces between the devices and the rest of the Millennium
+middleware. With this setup, a new application server would be created for each unique type of device
+that needed to connect to the EMR. This method works, and is still in use today and many Cerner clients,
+but it becomes problematic when you start scaling to a large number of devices. If you have hundreds of
+devices, the CPU and memory resources that are used by the device application servers is going to slow
+down the rest of the Millennium EMR. The opposite can also be true. If the Millennium EMR is very
+busy, it can slow down the device interface application servers. Also, because of the way the system was
+designed, each application server has a 3-digit address, which means that only 1000 unique application
+servers can be supported.
+
+With these challenges in-mind, the iBus was created to act as a device middleware that exists outside of
+Millennium. The iBus now only requires a single application server in millennium to act as an interface.
+This solved the scalability problem. Now a health system can have hundreds or even thousands of
+devices, and because it's all running on the iBus architecture, there will be no impact on the Millennium
+EMR.
+
+The iBus was designed using a completely different architecture than Cerner Millennium. This presents
+some extra benefits. The iBus was created using a completely different architecture from Millennium.
+That means when Cerner's software developers want to create a new piece of software, they can
+choose between developing it for the Millennium architecture which is based on C++, or the iBus
+architecture that is based on Java.
+
+Also, the iBus can be used as a device interface, even if the Health System doesn't use Cerner
+Millennium as their EMR. There are Cerner clients that use the iBus and some applications that run on
+the iBus, but don't use Millennium.
+
+## **Device Data Flow**
+
+[Diagram: A flow chart illustrating the Device Data Flow. It starts with a Bedside Device (BMDI) connecting to a Device Adaptor (serial to USB). This then connects to a Cerner Connectivity Engine (USB to network hub), which feeds into the iBus. The iBus connects to Tier 2: Middleware (SCP 239, SCP 237), which connects to Tier 3: Oracle Database. The iBus also connects to Tier 1: Client Applications (Clinician Review, Net, SurgiNet Anesthesia, FirstNet, etc.) and a Patient Record (PowerChart, FirstNet, Etc.). BMDI ACQUIRED RESULTS and OCF Repository (CLINICAL_EVENT table) are also shown connected to the database tier.]
+
+When data is transferred from a bedside device (BMDI), it first goes through a device adaptor (DA).
+Many medical devices still use 9 pin serial ports to transfer data. The DA is a dongle that translates the
+data from serial to USB. Within a patient's room, there may be many devices, so a hub is used to plug in
+all of those USB cables, then a single network cable can go out to the servers. These hubs are called
+Cerner Connectivity Engines (CCE). From there, data is sent to the iBus.
+
+Within Cerner Millennium, there is an application server that subscribes to the iBus (server 239). The
+data from this server is then passed to an application server that is responsible for writing the data to
+the database (server 237). After the data gets written to the database, it needs to go through a clinician
+review process before it gets saved the OCF repository and becomes an official patient result. Once this
+process is complete, the data will now show on the patient's medical record.

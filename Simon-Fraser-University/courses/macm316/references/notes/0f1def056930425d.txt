@@ -1,0 +1,458 @@
+# MACM 316 - Part 4.II: Approximation and Interpolation
+
+## Evaluating Polynomial Interpolants
+
+We are now interested in how to evaluate the interpolant $P(x)$ at a point $x$ (not equal to $x_0, \dots, x_n$) or perhaps several points. E.g. if we want to plot $P(x)$ we need to evaluate it on a fine grid.
+
+### Monomial Form
+
+Suppose we have $P(x)$ in the monomial form:
+$P(x) = a_n x^n + a_{n-1} x^{n-1} + \dots + a_1 x + a_0$
+
+We can evaluate this cheaply in $O(n)$ operations using nested arithmetic.
+
+**Robustness**: However, this is not robust, as we have seen the coefficients $a_n, a_{n-1}, \dots, a_0$ are very large, and have alternating signs, leading to cancellation error.
+
+### Lagrange Form
+
+Suppose instead we have the Lagrange form:
+$P(x) = \sum_{j=0}^n f(x_j) L_j(x)$
+where $L_j(x)$ are the Lagrange basis polynomials. This requires $(n+1)$ points.
+
+Evaluating $P(x)$ requires $O(n^2)$ operations, since for each $L_j(x)$ we have to evaluate the product:
+$L_j(x) = \prod_{\substack{k=0 \\ k \neq j}}^n \frac{x - x_k}{x_j - x_k}$
+which requires $O(n)$ flops.
+
+### The Barycentric Formula for Polynomial Interpolation
+
+We now describe a very robust and efficient method.
+
+---
+
+## Page 2
+
+We start with the Lagrange polynomials for evaluating $P(x)$, known as the barycentric formula.
+
+Define the function:
+$L_j(x) = \prod_{\substack{k=0 \\ k \neq j}}^n \frac{x - x_k}{x_j - x_k}$
+
+and the notation:
+$W_j = \prod_{\substack{k=0 \\ k \neq j}}^n \frac{1}{x_j - x_k}$
+
+Then we can write:
+$L_j(x) = \frac{\prod_{k=0}^n (x-x_k)}{x-x_j} W_j$
+
+and therefore:
+$P(x) = \sum_{j=0}^n \frac{f(x_j)}{x-x_j} W_j$
+
+This can be further simplified by noting that (considering the barycentric interpolation of the constant function $f(x)=1$):
+$1 = P(x) = \sum_{j=0}^n \frac{1}{x-x_j} W_j$
+Hence, in general, we get:
+$P(x) = \frac{\sum_{j=0}^n \frac{W_j f(x_j)}{x-x_j}}{\sum_{j=0}^n \frac{W_j}{x-x_j}}$
+
+This is the Barycentric form.
+
+---
+
+## Page 3
+
+**Use of the Barycentric Form**
+
+This form is efficient to use, provided the weights $W_j$ are precomputed.
+
+*   In general, the cost for this step is $O(n^2)$ flops.
+*   For certain special nodes the weights are known explicitly (e.g. equally-spaced).
+
+Once the weights are known, evaluating at a point $x$ requires just $O(n)$ operations (i.e. for each $j$, just $O(1)$).
+
+**Remarks**
+
+*   1) For a fixed set of nodes $x_0, \dots, x_n$, this is likely the best way to evaluate $P(x)$.
+*   2) BF does not describe the barycentric form, but instead discusses a method known as Neville's method. This is less efficient, requiring $O(n^3)$ operations.
+
+**The Newton Representation of the Interpolating Polynomial**
+
+The Barycentric Form is useful when the nodes are fixed, but is less useful if additional nodes need to be added (e.g. to increase accuracy of the interpolant). The Newton representation addresses this issue.
+
+The inefficiency of the Barycentric form can be traced to the nature of the Lagrange basis $L_0, \dots, L_n$, where
+$L_j(x) = \prod_{\substack{k=0 \\ k \neq j}}^n \frac{x - x_k}{x_j - x_k}$
+If a point $x_{n+1}$ is added then all the basis functions change. The Newton basis avoids this problem.
+
+We define this basis as follows:
+$N_0(x) = 1$
+$N_1(x) = (x - x_0)$
+$N_2(x) = (x - x_1)(x - x_0)$
+$\dots$
+$N_k(x) = (x - x_{k-1})\dots(x - x_0)$
+
+The $x_j$ are not necessarily ordered.
+
+This is a basis for the space of polynomials, so we may write the interpolating polynomial as:
+$P(x) = \sum_{j=0}^n a_j N_j(x)$
+for some coefficients $a_0, a_1, \dots, a_n$ to be determined.
+
+Let $n=0$. Then
+$f(x_0) = P(x_0) = a_0 N_0(x_0) = a_0 \cdot 1 \Rightarrow a_0 = f(x_0)$.
+
+Let $n=1$. Then
+$f(x_1) = P(x_1) = a_0 N_0(x_1) + a_1 N_1(x_1) = a_0 + a_1(x_1 - x_0)$
+
+plugging $a_0 = f(x_0)$:
+$f(x_1) = f(x_0) + a_1(x_1 - x_0)$
+$\Rightarrow a_1 = \frac{f(x_1) - f(x_0)}{x_1 - x_0}$ (Slope $u_1$)
+
+---
+
+## Page 4
+
+---
+
+## Page 5
+
+This formula for $a_1$ is known as a divided difference, and will allow us to find all subsequent coefficients $a_2, a_3, \dots$.
+
+**Divided Differences**
+
+The Zero divided difference of a function $f$ with respect to a point $x_i$ is defined (notation):
+$f[x_i] = f(x_i)$
+
+The first divided difference of $f$ with respect to the points $x_i, x_{i+1}$ is:
+$f[x_i, x_{i+1}] = \frac{f[x_{i+1}] - f[x_i]}{x_{i+1} - x_i}$
+
+The second divided difference of $f$ with respect to the points $x_i, x_{i+1}, x_{i+2}$ is:
+$f[x_i, x_{i+1}, x_{i+2}] = \frac{f[x_{i+1}, x_{i+2}] - f[x_i, x_{i+1}]}{x_{i+2} - x_i}$
+
+In general, the $k^{th}$ divided difference of $f$ with respect to the points $x_i, x_{i+1}, \dots, x_{i+k}$ is:
+$f[x_i, x_{i+1}, \dots, x_{i+k}] = \frac{f[x_{i+1}, \dots, x_{i+k}] - f[x_i, \dots, x_{i+k-1}]}{x_{i+k} - x_i}$
+(Note: need to be in order)
+
+Returning to the Newton form, recall that:
+$x_1, x_4, x_3, x_2$
+
+---
+
+## Page 6
+
+$P(x) = a_0 N_0(x) + a_1 N_1(x) + \dots + a_n N_n(x)$
+$P(x) = a_0 + a_1(x-x_0) + a_2(x-x_0)(x-x_1) + \dots + a_n (x-x_0)\dots(x-x_{n-1})$
+
+We found that:
+$a_0 = f[x_0]$
+$a_1 = f[x_0, x_1] = \frac{f(x_1) - f(x_0)}{x_1 - x_0}$
+
+Now consider $f(x_2) = P(x_2) = a_0 + a_1(x_2 - x_0) + a_2(x_2-x_0)(x_2-x_1)$.
+We have $a_0$ and $a_1$.
+$a_2(x_2-x_0)(x_2-x_1) = f(x_2) - a_0 - a_1(x_2-x_0)$
+$a_2 = \frac{f(x_2) - a_0 - a_1(x_2-x_0)}{(x_2-x_0)(x_2-x_1)}$
+$a_2 = \frac{f(x_2) - f(x_0) - \frac{f(x_1)-f(x_0)}{x_1-x_0}(x_2-x_0)}{(x_2-x_0)(x_2-x_1)}$
+$a_2 = \frac{\frac{f(x_2)-f(x_0)}{x_2-x_0} - \frac{f(x_1)-f(x_0)}{x_1-x_0}}{x_2-x_1}$
+$a_2 = \frac{f[x_0, x_2] - f[x_0, x_1]}{x_2 - x_1}$
+$a_2 = f[x_0, x_1, x_2]$
+
+We can apply a similar argument to deduce that:
+$a_k = f[x_0, x_1, x_2, \dots, x_k]$ for $k=0, 1, 2, \dots$
+
+Hence the Newton Representation is given by:
+$P(x) = \sum_{k=0}^n f[x_0, x_1, \dots, x_k] \prod_{j=0}^{k-1} (x - x_j)$
+
+---
+
+## Page 7
+
+**Computing Divided Differences**
+
+To compute divided differences we construct a table as follows:
+
+**Table 3.9**
+
+| interpolation points | $a_0$ | First divided differences $a_1$ | Second divided differences $a_2$ | Third divided differences $a_3$ |
+| :------------------- | :---- | :------------------------------- | :-------------------------------- | :-------------------------------- |
+| $x_0$                | $f(x_0)$ |                                  |                                   |                                   |
+|                      |       | $f[x_0, x_1] = \frac{f[x_1] - f[x_0]}{x_1 - x_0}$ |                                   |                                   |
+| $x_1$                | $f(x_1)$ |                                  | $f[x_0, x_1, x_2] = \frac{f[x_1, x_2] - f[x_0, x_1]}{x_2 - x_0}$ |                                   |
+|                      |       | $f[x_1, x_2] = \frac{f[x_2] - f[x_1]}{x_2 - x_1}$ |                                   | $f[x_0, x_1, x_2, x_3] = \frac{f[x_1, x_2, x_3] - f[x_0, x_1, x_2]}{x_3 - x_0}$ |
+| $x_2$                | $f(x_2)$ |                                  | $f[x_1, x_2, x_3] = \frac{f[x_2, x_3] - f[x_1, x_2]}{x_3 - x_1}$ |                                   |
+|                      |       | $f[x_2, x_3] = \frac{f[x_3] - f[x_2]}{x_3 - x_2}$ |                                   |                                   |
+| $x_3$                | $f(x_3)$ |                                  |                                   |                                   |
+
+The arrows denote how the calculation proceeds, based on the general update rule (see earlier):
+$f[x_i, x_{i+1}, \dots, x_{i+k}] = \frac{f[x_{i+1}, \dots, x_{i+k}] - f[x_i, \dots, x_{i+k-1}]}{x_{i+k} - x_i}$
+
+**Example**
+
+---
+
+## Page 8
+
+**Data**
+Given $f(x)$:
+| $x_i$ | 1.0   | 1.25  | 2.0   | 2.1   | 2.4   |
+| :---- | :---- | :---- | :---- | :---- | :---- |
+| $f(x_i)$ | 0.2   | 0.4   | 1.7   | 1.8   | 2.2   |
+
+We shall construct the table of divided differences:
+
+| $x_i$ | $f[x_i]$ | 1st diff | 2nd diff | 3rd diff | 4th diff |
+| :---- | :------- | :------- | :------- | :------- | :------- |
+| 1.0   | 0.2      |          |          |          |          |
+|       |          | 0.8000   |          |          |          |
+| 1.25  | 0.4      |          | 0.9333   |          |          |
+|       |          | 1.7333   |          | -1.6328  |          |
+| 2.0   | 1.7      |          | -0.8627  |          | 2.2197   |
+|       |          | 1.0000   |          | 1.4749   |          |
+| 2.1   | 1.8      |          | 0.8333   |          |          |
+|       |          | 1.3333   |          |          |          |
+| 2.4   | 2.2      |          |          |          |          |
+
+Hence the Newton form is:
+$P(x) = f[x_0] + (x-x_0)f[x_0, x_1] + (x-x_0)(x-x_1)f[x_0, x_1, x_2] + (x-x_0)(x-x_1)(x-x_2)f[x_0, x_1, x_2, x_3] + \dots$
+$P(x) = 0.2 + 0.8(x-1.0) + 0.9333(x-1.0)(x-1.25) - 1.6328(x-1.0)(x-1.25)(x-2.0) + 2.2197(x-1.0)(x-1.25)(x-2.0)(x-2.1)$
+
+Note that to find the coefficients here we read off the top diagonal of the table.
+
+**Example**
+Suppose an extra point $x_5=3.0$, $f(x_5)=2.3$ is added.
+Find the Newton form of the interpolating polynomial. (This is less
+cost than Lagrange).
+
+---
+
+## Page 9
+
+To do this we just go back to our table and add an extra line.
+
+| $x_i$ | $f[x_i]$ | 1st diff | 2nd diff | 3rd diff | 4th diff | 5th diff |
+| :---- | :------- | :------- | :------- | :------- | :------- | :------- |
+| 1.0   | 0.2      |          |          |          |          |          |
+|       |          | 0.8000   |          |          |          |          |
+| 1.25  | 0.4      |          | 0.9333   |          |          |          |
+|       |          | 1.7333   |          | -1.6328  |          |          |
+| 2.0   | 1.7      |          | -0.8627  |          | 2.2197   |          |
+|       |          | 1.0000   |          | 1.4749   |          | -2.1397  |
+| 2.1   | 1.8      |          | 0.8333   |          | -1.2963  |          |
+|       |          | 1.3333   |          | -0.8333  |          |          |
+| 2.4   | 2.2      |          | 0.1667   |          |          |          |
+|       |          |          |          |          |          |          |
+| 3.0   | 2.3      |          |          |          |          |          |
+
+**update**: we now just add the term:
+$-2.1397 (x-1.0)(x-1.25)(x-2.0)(x-2.1)(x-2.4)$
+operations to the old Newton form to get the new form.
+
+**Remarks**
+1) This example shows how easy it is to add data, provided the full divided difference table is stored. (already computed)
+2) Efficient evaluation of the Newton form of the polynomial is done using a nested approach (modified Horner algorithm).
+
+**Demo**
+File: DivDiffTab.m
+Construct table
+
+Computes the table of divided differences:
+
+---
+
+## Page 10
+
+**MACM 316 - Week 7**
+**Divided Differences table**
+Description: Finds the table of divided differences D from points x and data y
+Instructor: Ben Adcock
+File name: DivDiffTab.m
+
+```matlab
+x = (1.0:1.25:2.0:2.1:2.4:3.0); % Points
+y = [0.2 0.4 1.7 1.8 2.2 2.3]; % Data
+
+N = size(y,1);
+D = zeros(N,N); % Initialize the table
+
+D(:,1) = y; % Construct the first column of the table
+
+for j=2:N
+    for i=1:N-j+1
+        D(i,j) = (D(i+1,j-1)-D(i,j-1))/(x(i+j-1)-x(i)); % Apply formula
+    end
+end
+D
+```
+
+**Output:**
+```
+D =
+    0.2000    0.8000    0.9333   -1.6328    2.2197   -2.1397
+    0.4000    1.7333   -0.8627    1.4749   -1.2963    0.0000
+    1.7000    1.0000    0.8333   -0.8333    0.0000    0.0000
+    1.8000    1.3333   -0.8333    0.0000    0.0000    0.0000
+    2.2000    0.1667    0.0000    0.0000    0.0000    0.0000
+    2.3000    0.0000    0.0000    0.0000    0.0000    0.0000
+```
+
+**check if interpolating** (Theorem 3.6)
+
+**the original Equally-spaced Data** (assume equal space)
+Suppose the points $x_i$ are equally-spaced with
+$x_{i+1} - x_i = h$
+for some $h$. Then we may write:
+$x_i = x_0 + ih$ for $i=0, 1, 2, \dots$
+
+Let $x = x_0 + sh$ for some real number $s$. Then the
+
+---
+
+## Page 11
+
+Newton polynomial is
+$P(x) = f[x_0] + (x-x_0)f[x_0, x_1] + (x-x_0)(x-x_1)f[x_0, x_1, x_2] + \dots + (x-x_0)(x-x_1)\dots(x-x_{n-1})f[x_0, x_1, \dots, x_n]$
+
+$P(x) = f[x_0] + sh f[x_0, x_1] + \frac{s(s-1)}{2!} h^2 f[x_0, x_1, x_2] + \dots + \frac{s(s-1)\dots(s-n+1)}{n!} h^n [x_0, x_1, \dots, x_n]$
+
+Let us use the binomial coefficient notation:
+$\binom{s}{k} = \frac{s(s-1)\dots(s-k+1)}{k!}$
+Then:
+$P(x) = \sum_{k=0}^n \binom{s}{k} h^k f[x_0, x_1, \dots, x_k]$
+
+**divided difference**
+
+Furthermore, let us define the forward difference operator
+where $f_i = f(x_i) = f(x_0 + ih)$. We define $\Delta^k f_i$ by
+$\Delta f_i = f_{i+1} - f_i$
+$\Delta^2 f_i = \Delta f_{i+1} - \Delta f_i$
+Herecting this definition: forward one index.
+Similarly for $\Delta^3, \dots$. It is now easy to see that
+
+$f[x_0, x_1] = \frac{f(x_1) - f(x_0)}{x_1 - x_0} = \frac{\Delta f_0}{h}$
+
+$f[x_0, x_1, x_2] = \frac{f[x_1, x_2] - f[x_0, x_1]}{x_2 - x_0} = \frac{\frac{\Delta f_1}{h} - \frac{\Delta f_0}{h}}{2h} = \frac{\Delta^2 f_0}{2h^2}$
+
+and similarly:
+$f[x_0, x_1, \dots, x_k] = \frac{\Delta^k f_0}{k! h^k}$
+
+Then:
+$P(x) = \sum_{k=0}^n \binom{s}{k} \Delta^k f_0$
+
+---
+
+## Page 12
+
+and in general,
+$f[x_0, x_1, \dots, x_k] = \frac{\Delta^k f_0}{k! h^k}$
+
+Hence, we get
+$P(x) = f[x_0] + \sum_{k=1}^n \frac{\Delta^k f_0}{k! h^k} (sh)^k$
+
+Let $s = \frac{x - x_0}{h}$
+$P(x) = f[x_0] + \sum_{k=1}^n \frac{\Delta^k f_0}{k!} s^k$
+
+This is Newton's forward difference formula.
+
+**Remark**
+Related formulae can be derived for backwards centred differences - see BF Sec 3.3.
+
+**Hermite Interpolation**
+
+In some applications, we may be given values of $f$ and its first few derivatives (e.g. motion tracking, seismology, numerical PDEs). Hermite Interpolation is the name for polynomial interpolation from the data $f^{(k)}(x_i)$ for $k=0, \dots, m_i$, $i=0, \dots, n$.
+
+If the points $x_0, \dots, x_n$ are distinct, there exists a unique interpolating polynomial $P(x)$, i.e. satisfying $P^{(k)}(x_i) = f^{(k)}(x_i)$ for all $k, i$.
+Its degree is:
+$\sum_{i=0}^n (m_i + 1) - 1 = \#$ amount of data $-1$.
+
+---
+
+## Page 13
+
+We now focus on the case $m_i=1$ for $i=0, \dots, n$.
+
+**Theorem 3.9**
+If $f \in C^1[a, b]$ and $x_0, \dots, x_n \in [a, b]$ are distinct, the unique polynomial of least degree agreeing with $f$ and $f'$ at $x_0, \dots, x_n$ is the Hermite polynomial of degree at most $2n+1$ given by:
+$H_{2n+1}(x) = \sum_{j=0}^n f(x_j) H_j(x) + \sum_{j=0}^n f'(x_j) \hat{H}_j(x)$ (1)
+
+where, for $L_j(x)$ denoting the $j^{th}$ Lagrange coefficient polynomial of degree $n$, we have:
+$H_j(x) = [1 - 2(x-x_j)L_j'(x_j)] L_j(x)^2$ and $\hat{H}_j(x) = (x-x_j) L_j(x)^2$.
+
+Moreover, if $f \in C^{2n+2}[a, b]$, then:
+$f(x) = H_{2n+1}(x) + \frac{\prod_{i=0}^n (x-x_i)^2}{(2n+2)!} f^{(2n+2)}(\xi(x))$ (2)
+for some (generally unknown) $\xi(x)$ in the interval $(a,b)$.
+
+Formula (1) can be seen as similar to the Lagrange form. Indeed the functions:
+$H_j(x) = [1 - 2(x-x_j)L_j'(x_j)] L_j(x)^2$
+$\hat{H}_j(x) = (x-x_j) L_j(x)^2$
+are similar to the standard Lagrange basis. In particular, we have:
+$H_j(x_k) = \delta_{j,k}$
+$H'_j(x_k) = 0$
+$\hat{H}_j(x_k) = 0$
+$\hat{H}'_j(x_k) = \delta_{j,k}$
+
+To see why this is the case, consider $\hat{H}_j$:
+*   The function $L_j(x)$ is zero at all nodes except for $x_j$.
+*   The term $(x-x_j)$ vanishes at $x = x_j$.
+Hence $\hat{H}_j(x_k) = 0$ for $k=0, \dots, n$.
+
+---
+
+## Page 14
+
+*   Differentiating gives
+    $\hat{H}'_j(x) = L_j(x)^2 + (x-x_j) 2 L_j(x) L_j'(x)$
+    Hence $\hat{H}'_j(x_k) = L_j(x_k)^2 + 0 = (\delta_{j,k})^2 = \delta_{j,k}$
+
+as required. The argument for $H_j(x)$ is similar.
+
+**Computing Hermite Interpolants**
+
+Much like the standard Lagrange form, the formula (1) quickly becomes tedious. Fortunately, we can use divided differences.
+
+To do this, first define the sequence $z_0, z_1, \dots, z_{2n+1}$ by
+$z_0=x_0, z_1=x_0, z_2=x_1, z_3=x_1, \dots, z_{2n}=x_n, z_{2n+1}=x_n$
+
+We now wish to construct the divided difference table of these points.
+However, we cannot do this immediately since the formula
+$f[z_{2n+1}, z_{2n+2}] = \frac{f(z_{2n+2}) - f(z_{2n+1})}{z_{2n+2} - z_{2n+1}}$
+is undefined. However, the 1st divided difference is an approximation to the 1st derivative. So, we instead define:
+$f[z_{2i}, z_{2i+1}] = f(x_i)$
+
+This allows use to construct the divided difference table:
+
+---
+
+## Page 15
+
+**Hermite**
+
+This allows use to construct the divided difference table:
+
+**Table 3.16**
+
+| $z_i$     | $f[z_i]$      | First divided differences $a_1$ | Second divided differences $a_2$ |
+| :-------- | :------------ | :------------------------------- | :-------------------------------- |
+| $z_0 = x_0$ | $f(x_0)$      |                                  |                                   |
+|           |               | $f[z_0, z_1] = f(x_0)$             |                                   |
+| $z_1 = x_0$ | $f(x_0)$      |                                  | $f[z_0, z_1, z_2] = \frac{f[z_1, z_2] - f[z_0, z_1]}{z_2 - z_0}$ |
+|           |               | $f[z_1, z_2] = \frac{f[z_2] - f[z_1]}{z_2 - z_1}$ |                                   |
+| $z_2 = x_1$ | $f(x_1)$      |                                  | $f[z_1, z_2, z_3]$                |
+|           |               | $f[z_2, z_3] = f(x_1)$             |                                   |
+| $z_3 = x_1$ | $f(x_1)$      |                                  | $f[z_2, z_3, z_4]$                |
+|           |               | $f[z_3, z_4] = \frac{f[z_4] - f[z_3]}{z_4 - z_3}$ |                                   |
+| $z_4 = x_2$ | $f(x_2)$      |                                  |                                   |
+|           |               | $f[z_4, z_5] = f(x_2)$             |                                   |
+| $z_5 = x_2$ | $f(x_2)$      |                                  |                                   |
+
+$n+1$ points
+$x_0, x_1, \dots, x_n$
+two points
+
+with this to hand the Newton form is then given by:
+$H_{2n+1}(x) = P(z) = f[z_0] + \sum_{k=1}^{2n+1} f[z_0, z_1, \dots, z_k](x-z_0)(x-z_1)\dots(x-z_{k-1})$
+
+**Summary (of Parts I & II)**
+
+*   Given $n+1$ distinct points, there exists a unique interpolating polynomial.
+*   The monomial basis is a poor choice - it leads to an ill-conditioned linear system & therefore lacks robustness.
+*   The Lagrange basis is much more robust, but is not efficient for large $n$.
+*   The accuracy of polynomial interpolation depends on the derivative of $f$ and the distribution of the points.
+
+---
+
+## Page 16
+
+*   Efficient evaluation of polynomial interpolants can be carried out using the Barycentric formula provided the nodes are fixed in advance.
+*   The Newton form, based on divided differences, is particularly efficient in problems where nodes may be added.

@@ -1,0 +1,344 @@
+# CSC 115
+## Midterm Exam #2:
+### Sections: A01 and A02
+Monday, November 2nd, 2020
+[redacted]
+UVic ID number: _________________________
+Signature: _____________________________
+Exam duration: 50 minutes
+Instructor: Anthony Estey
+
+Students must check the number of pages in this examination paper before beginning
+to write, and report any discrepancy immediately.
+
+*   We will not answer questions during the exam. If you feel there is an error or ambiguity,
+    write your assumption and answer the question based on that assumption.
+*   Answer all questions on this exam paper.
+*   The exam is closed book. No books or notes are permitted.
+*   No electronic devices of any type are permitted.
+*   The marks assigned to each question and to each part of a question are printed within
+    brackets. Partial marks are available.
+*   There are ten (10) pages in this document, including this cover page.
+*   Page 10 is left blank for scratch work. If you write an answer on that page, clearly indicate
+    this for the grader under the corresponding question.
+*   Clearly indicate only one answer to be graded. Questions with more than one answer will
+    be given a zero grade.
+*   It is strongly recommended that you read the entire exam through from beginning to end
+    before beginning to answer the questions.
+*   Please have your ID card available on the desk.
+
+Page 1 of 10
+
+## Part 1: Nodes and References (4 marks)
+
+[Image: A diagram showing four nodes linked together. The nodes contain data values 9, 1, 3, and 5. Pointers are indicated by arrows. The head pointer points to the node with data 9. The node with data 9 points to the node with data 1. The node with data 1 points to the node with data 3. The node with data 3 points to the node with data 5. The node with data 5 points to null. Additionally, there are labels 'a' and 'b' pointing to specific nodes in the linked list.]
+
+1.  Examine the image above, depicting four nodes linked together. Next, consider the following
+    code, which updates the state of the nodes shown above:
+
+    ```java
+    Node a = head.next;
+    Node b = a.next;
+    a.next = null;
+    b.next.next = a;
+    head.next = b;
+    ```
+
+    After the code shown above is executed, what is the output of the following method which
+    prints out a linked list starting from the head of the list:
+
+    ```java
+    public static void printList(Node head) {
+        Node cur = head;
+        while (cur != null) {
+            System.out.print(cur.data + " ");
+            cur = cur.next;
+        }
+        System.out.println();
+    }
+    ```
+
+    **9 3 5 1**
+
+Page 2 of 10
+
+## Part 2: Linked Lists (8 marks)
+
+```java
+public class Node {
+    public int data;
+    public Node prev;
+    public Node next;
+}
+```
+
+2.  Implement the `moveToBack` method for a doubly-linked list with the Node class defined
+    above.
+
+    ```java
+    public class LinkedList {
+        private Node head;
+        private Node tail;
+
+        public LinkedList() {
+            head = null;
+            tail = null;
+        }
+
+        /*
+         * Purpose: move the node at position pos to the end of the list
+         * Parameters: int pos - the position of the item that is moved
+         * Returns: void - nothing
+         * Pre-conditions: 0 < pos < n-1, where n is size of the list.
+         */
+        public void moveToBack (int pos) {
+            // implement this method
+        }
+    }
+    ```
+
+    Notice that in the `LinkedList` class implementation, shown above, there are both head and tail
+    references. Notice the pre-condition -- that the position of the node will not be a node at the
+    beginning or end of the list.
+
+Page 3 of 10
+
+```java
+public void moveToBack(int pos) {
+    Node cur = head;
+    for (int i = 0; i < pos; i++) {
+        cur = cur.next;
+    }
+    cur.next.prev = cur.prev;
+    cur.prev.next = cur.next;
+    cur.prev = tail;
+    tail.next = cur;
+    cur.next = null;
+    tail = cur;
+}
+```
+
+*   2 marks - correctly looping to the right position in the linked list
+*   1 mark - update prev node's next pointer to point to node after
+*   1 mark - update next node's prev pointer to point to node before
+*   1 mark - update the node's prev pointer to point to current tail
+*   1 mark - update the node's next pointer so it points to null
+*   1 mark - update the current tail's next pointer to point to the node
+*   1 mark - update tail so it points to the node
+
+Page 4 of 10
+
+## Part 3: Recursion (8 marks)
+
+```java
+public class Node{
+    public int data;
+    public Node next;
+}
+```
+
+3.  Given the node class above, complete a recursive implementation of the `compareLength`
+    method according to the documentation below:
+
+    ```java
+    /*
+     * Purpose: determines whether a or b are followed
+     *          by a longer sequence of nodes.
+     * Parameters: Node a, Node b - The two nodes to compare
+     * Returns: int. 0 if both a and b have the same number of following nodes
+     *          -1 if b has more following nodes than a
+     *          1 if a has more following nodes than b
+     */
+    public static int compareLength (Node a, Node b) {
+        // implement this method
+    }
+    ```
+
+    The following images provide examples of what the method should return, given different
+    nodes passed in as a and b.
+
+    [Image: Three diagrams illustrating linked lists.
+    The first diagram shows two linked lists starting from nodes 'a' and 'b'. List 'a' has 4 nodes, and list 'b' has 3 nodes. The text 'returns 1' is displayed.
+    The second diagram shows two linked lists. List 'a' is null. List 'b' has 3 nodes. The text 'returns -1' is displayed.
+    The third diagram shows two linked lists. List 'a' has 3 nodes, and list 'b' has 3 nodes. The text 'returns 0' is displayed.]
+
+Page 5 of 10
+
+```java
+public static int compareLength (Node a, Node b) {
+    if (a == null && b == null) {
+        return 0;
+    } else if (a == null) {
+        return -1;
+    } else if (b == null) {
+        return 1;
+    }
+    return compareLength(a.next, b.next);
+}
+```
+
+*   2 marks - if condition and return for equal length
+*   2 marks - if condition and return for a longer
+*   2 marks - if condition and return for b longer
+*   2 marks - return result of recursion calling nexts
+
+Other reasons marks were deducted:
+*   Presence of for-loops or while-loops
+*   Must check if a node is null before accessing its next.
+*   Depending on how the if-statement conditions are formed, they made
+    need to be in a specific order to return the correct result
+
+Page 6 of 10
+
+## Part 4: Stacks and Queues (8 marks)
+
+4.  For this question you will work with an instance of the `IntegerStack` class, which is an
+    implementation of the `Stack` interface shown below:
+
+    ```java
+    public interface Stack {
+        // Adds a new element with value v to the top of the stack
+        public void push(int v);
+
+        // Removes and returns value of the element at the top
+        public int pop();
+
+        // Returns the value of the element at the top of the stack
+        public int top();
+
+        // Returns the number of elements in the stack
+        public int size();
+
+        // Returns true if the stack is empty, false otherwise
+        public boolean isEmpty();
+    }
+    ```
+
+    Assume all of the methods specified in the `Stack` Interface have been implemented correctly in
+    the `IntegerStack` class. There is no `isFull` method as the implementation allows for an
+    unlimited number of elements to be inserted.
+
+    Complete the implementation of the `replace` method specified below, which takes a reference
+    variable to an `IntegerStack` as a parameter, and it will replace all occurrences of the value
+    represented by the `toFind` variable, and replace each occurrence with the value of `newVal`.
+
+    ```java
+    /* Method name: replace
+     * Parameters: replace all occurrences of toFind with newval in the stack
+     * Parameters: IntegerStack s - the stack to update
+     *             int toFind - the integer value to search for to replace
+     *             int newVal - the new integer value to replace with
+     * Returns: void - nothing
+     * Post-condition: The number and order of elements in the stack are unchanged
+     */
+    public static void replace (IntegerStack s, int toFind, int newVal) {
+        // implement this
+    }
+    ```
+
+Page 7 of 10
+
+```java
+public static void replace (IntegerStack s, int toFind, int newVal) {
+    IntegerStack temp = new IntegerStack();
+    while (!s.isEmpty()) {
+        int val = s.pop();
+        if (val == toFind) {
+            temp.push(newVal);
+        } else {
+            temp.push(val);
+        }
+    }
+    while (!temp.isEmpty()) {
+        s.push(temp.pop());
+    }
+}
+```
+
+*   1 mark - new stack initialized correctly
+*   1 mark - correctly loops through elements in s
+*   1 mark - checks if each val in s is equal to toFind
+*   1 mark - pushes newVal onto other stack when true
+*   1 mark - pushes same value onto other stack when false
+*   1 mark - pops a value from s
+*   2 marks - correctly pushes elements from temp stack back onto s so when
+    the method finishes it is unchanged
+
+Note: the following for-loop is incorrect:
+```java
+for (int i = 0; i < s.size(); i++)
+```
+It is incorrect because the value of `i` increases each loop iteration, but the size of
+the stack decreases (each time an element is popped), so this won't correctly
+pop all elements from the stack.
+
+Page 8 of 10
+
+## Part 5: Exceptions (6 marks)
+
+5.  Examine the following code (it is the same for all exception questions):
+
+    ```java
+    public static void third(int f, int g) throws ExceptionA, ExceptionB {
+        System.out.println("A");
+        if (f > g) {
+            throw new ExceptionA();
+        } else if (f == g) {
+            throw new ExceptionB(); // Note: Original code had "Exception()" here, assumed it meant ExceptionB() for consistency
+        }
+        System.out.println("B");
+    }
+
+    public static void second(int d, int e, int f) throws ExceptionA, ExceptionB {
+        System.out.println("C");
+        if (d == 1) {
+            throw new ExceptionA();
+        } else {
+            third(d, e);
+        }
+        System.out.println("D");
+    }
+
+    public static void first(int a, int b, int c) throws ExceptionA, ExceptionB, ExceptionC {
+        if (a < b && a < c) {
+            throw new ExceptionC();
+        }
+        System.out.println("E");
+        try {
+            second(a, b, c);
+        } catch (ExceptionB e) { // Changed to catch ExceptionB based on third()
+            System.out.println("F");
+        }
+        int d = a + c;
+        try {
+            third (b, d);
+        } catch (ExceptionA e) { // Changed to catch ExceptionA based on third()
+            System.out.println("G");
+        }
+        System.out.println("H");
+    }
+    ```
+
+    What letters are output in the following method calls?
+
+    first(3,2,1); **ACE**
+    first(2,4,2); **ACEF**
+    first(2,2,1); **ABCEFH**
+    first(3,5,2); **ABCDE**
+
+Page 9 of 10
+
+... Left blank for scratch work...
+
+## END OF EXAM
+
+| Question                   | Value | Mark |
+| :------------------------- | :---- | :--- |
+| Part 1: Nodes and References | 4     |      |
+| Part 2: Linked Lists       | 8     |      |
+| Part 3: Recursion          | 8     |      |
+| Part 4: Stacks and Queues  | 8     |      |
+| Part 5: Exceptions         | 6     |      |
+| **Total**                  | **34**|      |
+
+Page 10 of 10

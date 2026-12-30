@@ -1,0 +1,551 @@
+# UNIVERSITY OF TORONTO SCARBOROUGH
+STAA57 Week-9
+Shahriar Shams
+Mar 15, 2023
+
+## Learning goals
+
+* Relationship between two (or more) variables
+    * Scatter plot
+    * Correlation
+    * Regression
+    * Bootstrapping in Regression
+    * Correlation vs Causation
+    * Over fitting and cross validation
+    * Polynomial and spline regression
+
+# Relationship among quantitative variables
+
+* Suppose we have two quantitative variables X (say represents income) and Y (say represents expense).
+* We want to check whether there is any relationship between them or not.
+* Let $(x_1, x_2, ..., x_n)$ and $(y_1, y_2, ..., y_n)$ are the two corresponding data vectors.
+    * $x_1$ is the income of the first individual and $y_1$ is his/her expense.
+* A visual display of these two vectors can be done by drawing a Scatter Plot
+* Plotting $y_i$'s against $x_i$'s will give us the scatter plot where $i = 1, 2, ..., n$
+
+## Pearson correlation coefficient
+
+[Figure: Six scatter plots illustrating different types of correlation: Strong positive, Weak positive, Strong negative, Weak negative, Moderate negative, and No correlation.]
+
+Source: http://www.pythagorasandthat.co.uk/scatter-graphs
+
+* Think of a hypothetical line that goes through the points.
+* Direction of the line:
+    * the line is going upward $\implies$ the correlation is positive.
+    * the line is going downward $\implies$ then the correlation is negative.
+* Closeness of the points to the line suggests the strength of the correlation
+    * points are closely clustered around the line $\implies$ strong correlation
+    * points are not so close to the line $\implies$ moderate/weak correlation
+* If the points look totally random $\implies$ No relationship between X and Y
+
+* Correlation coefficient, $r$ measures the linear relationship between two variables.
+* It's a unit free number which ranges from -1 to 1.
+* $r = -1 \implies$ Perfect Negative Correlation (All the points are exactly on a downward line)
+* $r=1 \implies$ Perfect Positive Correlation (All the points are exactly on an upward line)
+* $r=0 \implies$ Zero correlation.
+
+© 2023 Shahriar Shams, University of Toronto Scarborough Page 2
+
+# Least square regression
+
+* Let $y = b_1 + b_x$ is the equation of the hypothetical line that we thought is going through the points.
+* $(y_i - b_1 - b_x i)$ is the deviation of $y_i$ from the line.
+
+[Figure: A scatter plot with several data points and a fitted regression line. Vertical dashed lines indicate the deviations of the points from the line.]
+
+Source: https://medium.com/statistical-guess/least-square-regression-34aaef3f76ec
+
+* Least square regression is the technique of finding the line (in other words, finding $b_1$ and $b_x$) that minimizes sum of the squared deviations,
+$$ \sum_{i=1}^{n} (y_i - b_1 - b_x i)^2 $$
+
+## Example:
+
+```R
+x = c(3.9,2.6,2.4,4.1,-0.2,5.4,0.6,-5.6,-1.1,-2.1)
+y = c(8.9,7.1,4.6,10.7,1.0,12.6,3.3,-10.4,-2.3,-1.6)
+cbind(x,y)
+```
+
+```
+##      x     y
+## [1,] 3.9 8.9
+## [2,] 2.6 7.1
+## [3,] 2.4 4.6
+## [4,] 4.1 10.7
+## [5,] -0.2 1.0
+## [6,] 5.4 12.6
+## [7,] 0.6 3.3
+## [8,] -5.6 -10.4
+## [9,] -1.1 -2.3
+## [10,] -2.1 -1.6
+```
+
+```R
+#scatter plot
+plot(x,y)
+```
+
+© 2023 Shahriar Shams, University of Toronto Scarborough Page 3
+
+[Figure: Scatter plot of the data points generated from the R code. The x-axis is labeled 'x' and the y-axis is labeled 'y'.]
+
+```R
+m = lm(y~x)
+summary(m)
+```
+
+```
+##
+## Call:
+## lm(formula = y ~ x)
+##
+## Residuals:
+##     Min      1Q  Median      3Q     Max
+## -1.6727 -0.3960  0.1155  0.6541  1.3931
+##
+## Coefficients:
+##             Estimate Std. Error t value Pr(>|t|)
+## (Intercept)   1.3309     0.3408   3.905 0.00451 **
+## x             2.0591     0.1023  20.135 3.86e-08 ***
+## ---
+## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+##
+## Residual standard error: 1.028 on 8 degrees of freedom
+## Multiple R-squared:  0.9806, Adjusted R-squared:  0.9782
+## F-statistic: 405.4 on 1 and 8 DF,  p-value: 3.864e-08
+```
+
+The least square regression line is: $y = 1.331 + 2.059x$
+
+© 2023 Shahriar Shams, University of Toronto Scarborough Page 4
+
+# Some comments:
+
+* Least square regression doesn't require any distributional assumption.
+* It is more like how to fit a linear regression line if we have all have population level data.
+* I found this page online which explains the concept of least square interactively. https://setosa.io/ev/ordinary-least-squares-regression/ . One the second graph of this page, try changing the intercept or slope value and see what happens graphically.
+
+© 2023 Shahriar Shams, University of Toronto Scarborough Page 5
+
+# Linear Regression under Normal distribution
+
+* Let's take a look at a hypothetical example (may look a bit unrealistic)
+
+[Figure: Scatter plot showing a regression line with points indicating income categories and expenses. The regression line shows an upward trend.]
+
+* X represents income category (10K, 20K etc.)
+    * For the sake of this example, say income can only be $10K or $20K or . and nothing in between.
+* For each category of X, we have expenses of 10000 different individuals.
+* In total we have 50,000 individuals in our population.
+
+## Some assumptions:
+
+* $(Y|X = x) \sim N(\beta_1 + \beta_2x, \sigma^2)$
+* The conditional mean of Y is a linear function of X
+* The conditional variance of Y, $(\sigma^2)$ is constant
+* $y_i$'s are independent
+
+[Figure: Density plots for expense distributions across different income categories. The curves are bell-shaped and slightly shifted.]
+
+© 2023 Shahriar Shams, University of Toronto Scarborough Page 6
+
+# Interpretation of regression parameters
+
+* $\beta_1$ represents the expected value of Y when X = 0
+* $\beta_2$ represents the change in expected value of Y for 1-unit increase in X
+
+Using our example:
+
+* $\beta_1$ is the average expense when income = 0.
+* $\beta_2$ is the change in the average expense, when income increases by 1-unit (the unit here is $1000).
+
+## Confidence interval/t-test for the slope
+
+```R
+summary(m)
+```
+
+```
+##
+## Call:
+## lm(formula = y ~ x)
+##
+## Residuals:
+##     Min      1Q  Median      3Q     Max
+## -1.6727 -0.3960  0.1155  0.6541  1.3931
+##
+## Coefficients:
+##             Estimate Std. Error t value Pr(>|t|)
+## (Intercept)   1.3309     0.3408   3.905 0.00451 **
+## x             2.0591     0.1023  20.135 3.86e-08 ***
+## ---
+## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+##
+## Residual standard error: 1.028 on 8 degrees of freedom
+## Multiple R-squared:  0.9806, Adjusted R-squared:  0.9782
+## F-statistic: 405.4 on 1 and 8 DF,  p-value: 3.864e-08
+```
+
+```R
+coef(m)
+```
+
+```
+## (Intercept)           x
+##    1.330938    2.059062
+```
+
+```R
+confint(m)
+```
+
+```
+##                  2.5%     97.5%
+## (Intercept) 0.5449911 2.116885
+## x           1.8232451 2.294879
+```
+
+```R
+confint(m, "x", level = 0.95 )
+```
+
+```
+##      2.5%   97.5%
+## x 1.823245 2.294879
+```
+
+© 2023 Shahriar Shams, University of Toronto Scarborough Page 7
+
+# Coefficient of determination ($R^2$)
+
+* Coefficient of determination ($R^2$) is denoted by $R^2$.
+* $R^2$ represents the proportion of variation in Y that can be explained by the model.
+
+For our numeric example,
+
+* $R^2 = 0.9806 \implies 98.06\%$ variation in Y can be explained by the model/by the variation in X.
+
+© 2023 Shahriar Shams, University of Toronto Scarborough Page 8
+
+# Bootstrapping in regression
+
+* We can calculate bootstrap confidence interval for the slope parameter.
+
+```R
+library(tidyverse)
+d = as.data.frame(cbind(x,y))
+d
+```
+
+```
+##    x     y
+## 1  3.9 8.9
+## 2  2.6 7.1
+## 3  2.4 4.6
+## 4  4.1 10.7
+## 5 -0.2 1.0
+## 6  5.4 12.6
+## 7  0.6 3.3
+## 8 -5.6 -10.4
+## 9 -1.1 -2.3
+## 10 -2.1 -1.6
+```
+
+```R
+boot_function=function(){
+  boot.d = d %>% sample_n(nrow(d), replace=T)
+  m2 = lm(y~x, data=boot.d)
+  s = coef(m2)[2]
+  return(s)
+}
+```
+
+```R
+output = replicate(1000, boot_function())
+quantile (output, c(0.025,0.975))
+```
+
+```
+##      2.5%    97.5%
+##  1.851483 2.242992
+```
+
+* Since 0 is outside of this interval, we can reject the hypothesis that the true population level slope is zero.
+
+© 2023 Shahriar Shams, University of Toronto Scarborough Page 9
+
+# Correlation vs causation
+
+© 2023 Shahriar Shams, University of Toronto Scarborough Page 10
+
+# Overfitting
+
+* One purpose of a regression model is to predict future observations.
+* Often we try to find a model that perfectly fits our observed data (higher internal validity) but then performs poorly (lower external validity) when we test it in a different dataset.
+* When prediction is our goal, we want our model to be robust and not to have the problem of overfitting.
+
+[Figure: Three scatter plots illustrating underfitting, optimal fit, and overfitting. The x-axis is labeled 'Predictor variable' and the y-axis is labeled 'Output variable'.]
+
+Figure 1: fig source: https://www.educative.io/edpresso/overfitting-and-underfitting
+
+* Here is a good read on overfitting (https://ravedata.in/machine-learning/the-overfitting-problem/)
+* Mean squared error is a commonly used measure to check how good a model is performing. It is defined as
+
+$$ MSE = \frac{1}{n} \sum_{i=1}^{n} (y_i - \hat{y}_i)^2 $$
+
+```R
+y.hat = predict(m)
+mse = mean((y-y.hat)^2)
+```
+
+```
+## [1] 0.8456399
+```
+
+© 2023 Shahriar Shams, University of Toronto Scarborough Page 11
+
+# Cross validation
+
+* Often we only have one dataset. So we can't tell how our model will preform on a different data set.
+* Cross validation is the technique of building the model and checking its external validity using the same data set.
+* For this purpose, the dataset is first split into two parts: training dataset and test dataset.
+* Common choice of proportion is 60%-40% or 70%-30%. (60% observation are used for building the model and 40% observations are used for testing it).
+
+```R
+library(tidyverse)
+d=d %>% mutate (group_ind = sample(c("train","test"),
+                                   size=nrow(d),
+                                   prob = c(0.6,0.4),
+                                   replace = T))
+d
+```
+
+```
+##     x     y group_ind
+## 1  3.9  8.9      test
+## 2  2.6  7.1     train
+## 3  2.4  4.6     train
+## 4  4.1 10.7      test
+## 5 -0.2  1.0     train
+## 6  5.4 12.6     train
+## 7  0.6  3.3     train
+## 8 -5.6 -10.4     train
+## 9 -1.1 -2.3     train
+## 10 -2.1 -1.6     train
+```
+
+```R
+m=lm(y~x, data = d %>% filter(group_ind=="train"))
+#mse for training data set
+y.hat = predict(m)
+mean((d$y[d$group_ind=="train"] - y.hat)^2)
+```
+
+```
+## [1] 0.914017
+```
+
+```R
+#mse for test data set
+y.hat = predict(m, newdata = d %>% filter(group_ind=="test"))
+mean((d$y[d$group_ind=="test"] - y.hat)^2)
+```
+
+```
+## [1] 0.6302578
+```
+
+© 2023 Shahriar Shams, University of Toronto Scarborough Page 12
+
+# k-fold cross validation
+
+* Random splitting the dataset in two parts raises the question of consistency. We might get a different measure if we do the split one more time and calculate the same numbers.
+* For this reason, often we use what is called k-fold crossvalidation.
+
+[Figure: Diagram illustrating k-fold cross-validation. It shows K iterations, where in each iteration, one fold is used for validation and the remaining K-1 folds are used for training. The performance of each iteration is recorded.]
+
+fig source: https://www.analyticsvidhya.com/blog/2021/05/importance-of-cross-validation-are-evaluation-metrics-enough/
+
+## Exercise: Try to write a code that
+
+* splits your data in 5 folds.
+* Use a loop to fit the model on four folds and test on the remaining fold.
+* Save the 5 MSE values in a vector
+* Finally, calculate the average of these MSE values.
+
+© 2023 Shahriar Shams, University of Toronto Scarborough Page 13
+
+# Polynomial and spline regression
+
+* Source: http://www.sthda.com/english/articles/40-regression-analysis/162-nonlinear-regression-essentials-in-r-polynomial-and-spline-regression-models/
+* When we have continuous predictor variable(X), we know now how to fit a linear model.
+* We can fit non linear regressions as well without making any change to the data set.
+* We will use the "Boston" data set available from the "MASS" package. https://www.rdocumentation.org/packages/MASS/versions/7.3-55/topics/Boston
+* We will use lstat("lower status of the population (percent)") as the X variable and medv("median value of owner-occupied homes in $1000s.") as the Y variable.
+
+```R
+library(MASS)
+## Attaching package: 'MASS'
+## The following object is masked from 'package:dplyr':
+##
+##     select
+data (Boston)
+head (Boston)
+```
+
+```
+##      crim zn indus chas nox  rm age dis rad tax ptratio black lstat
+## 1 0.00632 18 2.31    0 0.538 6.575  65.2 4.0900   1 296    15.3  396.90  4.98
+## 2 0.02731  0 7.07    0 0.469 6.421  78.9 4.9671   2 242    17.8  396.90  9.14
+## 3 0.02729  0 7.07    0 0.469 7.185  61.1 4.9671   2 242    17.8  392.83  4.03
+## 4 0.03237  0 2.18    0 0.458 6.998  45.8 6.0622   3 222    18.7  394.63  2.94
+## 5 0.06905  0 2.18    0 0.458 7.147  54.2 6.0622   3 222    18.7  396.90  5.33
+## 6 0.02985  0 2.18    0 0.458 6.430  58.7 6.0622   3 222    18.7  394.12  5.21
+##    medv
+## 1 24.0
+## 2 21.6
+## 3 34.7
+## 4 33.4
+## 5 36.2
+## 6 28.7
+```
+
+```R
+ggplot(Boston, aes(x=lstat, y=medv) ) +
+  geom_point() +
+  stat_smooth()
+## `geom_smooth()` using method = 'loess' and formula = 'y ~ x'
+```
+
+© 2023 Shahriar Shams, University of Toronto Scarborough Page 14
+
+[Figure: Scatter plot of 'lstat' vs 'medv' with a smoothed conditional mean line. The x-axis is labeled 'lstat' and the y-axis is labeled 'medv'.]
+
+* From the scatter plot we can see, there is a non linear relationship between X and Y.
+
+## Polynomial regression
+
+* We can start with a quadratic function.
+
+```R
+m<-lm(medv ~ lstat + I(lstat^2), data=Boston)
+summary(m)
+```
+
+```
+##
+## Call:
+## lm(formula = medv ~ lstat + I(lstat^2), data = Boston)
+##
+## Residuals:
+##     Min      1Q  Median      3Q     Max
+## -15.2834  -3.8313  -0.5295  2.3095 25.4148
+##
+## Coefficients:
+##             Estimate Std. Error t value Pr(>|t|)
+## (Intercept) 42.862007   0.872084  49.15  < 2e-16 ***
+## lstat       -2.332821   0.123803 -18.84  < 2e-16 ***
+## I(lstat^2)   0.043547   0.003745  11.63  < 2e-16 ***
+## ---
+## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+##
+## Residual standard error: 5.524 on 503 degrees of freedom
+## Multiple R-squared:  0.6407, Adjusted R-squared:  0.6393
+## F-statistic: 448.5 on 2 and 503 DF,  p-value: < 2.2e-16
+```
+
+© 2023 Shahriar Shams, University of Toronto Scarborough Page 15
+
+[Figure: Scatter plot of 'lstat' vs 'medv' with a quadratic regression curve fitted. The x-axis is labeled 'lstat' and the y-axis is labeled 'medv'.]
+
+* `poly()`, which stands for polynomial, is a useful code to fit a polynomial of any order.
+
+```R
+m<-lm(medv~poly(lstat, degree = 5, raw=T), data= Boston)
+summary(m)
+```
+
+```
+## Call:
+## lm(formula = medv ~ poly(lstat, degree = 5, raw = T), data = Boston)
+##
+## Residuals:
+##     Min      1Q  Median      3Q     Max
+## -13.5433  -3.1039  -0.7052  2.0844 27.1153
+##
+## Coefficients:
+##                                       Estimate Std. Error t value Pr(>|t|)
+## (Intercept)                           6.770e+01  3.604e+00  18.783  < 2e-16 ***
+## poly(lstat, degree = 5, raw = T)1    -1.199e+01  1.526e+00  -7.859 2.39e-14 ***
+## poly(lstat, degree = 5, raw = T)2     1.273e+00  2.232e-01   5.703 2.01e-08 ***
+## poly(lstat, degree = 5, raw = T)3    -6.827e-02  1.438e-02  -4.747 2.70e-06 ***
+## poly(lstat, degree = 5, raw = T)4     1.726e-03  4.167e-04   4.143 4.03e-05 ***
+## poly(lstat, degree = 5, raw = T)5    -1.632e-05  4.420e-06  -3.692 0.000247 ***
+## ---
+## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+##
+## Residual standard error: 5.215 on 500 degrees of freedom
+```
+
+[Figure: Scatter plot of 'lstat' vs 'medv' with a polynomial regression curve of degree 6 fitted. The x-axis is labeled 'lstat' and the y-axis is labeled 'medv'.]
+
+```R
+## Multiple R-squared:  0.6817, Adjusted R-squared:  0.6785
+## F-statistic: 214.2 on 5 and 500 DF,  p-value: < 2.2e-16
+ggplot(Boston, aes(x=lstat, y=medv) ) +
+  geom_point() +
+  stat_smooth(method=lm,formula=y~poly(x, degree=6,raw=TRUE))
+```
+
+[Figure: Scatter plot of 'lstat' vs 'medv' with a polynomial regression curve of degree 6 fitted. The x-axis is labeled 'lstat' and the y-axis is labeled 'medv'.]
+
+© 2023 Shahriar Shams, University of Toronto Scarborough Page 17
+
+# Spline regression (piecewise polynomial)
+
+* Often we see different non linear relationship in different segment of the data.
+* For example our growth (in terms of height) follows different function at different age group (e.g. before and after 18years of age)
+* Spline is the technique of fitting separate polynomials and connecting them using smooth lines.
+
+```R
+library(splines)
+m<-lm(medv ~ bs(lstat, degree=5, knots=c(10,20)), data=Boston)
+summary(m)
+```
+
+```
+##
+## Call:
+## lm(formula = medv ~ bs(lstat, degree = 5, knots = c(10, 20)),
+##     data = Boston)
+##
+## Residuals:
+##     Min      1Q  Median      3Q     Max
+## -13.6077  -3.1320  -0.7085  2.0562 27.0536
+##
+## Coefficients:
+##                                         Estimate Std. Error t value Pr(>|t|)
+## (Intercept)                             50.135      2.761  18.156  < 2e-16 ***
+## bs(lstat, degree = 5, knots = c(10, 20))1 -11.971      4.642  -2.579 0.010196
+## bs(lstat, degree = 5, knots = c(10, 20))2 -31.626      2.970 -10.649  < 2e-16 ***
+## bs(lstat, degree = 5, knots = c(10, 20))3 -19.921      7.683  -2.593 0.009800 **
+## bs(lstat, degree = 5, knots = c(10, 20))4 -50.044      8.320  -6.015 3.49e-09 ***
+## bs(lstat, degree = 5, knots = c(10, 20))5 -32.410      9.179  -3.531 0.000453 ***
+## bs(lstat, degree = 5, knots = c(10, 20))6 -41.869      7.117  -5.883 7.40e-09 ***
+## bs(lstat, degree = 5, knots = c(10, 20))7 -37.456      5.286  -7.086 4.75e-12 ***
+## ---
+## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+##
+## Residual standard error: 5.212 on 498 degrees of freedom
+## Multiple R-squared:  0.6833, Adjusted R-squared:  0.6788
+## F-statistic: 153.5 on 7 and 498 DF,  p-value: < 2.2e-16
+```
+
+[Figure: Scatter plot of 'lstat' vs 'medv' with a spline regression curve fitted using specific knots. The x-axis is labeled 'lstat' and the y-axis is labeled 'medv'.]
+
+* The choice of knots seems arbitrary. Often we pick different quantiles of the X variable as the knots.
+* We can also let R decide on the knots.
+
+[Figure: Scatter plot of 'lstat' vs 'medv' with a spline regression curve fitted with knots chosen by R. The x-axis is labeled 'lstat' and the y-axis is labeled 'medv'.]
+
+© 2023 Shahriar Shams, University of Toronto Scarborough Page 19

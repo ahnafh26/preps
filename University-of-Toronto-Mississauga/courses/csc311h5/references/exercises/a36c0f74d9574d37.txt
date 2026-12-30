@@ -1,0 +1,155 @@
+# **CSC311H5 20229: Homework 2. Solutions**
+
+## **Question 1**
+
+### **Part (a)**
+
+$h^{(a)} = \text{ReLU}\begin{pmatrix} 1 & 0.5 & -0.5 \\ 1 & 0.5 & 0 \end{pmatrix} \begin{pmatrix} 1 \\ 0 \\ 0 \end{pmatrix} = \begin{pmatrix} 1 \\ 1 \end{pmatrix}$
+
+$h^{(a)} = \text{ReLU}\begin{pmatrix} 1 & 0.5 & -0.5 \\ 1 & 0.5 & 0 \end{pmatrix} \begin{pmatrix} 1 \\ 0 \\ 0 \end{pmatrix} = \begin{pmatrix} 0.5 \\ 0.5 \end{pmatrix}$
+
+$h^{(b)} = \text{ReLU}\begin{pmatrix} 1 & 0.5 & -0.5 \\ 1 & 0.5 & 0 \end{pmatrix} \begin{pmatrix} 0 \\ 1 \\ 0 \end{pmatrix} = \begin{pmatrix} 0.5 \\ 0.5 \end{pmatrix}$
+
+$h^{(b)} = \text{ReLU}\begin{pmatrix} 1 & 0.5 & -0.5 \\ 0 & 1 & 0.5 \end{pmatrix} \begin{pmatrix} 0 \\ 1 \\ 0 \end{pmatrix} = \begin{pmatrix} 0 \\ 1 \end{pmatrix}$
+
+$z = \begin{pmatrix} 0.5 & 1 \end{pmatrix} \begin{pmatrix} 0.5 \\ 0.5 \end{pmatrix} + 0 = 0.25 + 0.5 = 0.75$
+
+$y = \sigma (0.75) = 0.68$
+
+### **Part (b)** For non-negativity, since $\sigma(z) \geq 0$, we have $d(x^{(a)}, x^{(b)}) \geq 0$.
+For symmetry, we have
+
+$d(x^{(a)}, x^{(b)}) = \text{dist}(h^{(a)}, h^{(b)}))$
+$= \sigma(W^{(2)} (h^{(a)} \ast h^{(b)}) + b^{(2)})$
+$= \sigma(W^{(2)} (h^{(b)} \ast h^{(a)}) + b^{(2)})$
+$= \text{dist}(h^{(b)}, h^{(a)}))$
+$= d(x^{(b)}, x^{(a)})$
+
+### **Part (c)**
+
+$\frac{\partial \mathcal{L}}{\partial \overline{z}} = 1$
+
+$\overline{y} = \frac{\partial \mathcal{L}}{\partial y} = \overline{z} \cdot \frac{\partial y}{\partial \overline{y}} = \overline{z} \cdot \frac{1}{1 - y}$
+
+$z = \frac{\partial \mathcal{L}}{\partial z} = \overline{y} \cdot \frac{\partial y}{\partial z} = \overline{y} \cdot y(1-y)$
+
+$\overline{w}_{kj}^{(2)} = \frac{\partial \mathcal{L}}{\partial w_{kj}^{(2)}} = \overline{z} \cdot \frac{\partial}{\partial w_{kj}^{(2)}} (W^{(2)} h + b^{(2)}) = \overline{z}$
+
+$\overline{w}_{ij}^{(2)} = \frac{\partial \mathcal{L}}{\partial w_{ij}^{(2)}} = \overline{z} \cdot \frac{\partial}{\partial w_{ij}^{(2)}} (W^{(2)} h + b^{(2)}) = \overline{z} h_j$
+
+$\overline{W}^{(2)} = \overline{z} \overline{h}^T$
+
+---
+
+## **Question 2**
+
+### **Part (a)**
+
+We'll use $m_k$ to represent the pre-activation values of $h_k$, and $z$ to represent the pre-activation value of $y$.
+$x = [1, 3, 2, 1, 1, 0]$
+$m = [3, 0, 1, 1]$
+$h = [3, 0, 0, 1]$
+$z = 4 + 1$
+So $y = \sigma(5)$
+
+### **Part (b)**
+
+[Diagram: A neural network graph showing layers with connections and labels. Input layer 'x' connects to 'm1', 'm2', 'm3', 'm4'. These connect to 'h1', 'h2', 'h3', 'h4'. 'h1', 'h2', 'h3', 'h4' connect to 'z'. 'z' connects to 'y'. 'y' connects to 'L' (loss). There are also labels for weights $W^{(1)}$, $W^{(2)}$, and bias $b$.]
+
+Update: Note that the graph above is missing $W^{(2)}_{k}$, which should point to $z$.
+
+### **Part (c)**
+
+The reason is that the ordering of the terms in a one-hot vector is arbitrary, so there is no "geometry" in along the V dimension. In other words, we don't expect shift invariance in along the pitch.
+We should treat the V dimension as a channel dimension. A 1D convolution with V input channels, kernel size k, and M output channels would have $V \times M + M$ parameters.
+
+---
+
+## **Question 3**
+
+### **Part (a)**
+
+Let $\pi$ be the probability that the coin lands heads. We wish to maximize the entropy
+$H = - \pi \log_2 \pi - (1 - \pi) \log_2(1-\pi)$.
+Since this quantity is continuous, it attains its maximum at a critical point. So we compute
+
+$\frac{dH}{d\pi} = - \log_2 \pi - \pi \frac{1}{\pi \log 2} - (\log_2(1-\pi) + (1-\pi) \frac{-1}{(1-\pi)\log 2})$
+$\frac{dH}{d\pi} = - \log_2 \pi - \frac{1}{\log 2} - \log_2(1-\pi) + \frac{1}{\log 2}$
+$\frac{dH}{d\pi} = - \log_2 \pi - \log_2(1-\pi)$
+
+and set it to zero.
+
+$- \log_2 \pi - \log_2(1 - \pi) = 0$
+$\log_2 \pi = - \log_2(1 - \pi)$
+$\log_2 \pi = \log_2 \frac{1}{1-\pi}$
+$\pi = \frac{1}{1-\pi}$
+$\pi(1-\pi) = 1$
+$\pi - \pi^2 = 1$
+$\pi^2 - \pi + 1 = 0$
+
+Using the quadratic formula $\pi = \frac{-b \pm \sqrt{b^2-4ac}}{2a}$:
+$\pi = \frac{1 \pm \sqrt{(-1)^2 - 4(1)(1)}}{2(1)} = \frac{1 \pm \sqrt{1-4}}{2} = \frac{1 \pm \sqrt{-3}}{2}$
+This suggests an error in the derivative calculation. Let's recompute the derivative:
+
+$\frac{dH}{d\pi} = -\frac{d}{d\pi}(\pi \log_2 \pi) - \frac{d}{d\pi}((1-\pi) \log_2(1-\pi))$
+Using the product rule $(uv)' = u'v + uv'$:
+$\frac{d}{d\pi}(\pi \log_2 \pi) = 1 \cdot \log_2 \pi + \pi \cdot \frac{1}{\pi \ln 2} = \log_2 \pi + \frac{1}{\ln 2}$
+$\frac{d}{d\pi}((1-\pi) \log_2(1-\pi)) = -1 \cdot \log_2(1-\pi) + (1-\pi) \cdot \frac{-1}{(1-\pi)\ln 2} = -\log_2(1-\pi) - \frac{1}{\ln 2}$
+
+So, $\frac{dH}{d\pi} = - (\log_2 \pi + \frac{1}{\ln 2}) - (-\log_2(1-\pi) - \frac{1}{\ln 2})$
+$\frac{dH}{d\pi} = - \log_2 \pi - \frac{1}{\ln 2} + \log_2(1-\pi) + \frac{1}{\ln 2}$
+$\frac{dH}{d\pi} = \log_2(1-\pi) - \log_2 \pi$
+
+Setting the derivative to zero:
+$\log_2(1-\pi) - \log_2 \pi = 0$
+$\log_2(1-\pi) = \log_2 \pi$
+$1-\pi = \pi$
+$1 = 2\pi$
+$\pi = 0.5$
+
+We can also verify that this critical point is a maximum, and not any other kind of critical point.
+
+### **Part (b)**
+
+Due to symmetry, it suffices show that
+$H(Y|X)+ H(X) = H(X,Y)$.
+
+$H(Y|X)+ H(X) = \sum_{x,y} p(x,y) \log_2 \frac{1}{p(y|x)} + \sum_x p(x) \log_2 \frac{1}{p(x)}$
+$= \sum_{x,y} p(x)p(y|x) \log_2 \frac{1}{p(y|x)} + \sum_x p(x) \log_2 \frac{1}{p(x)}$
+$= \sum_{x,y} p(x,y) \log_2 \frac{1}{p(y|x)} + \sum_x p(x) \log_2 \frac{1}{p(x)}$
+$= - \sum_{x,y} p(x,y) \log_2 p(y|x) - \sum_x p(x) \log_2 p(x)$
+$= - \left( \sum_{x,y} p(x,y) \log_2 p(y|x) + \sum_x p(x) \log_2 p(x) \right)$
+Using $p(x) = \sum_y p(x,y)$:
+$= - \left( \sum_{x,y} p(x,y) \log_2 p(y|x) + \sum_{x,y} p(x,y) \log_2 p(x) \right)$
+$= - \sum_{x,y} p(x,y) (\log_2 p(y|x) + \log_2 p(x))$
+$= - \sum_{x,y} p(x,y) \log_2 (p(y|x)p(x))$
+Since $p(x,y) = p(x)p(y|x)$:
+$= - \sum_{x,y} p(x,y) \log_2 p(x,y)$
+$= H(X, Y)$
+
+### **Part (c)**
+
+Suppose X and Y are independent. Then, $p(x,y) = p(x)p(y)$ and $p(y|x) = p(y)$.
+
+$H(Y|X) = - \sum_{x,y} p(x,y) \log_2 p(y|x)$
+$= - \sum_{x,y} p(x)p(y) \log_2 p(y)$
+$= - \sum_x p(x) \sum_y p(y) \log_2 p(y)$
+$= - \sum_x p(x) \left( \sum_y p(y) \log_2 p(y) \right)$
+$= - \left( \sum_x p(x) \right) \left( \sum_y p(y) \log_2 p(y) \right)$
+Since $\sum_x p(x) = 1$:
+$= - \sum_y p(y) \log_2 p(y)$
+$= H(Y)$
+
+---
+
+## **Question 4**
+
+### **Part (a)**
+
+$p(c = 1 |x_j = 1) = \frac{p(x_j = 1 |c = 1) p(c = 1)}{p(x_j = 1)}$
+$= \frac{p(x_j = 1 |c = 1) p(c = 1)}{p(x_j = 1 |c = 1) p(c = 1) + p(x_j = 1 |c = 0) p(c = 0)}$
+$= \frac{\theta_j \cdot 1 \cdot \pi}{\theta_j \cdot 1 \cdot \pi + \theta_j \cdot 0 \cdot (1 - \pi)}$
+
+### **Part (b)**
+
+$5 \times D + 4$

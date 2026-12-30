@@ -1,0 +1,148 @@
+# Linked List in Assembly Language: Adding and Removing Elements
+
+## Data Section
+
+```assembly
+.data
+linkednodes: .space 400
+emptylist:   .word 0
+list:        .word 0
+A:           .ascii "A"
+R:           .ascii "R"
+prompt1:     .asciiz "Enter A or R followed by integer: \n"
+newline:     .ascii "\n"
+error:       .asciiz "Could not add integer, out of space\n"
+output:      .asciiz "\nValues in linked list are:\n"
+#.align 2
+#free_list:   .word 0
+```
+
+## Text Section
+
+```assembly
+.text
+main:
+    # Initialize head of linked list to null
+    la $a0, linkednodes
+    li $a1, 50
+    jal init
+    sw $v0, emptylist
+
+    lbu $s0, A
+    lbu $s1, R
+    la $s2, emptylist
+    la $s3, list
+
+loop:
+    # Print prompt
+    li $v0, 4
+    la $a0, prompt1
+    syscall
+
+    # Read character command
+    li $v0, 12
+    syscall
+
+    # Check if command is 'A'
+    bne $v0, $s0, notA
+    li $v0, 5
+    syscall
+    move $a0, $v0
+    move $a1, $s3
+    move $a2, $s2
+    jal addint
+    beq $v0,$zero, loop
+    la $a0, error
+    li $v0,4
+    syscall
+    j loop
+
+notA:
+    # Check if command is 'R'
+    bne $v0, $s1, notAornotR
+    li $v0, 5
+    syscall
+    move $a0, $v0 # integer value
+    move $a1, $s3
+    move $a2, $s2
+    jal removeall
+    j loop
+
+notAornotR:
+    # Placeholder for now
+    la $a0, output
+    li $v0,4
+    syscall
+    lw $s2, list
+    beqz $s2, done
+#j loop
+
+outputlist:
+    # Allocate memory for a new node (assuming 8 bytes per node)
+    li $v0, 1
+    lw $a0, 0($s2) # size of node (4 bytes for int and 4 bytes for next pointer)
+    syscall
+    li $v0, 11
+    lbu $a0, newline
+    syscall
+    lw $s2,4($s2)
+    bnez $s2,outputlist
+
+addint:
+    addi $sp, $sp,-16
+    sw $a0,12($sp)
+    sw $a1,8($sp)
+    sw $a2,4($sp)
+    sw $ra,0($sp)
+    move $a0, $a2
+    jal alloc
+    lw $ra, 0($sp)
+    lw $a2, 4($sp)
+    lw $a1, 8($sp)
+    lw $a0, 12($sp)
+    addi $sp, $sp,16
+    beq $zero, $v0, rerror
+    lw $t0, 0($a1)
+    sw $a0, 0($v0)
+    sw $t0, 4($v0) # set next of new node to current node
+    sw $v0, 0($a1) # set next of previous node to new node
+    move $v0, $zero
+    jr $ra
+
+done:
+    li $v0,10
+    syscall
+
+rerror:
+    li $v0,1
+    jr $ra
+
+r_here:
+    lw $t2, 4($t0)
+    sw $t2, 0($a1)
+    addi $sp, $sp, -16
+    sw $a0, 12($sp)
+    sw $a1, 8($sp)
+    sw $a2, 4($sp)
+    sw $ra, 0($sp)
+    move $a0, $a2
+    move $a1, $to
+    jal free
+    lw $ra, 0($sp)
+    lw $a2, 4($sp)
+    lw $a1, 8($sp)
+    lw $a0, 12($sp)
+    addi $sp, $sp, 16
+    j removeall
+
+removeall:
+    lw $t0, 0($a1)
+    beqz $t0, r_done
+    lw $t1, 0($t0)
+    beq $a0, $t1, r_here
+    addiu $a1,$t0,4
+    j removeall
+
+r_done:
+    jr $ra
+```

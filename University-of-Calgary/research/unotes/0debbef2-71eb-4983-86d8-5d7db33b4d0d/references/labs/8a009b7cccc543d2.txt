@@ -1,0 +1,383 @@
+# Lab 6 Solutions
+
+## TA
+2023-03-03
+
+## Confidence Interval for Population Mean
+
+**1. Since n = 10 < 30, we use the following formula to calculate the (1 – a) × 100% confidence interval (CI):**
+
+$\bar{x} \pm t_{\alpha/2, n-1} \times \frac{s}{\sqrt{n}}$
+$= 80 \pm t_{0.1/2, 10-1} \times \frac{100}{\sqrt{10}}$
+$= 80 \pm t_{0.05, 9} \times \frac{100}{\sqrt{10}}$
+$= 80 \pm 1.833 \times \frac{100}{\sqrt{10}}$
+$= 80 \pm 1.833 \times \frac{100}{\sqrt{10}}$
+$= (22.035, 137.965)$.
+
+From the t-table, the multiplier is given by
+
+$t^* = t_{\alpha/2, n-1} = t_{0.1/2, 10-1} = t_{0.05, 9} = 1.833$.
+
+```r
+qt(0.05, df = 10 - 1, lower.tail = F)
+```
+
+```
+## [1] 1.833113
+```
+
+**2. The 95% CI is given by:**
+
+$\bar{x} \pm t_{\alpha/2, n-1} \times \frac{s}{\sqrt{n}}$
+$= 80 \pm t_{0.05/2, 1000-1} \times \frac{100}{\sqrt{1000}}$
+$= 80 \pm t_{0.025, 999} \times \frac{100}{\sqrt{1000}}$
+$= 80 \pm 1.960 \times \frac{100}{\sqrt{1000}}$
+$= 80 \pm 1.960 \times \frac{100}{\sqrt{1000}}$
+$= (73.802, 86.198)$.
+
+```r
+qt(0.025, df = 1000 - 1, lower.tail = F)
+```
+
+```
+## [1] 1.962341
+```
+
+The 95% CI for the mean number of CDs is narrower than the 90% CI from Question 1. This is expected since the sample mean and sample sd remain the same even when a sample size is 1000, so that we are more certain about the true mean.
+
+## Confidence Interval for Population Proportion
+
+**1.**
+**a. Since the true population proportion is unknown, we use the sample proportion**
+
+$\text{peecefo} = \frac{60}{200} = 0.3$
+
+**to find the 90% CI:**
+
+$\hat{p} \pm z_{\alpha/2} \times \sqrt{\frac{\hat{p}(1-\hat{p})}{n}}$
+$= 0.3 \pm z_{0.1/2} \times \sqrt{\frac{0.3 \times 0.7}{200}}$
+$= 0.3 \pm z_{0.05} \times \sqrt{\frac{0.3 \times 0.7}{200}}$
+$= 0.3 \pm 1.645 \times \sqrt{\frac{0.3 \times 0.7}{200}}$
+$= (0.247, 0.353)$.
+
+The multiplier $z^* = z_{0.05} = 1.645$.
+
+```r
+qnorm(0.05, lower.tail = F)
+```
+
+```
+## [1] 1.644854
+```
+
+**b. Given the same sample proportion**
+
+$\text{peacef00} = 0.3$,
+
+we expect the 90% to be narrower since the new sample size is larger:
+
+$\hat{p} \pm z_{\alpha/2} \times \sqrt{\frac{\hat{p}(1-\hat{p})}{n}}$
+$= 0.3 \pm z_{0.05} \times \sqrt{\frac{0.3 \times 0.7}{2000}}$
+$= 0.3 \pm 1.645 \times \sqrt{\frac{0.3 \times 0.7}{2000}}$
+$= (0.283, 0.317)$.
+
+This 90% CI is narrower than that from a. since we are more certain about the true proportion.
+
+## Hypothesis testing for Population Proportion
+
+**1. Let p be the population proportion of newborn boys. The assumptions are met since:**
+
+$n\hat{p} = 25468 \times 0.5172373 \approx 13173 > 10$ and $n(1 - \hat{p}) = 25468 \times (1 - 0.5172373) \approx 12295 > 10$.
+
+The hypotheses are:
+
+$H_0: p = 0.5 \quad H_a: p > 0.5$.
+
+With $p_0 = 0.5$ being the hypothesized value of $p$, the test statistic is given by
+
+$z = \frac{\hat{p} - p_0}{\sqrt{\frac{p_0(1-p_0)}{n}}}$
+$= \frac{0.5172373 - 0.5}{\sqrt{\frac{0.5 \times 0.5}{25468}}}$
+$= \frac{0.0172373}{\sqrt{0.000009816}}$
+$= \frac{0.0172373}{0.00990757}$
+$= 5.501702$
+
+For this right-tailed test, the p-value is:
+
+$P(Z \ge z) = P(Z \ge 5.502)$
+$= 0.0003$
+$< 0.05$.
+
+Since our p-value is less than the significance level 0.05, we then have enough evidence to state that the birth of girls is less common than the birth of boys in the entire population.
+
+In R we can run the following code to check our answers. Note that our test statistic equals to the square root of the Chi-squared test statistic below.
+
+```r
+prop.test(x = 13173, n = 25468, p = 0.5, alternative = "greater", conf.level = 0.95,
+          correct = F)
+```
+
+```
+##
+##  1-sample proportions test without continuity correction
+##
+## data: 13173 out of 25468, null probability 0.5
+## X-squared = 30.269, df = 1, p-value = 1.881e-08
+## alternative hypothesis: true p is greater than 0.5
+## 95 percent confidence interval:
+##  0.5120854 1.0000000
+## sample estimates:
+##        p
+## 0.5172373
+```
+
+**2.**
+*   Let p be the population proportion of customers who are very satisfied with the service. The assumptions are met since:
+
+    $n\hat{p} = 100 \times 0.73 = 73 > 10$ and $n(1 - \hat{p}) = 100 \times (1 - 0.73) = 27 > 10$.
+
+The hypotheses are
+
+$H_0: p = 0.8 \quad H_a: p \neq 0.8$.
+
+The test statistic is:
+
+$z = \frac{\hat{p} - p_0}{\sqrt{\frac{p_0(1-p_0)}{n}}} = \frac{0.73 - 0.8}{\sqrt{\frac{0.8 \times 0.2}{100}}} = \frac{-0.07}{\sqrt{\frac{0.16}{100}}} = \frac{-0.07}{0.04} = -1.75$.
+
+The two-sided p-value is
+
+$2 \times P(Z \ge |z|) = 2 \times P(Z \ge 1.75)$
+$= 2 \times 0.0401$
+$= 0.0802$
+$> 0.05$.
+
+```r
+pnorm(1.75, lower.tail = F)
+```
+
+```
+## [1] 0.04005916
+```
+
+Since our p-value is greater than the significance level 0.05, thus we do not enough evidence to state that the proportion of very satisfied customers is not 0.8.
+
+Check our answers in R:
+
+```r
+prop.test(x = 73, n = 100, p = 0.8, alternative = "two.sided", conf.level = 0.95,
+          correct = F)
+```
+
+```
+##
+##  1-sample proportions test without continuity correction
+##
+## data: 73 out of 100, null probability 0.8
+## X-squared = 3.0625, df = 1, p-value = 0.08012
+## alternative hypothesis: true p is not equal to 0.8
+## 95 percent confidence interval:
+##  0.6356788 0.8073042
+## sample estimates:
+##   p
+## 0.73
+```
+
+*   Let p be the population proportion of customers who are very satisfied with the service. The assumptions are met since:
+
+    $n\hat{p} = 100 \times 0.73 = 73 > 10$ and $n(1 - \hat{p}) = 100 \times (1 - 0.73) = 27 > 10$.
+
+The hypotheses now become
+
+$H_0: p = 0.8 \quad H_a: p > 0.8$.
+
+The test statistic is the same as above, $z = -1.75$.
+
+The right-tailed p-value is
+
+$P(Z \ge z) = P(Z \ge -1.75)$
+$= 0.9599$
+$> 0.05$.
+
+```r
+pnorm(-1.75, lower.tail = F)
+```
+
+```
+## [1] 0.9599408
+```
+
+Since our p-value is greater than the significance level 0.05, thus we do not enough evidence to state that the proportion of very satisfied customers is at least 0.8.
+
+Check our answers in R:
+
+```r
+prop.test(x = 73, n = 100, p = 0.8, alternative = "greater", conf.level = 0.95,
+          correct = F)
+```
+
+```
+##
+##  1-sample proportions test without continuity correction
+##
+## data: 73 out of 100, null probability 0.8
+## X-squared = 3.0625, df = 1, p-value = 0.9599
+## alternative hypothesis: true p is greater than 0.8
+## 95 percent confidence interval:
+##  0.6516303 1.0000000
+## sample estimates:
+##   p
+## 0.73
+```
+
+**3. First we need to read in the dataset:**
+
+```r
+data_sleep <- read.csv("data_sleep.csv")
+table(data_sleep$sleep.gt7)
+```
+
+```
+##    0  1
+##   58 42
+```
+
+**a. Let p be the population proportion of female students who usually sleep more than 7 hours per day.**
+Suppose the significance level is 0.05. The assumptions are met since:
+
+$n\hat{p} = 100 \times 0.42 = 42 > 10$ and $n(1 - \hat{p}) = 100 \times (1 - 0.42) = 58 > 10$.
+
+The hypotheses are
+
+$H_0: p = 0.5 \quad H_a: p \neq 0.5$.
+
+The test statistic is:
+
+$z = \frac{\hat{p} - p_0}{\sqrt{\frac{p_0(1-p_0)}{n}}} = \frac{0.42 - 0.5}{\sqrt{\frac{0.5 \times 0.5}{100}}} = \frac{-0.08}{\sqrt{\frac{0.25}{100}}} = \frac{-0.08}{0.05} = -1.6$.
+
+The two-sided p-value is
+
+$2 \times P(Z \ge |z|) = 2 \times P(Z \ge 1.6)$
+$= 2 \times 0.0548$
+$= 0.1096$
+$> 0.05$.
+
+```r
+pnorm(1.6, lower.tail = F)
+```
+
+```
+## [1] 0.05479929
+```
+
+Since our p-value is greater than the significance level 0.05, thus we do not enough evidence to state that the proportion of female students who usually sleep more than 7 hours per day differs from 0.5.
+
+*   Check our answers in R:
+
+    ```r
+    prop.test(x = 42, n = 100, p = 0.5, alternative = "two.sided", conf.level = 0.95,
+              correct = F)
+    ```
+
+    ```
+    ##
+    ##  1-sample proportions test without continuity correction
+    ##
+    ## data: 42 out of 100, null probability 0.5
+    ## X-squared = 2.56, df = 1, p-value = 0.1096
+    ## alternative hypothesis: true p is not equal to 0.5
+    ## 95 percent confidence interval:
+    ##  0.3279838 0.5179351
+    ## sample estimates:
+    ##   p
+    ## 0.42
+    ```
+
+**b. The 95% CI is given by**
+
+$\hat{p} \pm z_{\alpha/2} \times \sqrt{\frac{p_0(1 - p_0)}{n}}$
+$= 0.42 \pm z_{0.05/2} \times \sqrt{\frac{0.5 \times 0.5}{100}}$
+$= 0.42 \pm z_{0.025} \times \sqrt{\frac{0.5 \times 0.5}{100}}$
+$= 0.42 \pm 1.960 \times \sqrt{\frac{0.5 \times 0.5}{100}}$
+$= (0.322, 0.518)$.
+
+This 95% confidence includes 0.5 and it implies that the proportion of female students who usually sleep more than 7 hours per day does not differ from 0.5. Notice that we have the same conclusion as above. Notice that the CI calculated by hand is not exactly the same as what R outputs, this is because R uses the Wilson's score method to find the CI.
+
+## Confidence Interval and Hypothesis Testing for Population Mean
+
+**1. First we need to read in the dataset:**
+
+```r
+data_bulb <- read.csv("data_bulb.csv")
+mean(data_bulb$lt)
+```
+
+```
+## [1] 9898.3
+```
+
+```r
+sd(data_bulb$lt)
+```
+
+```
+## [1] 130.03
+```
+
+**a. The 99% CI is given by**
+
+$\bar{x} \pm t_{\alpha/2, n-1} \times \frac{s}{\sqrt{n}}$
+$= 9898.3 \pm t_{0.01/2, 30-1} \times \frac{130.03}{\sqrt{30}}$
+$= 9898.3 \pm t_{0.005, 29} \times \frac{130.03}{\sqrt{30}}$
+$= 9898.3 \pm 2.756 \times \frac{130.03}{\sqrt{30}}$
+$= (9832.872, 9963.728)$.
+
+```r
+qt(0.005, df = 30 - 1, lower.tail = F)
+```
+
+```
+## [1] 2.756386
+```
+
+**b. Let $\mu$ be the population mean lifetime of a light bulb. The hypotheses are**
+
+$H_0: \mu = 10,000 \quad H_a: \mu > 10,000$.
+
+The test statistic is:
+
+$t = \frac{\bar{x} - \mu_0}{\frac{s}{\sqrt{n}}} = \frac{9898.3 - 10000}{\frac{130.03}{\sqrt{30}}} = \frac{-101.7}{\frac{130.03}{5.477}} = \frac{-101.7}{23.74} = -4.283$
+
+The right-tailed p-value is
+
+$P(T_{29} \ge t) = P(T_{29} \ge - 4.283)$
+$= 0.9999$
+$> 0.01$.
+
+```r
+pt(-4.283, df = 30 - 1, lower.tail = F)
+```
+
+```
+## [1] 0.9999077
+```
+
+Since our p-value is greater than the significance level 0.01, thus we do not enough evidence to state that the mean lifetime of a light bulb is more than 10,000 hours.
+
+Check our answers in R:
+
+```r
+t.test(x = data_bulb$lt, mu = 10000, alternative = "greater", conf.level = 0.99)
+```
+
+```
+##
+##  One Sample t-test
+##
+## data: data_bulb$lt
+## t = -4.2839, df = 29, p-value = 0.9999
+## alternative hypothesis: true mean is greater than 10000
+## 99 percent confidence interval:
+##  9839.851 Inf
+## sample estimates:
+## mean of x
+## 9898.3
+```

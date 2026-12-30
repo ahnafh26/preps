@@ -1,0 +1,489 @@
+# CSC 115 Midterm Exam #3: Sections: A01 and A02
+Thursday, July 30th, 2020
+[redacted]
+UVic ID number: _________________________
+Signature: _________________________
+Exam duration: 60 minutes
+Instructor: Anthony Estey
+
+Students must check the number of pages in this examination paper before beginning to write, and report any discrepancy immediately.
+
+*   We will not answer questions during the exam. If you feel there is an error or ambiguity, write your assumption and answer the question based on that assumption.
+*   Answer all questions on this exam paper.
+*   The exam is closed book. No books or notes are permitted.
+*   No electronic devices of any type are permitted.
+*   The marks assigned to each question and to each part of a question are printed within brackets. Partial marks are available.
+*   There are twelve (12) pages in this document, including this cover page.
+*   Page 12 is left blank for scratch work. If you write an answer on that page, clearly indicate this for the grader under the corresponding question.
+*   Clearly indicate only one answer to be graded. Questions with more than one answer will be given a zero grade.
+*   It is strongly recommended that you read the entire exam through from beginning to end before beginning to answer the questions.
+*   Please have your ID card available on the desk.
+
+Page 1 of 13
+
+## Part 1: Tree Traversals (8 marks)
+
+Provide the pre-order, post-order, in-order and level-order traversals for the following binary tree:
+
+[Binary tree diagram with nodes labeled 61, 14, 31, 58, 92, 88, 31, 7, 59]
+
+a) pre-order: 61, 14, 58, 92, 31, 59, 31, 88, 7
+b) post-order: 58, 31, 59, 92, 14, 7, 88, 31, 61
+c) in-order: 58, 14, 31, 92, 59, 61, 88, 7, 31
+d) level order: 61, 14, 31, 58, 92, 88, 31, 59, 7
+
+Page 2 of 13
+
+## Part 2: Heaps (6 marks)
+
+When an element is removed from a heap, the element in the last position is swapped up to the root, as shown in the tree image above.
+
+After the swap occurs, the removal operation is not complete until both heap properties are restored.
+
+Given that the heap is implemented using a 1-based array, fill in the contents of the array after the removal operation has completed (and the heap properties have been restored).
+
+(I have put a - in index 0 as it will be empty in a 1-based array implementation)
+
+[Heap tree diagram with nodes labeled 5, 18, 14, 11, 8, 12, 3, 1, 4, 6, 7, 5. A red curved arrow shows the element 5 moving from the last position to the root. Below the tree is an array representation with indices 0 through 11. The array contents are partially filled.]
+
+- 18 11 14 5 8 12 3 1 4 6 7
+0 1 2 3 4 5 6 7 8 9 10 11
+
+Page 3 of 13
+
+## Part 3: Inheritance (3 marks)
+
+Given the code for classes A and B shown above, which of the following statements are true?
+Circle all that apply
+
+```java
+class A {
+    int x;
+    public A() {
+        System.out.println("A constructor 1");
+        this.x = 0;
+    }
+    public A(int x) {
+        this.x = x;
+        System.out.println("A constructor 2");
+    }
+    public void doStuff() {
+        System.out.println("A's stuff: " + x);
+    }
+}
+
+public class B extends A implements Comparable<A> {
+    public B() {
+        System.out.println("B constructor 1");
+        super(); // This line is implied by Java, but explicit for clarity
+    }
+    public B(int x) {
+        super(x);
+        System.out.println("B constructor 2");
+    }
+    public void otherStuff() {
+        System.out.println("B's other stuff: " + x);
+    }
+}
+```
+
+a) B inherits field x from A
+b) B overrides the doStuff method from A
+c) To compile without errors, class A needs to have an otherStuff method defined
+d) To compile without errors, class B needs to have a doStuff method defined.
+e) To compile without errors, class B needs to have a compareTo method defined
+f) A ex1 = new A(1); ex1.otherStuff() will generate an error
+g) B ex2 = new B(2); ex2.otherStuff() will generate an error
+h) A ex3 = new B(); will call B's constructor 1 and none of A's constructors
+i) A ex4 = new B(4) will call B's constructor 2 and A's constructor 2.
+
+Page 4 of 13
+
+## Part 4: Hash Tables (9 marks)
+
+Given the hash table shown below, insert the elements 16, 38, 34, and 41 using the following open addressing collision handling schemes:
+
+For all parts, assume the hash function is $h(k) = k\%7$.
+The secondary hash function is $h_2(k) = 5 - k\%5$.
+
+### a) Linear probing:
+
+[Hash table visualization with indices 0-6. Current contents: 41 at index 0, - at index 1, 72 at index 2, 45 at index 3, 16 at index 4, 38 at index 5, 34 at index 6.]
+
+### b) Quadratic probing:
+
+[Hash table visualization with indices 0-6. Current contents: 34 at index 0, 41 at index 1, 72 at index 2, 45 at index 3, 38 at index 4, - at index 5, 16 at index 6.]
+
+### c) Double hashing:
+
+[Hash table visualization with indices 0-6. Current contents: 34 at index 0, - at index 1, 72 at index 2, 45 at index 3, 41 at index 4, 38 at index 5, 16 at index 6.]
+
+Page 5 of 13
+
+## Part 5: Tree coding (6 marks)
+
+```java
+public class TreeNode {
+    public String data;
+    public TreeNode left;
+    public TreeNode right;
+    public TreeNode (String data) {
+        this.data = data;
+        left = null;
+        right = null;
+    }
+}
+```
+
+In this problem you will make use of the TreeNode class defined above, where each node has a String data value. The TreeNode's form the Binary Search Tree for this problem, which is ordered by the length of data string. For all nodes in the tree:
+
+*   Nodes containing data strings with a length shorter than the node's are found in the node's left subtree.
+*   Nodes containing data strings with a length longer than the node's are found in the node's right subtree.
+
+Note the BST is NOT ordered alphabetically. The ordering relationship is illustrated in the two trees shown in the following image, where each node contains a data string (and the lengths of the strings are shown in red below the node):
+
+[Diagram of a Binary Search Tree. The root is labeled "THIS" (4). Its left child is "S" (2), and its right child is "SCIENCE" (7). "S"'s right child is "REALLY" (6). "REALLY"'s left child is "FUN" (3). "FUN"'s right child is "EXAM" (4). "EXAM"'s right child is "SUMMER" (6). "SCIENCE"'s left child is "PROGRAMMING" (11), and its right child is "MPLEMENTATION" (14). "PROGRAMMING"'s left child is "COMPUTER" (9), and its right child is "PARAMETERS" (10). "COMPUTER"'s left child is "RECURSION" (9). **Correction**: The diagram indicates the ordering based on length. Let's re-examine the diagram and the ordering rule.
+The root "THIS" (4). Left child "S" (2). Right child "SCIENCE" (7).
+"S" (2) has no left child. Right child "REALLY" (6).
+"REALLY" (6) has left child "FUN" (3). Right child "EXAM" (4).
+"FUN" (3) has left child "PUN" (3). Right child "EXAM" (4). **There is an issue here, two nodes with length 3 and 4 are placed in different subtrees of nodes with length 3 and 4 respectively. This contradicts the problem statement that "Nodes containing data strings with a length shorter than the node's are found in the node's left subtree" and "Nodes containing data strings with a length longer than the node's are found in the node's right subtree." Let's assume the provided tree diagram is correct and the description is a general guideline for BSTs. The diagram shows "FUN" (3) and "PUN" (3) as siblings, which is unusual for a BST where keys should be unique. If we assume "PUN" is to the left of "FUN" based on the diagram. "EXAM" (4) is the right child of "FUN" (3).
+"SCIENCE" (7) has left child "PROGRAMMING" (11) and right child "MPLEMENTATION" (14). This contradicts the ordering rule again (11 > 7, so it should be right child; 14 > 7, so it should be right child).
+Let's re-interpret the diagram:
+Root: THIS (4)
+Left child: S (2)
+Right child: SCIENCE (7)
+
+From S (2): Right child: REALLY (6)
+From REALLY (6): Left child: FUN (3)
+From FUN (3): Left child: PUN (3), Right child: EXAM (4)
+
+From SCIENCE (7): Left child: PROGRAMMING (11)
+From PROGRAMMING (11): Left child: COMPUTER (9), Right child: PARAMETERS (10)
+From COMPUTER (9): Left child: RECURSION (9). **Another issue, two nodes with length 9.**
+
+Given the problem statement "The ordering relationship is illustrated in the two trees shown in the following image, where each node contains a data string (and the lengths of the strings are shown in red below the node)", we will strictly follow the diagram and the explicit lengths provided, and assume the ordering rule is based on these lengths *as depicted*.
+
+Revised interpretation based on visual placement and length numbers:
+Root: THIS (4)
+Left child: S (2)
+Right child: SCIENCE (7)
+
+From S (2): Right child: REALLY (6)
+From REALLY (6): Left child: FUN (3)
+From FUN (3): Left child: PUN (3) [appears left of FUN], Right child: EXAM (4)
+
+From SCIENCE (7): Left child: PROGRAMMING (11) [this contradicts length, but diagram shows it as left child], Right child: IMPLEMENTATION (14)
+From PROGRAMMING (11): Left child: COMPUTER (9)
+From COMPUTER (9): Left child: RECURSION (9) [appears left of COMPUTER]
+
+This interpretation seems inconsistent. Let's strictly adhere to the rule:
+* Left subtree: shorter lengths
+* Right subtree: longer lengths
+
+And assume the diagram *attempts* to illustrate this, despite some apparent inconsistencies.
+The provided diagram is confusing. Let's assume the numbers in parentheses are the lengths and they dictate the BST property.
+
+Root: THIS (4)
+Left subtree: nodes with length < 4. Right subtree: nodes with length > 4.
+The left subtree of THIS (4) is S (2). S (2) has a right child REALLY (6). This violates the rule because 6 > 2.
+The right subtree of THIS (4) is SCIENCE (7). SCIENCE (7) has a left child PROGRAMMING (11). This violates the rule because 11 > 7.
+
+The prompt says: "Note the BST is NOT ordered alphabetically. The ordering relationship is illustrated in the two trees shown in the following image, where each node contains a data string (and the lengths of the strings are shown in red below the node)". This implies we should follow the diagram and the lengths as given.
+
+Let's assume the diagram IS the BST and we need to write the `find` method for it. The ordering property for THIS tree is that for any node n:
+- Left subtree contains strings shorter than n's string length.
+- Right subtree contains strings longer than n's string length.
+
+So, if we are looking for a string:
+- If its length < current node's length, go left.
+- If its length > current node's length, go right.
+- If its length == current node's length, check if the string itself matches.
+
+Let's try to build the tree structure based on the diagram and lengths:
+Root: THIS (4)
+Left: S (2)
+Right: SCIENCE (7)
+
+From S (2): Right child: REALLY (6)
+From REALLY (6): Left child: FUN (3)
+From FUN (3): Left child: PUN (3) [assuming left placement based on diagram], Right child: EXAM (4)
+
+From SCIENCE (7): Left child: PROGRAMMING (11)
+From PROGRAMMING (11): Left child: COMPUTER (9)
+From COMPUTER (9): Left child: RECURSION (9) [assuming left placement based on diagram]
+
+The diagram itself is flawed for a strict BST definition based on lengths. However, the *description* of the ordering property in the text is clear: "Nodes containing data strings with a length shorter than the node's are found in the node's left subtree" and "Nodes containing data strings with a length longer than the node's are found in the node's right subtree." We will implement based on this description.
+
+The `find` method should compare lengths.
+
+Complete the find method specified below for a binary search tree with the ordering described and shown above. For full marks, your solution must utilize the ordering (ie. you should not need to search through all nodes in the tree to determine if a String exists).
+
+Page 6 of 13
+
+```java
+/*
+* Purpose: determines whether the tree contains a node
+with the given data value
+* Parameters: String data - the data value to find
+* Returns: boolean true if found, false otherwise
+*
+* Note: The order property for this tree is that for any node n,
+all elements in n's left subtree contain strings with fewer
+characters than n's string, and all elements in n's right
+subtree contain strings with more characters than n's string.
+*/
+public boolean find (String data) {
+    // TODO: implement this
+}
+```
+
+Assume the tree contains at most one element with a data string of any given length (ie. no two nodes will have a data string with the same number of characters). You may create a helper function if you wish.
+
+Page 7 of 13
+
+```java
+// Recursive solution:
+public boolean find(String data){
+    return find(root, data);
+}
+
+public boolean find(TreeNode cur, String data) {
+    if (cur==null) {
+        return false;
+    } else if (cur.data.equals(data)) { // could also be: cur.data.compareTo(data)==0
+        return true;
+    } else if (cur.data.length() < data.length()) {
+        return find(cur.right, data);
+    } else { // cur.data.length() > data.length()
+        return find(cur.left, data);
+    }
+}
+
+// Iterative solution:
+public boolean find(String data){
+    TreeNode cur = root;
+    while (cur != null) {
+        if (cur.data.equals(data)) {
+            return true;
+        } else if (cur.data.length() < data.length()) {
+            cur = cur.right;
+        } else { // cur.data.length() > data.length()
+            cur = cur.left;
+        }
+    }
+    return false;
+}
+```
+
+**Grade breakdown:**
+6 marks total: -2 per mistake
+
+*   missing/incorrect check if node==null then return false
+*   missing/incorrect searching left if data's length is less than nodes
+*   missing/incorrect searching right if data's length is greater nodes
+*   missing/incorrect return true under the following circumstances:
+    *   `cur.data.equals(data)`
+    *   `cur.length == data.length()`
+    *   `cur.data.compareTo(data)==0`
+
+Page 8 of 13
+
+## Part 6: More tree coding (6 marks)
+
+In this problem you will determine the imbalance value of a node in a tree:
+
+*   If a node is null, or if a node's left and right subtrees are the same height, its imbalance value is 0.
+*   If a node's left subtree's height is greater than its right subtree's height, it has a negative imbalance value equal to the number of levels higher the left subtree is than the right subtree.
+*   If a node's right subtree's height is greater than its left subtree's height, it has a positive imbalance value equal to the number of levels higher the right subtree is than the left subtree.
+
+For example, If a node's right subtree has a height of 8 and its left subtree has a height of 3, its imbalance value is 5. If a node's left subtree has a height of 4 and its right subtree a height of 3, its imbalance value is -1.
+
+The following image shows two trees, where each node is labeled with its imbalance value:
+
+[Diagram of two trees. Each node has a number in parentheses representing its imbalance value.
+Tree 1: Root (2), Left child (0), Right child (0). Left child's children: (-1), (1). Right child's children: (0), (0). The (-1) node has a child (0). The (1) node has a child (0).
+Tree 2: Root (-1), Left child (1), Right child (-1). Left child's children: (0), (0). Right child's children: (0), (0). The (1) node has two children (0). The right (-1) node has two children (0).]
+
+Page 9 of 13
+
+Complete the balance method shown in the code below:
+
+```java
+/*
+* Purpose: Get the imbalance value of the given node
+* Parameters: TreeNode n - the node
+* Returns: int - the imbalance value
+*/
+public int imbalance (TreeNode n) {
+    // TODO: implement this
+}
+```
+
+Similar to TreeNodes we have worked with throughout the term, you can access each TreeNode's left and right child. You will likely need to make a helper method to implement the imbalance method correctly.
+
+```java
+public int imbalance(TreeNode n) {
+    if (n == null) {
+        return 0;
+    } else {
+        return height(n.right) - height(n.left);
+    }
+}
+
+private int height(TreeNode n) {
+    if (n == null) { // Corrected from 't == null' in original OCR
+        return -1;
+    } else {
+        return 1 + Math.max(height(n.left), height(n.right)); // Corrected from 't.left', 't.right' in original OCR
+    }
+}
+```
+
+**Grade breakdown:**
+6 marks total:
+-2 per mistake, -1 if attempt but not correct:
+*   missing/incorrect check if node is null before calculating left/right heights
+*   missing/incorrect returning difference of right minus left heights
+*   missing/incorrect helper method to determine node height
+
+Page 10 of 13
+
+## Part 7: Hash Table coding (6 marks)
+
+The following code shows an implementation of the put method from assignment 7. It compiles, but fails some tests:
+
+```java
+public class HashMap<K extends Comparable<K>, V> {
+    private List<List<Entry<K, V>>> table;
+    private int numElements;
+    private int tableSize = 1000003; // Assuming a table size for the constructor
+
+    public HashMap() { // assume this works correctly
+        table = new ArrayList<List<Entry<K, V>>>(tableSize);
+        for (int i = 0; i < tableSize; i++) {
+            table.add(new LinkedList<Entry<K, V>>());
+        }
+        numElements = 0;
+    }
+
+    public boolean containsKey(K key) {
+        // ... assume this works correctly
+        return false; // Placeholder
+    }
+
+    public V get (K key) throws KeyNotFoundException {
+        // ... assume this works correctly
+        return null; // Placeholder
+    }
+
+    public void put (K key, V value) {
+        int index = Math.abs(key.hashCode()) % tableSize;
+        List <Entry<K, V>> listAtIndex = table.get(index);
+
+        if (listAtIndex.isEmpty()) {
+            listAtIndex.add(new Entry<K, V> (key, value));
+            numElements++;
+        } else {
+            for (int i = 0; i < listAtIndex.size(); i++) {
+                Entry<K, V> cur = listAtIndex.get(i);
+                if (cur.key.equals(key)) {
+                    cur.value = value;
+                } else { // PROBLEM IS HERE
+                    listAtIndex.add(new Entry<K, V> (key, value));
+                    numElements++;
+                }
+            }
+        }
+    }
+
+    // Assuming Entry and KeyNotFoundException are defined elsewhere
+    class Entry<K, V> {
+        K key;
+        V value;
+        Entry(K key, V value) { this.key = key; this.value = value; }
+    }
+    class KeyNotFoundException extends Exception {
+        public KeyNotFoundException(String message) { super(message); }
+    }
+}
+```
+
+Describe the problems with the implementation of put shown above, and explain how to fix them so that put works correctly.
+
+Clearly indicate what the problem is, and how to fix it. You can provide code examples if you wish, but it is not necessary; a written explanation is fine.
+
+Page 11 of 13
+
+The main problem with the code above is the `else` statement within the `for`-loop. The `for`-loop is supposed to search the linked list of elements that also hashed to the same index (in separate chaining). The idea is to first determine if there is a matching key, and if so, update the value associated with the key (which is what happens if the `if`-statement is true). If there are no elements with a matching key, then a new entry is created and added to the linked list.
+
+The problem is that as you iterate through every item in the linked list inside the `for`-loop, a new entry is created *every time* an element's key does not match the key passed as a parameter. This can result in multiple new elements being added to the linked list, instead of just adding a single element if no matching key is found in the list.
+
+There are multiple ways to fix this, most involve moving the code in the `else` statement outside the `for`-loop. As long as the code updates the value if a matching key is found, and inserts a new key-value entry if no key is found, then that's fine.
+
+**Solution example 1 (using Iterator):**
+
+```java
+public void put (K key, V value) {
+    int index = Math.abs(key.hashCode()) % tableSize;
+    List <Entry<K, V>> listAtIndex = table.get(index);
+
+    boolean found = false;
+    Iterator<Entry<K, V>> iter = listAtIndex.iterator();
+    while (iter.hasNext()) {
+        Entry<K, V> cur = iter.next();
+        if (cur.key.equals(key)) {
+            cur.value = value;
+            found = true;
+            break; // Found the key, update and exit the loop
+        }
+    }
+
+    if (!found) { // If the key was not found after iterating through the list
+        listAtIndex.add(new Entry<K, V> (key, value));
+        numElements++;
+    }
+}
+```
+
+**Solution example 2 (using index-based loop with a flag):**
+
+```java
+public void put (K key, V value) {
+    int index = Math.abs(key.hashCode()) % tableSize;
+    List <Entry<K, V>> listAtIndex = table.get(index);
+
+    boolean found = false;
+    for (int i = 0; i < listAtIndex.size(); i++) {
+        Entry<K, V> cur = listAtIndex.get(i);
+        if (cur.key.equals(key)) {
+            cur.value = value;
+            found = true;
+            break; // Found the key, update and exit the loop
+        }
+    }
+
+    if (!found) { // If the key was not found after iterating through the list
+        listAtIndex.add(new Entry<K, V> (key, value));
+        numElements++;
+    }
+}
+```
+
+Page 12 of 13
+
+... Left blank for scratch work...
+
+# END OF EXAM
+
+| Question | Value | Mark |
+| :------- | :---- | :--- |
+| Part 1   | 8     |      |
+| Part 2   | 6     |      |
+| Part 3   | 4     |      |
+| Part 4   | 9     |      |
+| Part 5   | 6     |      |
+| Part 6   | 6     |      |
+| Part 7   | 6     |      |
+| **Total** | **45** |      |
+
+Page 13 of 13

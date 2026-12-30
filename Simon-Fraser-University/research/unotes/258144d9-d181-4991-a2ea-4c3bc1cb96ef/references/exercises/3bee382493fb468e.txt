@@ -1,0 +1,72 @@
+# **Calculate Distance Between Points in C++ Code for Finding the**
+
+#include <iostream>
+#include <cmath>
+#include <cstdlib>
+using namespace std;
+struct Point
+{
+double x,y;
+};
+void readPoint(Point &p) //a cant write Point p because it won't modify the values
+in main function and will give us garbage value
+{
+cout<<"Enter x coordinate:\t";
+cin>>p.x;
+cout<<"Enter y coordinate:\t";
+cin>>p.y;
+}
+void printPoint(const Point p) //We do not need to put any referce or pointer
+because we are not modifying the values just printing
+{
+cout<<"The Point is P( "<<p.x<<", "<<p.y<<" )"<<endl;
+return;
+}
+double distanceBetweenPoints (Point &a, Point &b)
+{
+double xdiff= a.x - b.x;
+double ydiff= a.y - b.y;
+double d=sqrt(pow(xdiff,2)+ pow(ydiff,2));
+return d;
+}
+int main()
+{
+int size;
+cout<<"Enter the size of the array:\t";
+cin>>size;
+Point P[size]; //Static Array
+// Point *P = new Point[size]; // This line appears to be commented out or incorrect as 'P' is redefined later.
+for(int i=0;i<size;i++)
+{
+cout<<"Reading Point P["<<i<<"]"<<endl;
+readPoint(P[i]);
+}
+for(int i=0;i<size;i++)
+{
+cout<<"The point P[" << i << "] is ";
+printPoint(P[i]);
+cout<<endl;
+}
+double max_dis=0;
+int index1=0,index2=0;
+for(int i=0;i<size;i++)
+{
+for(int j=i+1;j<size;j++) //int j=0 will repeat points And if we write int
+j=i then it will calculate distance between itself which is 0
+{
+double dis=distanceBetweenPoints(P[i],P[j]);
+cout<<"Distance between P[" << i << "] and P[" << j << "] is " << dis << endl;
+if(dis>max_dis)
+{
+index1=i;
+index2=j;
+max_dis=dis;
+}
+}
+}
+cout<<endl;
+cout<<"The furthest apart apart points are elements at indexes"<<index1<<" and element at index "<<index2<<endl;
+cout<<"The distance between these points are "<<max_dis<<endl<<endl;
+// delete [] P; // This line is commented out, likely because the array 'P' was not dynamically allocated using 'new'.
+return 0;
+}

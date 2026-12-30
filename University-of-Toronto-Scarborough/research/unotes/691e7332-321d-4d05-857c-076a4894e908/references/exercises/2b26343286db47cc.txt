@@ -1,0 +1,47 @@
+# Assignment #3
+
+## MGFD10 Investments
+Winter 2022
+
+Yoshio Nozawa
+
+Due on March 3, 2022
+
+In this assignment, we estimate the factor-model regressions of Fama and French (1996). Go to Quercus and download ps_data.xlsx to download the data up to October 2021.
+
+This data set contains monthly returns on the 25 portfolios sorted by a firm's market cap and the book-to-market ratio. They also include the three factors from Fama and French (market, size, and value) as well as the monthly risk-free rate. Everything is in percent per month and downloaded from Kenneth French's website.
+
+The goal of this assignment is to run the CAPM and Fama-French 3-Factor model (FF3F) regressions using the 25 portfolios:
+
+$R_{i,t} - R_{f,t} = \alpha_i + \beta_i RMRF_t + \epsilon_{i,t}$ (1)
+
+$R_{i,t} - R_{f,t} = \alpha_i + \beta_i RMRF_t + s_i SMB_t + h_i HML_t + \epsilon_{i,t}$ (2)
+
+Then, we aim to evaluate the performance of the model. But we do these tasks step by step below.
+
+1.  Calculate excess return for each portfolio in each month. Excess return is a difference between portfolio returns and the risk-free rate. (You do not have to report the answer in your write-up.)
+2.  Calculate the average excess returns for each portfolio. Make a table for those numbers, and report them in a separate spreadsheet.
+3.  Estimate a regression in (1) for each of the 25 portfolios. Report the estimates for $\alpha_i$, $\beta_i$, and regression R-squared in the sheet you created in the previous question.
+
+    *hint: As before, I used linest function for my solution. You can get betas by =index(linest(., .,TRUE,TRUE),1,1) and alphas by =index(linest(.,.,TRUE,TRUE),1,2).*
+
+4.  Plot the Security Market Line (SML). That is, create a scatter plot using estimated $\beta_i$ in the x-axis, and the average excess returns in the y-axis. If the CAPM holds, what should the SML look like? In reality, what does it look like? Do you think that the CAPM holds?
+5.  Calculate the model-based risk premiums for each portfolio, and report those for each portfolio in the same table. In case you forgot, the CAPM predicts
+
+    $E[R_{i,t} - R_{f,t}] = E[RMRF]$
+
+    Using the small growth portfolio (SMALLLOBM Column B), confirm that $\alpha$ is the difference between the average excess returns in the data and the model's prediction.
+
+6.  Now, let's estimate FF3F in (2). Report your estimates for $\alpha$, $\beta$, $s$, and $h$ as well as the regression R-squared in the separate spreadsheet. You should add a row for the average excess returns from Q2 as well.
+
+    *hint: If you are using linest for multivariate regressions, watch out for the way Excel organizes the solution. If the RHVs are $x_1,x_2,...,x_K$, then for some reasons, Excel returns betas in the order of $x_K, x_{K-1}, ..., x_1$.*
+7.  Since there are three types of betas ($\beta$, $s$, $h$), we cannot really create the Security Market Line for FF3F. So, instead, let's compare the model-based risk premiums and the average excess returns in the data. Create a scatter plot where the x-axis is the model-based risk premiums and the y-axis is the data. If the model works, what do you expect to see? Do you see the pattern?
+8.  A model's error in this analysis is $\alpha$. But it is a bit difficult to see if errors are big or not because there are 25 numbers to check! So, to summarize the performance of the model, we can calculate the following statistics:
+
+    Mean Absolute Errors $= \frac{1}{25} \sum_{i=1}^{25} |\alpha_i|$
+
+    Root Mean Squared Errors $= \sqrt{\frac{1}{25} \sum_{i=1}^{25} \alpha_i^2}$
+
+    Since negative alphas are as bad for the model as positive alphas, we take either absolute value of the square of the raw error. Which model (i.e., CAPM or FF3F) has lower MAE/RMSE?
+9.  We did not talk much about R-squared of the regressions in (1) and (2). For an asset pricing model to work, do we need a high R-squared?
+10. How about t-statistics? Are high t-statistics for estimated $\alpha$ an important in judging the model's performance?

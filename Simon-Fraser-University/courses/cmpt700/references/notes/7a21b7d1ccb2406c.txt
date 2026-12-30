@@ -1,0 +1,624 @@
+# CMPT 700: Technical Writing and Research Communication
+
+## Experimentation & statistical principles, visualization
+
+2023-02-13
+
+## Today
+
+* Experimentation
+* Statistical principles
+* (Short) exercise: hypothesis-evidence reflection
+* Visualization basics
+* Practical guidelines for visualizations, figures, tables
+
+---
+
+## Computer science & empiricism
+
+---
+
+### What is "empiricism"?
+
+* Empirical: from Ancient Greek ἐμπειρία (experience), through Latin *experientia*, from which *experience* and *experiment* are derived
+* Knowledge is based on *experience* and *experimentation*
+* Knowledge is "tentative and probabilistic, subject to continued revision and falsification" [Shelley 2006]
+* Empirical research: experiments with *validated measurements*
+
+---
+
+## Experimentation
+
+[Figure: A cartoon showing two stick figures. The first panel has text "I USED TO THINK CORRELATION IMPLIED CAUSATION." The second panel has text "THEN I TOOK A STATISTICS CLASS. NOW I DON'T." The third panel has text "SOUNDS LIKE THE CLASS HELPED. WELL, MAYBE." The image is a comic strip.]
+
+---
+
+### The starting point: baselines
+
+* Experiments are designed to *measure a phenomenon* (e.g., speed, accuracy)
+* Measurements require a *basis for comparison* → baselines
+* Identify baselines *as early as possible*
+* Ask questions like
+    * What is a naïve/trivial/*stupid method* for my research problem statement?
+    * Is there a *state-of-the-art method*?
+    * How well would I expect baseline X to work? *When and why would it fail*?
+* Baselines can be a *"barrier to entry"*, but this is not an excuse to omit them!
+
+---
+
+### Next: data
+
+* Most experiments require data → select *appropriate and persuasive data*
+* Some questions to consider
+    * What data is available? Created by you or from somewhere else?
+    * How will data be gathered and standardized?
+    * Is the data *volume and quality* sufficient to reliably answer the hypothesis?
+    * What are likely *biases, flaws, important properties* of the data?
+    * What would results look like for this data if *hypothesis is true*? If it is false?
+* Identify data for which *hypothesis is least likely to hold*; if hypothesis is only tested on *"easy data"* experiments are unlikely to be persuasive
+* Are *multiple datasets required*? Are they independent / complementary to each other in terms of their properties?
+
+---
+
+### Recall: how to use evidence
+
+* Different types can confirm one another
+    * E.g., simulation to provide further evidence for proof
+    * E.g., real experiment to provide further evidence for simulations
+* But be careful to not confuse types
+    * E.g., an experiment done with a simplified mathematical model is not really an experiment
+* Make clear & connect to question in hypothesis
+    * What is being measured (*phenomenon*)
+    * How it is being measured (*measurement/metric*)
+* Choose type for *maximum persuasiveness*
+    * How convincing it will be to a reader considering the hypothesis
+    * Note: not wise to choose by "how easy it is to do"
+
+---
+
+### Interpretation of experiments
+
+* Always ask: are there *other possible interpretations* of the results?
+* Example: string search in file on disk
+    * Algo A scans file directly, algo B scans compressed form of file; "B faster than A"
+    * Q: other possible interpretations of this result?
+* *Predictivity*: experiments should provide evidence about general behavior, allow reliable prediction of what would happen on new data
+* Example: evaluating machine translation methods
+    * Metric A: count common words between machine and human translation
+    * Metric B: difference in character length between machine and human translation
+    * Q: which is more predictive?
+
+---
+
+### Robustness of experimental results
+
+* Experimental design should give unambiguous answer to hypothesis; *"success" should be obvious*, not subject to interpretation
+* Example: hypothesis that software development method X is faster than Y
+    * Team A using method X develops software faster than another team B using method Y
+    * Is hypothesis true unambiguously? Are there *other factors / interpretations*?
+* Common issue: *complex system evaluated only as a whole*
+    * E.g., search engine (crawler, parser, query engine) with changes in all three modules
+    * Impact of each module on results? Which module is more important?
+* Take care to think about *"outside" factors*, and *measure impact of parts*
+
+---
+
+### Coding for experiments
+
+* In principle, *coding is only needed to set up experiments*: generate, observe, measure a phenomenon to provide evidence for hypothesis
+* Keep things simple: e.g., if efficiency is not the point, don't optimize
+* *One task, one tool*: decompose problem into separate pieces of code
+* *Cut the right corners*: don't code for a day to save one hour of manual effort; *do code* for an hour to save a week of execution time, especially if you re-run!
+* Avoid unnecessary coding: use libraries if they fit your goals, don't innovate needlessly
+* *Verify your output*: e.g., if you wrote a compressor, test it with a decompressor
+* *Checkpoint your work*: develop checkpointing for long-running processes, version control your code, develop (and version control) experiment scripts storing important parameters
+* At the beginning ask: *are the planned experiments feasible*?
+    * What data volume is needed? Is it available? If not how long will it take to collect?
+    * How much execution time do I need? How many re-runs?
+    * What computational resources are required? For how long?
+
+---
+
+### Describing experiments
+
+* Interpretation and understanding of the results is as important as results themselves
+    * Don't just create figures and tables
+    * Describe the *significance of the results*
+    * Select *typical results* and say why they are typical
+    * Show *anomalies/failure cases* and discuss them
+    * Say which results *confirm or disprove hypothesis* and why
+* Experiments should be *verifiable and reproducible*
+    * Make clear connections between hypothesis and experimental design
+    * Describe in sufficient detail to allow replication by reader
+    * Otherwise, results cannot be trusted
+* Not all experiments need to be reported in a paper, but do keep detailed records
+    * A *"research notebook"* is the place to keep detailed notes on all experiments
+    * E.g., experiments to make preliminary choice between possible approaches for research problem
+    * The published record (i.e. paper) should *select necessary and minimal set of experiments* to provide evidence for the hypothesis
+
+---
+
+## Statistical principles
+
+[Figure: A three-panel comic strip about correlation and causation. The first panel shows a stick figure stating, "I used to think correlation implied causation." The second panel shows the same figure saying, "Then I took a statistics class. Now I don't." The third panel shows another stick figure responding, "Sounds like the class helped. Well, maybe." The figures are simple line drawings.]
+
+---
+
+### Why statistics?
+
+* Experiments are about *measurements* to record, compare, analyze
+* But *"raw numbers"* are often deceptive (e.g., confirmation bias)
+* A single measurement may be subject to *variability and randomness*
+    * Experimental inputs
+    * Conditions in which experiment is run
+    * Human assessment of the outputs
+* To gain trust: *repeat experiments* and apply statistical methods
+
+---
+
+### Variables, samples, and populations
+
+* Ideal experiment: *effect of one variable* on behavior being measured
+    * E.g., "How does increasing volume of data affect execution time?"
+    * Design experiment to minimize effect of "external factors"
+* In practice: *eliminating external factors is difficult*
+    * E.g., many factors influence disk access time
+    * One choice: clearly describe external factors so they can be reproduced
+    * Another choice: repeat experiments while varying external factors
+* Statistical view: measuring an event is a *"sample"*; all possible measurement runs is the *"population"* from which samples come
+    * Sample gives a numerical score for e.g., running time of program, classifier accuracy
+    * Value can change due to variability and randomness
+    * Decide possible input and conditions, and decide which to vary when measuring
+    * Can then aggregate samples and use statistical methods to estimate variability
+
+---
+
+### Aggregation and variability
+
+* Simple aggregation: *run experiment multiple times, report average*
+    * Usually arithmetic mean, sometimes median or trimmed mean
+    * Average is better predictor of score if experiment is to be re-run, better for comparison of results between experimental setups (e.g., comparing method)
+* But *average is not always a reasonable estimate of typical behavior*
+    * E.g., evaluating network delay for packet round-trip: some packets have infinite delay (lost), many fast responses and small number of very slow responses
+    * Consequence: maximum or minimum sometimes better
+    * E.g., minimum time for distributed system to process an input is "purest run" with least additional work due to external factors
+
+---
+
+### Aggregation and variability
+
+* Averages measure typical behavior, but *variability is often important*
+    * E.g., a paper where authors measured a distributed system with 64 remote servers processing relational database operations found "surprising" result that method was faster for 4M records than for 3M records
+    * Average timings included outlier samples due to other traffic on the network
+* Common variability statistic: *standard deviation*
+    * Quantifies variability in single value; same units as arithmetic mean
+    * Used for statistical inference and significance tests
+* Alternative: *quantiles*
+    * E.g., 25th and 75th percentile
+    * Often combined with median (the 50th percentile); prefer an odd number of experiment runs so that middle run is the median
+* Report averages only to *precision corresponding to accuracy of average*
+    * Many decimal places for a highly variable phenomenon are misleading
+    * E.g., "average is 1.161s" for 1.143, 0.918, 1.398, 1.535
+    * Standard deviation for above is 0.116 so should report 1.2 s
+
+---
+
+### Statistical tools
+
+* Commonly used statistical tools
+    * *Correlation*: measure whether two variables depend on each other
+    * *Regression*: identify relationship between two variables
+    * *Hypothesis testing*: is the result due to chance or not?
+* Example: determine whether a coin is biased (not 50% chance of H/T)
+    * Experiment: flipped 12 times, 9 times was H
+    * Naïve conclusion: coin is biased
+    * But a sequence of tosses for an unbiased coin will diverge from 50%
+    * Correct question: how likely is a sequence of 9 H in 12 flips, if the coin is unbiased?
+    * Answer: 299 / 2^12 = 7.3% probability of getting sequence with 9 heads
+* Common protocol: <5% probability to reject "null hypothesis" that coin is unbiased; also referred to as the *p-value* where 0.05 is common
+* See references for more details on hypothesis testing principles
+
+---
+
+### Hypothesis-evidence reflection exercise
+
+* Before class each of you identified
+    * Your project's *key hypothesis*
+    * What *types of evidence* did you use in your project?
+    * What did that evidence *measure / show*? (speed, accuracy, correctness etc.)
+    * What were the *points of comparison*? (baselines, ablations etc.)
+    * Did you use any *datasets*? (were they previously available or did you create them?)
+* Now, think about below questions and submit your responses at https://bit.ly/cmpt700-feb13 (very short answer for each, 5min total)
+    * In what case(s) is your hypothesis least likely to hold? Does your evidence test any such case(s)?
+    * Assume the evidence shows your hypothesis is true. Any predictions you can make about something else that is likely true? Or something else is likely false?
+
+---
+
+## What is visualization?
+
+[Some slides courtesy of Jeffrey Heer, Stanford CS 448B]
+
+---
+
+### What is visualization?
+
+[Image: A portrait of a man wearing glasses and smoking a pipe.]
+"...finding the artificial memory that best supports our natural means of perception."
+[Jacques Bertin 1967]
+
+"The use of computer-generated, interactive, *visual representations of data to amplify cognition*."
+[Card, Mackinlay, and Shneiderman 1999]
+
+[Image: The cover of the book "Readings in Information Visualization: Using Vision to Think".]
+
+---
+
+### Visual representation of data: a long history
+
+[Image: A table comparing different numbering systems from various ancient cultures (e.g., Roman, Greek, Egyptian, Babylonian, Mayan, Mayan digits) and also showing tally marks for numbers 1-9, 50, and 100. The table has columns labeled "Arabic-Indic", "Roman", "Greek", "Egyptian", "Cuneiform", "Mayan", "Chinese", "Mayan digits".]
+
+http://www.earth360.com/math-naturesnumbers.html
+
+---
+
+### The value of visualization: example
+
+[Image: A world map stylized to show glowing lines representing connections, suggesting a network or data flow across the globe.]
+
+Facebook friend connections "internet" [2018]
+
+---
+
+### Let's look at some data
+
+| Set A |  | Set B |  | Set C |  | Set D |  |
+|---|---|---|---|---|---|---|---|
+| X | Y | X | Y | X | Y | X | Y |
+| 10 | 8.04 | 10 | 9.14 | 10 | 7.46 | 8 | 6.58 |
+| 8 | 6.95 | 8 | 8.14 | 8 | 6.77 | 8 | 5.76 |
+| 13 | 7.58 | 13 | 8.74 | 13 | 12.74 | 8 | 7.71 |
+| 9 | 8.81 | 9 | 8.77 | 9 | 7.11 | 8 | 8.84 |
+| 11 | 8.33 | 11 | 9.26 | 11 | 7.81 | 8 | 8.47 |
+| 14 | 9.96 | 14 | 8.1 | 14 | 8.84 | 8 | 7.04 |
+| 6 | 7.24 | 6 | 6.13 | 6 | 6.08 | 8 | 5.25 |
+| 4 | 4.26 | 4 | 3.1 | 4 | 5.39 | 19 | 12.5 |
+| 12 | 10.84 | 12 | 9.11 | 12 | 8.15 | 8 | 5.56 |
+| 7 | 4.82 | 7 | 7.26 | 7 | 6.42 | 8 | 7.91 |
+| 5 | 5.68 | 5 | 4.74 | 5 | 5.73 | 8 | 6.89 |
+| **Summary Statistics** |  | **Linear Regression** |  |  |  |  |  |
+| ux=9.0 σx= 3.317 |  | Y = 3 + 0.5 X |  |  |  |  |  |
+| Uy=7.5 σy= 2.03 |  | R² = 0.67 |  |  |  |  |  |
+|  |  |  |  |  |  | [Anscombe 73] |  |
+
+---
+
+### Let's look at some data
+
+[Figure: Four scatter plots labeled Set A, Set B, Set C, and Set D. Each plot shows data points with an X and Y axis. Set A shows a generally increasing trend. Set B shows a curve that peaks and then plateaus. Set C shows a generally increasing trend. Set D shows a vertical cluster of points around X=9, with one outlier point at X=19.]
+
+---
+
+### The value of visualization
+
+* **Record** information
+    * Blueprints, photographs, seismographs, ...
+* **Analyze** data to support reasoning
+    * Develop and assess hypotheses
+    * Discover errors in data
+    * Expand memory
+    * Find patterns
+* **Communicate** information to others
+    * Share and persuade
+    * Collaborate and revise
+
+---
+
+### Analyze & support reasoning: an early example
+
+[Image: A map of a London street grid with dots representing deaths from cholera and crosses representing pumps. The map includes street names like "Oxford Street" and "Golden Square".]
+
+1854 plot by John Snow of position of each cholera case on map [Tufte 83]
+
+---
+
+## Visualization basics
+
+[Image: Three wooden alphabet blocks stacked on top of each other. The top block shows "A", the middle shows "B", and the bottom shows "C".]
+
+---
+
+### The "visualization reference model"
+
+[Diagram: A flowchart showing the process from Raw Data to Data Tables, then to Visual Structures, and finally to Views, leading to a Task. Arrows indicate transformations between these stages, including Data Transformations, Visual Encodings, and View Transformations.]
+
+---
+
+### "Visualization reference model": a different view
+
+[Diagram: A more detailed model showing "task" feeding into "data" and "domain". "Data" is described with physical type, abstract type, and nominal/ordinal categories. "Domain" includes metadata, semantics, and conceptual model. Both "task" and "data" feed into "processing algorithms" and "mapping" (visual encoding, visual metaphor), which then produce an "image" via the visual channel and retinal variables.]
+
+---
+
+### Data models vs conceptual models
+
+* Data models are *low-level descriptions of data*
+    * Math: sets with operations on them
+    * Example: integers with + and x operators
+* Conceptual models are *mental constructions*
+    * Include semantics and support reasoning
+* Examples: data vs conceptual
+    * 1D floats vs temperature
+    * 3D vector of floats vs spatial position
+
+---
+
+### Data types
+
+* **N - Nominal** (categorical, i.e., labels)
+    * Fruits: apples, oranges, ...
+* **O - Ordinal** (ordered)
+    * Quality of meal: Grade A, AA, AAA; 1-5 star rating
+* **Q - Interval** (location of zero arbitrary)
+    * Dates: Jan 19, 2006; Location: (33.98, -118.45)
+    * Like geometric point: origin set by convention
+    * Only differences (i.e., intervals) are comparable
+* **Q - Ratio** (zero is fixed)
+    * Physical measurement: length, mass, temperature,...
+    * Counts and amounts
+    * Like geometric vector, origin is meaningful
+
+S. S. Stevens, On the theory of scales of measurements, 1946
+
+---
+
+### Data types & operations
+
+* **N - Nominal** (categorical, i.e., labels)
+    * Operations: = ≠
+* **O - Ordinal**
+    * Operations: = ≠ < >
+* **Q - Interval** (location of zero arbitrary)
+    * Operations: = ≠ < > -
+    * Can measure distances or spans
+* **Q - Ratio** (zero fixed)
+    * Operations: = ≠ < > ÷
+    * Can measure ratios or proportions
+
+S. S. Stevens, On the theory of scales of measurements, 1946
+
+---
+
+### Example: from data model to N,O,Q data type
+
+* **Data model**
+    * 32.5, 54.0, -17.3, ...
+    * floats
+* **Conceptual model**
+    * Temperature (°C)
+* **Data type**
+    * Burned vs not burned (N)
+    * Hot, warm, cold (O)
+    * Continuous range of values (Q)
+
+---
+
+### Example: census data
+
+N, O, Q?
+
+*   **People Count:** # of people in group
+*   **Year:** 1850 - 2000 (every decade)
+*   **Age:** 0 - 90+
+*   **Marital Status:** single, married, divorced, ...
+
+---
+
+### Example: census data
+
+N, O, Q?
+
+*   **People Count:** Q-Ratio
+*   **Year:** Q-Interval, or O
+*   **Age:** Q-Ratio, or O
+*   **Marital Status:** N
+
+---
+
+### Mapping: visual encoding variables
+
+[Image: A chart titled "LES VARIABLES DE L'IMAGE" and "LES VARIABLES DE SEPARATION DES IMAGES". It shows how visual properties (position, size, value, texture, color, orientation, shape) can be used to encode different types of data (points, lines, zones, grain, color, orientation, form). It displays examples of each variable and data type combination.]
+
+Sémiologie Graphique [Jacques Bertin 1967]
+
+---
+
+### Examples: value and hue visual encodings
+
+*   **Value** is perceived as *ordered*
+    *   encode ordinal variables (O)
+    *   encode continuous variables (Q) [not as well]
+
+[Image: Two grayscale bars. The top one shows distinct steps of gray, from black to white. The bottom one shows a smooth gradient from black to white.]
+
+*   **Hue** is normally perceived as *unordered*
+    *   encode nominal variables (N) using color
+
+[Image: A row of colored squares showing distinct colors: red, orange, yellow, green, blue, purple, pink.]
+
+---
+
+### Bertin's "Levels of Organization"
+
+[Table: A grid showing which visual variables (Position, Size, Value, Texture, Color, Orientation, Shape) can be used to encode different data types (N, O, Q).
+Position: N O Q
+Size: N O Q
+Value: N O q
+Texture: N o
+Color: N
+Orientation: N
+Shape: N]
+
+*   Nominal
+*   Ordinal
+*   Quantitative
+
+Note: Q < O < N
+
+---
+
+### Let's deconstruct some examples
+
+[Image: A bar chart showing "U.S. Federal Government Spending 2012-2021". There are two bars labeled "Baseline" and "With Cuts". The "Baseline" bar shows "$46.055 Trillion" and the "With Cuts" bar shows "$43.665 Trillion". The Y-axis is "Spending in Trillions" and goes up to 50.]
+
+Baseline uses CBO baseline from
+http://www.cbo.gov/ftpdocs/120xx/doc12039/01-26_FY2011Outlook.pdf
+Cuts assume all $2.4 trillion in cuts are made over the 10 years.
+
+---
+
+### Let's deconstruct some examples
+
+[Image: A bar chart showing "U.S. Federal Government Spending 2012-2021". There are two bars labeled "Baseline" and "With Cuts". The "Baseline" bar shows "$46.055 Trillion" and the "With Cuts" bar shows "$43.665 Trillion". The Y-axis is "Spending in Trillions" and goes up to 50.]
+
+Baseline uses CBO baseline from
+http://www.cbo.gov/ftpdocs/120xx/doc12039/01-26_FY2011Outlook.pdf
+Cuts assume all $2.4 trillion in cuts are made over the 10 years.
+
+*   X-axis: "baseline" vs "with cuts" (N)
+*   Y-axis: spending (Q)
+
+---
+
+### Let's deconstruct some examples
+
+[Image: A line graph showing "Exports and Imports to and from DENMARK & NORWAY from 1700 to 1780". Two colored areas represent "BALANCE AGAINST" and "BALANCE IN FAVOUR OF ENGLAND". The X-axis is time, and the Y-axis shows currency values. The graph shows fluctuations over time, with a significant upward trend for England's favor in later years.]
+
+[Playfair 1786]
+
+---
+
+### Let's deconstruct some examples
+
+[Image: A line graph showing "Exports and Imports to and from DENMARK & NORWAY from 1700 to 1780". Two colored areas represent "BALANCE AGAINST" and "BALANCE IN FAVOUR OF ENGLAND". The X-axis is time, and the Y-axis shows currency values. The graph shows fluctuations over time, with a significant upward trend for England's favor in later years.]
+
+[Playfair 1786]
+
+*   X-axis: Year (Q)
+*   Y-axis: Currency (Q)
+*   Color: Imports/exports (N, O)
+
+---
+
+### Principles for choosing visual encodings
+
+*   Challenge: Assume 8 visual encodings and n data attributes. We would like to pick the "best" encodings among set of possibilities with size (n+1)⁸
+*   *Principle of consistency*: The properties of the image (visual variables) should match the properties of the data
+*   *Principle of importance ordering*: Encode the most important information in the most effective way
+
+[Image: A grid of 3x3 diagrams labeled 1 through 9, illustrating different ways to represent data visually.]
+
+[Bertin, Graphics and Graphic Info. Processing, 1981]
+
+---
+
+### Visualization basics summary: things to remember
+
+*   Why is visualization important?
+*   Data models vs conceptual models
+*   Types of data variable: N, O, Q
+*   Visual encoding variables
+
+---
+
+## Practical guidelines for visualizations, figures, tables
+
+---
+
+### Minimize unnecessary elements
+
+[Image: Two plots showing "Success rate" vs "Number of elements inspected". The plot on the left (marked with a red X) has many grid lines and labels, appearing cluttered. The plot on the right (marked with a green checkmark) is cleaner, with fewer grid lines and a clearer presentation of the data curves.]
+
+---
+
+### Choose axis scales to reveal patterns
+
+[Image: Two plots showing "Time (ms)" vs "Threshold". The plot on the left (marked with a red X) uses a linear scale for the X-axis, making the data appear flat. The plot on the right (marked with a green checkmark) uses a logarithmic scale for the X-axis, revealing the distinct patterns of the "Sorted method" and "Unsorted method".]
+
+---
+
+### Prefer graph instead of table for multi-dimensional comparisons
+
+[Image: On the left, a table lists methods A-G with "Space (%)" and "Time (ms)". On the right, a scatter plot shows "Space overhead (%)" on the X-axis and "Time (ms)" on the Y-axis, with points labeled A-G. The scatter plot effectively visualizes the trade-offs between space and time for each method, which is less apparent in the table.]
+
+---
+
+### Diagrams: reduce clutter, focus on readability
+
+[Image: Two diagrams illustrating system architecture. The diagram on the left (marked with a red X) is dense and complex. The diagram on the right (marked with a green checkmark) is simplified, with clearer boxes and connections, making it easier to understand the relationships between components.]
+
+---
+
+### Tables: minimize lines, reveal hierarchy, have descriptive row and column titles
+
+[Image: Two tables. The table on the left (marked with a red X) uses many lines and has generic column titles. The table on the right (marked with a green checkmark) has fewer lines, uses a hierarchical structure, and has descriptive row and column titles.]
+
+---
+
+# Recap for today
+
+*   Computer science & empiricism
+*   Experimentation
+*   Statistical principles
+*   Visualization basics
+*   Practical guidelines for visualizations, figures, tables
+
+---
+
+# Readings & references
+
+*   Writing for Computer Science Chapters 14-15 [Zobel]
+*   Statistical Methods for HCI Research [Yatani]
+*   Measuring Computer Performance: A Practitioner's Guide [Lilja]
+*   Stanford CS303: Designing Computer Science Experiments
+*   SFU CMPT 767
+*   Stanford CS 448B Visualization
+*   Edward Tufte's books
+
+[Image: Three book covers by Edward Tufte: "The Visual Display of Quantitative Information", "Envisioning Information", and "Visual Explanations".]
+
+---
+
+# Next exercise: figure re-design
+
+*   Select a figure (graph, plot, diagram) from a paper of your choice
+*   Refer to visualization guidelines and prepare improved version of figure (can use simple sketch and/or annotate on top of original figure)
+*   Submit original + improved version before class (PDF format)
+*   We will discuss positives, negatives, and improvements in small groups
+
+---
+
+# Notes on research critique assignments
+
+*   Firstly, good job! This is a challenging assignment → iterate & improve
+*   Common issues with *summary critiques*
+    *   Overly long summaries describing entire talk à can pick one research problem
+    *   Generic comments on positives/negatives ("slides were good") à be specific
+    *   Summary without "takeaway message", positives without "why", negatives without "how to improve" à check instructions, ensure you have required content
+    *   Entire sections as bullet points à use full paragraphs (short lists are fine)
+    *   Mixed tenses (past, present) à Be consistent, use one verb tense throughout
+*   Common issues with *peer feedback*
+    *   Incomplete submission (not using rubric) à submit comments on rubric
+    *   Incomplete feedback à give feedback on all rubric axes
+    *   Generic or imprecise feedback ("good job") à be specific
+    *   Rubric axis grades inconsistent with comments à be consistent; also note that peer feedback is not used for grading
+
+---
+
+# Quick reminders on upcoming assignments
+
+*   Critique assignment #2 peer feedback due *Wed Feb 15th 4:59pm*
+*   Project proposal & literature review due *Friday Feb 17th 4:59pm*
+    *   Use LaTeX template from your area (but don't use template's section structure)
+    *   No abstract required
+    *   Refer to assignment instructions and grading rubric for expected content
+    *   Make sure you start early and let us know if you have questions

@@ -1,0 +1,76 @@
+# ELEC 484 2018 Assignment 0 solutions
+
+## Question 1 ELEC 310 review
+
+Reiss-McPherson text Chapter 1 page 18-19 question 1 (4 marks)
+
+1.  **Compute the z domain representation of an impulse**
+
+    ```
+    x(n) = { 1  n=0
+           { 0  n≠0
+    ```
+
+    **and of a step function**
+
+    ```
+    x(n) = { 1  n≥0
+           { 0  n<0
+    ```
+
+    $$ X(z) = \sum_{n=-\infty}^{\infty} x(n)z^{-n} = x(0) = 1 $$
+
+    $$ X(z) = \sum_{n=0}^{\infty} x(n)z^{-n} = \sum_{n=0}^{\infty} (z^{-1})^n = \frac{1}{1-z^{-1}} = \frac{z}{z-1} $$
+
+    **Alternative approach for Z transform of a unit step:**
+
+    ð?‘?ð?‘?ð?‘?ð?‘?ð?‘?ð?‘?ð?‘?ð?‘?ð?‘?ð?‘?ð?‘?ð?‘? = âï + ð?‘?§ð?‘?MATHISÖZ‘§
+
+    1
+    DS, 1
+    =
+    ð´§ð´§
+
+    Ta öz söz göz‘§â^’
+
+---
+
+## Question 5
+
+[Figure: Block diagram of a digital filter with inputs x[n] and y[n], and components including delays (z⁻¹), adders (+), and gains (0.2, 0.4, -0.2).]
+
+â€¢ a. (4 marks) Write the difference equation corresponding to the block diagram in Figure 1.8. Is this an FIR or IIR filter? Why?
+
+â€¢ b. (3 marks) From the difference equation, take the Z transform and derive the transfer function H(z) = Y(z)/X(z).
+
+â€¢ c. (2 marks) What are the values of H(z) at z = e⁰ = 1 and eJii = â^^1? Roughly, how does this filter affect the frequency content of the input signal?
+
+â€¢ d (3 marks) test this filter using Matlab command "fvtool" and find the impulse response, frequency response, pole-zero plot (3 marks) and compare the impulse response numbers and pole zero locations with what you obtained my mathematics
+
+---
+
+## Solution
+
+**5a**
+
+$$ y[n]=0.4y[n-1]-0.2y|n-2]+0.2x[n]+0.4x[n-1]+0.2x[n-2] $$
+
+IIR filter because it contains feedback terms (past outputs as well as past inputs)
+
+**5b**
+
+$$ Y(z)=0.4z^{-1}Y(z)-0.2z^{-2}Y(z)+0.2X(z)+0.4z^{-1}X(z)+0.2z^{-2}X(z) $$
+
+$$ \frac{Y(z)}{X(z)} = \frac{0.2+0.4z^{-1}+0.2z^{-2}}{1-0.4z^{-1}+0.2z^{-2}} = \frac{0.2 + 0.4z + 0.2z^2}{1 - 0.4z + 0.2z^2} $$
+
+**5c**
+
+$$ H(z=1)=1 $$
+
+$$ H(z=-1)=0 $$
+
+lowpass
+
+**5d**
+
+`fvtool([0.2 0.4 0.2],[1 -0.4 0.2])`

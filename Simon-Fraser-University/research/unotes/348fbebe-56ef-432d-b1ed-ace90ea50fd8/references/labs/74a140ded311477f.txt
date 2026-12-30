@@ -1,0 +1,232 @@
+# **Lab 2**
+# **Web Server (Python ver. 3.6.1)**
+# Please see the file Readme.txt for the program general function description
+# Designed by Hao Zheng, hza88
+# My design is about that set up the TCP connection between the server and the
+client, receive the HTTP request from the client for a text file located on the
+server, send the HTTP response including status, header and requested text file to
+the client, and close the connection
+#Assume the server keep alive (keep listening) after sending the response to each
+client's request. (After sending the response, the server just close the connection
+for this request)
+# Tested successfully by using Google Chrome Web Browser and Safari Web Brower: the
+brower is a client, send a HTTP request
+http://localhost:20006/Users/ericzheng/Downloads/ABC.txt, the server located the
+text file on the server and send it back to the client, the browser shows the file
+content, if the file is not at the location, the server sends '404: File Not Found'
+response back to the client, and the browser shows '404: File Not Found'
+# Test file in text format with the name ABC.txt
+#Attached the test file and a screen shot of a successful test on my computer
+```python
+import socket
+import sys
+import select
+import queue
+import time
+import threading
+import datetime
+import io
+import mimetypes
+```
+# WebServer class
+```python
+class WebServer():
+    def __init__(self, hostName, port):
+        self.hostName = hostName
+        self.port = port
+        #self.new_connectionSocket = []
+        #self.client_address = []
+
+    def TCPsocketcreate(self):
+        # Method
+        # Create a IPv4, TCP type socket
+        self.socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        # AF_INET indicates that the underlying network is using IPv4, SOCK_STREAM indicates that it
+        # is a TCP socket
+        print('TCP socket created')
+
+    def bind(self):
+        # Method
+        # Bind socket (assign host address and port number 6999 to the server's socket)
+        # print (self.hostName + str(self.port))
+        try:
+            self.socket.bind((self.hostName, self.port))
+            print('Socket bind complete')
+        except socket.error as msg:
+            print('Bind failed. Error Code: ' + str(msg))
+            sys.exit()
+
+    def listen(self):
+        # Method
+        # Make server listen for TCP connection requests from any client
+        self.socket.listen(5)
+        # The 5 is
+        # the maximum number of connections allowed to wait in a queue for response
+        print('The server is ready to receive' + '->' + 'Listening...')
+        while True:
+            # a new socket (connectionSocket) in the server created and dedicated to
+            # this particular client., address records client IP address and port number
+            (connectionSocket, address) = self.socket.accept()
+            # self.new_connectionSocket = connectionSocket
+            # self.client_address = address
+            # The client and server then complete the handshaking (creating a TCP
+            # connection between the client's socket and the server's connectionSocket)
+            print('Connected with client ' + address[0] + ':' + str(address[1]))
+            # Create multiple threads handling clients' requests, up to 5
+            threading.Thread(target=self.handle_client_request,
+                             args=(connectionSocket, address)).start()
+
+    def handle_client_request(self, connectionSocket, address):
+        # Handle client's request and make a response
+        # Method
+        while True:
+            # print ('AAA')
+            requestmessage = connectionSocket.recv(4096)
+            # Capture
+            # the request message from client
+            print('Request comes from client IP: ' + str(address[0]))
+            if not requestmessage:
+                # if
+                # requestmessage is any kind of zero, empty container, or False, the loop break
+                print('Request comes from client IP: ' + str(address[0]) +
+                      ' invalid')
+                break
+            print('Message:' + str(requestmessage[0]))
+            request_line, header_lines, body = requestmessage.partition(b'\r\n')
+            # Partition HTTP request message to parse method, url, version,
+            method, url, version = request_line.split(b' ')
+            if not version:
+                # Assume if
+                # the version field is any kind of zero, empty container, or False, the version is
+                # considered not supported and return '505 HTTP Version Not Supported' response (just
+                # for assignment required function, in reality most version is supported)
+                print('505 HTTP Version Not Supported')
+                file_contents = b'505: HTTP Version Not Supported'
+                version = b'Unknown'
+                status_code = '505'
+                phrase = 'HTTP Version Not Supported'
+                content_type = 'N/A'
+                # Construct the HTTP response message '505' format
+                Status_line = version + b' ' + ' '.join([status_code,
+                                                         phrase]).encode('ASCII')
+                Current_date_time_line = ('Date: ' +
+                                          datetime.datetime.now().strftime("%Y-%m-%d %H:%M")).encode('ASCII')
+                Server_line = ('Server: ' + self.hostName).encode('ASCII')
+                Last_Modified_line = ('N/A').encode('ASCII')
+                Etag_line = ('N/A').encode('ASCII')
+                AR_line = ('Accept-Range: bytes').encode('ASCII')
+                Content_length_line = ('N/A').encode('ASCII')
+                KA_line = ('N/A').encode('ASCII')
+                Connection_line = ('N/A').encode('ASCII')
+                CT_line = ('N/A').encode('ASCII')
+                response = b'\r\n'.join([Status_line, Current_date_time_line,
+                                         Server_line, Last_Modified_line, Etag_line, AR_line, Content_length_line, KA_line,
+                                         Connection_line, CT_line + b'\r\n', file_contents])
+                # Send the '505' response
+                connectionSocket.send(response)
+                print('***Response sent')
+                # The server closes the connection after sending the response
+                connectionSocket.close()
+                print('***Connection with IP ' + str(address[0]) + ' closed\n')
+                break
+            filepath = url.decode('ASCII')
+            # Decode the
+            # requested file path
+            print('***Requested file path: ' + filepath)
+            try:
+                # Try to
+                # open a file located at filepath, 'rb' work fine with binary and text file
+                # print ('A')
+                f = open(filepath, 'rb')
+                file_contents = f.read()
+                print('B')
+                status_code = '200'
+                phrase = 'OK'
+                content_type = mimetypes.guess_type(filepath)[0]
+                # Guess the
+                # type of a file based on its filename or URL
+                if not content_type:
+                    content_type = 'text/plain'
+                print('***File ' + filepath + ' Found, 200 OK ')
+            except IOError:
+                # If the
+                # requested file is not present in the server, return '404 Not Found' response
+                file_contents = b'404: File Not Found'
+                status_code = '404'
+                phrase = 'Not Found'
+                content_type = 'text/html'
+                print('***File ' + filepath + ' 404 Not Found')
+                # Construct the HTTP response message '404' format
+                Status_line = version + b' ' + ' '.join([status_code,
+                                                         phrase]).encode('ASCII')
+                Current_date_time_line = ('Date: ' +
+                                          datetime.datetime.now().strftime("%Y-%m-%d %H:%M")).encode('ASCII')
+                Server_line = ('Server: ' + self.hostName).encode('ASCII')
+                Last_Modified_line = ('Last-Modified: 2017-07-09'
+                                      ' 20:00').encode('ASCII')
+                Etag_line = ('Etag: "17dc-a5c-bf716880" ').encode('ASCII')
+                AR_line = ('Accept-Range: bytes').encode('ASCII')
+                Content_length_line = ('N/A').encode('ASCII')
+                KA_line = ('timeout=10, max=100').encode('ASCII')
+                Connection_line = ('Keep-Alive').encode('ASCII')
+                CT_line = ('Content-Type: ' + content_type).encode('ASCII')
+                response = b'\r\n'.join([Status_line, Current_date_time_line,
+                                         Server_line, Last_Modified_line, Etag_line, AR_line, Content_length_line, KA_line,
+                                         Connection_line, CT_line + b'\r\n', file_contents])
+                # Send the '404' response
+                connectionSocket.send(response)
+                print('***Response sent')
+                # The server closes the connection after sending the response
+                connectionSocket.close()
+                print('***Connection with IP ' + str(address[0]) + ' closed\n')
+                break
+            # Construct the HTTP response message '200' format including status
+            # line, header lines, and request file & Encode
+            Status_line = version + b' ' + ' '.join([status_code,
+                                                     phrase]).encode('ASCII')
+            Current_date_time_line = ('Date: ' +
+                                      datetime.datetime.now().strftime("%Y-%m-%d %H:%M")).encode('ASCII')
+            Server_line = ('Server: ' + self.hostName).encode('ASCII')
+            Last_Modified_line = ('Last-Modified: 2017-07-09'
+                                  ' 20:00').encode('ASCII')
+            Etag_line = ('Etag: "17dc-a5c-bf716880" ').encode('ASCII')
+            AR_line = ('Accept-Range: bytes').encode('ASCII')
+            Content_length_line = ('Content-Length: '
+                                   + str(len(file_contents))).encode('ASCII')
+            KA_line = ('Always').encode('ASCII')
+            Connection_line = ('Keep-Alive').encode('ASCII')
+            CT_line = ('Content-Type: ' + content_type).encode('ASCII')
+            response = b'\r\n'.join([Status_line, Current_date_time_line,
+                                     Server_line, Last_Modified_line, Etag_line, AR_line, Content_length_line, KA_line,
+                                     Connection_line, CT_line + b'\r\n', file_contents])
+            # print ('debug')
+            # Send the '200' response
+            connectionSocket.send(response)
+            print('***Response sent')
+            # The server closes the connection after sending the response
+            connectionSocket.close()
+            print('***Connection with IP ' + str(address[0]) + ' closed\n')
+            break
+```
+# Main function for execution
+```python
+if __name__ == '__main__':
+    # Set initial value
+    hostName = ""
+    # Symbolic name, meaning all available interfaces
+    port = 20006
+    # Set
+    # the integer variable value for the port number, choose a number which is not a
+    # reserved one
+    server1 = WebServer(hostName, port)
+    # Create a WebSever object
+    server1.TCPsocketcreate()
+    # Call
+    # TCPsocketcreate() method on the object
+    server1.bind()
+    # Call
+    # bind() method on the object
+    server1.listen()
+    # Call
+    # listen() method on the object
+```

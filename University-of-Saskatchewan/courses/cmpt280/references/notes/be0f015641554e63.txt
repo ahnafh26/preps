@@ -1,0 +1,370 @@
+# **Intermediate Data Structures and Algorithms**
+
+## **Lists, Testing**
+
+**Mark Eramian**
+
+Course readings for
+CMPT 280
+
+---
+
+Copyright c 2014 Mark Eramian
+
+PRODUCED BY THE AUTHOR FOR STUDENTS IN CMPT 280.
+CS.USASK.CA
+
+LaTeX style files used under the Creative Commons Attribution-NonCommercial 3.0 Unported License, Mathias Legrand ([redacted]) downloaded from WWW.LATEXTEMPLATES.COM.
+Chapter heading image reproduced with permission, downloaded from WWw.FREEDIGITALPHOTOS.NET.
+Licensed under the Creative Commons Attribution-NonCommercial 3.0 Unported License (the "License"). You may not use this file except in compliance with the License. You may obtain a
+copy of the License at http://creativecommons.org/licenses/by-nc/3.0. Unless required
+by applicable law or agreed to in writing, software distributed under the License is distributed on
+an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+express or implied. See the License for the specific language governing permissions and limitations
+under the License.
+
+First edition, January 2014
+
+---
+
+[Image: Title page with "Intermediate Data Structures and Algorithms" and author name]
+
+---
+
+**Contents**
+
+**1 Lists** 5
+1.1 Abstract Data Type: List 5
+1.2 List Implementations 6
+1.2.1 Array-based Lists 6
+1.2.2 Linked Lists 7
+1.3 Linked List Variants 8
+
+**2 Testing** 11
+2.1 Regression Testing 11
+2.1.1 Characteristics of a Good Regression Test 11
+2.1.2 Test Cases 12
+2.1.3 Steps for Creating an Individual Test Case 12
+2.2 Techniques to Identify Test Cases 13
+2.2.1 Black-box Testing 13
+2.2.2 White-box Testing 13
+2.2.3 Black or White-Box Testing? 14
+2.2.4 Things to focus on when generating test cases. 14
+2.2.5 Things that don't need to be tested 14
+2.3 Regression Test Programs in Java 14
+2.3.1 Testing Methods that Return a Value 15
+2.3.2 Testing Methods that Change the State 15
+2.3.3 Testing Methods that Throw Exceptions 16
+
+**3 Cursors and Iterators** 19
+3.1 Postion and Iteration 19
+3.2 Cursors 19
+3.3 A Cursor Interface 20
+3.3.1 Implementing Cursors in a List 21
+3.3.2 Linear Iteration with Cursors 22
+3.4 Iterators 22
+
+**4 Timing Analysis** 25
+4.1 Algorithm Analysis 25
+4.2 Counting Out Time 26
+4.2.1 Statement Counting 26
+4.2.2 The Active Operation Approach 27
+4.2.3 OPTIONAL READING: Counting Primitive Operations 28
+4.3 Big-Oh Notation 28
+4.4 Big-Theta Notation 30
+4.5 Obtaining Tight Upper Bounds (Big-Oh) By Inspection 30
+4.6 Putting It All Together 31
+4.7 Interlude: Summation Notation and Common Closed Forms 32
+4.7.1 Manipulating Summation Notation 32
+4.7.2 Closed Forms of Common Summations 32
+
+**5 Abstract Data Types** 35
+5.1 Data Structures 35
+5.1.1 Data Type vs Data Structure 36
+5.2 Abstract Data Types 36
+5.2.1 Why do we use ADTs? 37
+5.2.2 Why do we encapsulate the implementation of an ADT? 37
+5.3 ADT Specification 37
+5.3.1 Set-based Specification 38
+5.3.2 Components of the Specification 38
+5.3.3 Specifying the Sets used in the Specification 38
+5.3.4 Specifying the Name of the ADT 39
+5.3.5 Specifying the Signatures of Operations 39
+5.3.6 Specifying the Preconditions 40
+5.3.7 Specifying the Semantics 40
+5.3.8 More Examples? 41
+
+**6 Trees** 43
+6.1 Properties of Trees 43
+6.2 Object-Oriented Design for a Binary Tree ADT 45
+6.2.1 A SimpleTree280 Interface 47
+6.2.2 Implmenting the SimpleTree280<I> Interface 47
+
+**7 Cloning ADTs** 49
+7.1 Cloning 49
+7.2 Shallow Clones 49
+7.3 Deep Clones 50
+7.4 Cloning in Java 50
+
+**8 Tree Traversals** 53
+8.1 Tree Traversals 53
+8.1.1 Traversals for General Trees 53
+8.1.2 Traversals for Binary Trees 55
+8.2 Visits 56
+
+**9 Ordered Binary Trees** 57
+9.1 Ordered Binary Trees 57
+9.1.1 Review: Searching an Ordered Binary Tree 58
+9.1.2 Review: Insertion into a binary search tree. 58
+9.2 A Full-featured Ordered Binary Tree 59
+
+**10 Deletion from Ordered Binary Trees** 63
+10.1 Deletion of Elements from Ordered Binary Trees 63
+10.1.1 Deleting a Node with Zero Children 64
+10.1.2 Deleting a Node with One Child 64
+10.1.3 Deleting a Node with Two Children 64
+
+**11 AVL Trees** 69
+11.1 Balanced Trees 69
+11.1.1 Imbalance and Maximum Imbalance 71
+11.2 AVL Trees 71
+11.2.1 AVL Imbalance Cases 72
+11.2.2 Repairing Imbalance 73
+
+**12 2-3 Trees** 75
+12.1 Prelude: Key-item Pairs 75
+12.2 2-3 Trees 76
+12.2.1 Searching 2-3 Trees 76
+12.2.2 Insertion of Key-element Pairs into a 2-3 Tree 77
+12.3 Additional Example 85
+
+**13 k-D Trees** 89
+13.1 Range Searching 89
+13.2 1-D Trees for One Dimensional Range Search 90
+13.3 2-D Trees 91
+13.3.1 2D Ranges 93
+13.4 Higher-dimensional k-D Trees 93
+13.5 Building k-D Trees 95
+13.6 Inserting and Deleting Elements from an Existing k-D Tree 95
+
+**14 Other Trees** 97
+14.1 B+ Trees 97
+14.2 B Trees 98
+14.3 Red-Black Trees 100
+14.4 Trie Trees 101
+
+**15 Graphs** 105
+15.1 What is a graph? 105
+15.1.1 Formal Definition 105
+15.1.2 Relationship to Trees 107
+15.2 Basic Graph Properties and Terminology 107
+15.2.1 Properties of Vertices and Edges 107
+15.2.2 Walks, Trails, Paths, Circuits, and Cycles 108
+15.2.3 Subgraphs and Connected Components 108
+15.3 Graph Applications 109
+15.3.1 Networks 109
+15.3.2 Printed Circuits 110
+15.3.3 Path Planning 111
+15.3.4 Games 111
+
+**16 Data Structures for Graphs** 113
+16.1 Data Structures for Graphs 113
+16.1.1 Storing Nodes 113
+16.1.2 Storing Edges 114
+16.2 Adjacency Matrix Representation of Edges 114
+16.3 Adjacency List Representation of Edges 115
+16.4 Summary of Space and Time Tradeoffs for Graph Representations 116
+
+**17 Graph Traversals** 117
+17.1 Graph Traversals 117
+17.1.1 Breadth-first Traversal 117
+17.1.2 Depth-first Traversal 119
+17.2 Specific Traversals 121
+
+---
+
+[Image: Circuit board]
+
+**17 — Graph Traversals**
+
+**Learning Objectives**
+
+After studying this chapter, a student should be able to:
+* explain and distinguish between the strategies of breadth-first vs depth-first traversal;
+* find a valid breadth-first traversal of a given graph; and
+* find a valid depth-first traversal of a given graph.
+
+**17.1 Graph Traversals**
+
+Graph traversals are algorithms for visiting the nodes of a graph in a systematic order. In this respect
+they are similar to list or tree traversal algorithms which also visit every node or element. For graphs,
+there are two basic strategies for making traversals:
+* if the current node is v, visit each node directly adjacent to v before considering nodes that are
+further away; and
+* if the current node is v, recursively visit an adjacent node and all nodes further away before
+considering the next node adjacent to v.
+
+These two strategies correspond to breadth-first and depth-first graph traversals, respectively. The
+algorithms will somewhat resemble the breadth- and depth-first traversal algorithms for trees because
+trees are special cases of graphs. The main differences you will find in the graph traversal algorithms
+are caused by the need to deal with the fact that, unlike trees, graphs may contain cycles which could
+cause a traversal to arrive back at an already-visited node.
+
+**17.1.1 Breadth-first Traversal**
+
+To begin a breadth-first traversal, a starting node is selected, and is visisted. Recall that "visiting" a
+node means to perform some relevant operation with or on any data associated with the node. The
+breadth-first traversal then visits all nodes that are reachable by a path of length 1 from the start node.
+Once these are exhausted, nodes that are reachable via a path of length 2 from the start node are
+visited, and so on, until all nodes have been visited. Figure 17.1 provides an example. In the pictured
+
+118 Graph Traversals
+
+[Image: Graph with nodes labeled 1-8, showing connections. A table lists shortest path length from Node 1 and corresponding nodes.]
+
+Figure 17.1: Breadth-first traversal of a graph. Node 1 is the start node. It is visited first. Then all
+nodes reachable by a path of length 1 from the start node are visited. Then all nodes reachable by a
+path of length 2 from the start node are visited, and so on.
+
+graph, we are using node 1 as the start node for the traversal. The start node is visited first. Then
+all nodes reachable by a path of length 1 from the start node must be visited. If there is more than
+one such node, they may be visited in any order. After all such nodes have been visited, nodes not
+already visited that are reachable by a path of length 2 from the start node are visited. Again, these
+nodes may be visited in any order. Once these nodes are exhausted, we visits all unvisited nodes that
+are reachable by a path of length 3 from the start node, and so on.
+
+It is important to note that for most graphs, the order in which nodes are visited in a breadth-first
+traversal is not unique. Nodes at the same "distance" from the start node can be visited in any order,
+as long as they are all visited before nodes that are more distant. In the case of the graph in Figure
+17.1, there are 36 different possible valid breadth first traversals¹, a few of which are given in the
+following list:
+* 1, 7, 4, 2, 3, 6, 8, 5
+* 1, 4, 2, 7, 6, 3, 8, 5
+* 1, 2, 4, 7, 8, 6, 3, 5
+
+We have coloured the nodes according to the length of their shortest path back to the start node. We
+can rearrange the order of the nodes of one colour and still have a valid breadth first traversal, but we
+cannot change the order of the colours.
+
+Another way to look at the breadth-first traversal is to find the shortest paths from the start node
+to each other node, and the remove any edges that do not appear on any such shortest path. The result
+will be a subgraph which is a tree! The tree is called the shortest path tree. A breadth-first traversal
+traverses only the subgraph corresponding to the shortest path tree which is always traversed in
+level-order. The shortest path tree of the graph in Figure 17.1 is shown in Figure 17.2.
+
+¹ 1 possible order for visiting nodes at distance 0, 3! = 6 possible orders for visiting the nodes at distance 1, 3! = 6
+possible orders for nodes at distance 2, and 1 order for nodes at distance 3; giving 1 × 6 × 6 × 1 = 36 possible breadth-first
+traversal orders.
+
+119
+
+**17.1 Graph Traversals**
+
+[Image: A tree structure representing the shortest path from node 1 to other nodes in the graph.]
+
+Figure 17.2: The shortest path tree for the graph in Figure 17.1. Note now the nodes on each level of
+the tree match the sets of nodes in the table in Figure 17.1 and the coloured groups in the examples
+of breadth-first traversal sequences in the text.
+
+The algorithm for breadth-first traversal is given below. Like the breadth-first traversal of trees,
+it requires a queue. We will talk more about this pseudocode in class, and follow along with it as we
+do some examples.
+
+```
+// An algorithm for breadth first traversal of a graph
+Algoirthm bft(s)
+s is the start node in the graph
+q = new Queue()
+For each vertex v of V
+reached(v) = false
+reached(s) = true
+q.insert(s)
+while not q.isEmpty() do
+W = q.item() // get top node on stack
+// pop the stack
+q.deleteItem()
+// perform the "visit" operation on w
+For each v adjacent to w do
+if not reached(v)
+reached(v) = true
+q.insert(v)
+```
+
+**17.1.2 Depth-first Traversal**
+
+The depth-first approach is similar to finding one's way out of a maze. Once the traversal starts down
+a path, it continues along the path visiting new nodes as long as possible. When a previous vertex
+("dead end") is reached, we back up and take the first available alternate path. In this way, the depth
+first traversal continues to try different paths until all possible paths that don't lead to already visited
+vertices have been tried.
+
+120 Graph Traversals
+
+[Image: Two representations of a depth-first traversal of a graph. The left shows the graph with red numbered edges indicating traversal order and resulting nodes. The right shows the depth-first tree formed by the red edges.]
+
+Figure 17.3: Depth-first tree of a graph. Left: a possible order in which edges are traversed in a
+depth-first traversal of a graph; red numbers show the order in which edges are traversed, thus, nodes
+are visited in the order: 1, 2, 4, 6, 5, 8, 3, 7. Right: The subgraph consisting of the red edges in the
+graph on the left drawn as a depth-first tree; red edge labels correspond to the same labels in the
+graph on the left.
+
+The left side of Figure 17.3 shows a graph where the edges followed in a possible depth-first
+traversal are coloured red and numbered according to the order in which they are traversed; node
+1 is the start node. Notice how the path from the start node gets longer until edge number 5, at
+which time, there are no nodes adjacent to node 8 that haven't already been visited. The algorithm
+then backtracks along the path it followed until a node is found which has an unvisited adjacent
+vertex. In this example, it turns out to be the node 4, which is adjacent to the unvisited vertex 3. The
+edge to node 3 is traversed, node 3 is visited, and once again, there are no vertices adjacent to 3
+that are unvisited. The algorithm backtracks again all the way back to node 1, which is the only
+vertex remaining that has an adjacent unvisited vertex. The edge to node 7 is traversed, and node 7 is
+visited. Again there are no unvisited nodes adjacent to 7 so we backtrack to node 1. Node 1 now has
+no unvisited adjacent nodes, so the algorithm is finished.
+
+The right side of Figure 17.3 shows the subgraph of the left side of said figure that consists of
+only the red edges and drawn as a depth-first tree. So again, we see that, like breadth-first traversal,
+depth-first traversal follows the edges of a subgraph of the graph that is a tree. But note that it isn't a
+shortest-path tree from a breadth-first traversal! The path in the depth-first tree from node 1 to node
+4 is of length 2, but the shortest path from node 1 to node 4 is of length 1.
+
+The algorithm for depth first traversal of graphs, given below, is nearly identical to the algorithm
+for depth-first traversal of trees. We need to add a test for whether the node we are about to visit has
+already been visited via another path. We also need to an initial method to set each vertex's "reached"
+property to false, then the familiar depth first algorithm appears in a recursive helper method.
+
+121
+
+**17.2 Specific Traversals**
+
+```
+// An algorithm for depth-first traversal of a graph.
+Algorithm dft(s)
+s is the start node.
+For each vertex v in V // V is the set of nodes in the graph
+reached(v) = false
+dftHelper(s);
+
+// Recursive helper method for algorithm dft()
+Algoirthm dftHelper(v)
+v is a graph node
+reached(v) = true
+// perform the visit operation for v
+For each node u adjacent to v
+if not reached(u)
+dftHelper(u)
+```
+
+We will trace this algorithm in class alongside a concrete example.
+
+Like breadth-first traversals of graphs, depth-first traversals of graphs are not unique. We make no
+promises about the order in which the loop for each node u adjacent to v processes adjacent
+nodes. As long as the current path from the start node is always made longer, if possible, the next
+node to be visited can be chosen from among the non-visited adjacent nodes in any order, and the
+result is still a depth-first traversal. In practice, the data structure used to store edges (adjacency list
+or adjacent matrix) usually imposes a convenient order.
+
+**17.2 Specific Traversals**
+
+In class we will investigate variants and specialization of the general breadth-first and depth-first
+traversal algorithms which will allow us to use traversals to search for a specific node and to use
+traversals to obtain the actual paths (sequence of nodes) that were traveled from the start node to
+each node.

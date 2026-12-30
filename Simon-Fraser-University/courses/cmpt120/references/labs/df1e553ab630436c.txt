@@ -1,0 +1,121 @@
+#
+travel_agent_solution.py
+# Sample solution for a travel agent bot.
+# (Other solutions are possible.)
+#
+import random
+
+##### FUNCTION DEFINITIONS
+# Display the welcome message
+def welcome():
+    print()
+    print("Welcome! I am your friendly travel agent bot.")
+    print("I will ask you some questions, and make a")
+    print("recommendation based on your answer.")
+    print("If you are interested, I will provide you")
+    print("with a one-time password to create a user")
+    print("account on our website.")
+    print()
+
+##### MAIN PROGRAM
+# TOP LEVEL - includes calling one function
+
+# Prices for flights and hotels.
+flight_vienna = 997.93
+flight_bali = 849.93
+hotel_vienna = 143.84
+hotel_bali = 235.35
+
+# Display welcome message.
+welcome()
+
+# Ask for user's name, and greet them.
+name = input("What is your name? --> ")
+print("Hello dear " + name + "!")
+print()
+
+# Ask for user's age, and inform about discount if applicable.
+age = int(input("What is your age? --> "))
+if (age >= 65):
+    print("Great! We offer a senior discount.")
+    print("For every year over 64, you get 1% off.")
+    print()
+
+# Ask how many nights they want to stay.
+nights = int(input("For how many nights do you want to stay? --> "))
+
+# Ask about the user's preferences.
+print("Do you like culture and classical music?")
+likes_culture = input("Please answer y/n. --> ").lower()
+print("Do you like beaches and surfing?")
+likes_beaches = input("Please answer y/n. --> ").lower()
+print()
+
+# Calculate total costs for each trip.
+total_vienna = flight_vienna + hotel_vienna * nights
+total_bali = flight_bali + hotel_bali * nights
+
+# Determine senior discount (0 if not applicable).
+if (age >= 65):
+    senior_discount_percentage = age - 64
+else:
+    senior_discount_percentage = 0
+
+senior_discount_factor = 1.0 - senior_discount_percentage / 100.0
+
+# Apply senior discount.
+total_vienna = total_vienna * senior_discount_factor
+total_bali = total_bali * senior_discount_factor
+
+# If the user prefers culture over beaches, or
+# the Vienna trip is more expensive...
+if (likes_culture == "y" and \
+    (likes_beaches == "n" or total_vienna > total_bali)):
+    #...suggest trip to Vienna,
+    print("How about a trip to Vienna?")
+    print("Flight: $" + str(flight_vienna))
+    print("Hotel: $" + str(hotel_vienna) + "/night")
+    print("Discount: " + str(senior_discount_percentage) + "%")
+    print("Total for " + str(nights) + " nights (incl. discounts): $" + str(total_vienna))
+    print()
+
+# else if they prefer beaches, or the Bali trip
+# costs as least as much,
+elif (likes_beaches == "y" and \
+      (likes_culture == "n" or total_vienna <= total_bali)):
+    #...suggest trip to Bali,
+    print("How about a trip to Bali?")
+    print("Flight: $" + str(flight_bali))
+    print("Hotel: $" + str(hotel_bali) + "/night")
+    print("Discount: " + str(senior_discount_percentage) + "%")
+    print("Total for " + str(nights) + " nights (incl. discounts): $" + str(total_bali))
+    print()
+else:
+    #...otherwise no trip is suggested.
+    print("I'm sorry, we don't have any trips to offer at this point.")
+    print()
+
+# Offer to create a user account.
+print("Are you interested, and want to create a user account?")
+answer = input("Please answer y/n. --> ").lower()
+
+# Create one-time password if user answers "y".
+if (answer == "y"):
+    # n is remainder of dividing age by 8
+    n = age % 8
+    # First part of password: n times last letter of name,
+    # followed by first letter of name.
+    password = name[-1] * n + name[0]
+    # Randomly attach between 0 and 5 exclamation marks.
+    exclamations = random.randint(0, 5)
+    password = password + "!" * exclamations
+    # Display the password.
+    print("Looking forward to working with you!")
+    print("Your one-time password is:", password)
+    print()
+else:
+    print("Sorry to hear that. Please consider using our service again.")
+
+print()
+print("Goodbye.")
+### END PROGRAM

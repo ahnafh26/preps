@@ -1,0 +1,322 @@
+# MSE 210: Eng. Meas. and Data Analysis (Week 11)
+
+## Learning Objectives:
+- Solving problems in hypothesis testing
+- Introduction and calculation on inference of mean of two population
+
+## Topics of the Day
+1. Evaluating hypothesis | Hypothesis testing
+2. Inference of mean of two population
+
+### 1. Evaluating hypothesis | Hypothesis testing
+#### 1.A. Example
+
+Modified eg 9.9: Given experimental task completion times of 16, 12, 14, 13.5, 14.5 seconds ($\bar{x} = 70$, $\Sigma x^2 = 988.5$), evaluate the claim (calculate the probability of it being true) that the time taken by a robot to perform a task would be at-least 15s (i.e. $\mu \ge 15$s).
+
+A. When population standard deviation is known to be 0.5s
+B. When the standard deviation of population is unknown?
+
+[Figure: Illustration of normal distribution with labels for ideal, sample, standard deviation, and population.]
+
+1 of 9 (top)
+
+(CLT is also used when $\sigma$ is known)
+Central Limit Theorem $\Rightarrow$ Normal distribution
+
+$n=5$, $\Sigma x_i=70$; $\bar{x} = (\Sigma x_i) / n = 70/5 = 14$
+Given $\bar{x} = 14$, what is probability $\mu \ge 15$?
+a. Use CLT.
+
+$X_n \sim N(\mu, \sigma/\sqrt{n})$
+$P(\mu \ge 15) = P(X_n - \mu_0 \le -1)$ given $X_n - \mu \sim N(0, \sigma/\sqrt{n})$ $\rightarrow$ CLT
+
+Calculating z-score of -1 $= (-1)/(0.5/\sqrt{5})$
+$=-1/0.2236 = -4.4721$
+$\Phi(-4.5) = 3.4 \times 10^{-6}$ (Table)
+$P(H_0 \text{ is true}) = 3.4 \times 10^{-6}$; $P(H_a \text{ is true}) = 0.999997$
+
+1 of 9 (bot)
+
+When $\sigma$ is not known $\Rightarrow$ need to use $s$ and $t$-distribution.
+
+$s = \sqrt{\frac{\Sigma x_i^2 - n\bar{x}^2}{N-1}} = \sqrt{\frac{988.5 - 5 \times 14^2}{5-1}} = 1.4577$
+
+$\bar{x} - \mu / (\sigma/\sqrt{n}) \sim t_{n-1}(0,1)$ $\leftarrow$ t-distribution of $n-1$ degrees of freedom
+
+$P(\mu \ge \mu_0) = P(\frac{\bar{x}-\mu_0}{s/\sqrt{n}} < \frac{\bar{x}-\mu_0}{s/\sqrt{n}})$
+
+t-score of 15 $= (14-15)/(1.4577/\sqrt{5})$
+$= -1.534$ ; $\nu=5-1=4$
+
+[Table: T-distribution critical values for various probabilities and degrees of freedom.]
+
+2 of 9 (top)
+
+$P(\mu \ge \mu_0) = P(t < t_0)$
+
+The probability of $t \le -1.534$ is the area to the left of -1.534.
+From the table, for $\nu=4$, $t_{0.05} = 2.132$.
+The calculated t-score is -1.534.
+Since -1.534 is not less than -2.132 (i.e., $t_0 > -t_{cr}$), we do not reject $H_0$.
+
+The table lookup for probability of $t \le -1.534$ would require interpolation.
+For $\nu=4$, $t=-1.534$.
+$t_{0.05} = 2.132$, $t_{0.10} = 1.533$
+So the probability is between 0.05 and 0.1.
+$P(\mu \ge 15) = P(t \le -1.534) \approx 0.09992$ (using interpolation: $0.9 + \frac{1.534-1.533}{2.132-1.533} * (0.95-0.9) = 0.09992 \approx 10\%$)
+
+Procedure for determining $P(\mu > \mu_0)$, given sample mean $\bar{x}$ and either population SD ($\sigma$) OR sample SD ($s$) and degree of freedom ($\nu$)
+
+Procedure for determining $P(\mu > \mu_0 | \bar{x}, \sigma)$
+Calculate $z_0 = (\bar{x} - \mu_0) / (\sigma/\sqrt{n})$
+$P(\mu > \mu_0) = P(z < z_0) = \Phi(z_0)$
+
+Procedure for determining $P(\mu > \mu_0 | \bar{x}, s, \nu)$
+Calculate $t_0 = (\bar{x} - \mu_0) / (s/\sqrt{n})$
+$P(\mu > \mu_0) = P(t < t_0)$ = In CDF table for t-distribution $\alpha$ corresponding to $-t_0$
+
+To get $P(\mu \le \mu_0)$, either $1 - P(\mu > \mu_0)$ OR use $\Phi(-z_0)$ or in CDF table for t-distribution $\alpha$ corresponding to $t_0$
+
+2 of 9 (bot)
+
+### 1.B. Decision (Significance Level $\alpha$)
+
+To make a decision of whether to reject or not reject the null hypothesis, one compares the p-value to a preset $\alpha$ (also called a "significance level"). This is the probability of a Type I error (rejecting the null hypothesis when it is true). [Default = 0.05 if nothing is specified]
+
+When you make a decision to reject or not reject $H_0$, do as follows:
+- If p-value $< \alpha$ (p is small), reject $H_0$. The results of the sample data are significant OR sufficient evidence to conclude that $H_0$ is an incorrect and alternative hypothesis, $H_a$, may be correct.
+- If p-value $\ge \alpha$, do not reject $H_0$. The results of the sample data are not significant OR not sufficient evidence to conclude that the alternative hypothesis, $H_a$, may be correct.
+
+Note: "Do not reject $H_0$", $H_0$ is true (there could be Type II error). It means that the sample data have failed to provide sufficient evidence to "disprove" $H_0$.
+
+Eg: Using an $\alpha = 0.05$, determine if had a "significant" finding (ie sufficient evidence to reject the $H_0$ in the previous example.
+- Case with sigma is known: $\alpha >$ p-value, for (with) $\alpha$ of 0.05.
+- Case with sigma unknown: $\alpha >$ p-value, for (with) $\alpha$ of 0.05 - hence we do not reject the $H_0$.
+
+3 of 9 (top)
+
+Alternate (traditional) way of using t critical value table:
+Calculate $t_0 = (\bar{x} - \mu_0) / (s/\sqrt{n})$, and $t_{cr}$ corresponding to the chosen $\alpha$ [if you using double sided, you need to use $\alpha/2$ more on this later]
+
+**Condition to reject Null hypothesis (significant result) wherein probability of Null hypothesis being true is < $\alpha$**
+
+| $H_0$                       | Condition for $p < \alpha$               |
+| :-------------------------- | :--------------------------------------- |
+| $H_0: \mu \le \mu_0$ ($H_a: \mu > \mu_0$) | $t_0 > t_{cr}$                           |
+| $H_0: \mu \ge \mu_0$ ($H_a: \mu < \mu_0$) | $t_0 < -t_{cr}$ (or $-t_0 > t_{cr}$) |
+| $H_0: \mu = \mu_0$          | $|t_0| > t_{cr}$                         |
+
+Eg: For the case of unknown standard deviation in the previous example, determine if had a "significant" results without calculating the p-value [using an $\alpha = 0.05$].
+
+Recall $\nu=4$ and $t_0 = -1.534$
+$t_{cr}(\nu=4, \alpha = 0.05) = 2.132$
+
+$-1.534 \ngtr -2.132$
+
+$H_0: \mu \ge 15$ (your friend claim) [$H_a: \mu < 15$] $\rightarrow$ need to $t_0 < -t_{cr}$ [$-t_0 > t_{cr}$] (NO)
+
+Cannot reject $H_0$.
+
+[Figure: Illustration of t-distribution with critical values.]
+
+3 of 9 (bot)
+
+Less than 5% probability that $H_0$ is true [95% probability $H_0$ is false]
+
+[Figure: Illustration of a bell curve with annotations suggesting a possible outcome.]
+
+Eg 9.16 (minor modification):
+SFU
+SIMON FRASER UNIVERSITY
+THINKING OF THE WORLD
+MSE 210: Eng. Meas. and Data Analysis (Week 11)
+
+Statistics students believe that the mean score on the first statistics test is at most 65. A statistics instructor thinks the mean score is higher than 65. They sample ten statistics students (at random) and obtain the scores 65; 65; 70; 67; 66; 63; 63; 68; 72; 71. Performs a hypothesis test using a 5% level of significance. The data are assumed to be from a normal distribution.
+
+[Annotation: "for the student hypothesis"]
+
+$\Sigma x_i = 65 + 65 + 70 + 67 + 66 + 63 + 63 + 68 + 72 + 71 = 670$
+$\Sigma x^2 = 65^2 + 65^2 + 70^2 + 67^2 + 66^2 + 63^2 + 63^2 + 68^2 + 72^2 + 71^2 = 44982$
+$\bar{x} = \Sigma x_i / n = 670 / 10 = 67$
+$s^2 = \frac{1}{n-1} [\Sigma x_i^2 - n\bar{x}^2] = \frac{1}{10-1} [44982 - 10 \times 67^2] = 10.2222$
+$s = 3.1972$
+
+$H_0: \mu \le 65$ ($\mu_0 = 65 \leftarrow \mu \le \mu_0$)
+
+4 of 9 (top)
+
+$\bar{x} = 67$, $s = 3.1972$
+$t_0 = \frac{\bar{x} - \mu_0}{s/\sqrt{n}} = \frac{67 - 65}{3.1972/\sqrt{10}} = 1.9781$
+
+$\alpha = 5\%$, $\nu = n-1 = 9$;
+Since $H_0$ was $\mu \le \mu_0 \Rightarrow$ only right tail.
+Use $\alpha$ NOT $\alpha/2$.
+
+$t_{cr}$ for $\alpha = 0.05$, $\nu=9 = 1.833$ (Table)
+Check if $t_0 > t_{cr}$ $\Rightarrow$ Yes
+
+Hence reject Null hypothesis
+[Significant result at $\alpha$-level of 5%]
+$H_a: \mu > 65$
+
+OR $\alpha/2$
+
+4 of 9 (bot)
+
+[Table: T-distribution critical values for various probabilities and degrees of freedom.]
+
+5 of 9 (top)
+
+### Eg 9.20 (Additional practice)
+The National Institute of Standards and Technology provides exact data on conductivity properties of materials. Following are conductivity measurements for 11 randomly selected pieces of a particular type of glass. 1.11; 1.07; 1.11; 1.07; 1.12; 1.08; .98; .98 1.02; .95; .95, which yields $\bar{x} = 1.04$, $s = 0.0659$. Is there convincing evidence that the average conductivity of this type of glass is greater than one? Use a significance level of 0.05. Assume the population is normal.
+
+$\mu_0$
+
+To show or check if $\mu > 1$, we will disprove that $H_0: \mu \le 1$ (i.e. use what we need to prove as $H_a$).
+
+$t_0 = (\bar{x} - \mu_0) / (s/\sqrt{n}) = (1.04 - 1) / (0.0659/\sqrt{11})$
+$= 2.013$
+
+$t_{cr}$ for $\nu=10$ and $\alpha=0.05 = 1.812$
+$t_0 > t_{cr} \Rightarrow$ We reject $H_0 \Rightarrow$ reject $\mu \le 1$
+for $\alpha = 0.05$
+
+4 of 9 (top)
+
+### Section Summary:
+- **What is p-value?**
+  Probability we will obtain the results as extreme as we did, if (given) the null hypothesis is true.
+- **Visualized as** - Given the results we obtained, what is the probability that null hypothesis is true.
+- **What is $\alpha$ level?**
+  Threshold of $\alpha$ error for rejecting $H_0$.
+- **How do we reject $H_0$?**
+  - For $H_0: \mu \le \mu_0 \rightarrow t_0 > t_{cr}$ corresponding to $\nu$ and $\alpha$.
+  - For $H_0: \mu \ge \mu_0 \rightarrow t_0 < -t_{cr}$ (i.e. $t_0 < 0$ and $|t_0| > t_{cr}$) corresponding to $\nu$ and $\alpha$.
+  - For $H_0: \mu = \mu_0 \rightarrow |t_0| > t_{cr}$ corresponding to $\nu$ and $\alpha$.
+
+We use $\alpha$ from table to $t_0 > t_{cr}$ or to $<0, -t_0 > t_{cr}$
+
+[Figure: Illustration of t-distribution showing different critical regions for one-tailed and two-tailed tests.]
+
+5 of 9 (bot)
+
+## 2. Inference of mean of two population
+### 2.A Introduction
+
+When we say a material strength, it is really a distribution. With that knowledge, given the probability density of the $S_y$ for two steels, find the probability that the $S_y$ of a randomly selected specimen of Steel2 would less than that $S_y$ of a randomly selected section of Steel1.
+
+[Figure: Probability density curves for Steel1 and Steel2, showing their means ($\mu_1$, $\mu_2$) and distributions.]
+
+16 $\mu_1 < \mu_2$
+Make some inference
+based sampling
+on $\mu_1 - \mu_2$
+
+5 of 9 (top)
+
+If X and Y are independent, then X-Y will follow a normal distribution with mean $\mu_x - \mu_y$, with variance $\sigma_x^2 + \sigma_y^2$ (and standard deviation $\sqrt{\sigma_x^2 + \sigma_y^2}$).
+
+We can plot steel1-steel2 distribution, and look at points >0.
+
+[Figure: Probability density curve for the difference in strength between Steel1 and Steel2.]
+
+6 of 9 (bot)
+
+### 2.B. Case with unknown variance
+(Section 10.1 Illowsky et al.)
+
+**Assumptions:**
+1. $\bar{x}_1, \bar{x}_2, ..., \bar{x}_{n_1}$ is a random sample of size $n_1$ from population 1; $\bar{y}_1, \bar{y}_2, ..., \bar{y}_{n_2}$ is a random sample of size $n_2$ from population 2.
+2. The two populations represented by $\bar{x}$ and $\bar{y}$ are independent.
+3. Both populations are normal, or the conditions of the Central Limit Theorem (CLT) apply. [If sample size is large, populations themselves need not be normal]
+
+From probability theory, $E(\bar{x}_1 - \bar{x}_2)$ - the expected value (or average) of difference between the means is given by
+$E(\bar{x}_1) - E(\bar{x}_2) = \mu_1 - \mu_2$
+
+$V(\bar{x}_1 - \bar{x}_2)$ - the variance of the difference
+$V(\bar{x}_1) + V(\bar{x}_2)$
+
+If $\sigma_1, \sigma_2$ not known $\Rightarrow$ use t-score.
+
+6 of 9 (top)
+
+If the standard deviation of the population is unknown, we estimate the standard deviation of $\bar{x}_1 - \bar{x}_2$ (or the standard error of the difference in sample mean, $\bar{x}_1 - \bar{x}_2$)
+$s^2_{\bar{x}_1 - \bar{x}_2} = \frac{s_1^2}{n_1} + \frac{s_2^2}{n_2} \rightarrow s_1, s_2$ are not pooled (if using calculator)
+
+The test statistics (t-score) is calculated as
+$t_0 = \frac{(\bar{x}_1 - \bar{x}_2) - (\mu_1 - \mu_2)}{\sqrt{s_1^2/n_1 + s_2^2/n_2}}$ $\leftarrow$ can be compared to critical t value
+
+Where
+$s_1, s_2$ are the sample standard deviations.
+$\bar{x}_1, \bar{x}_2$ are the sample means
+
+Degree of freedom is estimated as
+$V = df = \frac{(\frac{s_1^2}{n_1} + \frac{s_2^2}{n_2})^2}{\frac{(s_1^2/n_1)^2}{n_1-1} + \frac{(s_2^2/n_2)^2}{n_2-1}}$ $\leftarrow$ divided by $n_1-1 * n_2-1$
+rounded to nearest integer
+
+7 of 9 (bot)
+
+### Eg 10.2 (Illowsky et al.)
+A study is done by a community group in two neighboring colleges to determine which one graduates students with more math classes. College A samples 11 graduates. Their average is 4 math classes with a sample standard deviation of 1.5 math classes. College B samples 9 graduates. Their average is 3.5 math classes with a sample standard deviation of 1 math class. The community group believes that a student who graduates from college A has taken more math classes, on the average. Both populations have a normal distribution. Test at a 1% significance level.
+
+[Annotation: $\alpha=1\%$]
+
+$\rightarrow \mu_1, \mu_2 \rightarrow$ show $H_0$ opposition.
+
+It is given that $n_1 = 11, \bar{x}_1 = 4, s_1 = 1.5$; $n_2 = 9, \bar{x}_2 = 3.5, s_2 = 1, \alpha = 1\%$.
+
+Need to test if $\mu_1 - \mu_2 > 0$ $[\mu_1 > \mu_2]$
+
+We will use "inverse" hypothesis as $H_0$.
+$H_0: \mu_1 \le \mu_2$ or $\mu_1 - \mu_2 \le 0$
+
+$H_a: \mu_1 > \mu_2$ $[\mu_1 - \mu_2 > 0]$
+
+$t_0 = \frac{(\bar{x}_1 - \bar{x}_2) - (\mu_1 - \mu_2)}{\sqrt{s_1^2/n_1 + s_2^2/n_2}} = \frac{4 - 3.5 - 0}{\sqrt{1.5^2/11 + 1^2/9}} = 0.8899$
+
+$\nu = \frac{(s_1^2/n_1 + s_2^2/n_2)^2}{\frac{(s_1^2/n_1)^2}{n_1-1} + \frac{(s_2^2/n_2)^2}{n_2-1}} = \frac{(1.5^2/11 + 1^2/9)^2}{\frac{(1.5^2/11)^2}{11-1} + \frac{(1^2/9)^2}{9-1}} = 17.39$ rounded to 17.
+
+$\alpha = 1\%$
+
+[Table: T-distribution critical values for various probabilities and degrees of freedom.]
+
+7 of 9 (bot)
+
+Since the true standard deviation is unknown, we need to use the t-distribution and t-test. Assume we are given $\alpha$ (if not given use $\alpha = 0.05$ or 5%). We aim to reject our null hypothesis if p-value = P($H_0$ true) $< \alpha$.
+
+| Null hypothesis          | Alt. hypothesis        | Rejection: p-value = P($H_0$ true) $< \alpha$ |
+| :----------------------- | :--------------------- | :------------------------------------------ |
+| $H_0: \mu_1 - \mu_2 \le \Delta_0$ | $H_1: \mu_1 - \mu_2 > \Delta_0$ | $t_0 > t_{\alpha, \nu}$                     |
+| $H_0: \mu_1 - \mu_2 \ge \Delta_0$ | $H_1: \mu_1 - \mu_2 < \Delta_0$ | $t_0 < -t_{\alpha, \nu}$                    |
+| $H_0: \mu_1 - \mu_2 = \Delta_0$ | $H_1: \mu_1 - \mu_2 \ne \Delta_0$ | $|t_0| > t_{\alpha/2, \nu}$                 |
+
+From table $\nu=17, \alpha=0.01 \rightarrow t_{\alpha, \nu} = 2.567$
+
+$t_0 = 0.8899$ (prev. page)
+
+[We would have needed $t_0 > t_{\alpha, \nu}$]
+$t_0$ is not greater than $t_{\alpha, \nu}$
+
+$\Rightarrow$ We cannot reject NULL hypothesis
+[Either $H_0$ could be true OR we need more data to reject $H_0$]
+This DOES NOT mean $H_0$ is true.
+If $H_0: \mu_1 > \mu_2$; $t_0 > t_{\alpha, \nu}$ NOT true either.
+
+8 of 9 (top)
+
+### Section summary:
+- **What is the distribution of mean of two population?**
+  $\mu_1 - \mu_2 \ge \Delta_0 \rightarrow$ threshold
+  Normal distribution (for large size is large or if populations are normal)
+- **Mean of this distribution** = Difference in population mean
+- **Variance of this distribution** = Sum of variance of sample mean distribution two distribution.
+- **How do we calculate the t-score for hypothesis testing?**
+  $t_0 = \frac{(\bar{x}_1 - \bar{x}_2) - \Delta_0}{\sqrt{s_1^2/n_1 + s_2^2/n_2}}$
+  $df = \frac{(s_1^2/n_1 + s_2^2/n_2)^2}{\frac{(s_1^2/n_1)^2}{n_1-1} + \frac{(s_2^2/n_2)^2}{n_2-1}}$
+  $\bar{x}_1, s_1, n_1 =$ sample mean, sample std dev, sample size for 1st pop.
+  $\bar{x}_2, s_2, n_2 =$ sample mean, sample std dev, sample size for 2nd pop.
+- **What is criterion to reject $H_0$?**
+  For $H_0: \mu_1 - \mu_2 \ge \Delta_0 ; t_0 > t_{cr} = t_{\alpha, \nu}$ B
+  For $H_0: \mu_1 - \mu_2 \le \Delta_0 ; t_0 < -t_{cr}$
+
+9 of 9 (bot)

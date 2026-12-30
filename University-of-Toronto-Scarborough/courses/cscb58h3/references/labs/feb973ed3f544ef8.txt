@@ -1,0 +1,247 @@
+# CSCB58 - Lab 0
+
+## Intro to The Lab & The DE2 Board
+
+### Learning Objectives
+
+This week we will be getting you familiar with the lab and the boards that we will be using in later labs. You will
+also learn how to use the Quartus software that is required in order to upload your verilog code onto the board.
+
+### Resources
+
+You can find many resources about the Altera DE2 board here https://www.terasic.com.tw/cgi-bin/
+page/archive.pl?No=30. The User Manual for the DE2 board can be downloaded from here: http:
+//www-ug.eecg.toronto.edu/desl/manuals/DE2_User_Manual.pdf
+
+### Marks
+
+Your TA must record the marks on this page as you complete each section of the lab. It is your responsibility to
+ensure that by the end of the lab, all work has been recorded appropriately.
+
+*   Prelab /4
+*   Part I (in-lab) /1
+*   Part II (in-lab) /1
+*   Followed all directions and lab rules. /2
+*   Left a clean work-space with all materials returned to their original state /8
+
+**TOTAL**
+
+---
+
+### Lab Rules
+
+Since this is your first time here, it is appropriate to remind you of the rules and procedures governing the operation
+of the lab. Please read these carefully.
+
+*   No food or drinks are allowed inside the lab. Be sure to eat properly before your session, you can step out
+    for water if you need to. Notify your TA since he/she is the only person that can grant you access to the lab.
+*   No laptops, notebook computers, tablets, or other electronic gizmos allowed during the session.
+*   Bags and backpacks must be stored at the front or back of the room.
+*   While in the lab, you’re responsible for taking good care of all equipment.
+*   Treat everyone else in the lab with respect and consideration.
+*   You must listen and follow all instructions provided by your TA.
+
+### Setting up the board
+
+1.  Carefully unpack the FPGA board and place is safely on the desk. Connect the power cable to the board and
+    a desk outlet, connect the USB cable to the board's USB 'blaster' port and to a computer USB terminal.
+    **DO NOT POWER UP THE BOARD yet.**
+
+    [Diagram of the DE2-115 board with various components labeled, including USB port, Power, Audio TV Decoder, Ethernet, RS-232 Port, VGA Out, CODEC, Oscillators, Altera FPGA chip, Configuration Device, LCD Module, 7-segment Displays, LEDs, Slide Switches, Push-buttons, and connectors. An image from the DE2-115 user manual is also shown.]
+
+    **Programming Mode Switch (MUST BE SET TO 'RUN')**
+
+2.  Familiarize yourself with the layout of the board, the location of input switches and buttons, output LEDs,
+    and the programming mode switch. This is all we will use for this lab.
+3.  Open the Quartus II software. Close the initial information box. Create a new project from File -> New
+    Project Wizard. Create a directory for the project on the Desktop, with name Lab_0. Set the name of
+    the project to Lab-0. Click on Finish when done.
+
+---
+
+### Building a circuit
+
+1.  Write the boolean expression for the function whose circuit is shown below (PRELAB)
+
+    [Logic circuit diagram with inputs A, B, C, D and output F(D,C,B,A).]
+
+    Logic Function #1
+
+    **F(D, C, B, A) =**
+
+2.  Complete the truth table for the function (PRELAB)
+
+    | D | C | B | A | F(D, C, B, A) |
+    |---|---|---|---|---------------|
+    | 0 | 0 | 0 | 0 |               |
+    | 0 | 0 | 0 | 1 |               |
+    | 0 | 0 | 1 | 0 |               |
+    | 0 | 0 | 1 | 1 |               |
+    | 0 | 1 | 0 | 0 |               |
+    | 0 | 1 | 0 | 1 |               |
+    | 0 | 1 | 1 | 0 |               |
+    | 0 | 1 | 1 | 1 |               |
+    | 1 | 0 | 0 | 0 |               |
+    | 1 | 0 | 0 | 1 |               |
+    | 1 | 0 | 1 | 0 |               |
+    | 1 | 0 | 1 | 1 |               |
+    | 1 | 1 | 0 | 0 |               |
+    | 1 | 1 | 0 | 1 |               |
+    | 1 | 1 | 1 | 0 |               |
+    | 1 | 1 | 1 | 1 |               |
+
+3.  Use the Quartus II graphical editor to implement the logic function from the previous page. To start the
+    graphical editor, use File -> New -> Block Diagram/Schematic File. The graphical editor
+    allows you to select and connect all sorts of logic functions and circuit components.
+
+    [Screenshot of the Quartus II graphical editor interface, showing a blank canvas with toolbars. Labels point to "circuit component selector" and "Wiring tool".]
+
+    For now, we will need only the circuit component selector, and the wiring tool. Click on the circuit compo-
+    nent selector, this will bring up a menu with circuit components. Expand the contents of the Altera libraries,
+    and find primitives -> Logic. There you will find a list of logic gates. Select and place on the
+    graphical editor the gates needed for the circuit.
+
+4.  Use the wiring tool to connect the gates. You should have something like the image shown below.
+
+    [Screenshot of the Quartus II graphical editor showing a partially constructed circuit with AND and OR gates, labeled "inst1", "inst2", "AND2", and "OR2". A small 'x' is visible on one of the wires.]
+
+    Make sure that the connections are properly set. Any wire that isn't connected to anything will have a small
+    'x' marked on it. (You may need to zoom in to make sure the wires are connected properly).
+
+5.  Set the inputs and outputs for the circuit. Use the circuit components selector, and go to primitives ->
+    pin. You will need one input pin for each input variable, and one output pin for the output function. Set
+    the pin names to the correct variable names. Make sure the inputs and output are properly connected to the
+    gates. At this point, save your work using File -> Save All. Then go to Processing -> Start
+    Compilation. If you did everything correctly your circuit will compile. If you get errors, check wiring
+    and connections and compile again. Do not proceed until your circuit compiles successfully.
+
+6.  Select your board
+    Before programming the FPGA, we have to map inputs and outputs in our circuit to input and output
+    elements in the DE2-115 board. We have at our disposal a set of 18 switches, and four push buttons to use
+    as input. We also have 18 LEDs to use for output purposes. For this part we will use the four switches (SW0
+    to SW3) and one green LED (LEDG0). Locate these components on the FPGA board.
+
+    Be very careful here, choosing the wrong device will void your design and possibly cause problems
+    when attempting to program the device.
+
+    On the 'Entity' window, right-click on Stratix II (AUTO), select device. Select Cyclone IV
+    E for family, click on Specific device selected. and choose EP4CE115F29C7 as the
+    device.
+
+    [Screenshot of the Quartus II software showing the "Device" selection dialog. The user is selecting "Cyclone IV E" for Family and "EP4CE115F29C7" for Device. The board itself is also shown with labels.]
+
+    **Right-click here**
+
+    Double-check that the above matches the device type printed on the FPGA on the DE2-115 board
+
+7.  Assign Your Pins In Quartus II, go to Assignments -> Pin Planner. If you selected the device
+    correctly, you will see a pin diagram for the FPGA, along with a list of the input and output pins in your
+    circuit. Check the DE2-115 user manual for the mapping of switches and LEDs to pins, this can be
+    found in Table 4-1, on page 35. For example, to assign input A to switch SW0, the manual indicates we
+    should use PIN_AB28. Double-click on the Location column for input A, and select PIN_AB28 for this
+    input.
+
+    [Screenshot of the Quartus II Pin Planner interface, showing a pin diagram of the FPGA and a table with Node Name, Direction, Location, I/O Standard, and Reserved columns. Input A is assigned to PIN_AB28.]
+
+    **Check you have the correct device**
+
+8.  Run your code. Save your work, compile the project and fix any errors found at this stage. Turn your attention
+    now to the DE2-115 board.
+
+    *   Make sure power and USB connections are set up properly.
+    *   Make sure the programming mode switch is set to 'RUN' (see page 2).
+
+    Turn on the FPGA board by pressing the red power button.
+
+    You should see the welcome message on the LCD display, the numeric displays will be cycling digits,
+    and the LEDs will be flashing. Wait a few seconds for the computer to recognize the board and load the
+    appropriate drivers. Now in Quartus II go to Tools -> Programmer.
+
+    Click on Hardware Setup... and choose USB Blaster.
+
+    To program your design onto the FPGA board, press Start.
+
+    After the operation completes, the DE2-115 will have turned into the circuit you designed!
+
+---
+
+### Testing
+
+9.  Now proceed to test that the circuit is indeed working to implement the logic function you designed.
+    Use SW0-SW3, to provide values for A, B, C, and D. The ordering of the variables should be such that A is
+    the least-significant bit, and D is the most-significant bit.
+
+    Write the value of the output corresponding to all possible inputs (i.e. the truth table for the circuit) below.
+
+    | D | C | B | A | Output (LED) |
+    |---|---|---|---|--------------|
+    | 0 | 0 | 0 | 0 |              |
+    | 0 | 0 | 0 | 1 |              |
+    | 0 | 0 | 1 | 0 |              |
+    | 0 | 0 | 1 | 1 |              |
+    | 0 | 1 | 0 | 0 |              |
+    | 0 | 1 | 0 | 1 |              |
+    | 0 | 1 | 1 | 0 |              |
+    | 0 | 1 | 1 | 1 |              |
+    | 1 | 0 | 0 | 0 |              |
+    | 1 | 0 | 0 | 1 |              |
+    | 1 | 0 | 1 | 0 |              |
+    | 1 | 0 | 1 | 1 |              |
+    | 1 | 1 | 0 | 0 |              |
+    | 1 | 1 | 0 | 1 |              |
+    | 1 | 1 | 1 | 0 |              |
+    | 1 | 1 | 1 | 1 |              |
+
+10. Show your work (and demonstrate your working code) to your TA.
+
+---
+
+### Another circuit
+
+1.  Analyze the truth table below, and write the function that implements it (PRELAB)
+
+    | D | C | B | A | F(D, C, B, A) |
+    |---|---|---|---|---------------|
+    | 0 | 0 | 0 | 0 | 0             |
+    | 0 | 0 | 0 | 1 | 1             |
+    | 0 | 0 | 1 | 0 | 1             |
+    | 0 | 0 | 1 | 1 | 1             |
+    | 0 | 1 | 0 | 0 | 0             |
+    | 0 | 1 | 0 | 1 | 1             |
+    | 0 | 1 | 1 | 0 | 0             |
+    | 0 | 1 | 1 | 1 | 1             |
+    | 1 | 0 | 0 | 0 | 0             |
+    | 1 | 0 | 0 | 1 | 0             |
+    | 1 | 0 | 1 | 0 | 0             |
+    | 1 | 0 | 1 | 1 | 1             |
+    | 1 | 1 | 0 | 0 | 0             |
+    | 1 | 1 | 0 | 1 | 1             |
+    | 1 | 1 | 1 | 0 | 0             |
+    | 1 | 1 | 1 | 1 | 0             |
+
+    The function shown above is:
+    **F(D, C, B, A) =**
+
+2.  Simplify your function so that it can be implemented using nothing but NAND and NOT gates. Draw the
+    circuit diagram below. (PRELAB)
+
+3.  Implement your new circuit on the FPGA board in a new project called Lab_0b.
+4.  Test your code for each value in the truth table.
+5.  Demonstrate your working code to your TA.
+
+---
+
+### Wrapping up
+
+1.  Power down, and carefully store the DE2 board back in its original box. Boxes not neatly repackaged will
+    not be accepted.
+2.  Return your board to your TA.
+3.  On the desktop, locate the folders for Lab_0 and Lab_0b.
+4.  Select both folders and create a zip file containing all your work.
+5.  Submit the zip file on MarkUs (link on course website).
+6.  In addition, include a plain text file titled lab0.txt with the names and utorids of both partners as well
+    as answers to the following questions (There are no wrong answers, but thoughtful/useful feedback will be
+    part of your grade for this session).
+    *   Briefly comment on what you believe the learning objective of this lab was.
+    *   What was the most interesting/enjoyable/illuminating part of this lab?
+    *   How can we change this lab to make it better in the future?

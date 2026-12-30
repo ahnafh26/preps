@@ -1,0 +1,187 @@
+# COMP 3170 Winter 2023
+## Assignment 1 (with Sample Solution)
+
+Due by: Monday January 23, 2023 4:30 pm. on Crowdmark
+
+### Instructions
+
+*   Please answer each question.
+*   Provide sufficient detail in your answers.
+*   No late assignments accepted.
+*   This pdf copy of the assignment is provided for your convenience. Please submit your solutions on Crowdmark.
+*   Ensure that your submission is correctly oriented in Crowdmark.
+
+## Problem 1: Calculating Running Time (3 Marks)
+
+Consider the following algorithm.
+
+**Algorithm 1:** Algorithm for Question 1
+
+Input: Array $L[1..n]$ of length $n$
+1 a = 1
+2 for i = 1 to 2n do
+3     for j = 10 to 100 do
+4         for k = j to 2j do
+5             a = a + a + k²
+6         end
+7     end
+8 end
+9 return a
+
+Give a closed-form formula (in terms of $n$) that states the number times the statement in line 5 is executed.
+
+**Solution:**
+
+Given that line 6 is inside 3 loops, we should have 3 summation symbols, one for $i$,$j$,$k$.
+The number of times that statement is executed is given by:
+
+$$
+\sum_{i=1}^{2n} \sum_{j=10}^{100} \sum_{k=j}^{2j} 1
+$$
+
+$$
+= \sum_{i=1}^{2n} \sum_{j=10}^{100} (2j - j + 1)
+$$
+
+$$
+= \sum_{i=1}^{2n} \sum_{j=10}^{100} (j + 1)
+$$
+
+$$
+= \sum_{i=1}^{2n} \left( \sum_{j=10}^{100} j + \sum_{j=10}^{100} 1 \right)
+$$
+
+$$
+= \sum_{i=1}^{2n} \left( \left( \sum_{j=1}^{100} j - \sum_{j=1}^{9} j \right) + (100 - 10 + 1) \right)
+$$
+
+$$
+= \sum_{i=1}^{2n} \left( \frac{100 \cdot 101}{2} - \frac{9 \cdot 10}{2} + 91 \right)
+$$
+
+$$
+= \sum_{i=1}^{2n} (5050 - 45 + 91)
+$$
+
+$$
+= \sum_{i=1}^{2n} 5096
+$$
+
+$$
+= 2n(2096)
+$$
+
+$$
+= 10192n
+$$
+
+In the above, we are using fact
+$$
+\sum_{i=1}^{n} i = \frac{n(n+1)}{2}
+$$
+
+## Problem 2: Merge Sort (3 Marks)
+
+Given an array $A[1..n]$ of length $n$, an inversion of $A$ is a pair $(A[i], A[j])$ such $A[i] > A[j]$ and $i < j$. For example, the array $A = [1, 4, 3, 6, 2]$ has the exactly 4 inversions: $(4,3), (4, 2), (3, 2)$ and $(6, 2)$.
+
+Explain clearly how the Merge-sort algorithm be modified to count the number of inversions an an input array $A[1..n]$. You may include pseudocode to emphasize your explanation.
+
+**Solution:**
+
+The high level idea for counting inversions is based on the merge sort. To count the number of inversions in $A[p, r]$ with length at least 2.
+
+1.  Let $q = (p+r)/2$
+2.  Recursively count the number of inversions in $A[p, q]$, store the count in variable $a$, and then sort it.
+3.  Recursively count the number of inversions in $A[q + 1,r]$, store the count in variable $b$, and then sort it.
+4.  Count the number of inversions between $A[p, q]$ and $A[p,r]$, store the count in variable $c$, and then merge the two subarrays.
+5.  Return $a+b+c$
+
+We now discuss how the second-last step is done. Given two sorted subarrays $A[p, q]$ and $A[q + 1,r]$ suppose $i$ is the current index into $A[p, q]$ being examined and $j$ is the current index into $A[q + 1,r]$ being examined. There are two possibilities when counting inversions:
+
+1.  If $A[i] < A[j]$, then $(A[i], A[j])$ is not an inversion and none of the pairs $(A[i], A[j + 1]), (A[i], A[j + 2], ..., (A[i], A[r])$ are inversions either. Therefore we can increment $i$ by 1.
+2.  If $A[i] > A [j]$, then $(A[i], A[j])$ is an inversion. In addition, $(A[i+1], A[j), (A[i+2], A [j]), ..., (A[q], A[j])$ will also be inversions. In this case, we increment the number of inversions found by $q- i+1$. Since we have counted all inversions involving $A[j]$, we increment $j$ by 1.
+
+With $i = p,j = q + 1$ initially, as soon as either $i$ equals $p$ or $j$ equals $r$, the algorithm for counting inversions terminates and the merging of the two subarrays can then proceed.
+
+Note that the value of indices $i$ or $j$ goes up by 1 each time $A[i]$ and $A[j]$ is compared, the algorithm to count inversions requires $O(r - p)$ operations, which is linear in the length of the input. Therefore, counting inversions and merging the two input subarray) still runs in linear time. Therefore, the recursive algorithm to count inversions of an n-element array has the same asymptotic running time as the Merge sort, which is $\Theta(n \log n)$ running time.
+
+The pseudocode is given below.
+
+**Algorithm 2:** Count-Inversions $(A, p,r)$
+Input : $A,p,r$
+Output: Number of inversions in $A[p,r]$
+/* The goals is to count the number of inversions in $A[p,r]$ and sort it */
+1 count = 0
+2 if $p < r$ then
+3     $q \leftarrow \lfloor (p+r)/2 \rfloor$
+4     $a \leftarrow$ Count-Inversions$(A,p,q)$      // Count inversions in $A[p, q]$ and sort it
+5     $b \leftarrow$ Count-Inversions$(A,q+1,r)$  // Count inversions in $A[q+1,r]$ and sort it
+6     $c \leftarrow$ Count$(A,p,q,r)$             // Count Inversions between two sorted parts
+7     Merge$(A,p,q,r)$                         // Merge sorted $A[p, q]$ and sorted $A[q+1,r]$ into sorted array $A[p,r]$
+8     count = a + b + c
+9 end
+10 return count
+
+**Algorithm 3:** Count $(A, p, q, r )$
+Input: $A,p,q,r$
+/* The goal of this algorithm is to count the number of inversions between two
+sorted subarrays $A[p, q]$ and $A[q+1,r]$ of the array $A[]$. */
+1 $i \leftarrow p, j \leftarrow q+1$
+2 count = 0
+3 while $i \le q$ and $j \le r$ do
+4     if $A[i] < A[j]$ then
+5         $i \leftarrow i+1$
+6     end
+7     else
+8         count = count + q - i + 1
+9         $j \leftarrow j+1$
+10    end
+11 end
+12 return count
+
+**Algorithm 4:** Merge $(A, p, q, r)$
+Input: $A,p,q,r$
+/* The goal is to merge the two sorted sub-arrays $A[p, q]$, $A [q+1,r]$ into a sorted sub-array $A[p,r]$. */
+1 $n_1 \leftarrow q-p + 1, n_2 \leftarrow r-q$
+2 for $i = 1$ to $n_1$ do
+3     $L[i] \leftarrow A[p+i-1]$
+4 end
+5 for $j=1$ to $n_2$ do
+6     $R[j] \leftarrow A[q+j]$
+7 end
+8 $L[n_1 + 1] \leftarrow \infty$
+9 $R[n_2 + 1] \leftarrow \infty$
+10 $i \leftarrow 1, j \leftarrow 1$
+11 for $k = p$ to $r$ do
+12     if $L[i] < R[j]$ then
+13         $A[k] \leftarrow L[i]$
+14         $i \leftarrow i+1$
+15     end
+16     else
+17         $A[k] \leftarrow R[j]$
+18         $j \leftarrow j+1$
+19     end
+20 end
+
+Note : It's trivial to count inversions in time $O(n^2)$, where $n$ is the length of the input array. Simply have a double loop to compare all pairs of elements in the array.
+
+## Problem 3: Master Theorem (3 Marks)
+
+Apply the master theorem to solve each of the following recurrences.
+
+1.  $T(n) = 4 T(n/3) + 20 n$.
+2.  $T(n) = 9 T(n/3) + n^3$.
+
+**Solution:** Recall the Master Theorem as stated below.
+
+**Theorem (Master Theorem):** Let $a \ge 1$ and $b > 1$ be constants, let $f(n)$ be a function, and let $T(n)$ be defined on the non-negative integers by the recurrence $T(n) = aT(n/b) + f(n)$, where $n/b$ means either $\lfloor n/b \rfloor$ or $\lceil n/b \rceil$. Then $T(n)$ can be bounded as follows:
+
+1.  If $f(n) \in O(n^{\log_b a - \epsilon})$ for some constant $\epsilon > 0$, then $T(n) \in O(n^{\log_b a})$.
+2.  If $f(n) \in \Theta(n^{\log_b a})$, then $T(n) \in \Theta(n^{\log_b a} \log_2 n)$.
+3.  If $f(n) \in \Omega(n^{\log_b a + \epsilon})$ for some constant $\epsilon > 0$, and if $af(n/b) \le cf(n)$ for some constant $c < 1$ for all sufficiently large $n$, then $T(n) \in \Theta(f(n))$.
+
+We apply the Master theorem to each of the two questions to get the following.
+
+1.  We see that $a=4, b=3$ and $f(n) = 20 n$. Since $\log_b a = \log_3 4 > 1$ then $20n \in O(n^{\log_3 4 - \epsilon})$ for some $\epsilon > 0$ (we can always select an $\epsilon$ so that $\log_3 4 - \epsilon > 1$). Therefore case 1 of the Master Theorem applies and $T(n) \in O(n^{\log_3 4})$.
+
+2.  We see that $a=9, b=3$ and $f(n) = n^3$. Since $\log_b a = \log_3 9 = 2$, then $n^3 \in \Omega(n^{\log_3 9 + \epsilon})$ for some $\epsilon > 0$, say $\epsilon = 0.5$. So it's possible that case 3 of the Master Theorem applies. Now, we see that $af(n/b) = 9(n/3)^3 = n^3/3 < cn^3 = cf(n)$ where $c = 1/3$. Therefore case 3 of the Master Theorem applies and we have $T(n) \in \Theta(n^3)$.

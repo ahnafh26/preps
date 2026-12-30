@@ -1,0 +1,64 @@
+[redacted]
+
+**Table of Contents**
+* Part (a).................................................................................................................................................................................. 1
+* Part (b)......................................................................................................................................................................................... 2
+
+## Part (a)
+
+For this problem, let
+
+* a(x): number of assemblers in week x
+* t(x): number of instructors in the week x
+* tr(x): number of trainees in the week x
+* i(x): number of idle workers in the week x
+
+Our constraints are:
+
+* The total number of units produced must be exactly 2400.
+* The number of experienced workers working as instructors in each week must be less than or equal to 2 times the number of instructors from the previous week.
+* The number of trainees who become instructors in the second week must be less than or equal to the number of trainees from the previous week who did not become instructors.
+* The number of trainees who become assemblers in the second week must be less than or equal to the number of trainees who became instructors in the second week.
+
+```matlab
+clear;
+format compact;
+
+% Define the problem
+electronics_prob = optimproblem('ObjectiveSense', 'maximize');
+
+% Define the decision variables
+a = optimvar('a', 15, 3, 'LowerBound', 0);
+t = optimvar('t', 15, 3, 'LowerBound', 0);
+tr = optimvar('tr', 15, 3, 'LowerBound', 0);
+i = optimvar('i', 15, 3, 'LowerBound', 0);
+
+% Define the objective function
+revenue = 30*a(1) + 25*a(2)+ 20*a(3);
+wages = sum(sum(600*(a+t+i))) + sum(sum(300*tr)); % total wages
+% total profit
+electronics_prob.Objective = revenue - wages;
+
+% Define the constraints
+electronics_prob.Constraints.constr1 = sum(a(:,:,1), 2) + sum(t(:,:,1), 2) + sum(tr(:,:
+electronics_prob.Constraints.constr2 = sum(tr(:,:,1), 2) <= 30;
+electronics_prob.Constraints.constr3 = sum(a(:,:,1), 2) <= 12*ones(15,1) + 2*sum(t(:,:,
+electronics_prob.Constraints.constr4 = sum(a(:,:,2), 2) + sum(t(:,:,2), 2) + sum(tr(:,:
+electronics_prob.Constraints.constr5 = sum(tr(:,:,2), 2) <= sum(tr(:,:,1), 2) + 30 su
+electronics_prob.Constraints.constr6 = sum(a(:,:,2), 2) <= 13*ones(15,1) + 2*sum(t(:,:,
+electronics_prob.Constraints.constr7 = sum(a(:,:,3), 2) + sum(i(:,2), 2) == 15 + sum(i(
+electronics_prob.Constraints.constr8 = sum(a(:,:,3), 2) <= 15*ones(15,1) + 2*sum(t(:,:,
+```
+
+Index in position 3 exceeds array bounds. Index must not exceed 1.
+
+## Part (b)
+
+% Solve the problem
+[sol, fval] = solve(electronics_prob);
+
+% Display the solution
+disp('Assemblers'); disp(sol.a);
+disp('Instructors'); disp(sol.t);
+disp('Trainers'); disp(sol.tr);
+disp('Idle'); disp(sol.i);

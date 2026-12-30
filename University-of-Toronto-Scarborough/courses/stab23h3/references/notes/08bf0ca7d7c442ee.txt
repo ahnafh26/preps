@@ -1,0 +1,382 @@
+# STAB23: Introduction to Statistics for the Social Sciences
+
+**Instructor:** Nnenna Asidianya
+University of Toronto
+[redacted]
+April, 2023
+
+---
+
+## Week 13
+
+### Statistics for Social Sciences
+
+#### Topics from the Previous Week
+
+**Chapter 3**
+*   3.1 Describing Data with Tables and Graphs
+*   3.2 Describing the Centre of the Data
+*   3.3 Describing the Variability of the Data
+
+---
+
+### Objectives (Chapter 3/Chapter 9)
+
+*   3.5 Bivariate Descriptive Statistics
+*   9.1 Linear Relationships
+*   9.2 Least Squares Prediction Equations
+*   9.3 The Linear Regression Model
+*   9.4 Measuring Linear Association: The Correlation
+
+---
+
+## Bivariate Descriptive Statistics
+
+### Association Between Variables
+
+An association exists between two variables if certain values of one variable tend to go with certain values of the other.
+
+*   Consider a variable *religious affiliation* with categories: Protestant, Catholic, Jewish, Muslim, Hindu and Other.
+*   Another variable *ethnic group* comes with categories: Anglo-American, African-American, and Hispanic.
+*   In the United States, Anglo-American and African-Americans are more likely to be Protestant than Hispanic who are more likely to be Catholic.
+*   Hence there is an association between ethnicity and religious affiliation.
+
+---
+
+### Association Between Variables
+
+*   A *bivariate analysis* is one that analyses the association between two variables.
+*   The *response variable* is the one which changes as a result of the levels of the other variable. This is often called the dependent variable.
+*   The variable that defines the different levels is referred to as the *explanatory variable*. This is often called the independent variable.
+
+---
+
+### Bivariate Quantitative Variables
+
+*   The first attempt at understanding the relationship between two quantitative variables is to produce a scatter plot. A scatter plot portrays bivariate relations between two quantitative variables.
+*   We plot the independent variable on the x-axis (horizontal axis), the dependent variable in the y-axis (vertical axis) and the observations as points.
+
+---
+
+### Example 1: The local ice cream shop is interested in the association between their ice cream sales, and the daily temperature.
+
+| Ice Cream Sales vs Temperature |        |
+| :--------------------------- | :----- |
+| Temperature °C               | Ice Cream Sales |
+| 14.2°                        | $215   |
+| 16.4°                        | $325   |
+| 11.9°                        | $185   |
+| 15.2°                        | $332   |
+| 18.5°                        | $406   |
+| 22.1°                        | $522   |
+| 19.4°                        | $412   |
+| 25.1°                        | $614   |
+| 23.4°                        | $544   |
+| 18.1°                        | $421   |
+| 22.6°                        | $445   |
+| 17.2°                        | $408   |
+
+---
+
+### Bivariate Quantitative Variables
+
+Example 1: The local ice cream shop is interested in the association between their ice cream sales, and the daily temperature.
+
+*   We want to determine if temperature influences ice cream sales. Thus temperature is the *explanatory variable*.
+*   Therefore, ice cream sales is the *response variable*.
+
+---
+
+### R-Code
+
+```R
+x<-c(14.2, 16.4, 11.9, 15.2, 18.5, 22.1, 19.4,
+25.1, 23.4, 18.1, 22.6, 17.2)
+y<-c(215, 325, 185, 332, 406, 522, 412, 614,
+544, 421, 445, 408)
+plot(x, y, xlab="temperature", ylab="icecream sales" )
+cor(x, y)
+```
+
+---
+
+### Bivariate Quantitative Variables
+
+[Figure: Scatter plot showing ice cream sales on the y-axis and temperature on the x-axis, with plotted data points and a general upward trend.]
+
+**Figure:** Scatter plot of ice cream sales as a function of daily temperature.
+
+---
+
+### Correlation
+
+Correlation measures the strength of linear association between two quantitative variables. The correlation is denoted by *r*, which varies from -1 to +1.
+
+*   If *r* = -1 the two variables have a perfect **negative correlation**. The increase in one variable results in a decrease in the other variable.
+*   If *r* = 1 the two variables have a perfect **positive correlation**.
+*   The above two points are captured by stating that the larger |*r*| (i.e absolute value of *r*) the stronger the relationship is between the two variables.
+*   Note that *r* = 0 indicates that the two variables have no relationship. The increase (or decrease) in a variable leads to no change in the other variable.
+
+---
+
+### Bivariate Quantitative Variables
+
+**Implications:**
+
+*   As daily temperatures increases, the ice cream sales increases as well.
+*   The correlation between daily temperature and ice cream sales was *r* = 0.9168.
+*   Formally, the two variables have a strong positive correlation.
+
+---
+
+## Linear Relationships
+
+### Linear Relationships
+
+*   Let *y* denote the response variable and *x* denote the explanatory variable.
+*   We measure how the values of *y* tend to change with the changes in *x* values.
+*   For example, we may be interested in measuring the changes in the conditional distribution of *y* (ice cream sales) for changes in *x* (such as daily temperature).
+
+---
+
+### Linear Function
+
+The following mathematical formula,
+
+$y = \alpha + \beta x$
+
+expresses observations on *y* as a linear function of observations on *x*.
+
+*   **Question:** What is the unit change in *y* for every unit increase in *x*?
+
+---
+
+### Linear Function
+
+*   **Recall:** $y = mx + b$ denotes the slope of the line, where *m* represents the slope, and *b* represents the intercept term; the value of the fitted line as it crosses the y-axis.
+*   When $x = 0$ the mathematical formula becomes,
+
+    $y = \alpha$
+
+which is the intercept coefficient that represents the value of *y* on average, if it is the case that $x = 0$ is in the set of observations.
+
+---
+
+### Linear Function
+
+The formula has slope $\beta$.
+
+*   The slope $\beta$ is the change in *y* for one unit increase in *x*.
+*   That is, for two *x*-values that differ by 1.0 (such as $x = 0$ and $x = 1$), the *y*-values differ by $\beta$.
+*   In other words, when $x = 0$, $y_0 = \alpha + (\beta \times 0) = \alpha$.
+*   When $x = 1$, $y_1 = \alpha + (\beta \times 1) = \alpha + \beta$
+*   Therefore, we have the change is represented as,
+
+    $y_1 - y_0 = (\alpha + \beta) - \alpha = \beta$
+
+In the context of regression analysis, $\alpha$ and $\beta$ are called regression coefficients.
+
+---
+
+### Linear Function
+
+**Examples:** The formulas $y = x$ and $y = -x$.
+
+*   Observe that for $y = x$, $\beta = 1$ and for $y = -x$, $\beta = -1$.
+
+[Figure: Two scatter plots. The left plot shows a line with equation y=x, passing through the origin with a positive slope. The right plot shows a line with equation y=-x, passing through the origin with a negative slope.]
+
+---
+
+### Linear Function
+
+**Examples:** The formulas $y = x$ and $y = -x$.
+
+*   From above, when $\beta > 0$ the linear (straight lined) relationship between *x* and *y* is shown to be positive.
+*   When $\beta < 0$ the linear relationship between a relationship between two variables *x* and *y* is said to be negative.
+*   This is true in general.
+
+---
+
+### Model
+
+*   A model is a linear function that is simple approximation for the relationship between variables in the population.
+*   The linear function provides a simple model for the relationship between two quantitative variables.
+*   For a given value of *x*, the model $y = \alpha + \beta x$ predicts a value for *y*, the response variable.
+*   A strong model is one that accurately predicts the the values of *y*.
+
+---
+
+### Scatterplot
+
+Recall: The first attempt at understanding the relationship between two quantitative variables is to produce a scatter plot. A scatter plot portrays bivariate relations between two quantitative variables.
+
+*   The data values (*x*, *y*) for any one subject is a point on the graph relative to the *x* and *y* values. A plot of *n* observations as *n* points is called a scatterplot.
+*   We plot the independent variable on the x-axis (horizontal axis), the dependent variable in the y-axis (vertical axis) and the observations as points.
+*   In Example 1, one point on the graph was (14.2, 215), corresponding to a temperature of 14.2° and ice cream sales $215.
+
+---
+
+### Scatterplot
+
+*   A first step of model fitting is to plot the data, to reveal whether a model with a straight-line trend makes sense.
+*   If a straight line is not observed, we cannot use the linear function, as it will not capture the relationship between *x* and *y*.
+
+---
+
+## Least Squares Prediction Equation
+
+### Scatterplot
+
+*   If the scatter plot suggests a straight line $E(y) = \alpha + \beta x$ for the variables, we use data to estimate the prediction equation as following,
+
+    $\hat{y} = a + bx$
+
+Generally, $\alpha, \beta$ remain are population level parameters describing the relationship between *x* and *y*, and are therefore unknown.
+
+*   *a* and *b* are estimates of $\alpha, \beta$ respectively, and $\hat{y}$ estimates *y*.
+*   **Question:** How far off is the estimate $\hat{y}$ from the observed *y* (we address this later)?
+
+---
+
+### The slope term *b* is given by,
+
+$$b = \frac{S_y}{S_x} r$$
+
+where $s_x$ and $s_y$ are the standard deviations of *x* and *y*, respectively.
+
+*   Eludes to the fact that when the relationship between *x* and *y* is weak (as shown be a low |*r*|), then the value of *b* is low.
+
+---
+
+### Further, *a* is given by,
+
+$$a = \bar{y} - b\bar{x}$$
+
+where *b* is the slope of the line, and $\bar{y}, \bar{x}$ refer to the mean for the observations of *y* and *x* respectively.
+
+---
+
+### Bivariate Descriptive Statistics
+
+#### R-Code: Optional
+
+```R
+x<-c(14.2, 16.4, 11.9, 15.2, 18.5, 22.1, 19.4,
+25.1, 23.4, 18.1, 22.6, 17.2)
+y<-c(215, 325, 185, 332, 406, 522, 412, 614,
+544, 421, 445, 408)
+model = lm(y~x)
+summary (model)
+```
+
+---
+
+### Output
+
+```
+Call:
+lm(formula = y ~ x)
+
+Coefficients:
+            Estimate Std. Error t value Pr(>|t|)
+(Intercept) -159.474     54.641  -2.919  0.0153 *
+x             30.088      2.866  10.499 1.02e-06 ***
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+Residual standard error: 38.13 on 10 degrees of freedom
+Multiple R-squared:  0.9168, Adjusted R-squared:  0.9085
+F-statistic: 110.2 on 1 and 10 DF,  p-value: 1.016e-06
+```
+
+---
+
+## Least Squares Prediction Equation
+
+Example 1: The local ice cream shop is interested in the association between their ice cream sales, and the daily temperature.
+
+*   Considering daily ice cream sales as the response variable *y* and daily temperature *x*, the estimated prediction equation is,
+
+    $\hat{y} = -159.47 + 30.09x$
+
+---
+
+### R-Code: Optional
+
+```R
+plot(y~x)
+x0 <- seq(min(x), max(x), length = 20)
+y0 <- predict.lm(model, newdata = list(x = x0))
+lines(x0, y0, col = 2)
+```
+
+---
+
+### Figure: The estimated prediction equation is superimposed to the scatterplot of y (daily ice cream sales) and x (daily temperature).
+
+[Figure: Scatter plot of ice cream sales vs daily temperature with the superimposed linear regression line.]
+
+---
+
+### Effect of outliers on the prediction equation
+
+*   **Outlier:** An observation that falls quite far from the bulk of the data values (i.e. recall the 1.5 × IQR rule).
+*   **Influential:** An observation is called influential if removing it results in a large change in the prediction equation.
+*   An outlier is not necessarily an influential point, but if it is, it may be important to remove it from the data before creating the linear model.
+
+---
+
+### Residuals
+
+For an observation, the residual is computed as,
+
+$e = y - \hat{y}$
+
+the difference between the observed value and predicted value.
+
+*   We would like for this distance to be zero, because then our model is very predictive.
+*   In example 1, a predicted value for a temperature of $x = 14.2^\circ$ is $\hat{y} = -159.47 + (30.09 \times 14.2) = 267.81$
+*   The residual is $e = 215 - 267.81 = -52.81$, resulting in an overestimation of the ice cream sales by $52.81.
+
+---
+
+## The Linear Regression Model
+
+*   Let $E(y)$ denote the mean of the conditional distribution of *y*.
+*   Note that this conditional distribution is suggesting that the response of *y* varies conditional on the value of *x*. The symbol E represents expected value.
+*   A regression function is a mathematical function that describes how the mean of the response variable changes according to the value of an explanatory variable,
+
+    $E(y) = \alpha + \beta x$
+
+*   "You expect a particular value of *y*, if there is a clear relationship between *x* and *y*."
+
+---
+
+## Measuring Linear Association: The Correlation
+
+### Properties
+
+*   From slide 11 we have that $-1 \leq r \leq 1$.
+*   When the linear relationship between *x* and *y* is strongly negative or positive, the values tend closer to -1 or +1, respectively.
+*   The stronger the relationship, the larger the magnitude of the correlation will be.
+*   *b* and *r* have the same sign, so the sign of the slope term indicates the direction of the relationship.
+*   when $r = 0$, $b = 0$, this implies that there is no linear relationship between *x* and *y*.
+
+---
+
+### Observations
+
+*   In example 1, $b = 30.09 > 0$, therefore the correlation has to be positive.
+*   In fact, the correlation between daily ice cream sales and daily temperature is $r = 0.9168$.
+
+---
+
+### R-Squared: Coefficient of Determination
+
+$R^2 = r^2$
+
+*   Since, $-1^2 \leq r^2 \leq 0^2$, and $0^2 \leq r^2 \leq 1^2$, $0 \leq R^2 \leq 1$.
+*   An $R^2$ that is small indicates that not much of the variability from *y* is explained for by *x*.
+*   An $R^2$ that is large indicates that almost all of the variability from *y* is explained for by *x*.
+*   In example 1, $R^2 = 0.9085$ (slide 26), which implies that nearly all of variability in the ice cream sales prices can be explained for by daily temperatures. This is a very predictive model.

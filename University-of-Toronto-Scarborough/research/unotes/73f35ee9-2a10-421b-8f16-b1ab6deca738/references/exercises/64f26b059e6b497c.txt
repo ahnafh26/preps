@@ -1,0 +1,80 @@
+# Homework 5: I/O operations
+Due Dec. 5th 2022, 23:59
+20 points
+
+## 1 Task 1: Theory (9 points)
+
+a: When is buffering useful for I/O operations? In what cases can you expect that buffer-
+ing results in an improved performance and how much of an improvement would a
+buffer of size K bytes result in compared to using unbuffered operations? (3 points)
+
+b: What is a lower-half and upper-half of a device driver and how do they cooperate? (2
+points)
+
+c. Suppose you are given two choices of interfacing to an external device: a serial interface
+with a latency of 20 microseconds and a parallel interface with a width of 16-bits and
+a latency of 200 microseconds How long would it take to transfer 16 bits over each
+interface? What about 32-bits? What are the advantages and disadvantages of each
+interface option? Calculate the throughput of each interface in Kilobits per second. (2
+points)
+
+d: Explain what are the main advantages of Direct Memory Access (DMA). How can
+buffer and operation chaining be used to improve DMA performance? (2 points)
+
+## 2 Task 2: Buffered I/O
+
+Write a C program which uses the system call C API to open a file descriptor for reading
+and writing in binary mode. Do not use the buffered I/O from the standard C library!
+That is, you are allowed to use the functions `open()`, `close()`, `read()` and `write()` from
+`unistd.h` and `fcntl.h`, but not the functions `fopen()`, `fclose()`, `fread()` or `fwrite`
+from `stdio.h`.
+
+NOTE: Your code needs to run on the cs2ga3 course server. Use `ssh` to connect to the
+server and please compile your code there. Provide instructions on how to compile and run
+your code in the report.
+
+We will implement our own input and output buffers and evaluate and compare them to
+the standard library.
+
+### 2.1 Buffered input (4 points)
+
+*   Declare a global filename (`fname_in`) and file descriptor (`int fd_in=-1;`).
+*   Declare a global variable `char buffer_in[16]` (you can also declare the variable on
+    the heap if you prefer).
+*   Create a function `char buf_in()` which reads a character out of the file. Reading
+    should be done through the buffer `buffer_in`. Note: you need to keep track of the
+    current read position in the buffer using another global variable. Note2: you need to
+    open the file for reading before the first call to this function.
+*   If the buffer is empty, `buf_in` should read in 16 bytes from the file and place them in
+    `buffer_in`.
+*   On subsequent calls, `buf_in` should return the next byte (character).
+*   Test and verify that `buf_in` works correctly on files of at least 32 bytes. Don't forget
+    to open / close the file descriptor in your main.
+
+### 2.2 Buffered output (4 points)
+
+*   Declare a global filename (`fname_out`) and file descriptor (`int fd_out=-1;`).
+*   Declare a global variable `char buffer_out[16]` (you can also declare the variable on
+    the heap if you prefer).
+*   Create a function `void buf_out(char data)` which uses the character array `buffer_out`
+    to implement a write buffer to write data into the file `fname_out`. Note: you need to
+    keep track of the current write position in the buffer using another global variable.
+    Note2: the file descriptor needs to be open for writing prior to the first call.
+*   If the buffer is full, `buf_out` should write the contents to the file. Otherwise, it should
+    keep data in the buffer until the next call or until a call to `buf_flush()`.
+*   Implement a function `void buf_flush()` which forces the contents of the write buffer
+    to be written into the file `fname_out`.
+*   Test and verify that `buf_out` and `buf_flush` both work correctly for writing both data
+    of size less than, as well as more than 16 bytes. Don't forget to open / close the file
+    descriptor in your main.
+
+### 2.3 Evaluation (3 points)
+
+*   In your main function, use your buffered input/output functions for copying a file, one
+    character at a time. The file names (source and destination) should be provided as
+    command line arguments.
+*   Use the shell command `diff` to verify that the copied file is identical to the original.
+*   Use the command line utility `time` to benchmark your file copying program. What
+    happens if you use larger buffers? What if you use a smaller buffer? Try sizes of 4, 16
+    and 128 bytes.
+*   Compare the time it takes to the time when using the shell command `cp`.

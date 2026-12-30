@@ -1,0 +1,137 @@
+# COMP 3490 Final Exam Review Questions
+Winter 2023
+
+The final exam is cumulative, with emphasis on the content that occurred after the midterm. The following review questions cover material that did not appear on the midterm.
+
+## Review Questions
+
+### Question 1
+I am drawing a scene that has four different light sources and two reflective surfaces. What is an advantage of using a ray tracer? What is a disadvantage?
+
+### Question 2
+The camera in a 3D scene is placed at position C = (-200, 100, 100) in world coordinates. It is looking at an object that is at the origin, (0,0,0). Using the 3D camera model we covered in class, find the vectors $\vec{a}$ (look-at), $\vec{u}$ (up), and $\vec{p}$ (perp). For a preliminary up vector, use $\vec{u}_0$ = (0,1,0). Then write V, the 4 x 4 homogeneous matrix that transforms world coordinates into camera coordinates, as a product of two or more transformation matrices.
+
+### Question 3
+What problem is the z buffer intended to solve? Describe a situation in which the z buffer might not completely solve this problem.
+
+### Question 4
+In camera space, a view frustum has left and right boundaries L = -150, R = 150; bottom and top boundaries B = -200, T = 200; and near and far distances N = 300, F = 900 (but the frustum itself is located in -z space). Assume a right-handed system in which the camera is positioned at the origin and looking in the -z direction.
+
+(a) In camera space, find normal vectors to each of the six planes that bound the view frustum. Make your choices so that each normal vector is directed into the frustum. Use those normal vectors to determine whether the point C = (250, 100, -400) is inside or outside the frustum.
+
+(b) A bounding sphere has radius r = 50, and its center is located at coordinates C = (320, 600, –600). Determine whether any portion of this sphere is within the view frustum. Hint: you will need to calculate multiple signed distances.
+
+### Question 5
+Recall that the transformation pipeline transforms object space → world space → camera space → NDC space → viewport space. What is the earliest point in the pipeline at which triangles could be culled due to backface culling? Explain your answer.
+
+### Question 6
+Below is a rough representation of the scanline fill algorithm for a triangle. For convenience, assume that the pixels are stored in a 2D array, even though this is generally not true in practice.
+
+```cpp
+for (y=ymin; y<=ymax; y++) {
+  for (x=xmin; x<=xmax; x++) {
+    if ((x,y) inside triangle) {
+      pixel [x][y] = triangle color;
+    }
+  }
+}
+```
+
+Add to this code a (just as rough) sketch of how the scanline fill algorithm should be altered to clip the triangle at the near and/or far clipping planes.
+
+You can assume that after the point-in-triangle test, you have access to (u, v, w), the barycentric coordinates of the point. You can also assume that you have the z-coordinates in NDC of the vertices of the triangle.
+
+### Question 7
+I have a simple interactive Processing program that consists of a circle centered on the canvas. Whenever I am holding down the 'b' key, I want the radius of the circle to grow at some fixed rate. When the 'b' key is released, the radius should remain constant. Below is my initial implementation using `keyPressed()`. How, and why, should I reorganize my code?
+
+```processing
+void keyPressed() {
+  if (key == 'b') {
+    radius += INCREMENT;
+  }
+}
+```
+
+### Question 8
+Briefly explain what information is stored in the hit buffer, and how that information is used.
+
+### Question 9
+What is an advantage of frame-based animation over geometry-based animation? What is an advantage of geometry-based animation over frame-based?
+
+### Question 10
+Here is an excerpt from a simple Processing program that uses lerping to move an object across the screen. The global variables `startX`, `startY` and `endX`, `endY` hold the starting and ending positions of the object in world coordinates (let's ignore the camera and viewport transformations and work entirely in world coordinates). The global variables `x` and `y` are initialized to `startX` and `startY` in `setup()`.
+
+As written, this code moves the object from the starting position to the ending position in 120 frames. Rewrite it so that instead the object moves at a rate of 1.5 world units per frame.
+
+```processing
+int numFrames = 120;
+int countFrame = 0;
+float t = 0;
+float worldUnitsPerFrame = 1.5;
+
+void draw() {
+  background(0);
+  if (t <= 1) {
+    t = (float)countFrame/numFrames;
+    x = lerp(startX, endX, t);
+    lerp(starty, endY, t);
+    countFrame++;
+    y
+  }
+}
+drawObject(x,y);
+```
+
+### Question 11
+Take your answer to Question 10 and edit it to use ease-in/out lerping.
+
+### Question 12
+Take your answer to Question 10 and edit it so that the object takes 5 seconds to move from the starting point to the ending point, independent of the frame rate. Recall that the command `millis()` in Processing returns the time in milliseconds.
+
+### Question 13
+"If I want my object to move at a constant speed across the canvas, all I have to do is add a constant to its (x,y) coordinates in each frame. Lerping is unnecessary." Do you agree or disagree with this position, and why?
+
+### Question 14
+I am using a particle system to animate a flock of birds. In my initial implementation, each bird compares its position to every other bird in the flock, then makes decisions about how to move based on the positions and directions of those birds that are within a certain radius. What is a technique from this course that could improve the efficiency of my code?
+
+### Question 15
+What is the difference between forward texture mapping and inverse texture mapping? Which one is generally more efficient, and why?
+
+### Question 16
+I have a texture file that is 100 pixels by 100 pixels square.
+
+(a) I want to apply this texture to a region that is 50 pixels by 50 pixels on the raster. What is a technique that I could use to reduce aliasing effects?
+
+(b) I want to apply this texture to a region that begins as 50 pixels by 50 pixels on the raster, then shrinks as the program runs. What is a technique that I could use to reduce aliasing effects?
+
+### Question 17
+I am using a picture of a black and white grid to tile a square, and then I am rotating that square about a horizontal line through its center.
+
+[Image: A black and white checkered square.]
+
+As the square rotates, I notice a lot of shimmer in the grid lines, so I implement bilinear filtering. Once I do, the middle two rows of the grid (the ones closest to the axis of rotation) show less shimmer as the square rotates. However, there is still a lot of shimmer in the top and bottom rows (the ones furthest from the axis of rotation). Why is this? What else could I try to reduce the shimmer effect?
+
+### Question 18
+I am using a texture file to texture a triangle. My texture coordinates (u, v) are scaled so that the texture image lies between (u, v) = (0,0) and (u, v) = (1,1). The triangle has vertices V1, V2 and V3. Vertex $V_j$ has coordinates $(x_j, y_j, z_j)$ in 3D camera space, and it is identified with the position $(u_j, v_j)$ within the texture image. Here are the coordinates:
+
+$V_1$ : $(x_1, y_1,z_1) = (100,0,200)$, $(u_1,v_1) = (1,0)$
+$V_2$ : $(x_2,y_2,z_2) = (0,200,100)$, $(u_2,v_2) = (0,1)$
+$V_3$ : $(x_3,y_3, z_3) = (0,0,600)$, $(u_3,v_3) = (0, 0)$
+
+(a) After rasterization, a particular pixel inside the triangle has barycentric coordinates $(\frac{1}{3}, \frac{1}{3}, \frac{1}{3})$. What are the (u, v) coordinates of the corresponding point in the texture image...
+
+(i) using affine texture mapping with no perspective correction?
+(ii) using texture mapping with perspective correction?
+
+### Question 19
+I am using a texture file to texture a triangle. For simplicity, assume that the texture file is greyscale, and that the shade of a texel has been scaled to lie between 0 (black) and 1 (white).
+
+[Image: A 2x2 grid of values. Top-left: 0.6. Top-right: 0.8. Bottom-left: 0.5. Bottom-right: 0.9.]
+
+The (u, v) coordinates of a particular pixel, rescaled so that 1 unit = 1 texel, are (5.2,5.6). The centers of texels are located at integer coordinates. As shown above, the texel values of the four nearest neighbors are:
+(5,5) $\rightarrow$ 0.5,
+(5,6) $\rightarrow$ 0.6,
+(6,5) $\rightarrow$ 0.9,
+(6,6) $\rightarrow$ 0.8.
+
+Using bilinear filtering, what shade of grey should be assigned to this pixel? Verify that you get the same answer by averaging in the u direction first as you do by averaging in the v direction first.

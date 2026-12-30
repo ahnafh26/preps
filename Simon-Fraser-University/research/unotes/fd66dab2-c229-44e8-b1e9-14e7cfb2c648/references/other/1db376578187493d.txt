@@ -1,0 +1,337 @@
+MICHAEL TARIKU
+31 MARCH 2019
+ASSIGNMENT 6 | ENSC 180
+
+# **QUESTION 1**
+
+## **CODE**
+
+```matlab
+I = 8.4;
+% current (A)
+D = 2.6989e+06;
+% density (g/m^3)
+MP = 933.52;
+% melting point (K)
+Re = 2.6548e-08;
+% electrical resistivity (Ohm/m)
+l = 5.0;
+% length (m)
+r = 2.0e-03;
+% radius (m)
+C = 0.8996;
+% specific heat (J)
+A = r^2*pi;
+% area (m^2)
+V = A*l;
+% volume (m^3)
+m = V*D;
+% mass (g)
+R = Re*l/A;
+% resistance (Ohm)
+P = R*I^2;
+% power (W)
+T_o = 293.15;
+% original temperature (K)
+
+T = @(t)((P*t/(m*C)) + T_o); % dT = P*t/(m*C)
+fplot(T, [0, 7200], '-r') % 2 h = 7,200 s
+title('Temperature Profile of Wire')
+xlabel('Time (s)')
+ylabel('Temperature (K)')
+
+if T(7200) >= MP
+    disp('The wire reaches the melting point');
+elseif T(7200) < MP
+    disp('The wire never reaches the melting point');
+end
+
+max_power = m*C*7200;
+max_current = sqrt(max_power/R);
+fprintf('The maximum current is %.2f A \n', max_current)
+```
+
+## **OUTPUT**
+
+The wire never reaches the melting point
+The maximum current is 10197.14 A
+
+[Figure: Plot of temperature profile of wire showing temperature in Kelvin on the y-axis and time in seconds on the x-axis, with a red line.]
+
+---
+
+MICHAEL TARIKU
+31 MARCH 2019
+ASSIGNMENT 6 | ENSC 180
+
+# **QUESTION 2**
+
+## **CODE**
+
+```matlab
+clear all
+x = 805:20:985;
+y = [0.710, 0.763, 0.907, 1.336, 2.169, 1.598, 0.916, 0.672, 0.615, 0.606];
+new_y = interp1(x, y, 'spline');
+y1 = polyval(polyfit(x, y, 9), x);
+plot(x, y, 'or', x, y1)
+title('Cubic Spline')
+xlabel('x')
+ylabel('y')
+% the ninth-order polynomial matches the data set exactly
+```
+
+## **OUTPUT**
+
+[Figure: Plot showing 'Cubic Spline' with 'x' on the x-axis and 'y' on the y-axis. Red circles represent the original data points, and a blue line shows the fitted polynomial curve.]
+
+---
+
+MICHAEL TARIKU
+31 MARCH 2019
+ASSIGNMENT 6 | ENSC 180
+
+# **QUESTION 3**
+
+## **CODE**
+
+```matlab
+clear all
+x = [0, 0.005, 0.0075, 0.0125, 0.025, 0.05, 0.1:0.1:1.0];
+Yu = [0, 0.0102, 0.0134, 0.017, 0.025, 0.0376, 0.0563, 0.0812, 0.0962, 0.1035, 0.1033,
+0.095, 0.0802, 0.0597, 0.034, 0];
+Y1 = [0, -0.0052, -0.0064, -0.0063, -0.0064, -0.006, -0.0045, -0.0016, 0.001, 0.0036, 0.007,
+0.0121, 0.017, 0.0199, 0.0178, 0];
+y1 = polyval(polyfit(x, Yu, 10), x);
+y2 = polyval(polyfit(x, Y1, 10), x);
+plot(x, Yu, 'ob', x, y1)
+% plot of upper surface
+hold on
+plot(x, Y1, 'or', x, y2)
+% plot of lower surface
+title('Upper and Lower Surfaces of aerofoil')
+xlabel('x')
+ylabel('y')
+```
+
+## **OUTPUT**
+
+[Figure: Plot showing 'Upper and Lower Surfaces of aerofoil' with 'x' on the x-axis and 'y' on the y-axis. Blue circles represent the upper surface data, connected by a blue line. Red circles represent the lower surface data, connected by a red line.]
+
+---
+
+MICHAEL TARIKU
+31 MARCH 2019
+ASSIGNMENT 6 | ENSC 180
+
+# **QUESTION 4**
+
+## **CODE**
+
+```matlab
+clear all
+A_c = 1;
+F_c = input('Enter a carrier frequency: ');
+A_m = 1;
+F_m = input('Enter a message frequency: ');
+k_f = 1;
+subplot(4, 1, 1)
+m = @(t) A_m.*cos(2.*pi.*F_m.*t);
+fplot(m, [0, 10])
+title('Subplot 1: Modulating Signal')
+xlabel('Time (s)')
+ylabel('Voltage (V)')
+subplot(4, 1, 2)
+S = @(t) A_c.*cos(2.*pi.*F_c.*t);
+fplot(S, [0, 10])
+title('Subplot 2: Carrier Signal')
+xlabel('Time (s)')
+ylabel('Voltage (V)')
+% modulating and carrier signals both form a sinusoidal graph
+subplot(4, 1, 3)
+```
+
+## **CODE**
+
+```matlab
+S_AM = @(t) A_c.*(1+A_m.*cos(2.*pi.*F_m.*t)).*cos(2.*pi.*F_c.*t);
+% AM
+fplot(S_AM, [0, 10])
+title('Subplot 3: AM Modulation')
+xlabel('Time (s)')
+ylabel('Voltage (V)')
+% the AM modulation graph is identical to the carrier signal
+subplot(4, 1, 4)
+S_FM = @(t) A_c.*(2.*pi.*F_c.*t + 2.*pi.*k_f.*A_m.*integral(m, 0, t)); % FM modulation
+fplot(S_FM, [0, 10])
+title('Subplot 4: FM Modulation')
+xlabel('Time (s)')
+ylabel('Voltage (V)')
+% the FM modulation graph is a linear function
+```
+
+## **OUTPUT**
+
+Enter a carrier frequency: 0.4
+Enter a message frequency: 0.01
+
+[Figure: A 2x2 grid of plots.
+Top-left plot (Subplot 1: Modulating Signal) shows a sinusoidal waveform.
+Top-right plot (Subplot 2: Carrier Signal) shows a sinusoidal waveform with a higher frequency.
+Bottom-left plot (Subplot 3: AM Modulation) shows an amplitude-modulated signal.
+Bottom-right plot (Subplot 4: FM Modulation) shows a frequency-modulated signal that appears to increase linearly over time.]
+
+---
+
+MICHAEL TARIKU
+31 MARCH 2019
+ASSIGNMENT 6 | ENSC 180
+
+# **QUESTION 5**
+
+## **CODE**
+
+```matlab
+clear all
+```
+
+[No further code or output provided for Question 5 on this page.]
+
+---
+
+MICHAEL TARIKU
+31 MARCH 2019
+ASSIGNMENT 6 | ENSC 180
+
+# **QUESTION 6**
+
+## **CODE**
+
+```matlab
+v1 = dsolve('D2v1 + Dv1*(2/3/1) + v1/(1*1/2) = 1', 'v1(0) = 10', 'Dv1(0) = 2'); % R =
+2/3 Ohm, L = 1 H, C = 1/2 F, v(0) = 10 V, v'(0) = 2 V/s, vS = 1
+[t, V] = ode113(@secondode, [0, 10], [0, 2]);
+hold on
+fplot(v1, [0, 10], '-k')
+plot(t, V(:,1), 'xb', t, V(:,2), 'og')
+hold off
+title('Voltage of Circuit')
+xlabel('Time (s)')
+ylabel('Voltage (V)')
+
+function dv = secondode(t, v)
+dv(1) = v(2);
+dv(2) = -2*v(1) - 2*v(2)/3;
+dv = [dv(1); dv(2)];
+end
+```
+
+## **OUTPUT**
+
+[Figure: Plot titled 'Voltage of Circuit' showing 'Time (s)' on the x-axis and 'Voltage (V)' on the y-axis. A black line represents a solution, and blue crosses and green circles represent another solution.]
+
+---
+
+MICHAEL TARIKU
+31 MARCH 2019
+ASSIGNMENT 6 | ENSC 180
+
+# **QUESTION 6** (Continued)
+
+## **CODE**
+
+```matlab
+clear all
+img1 = double(imread('cameramanAs6.tif'));
+img1 = mat2gray(img1);
+[R, C] = size(img1);
+% convert to greyscale
+% R = rows; C = columns
+
+x, y] = meshgrid(1:R, 1:C);
+scales = [2.0, 5.8, 0.3];
+for i = 1:length(scales)
+new_R = round(R*scales(i));
+% multiply dimensions by scaling factor, round to
+new_C = round(C*scales(i));
+x1 = linspace(1, R, new_R);
+y1 = linspace(1, C, new_C);
+
+[new_x1, new_y1] = meshgrid(x1, y1);
+img1_nearest = interp2(x, y, img1, new_x1, new_y1, 'nearest'); % build new image using
+'interp2'
+figure;
+imshow(img1_nearest)
+title('Nearest Neighbouring Pixel')
+
+img1_linear = interp2(x, y, img1, new_x1, new_y1, 'linear');
+end
+figure;
+imshow(img1_linear)
+title('Linear Interpolation')
+
+img1_bilinear = interp2(x, y, img1, new_x1, new_y1, 'bilinear');
+figure;
+imshow(img1_bilinear)
+title('Bilinear Interpolation)
+```
+
+## **OUTPUT**
+
+[Figure: Grid of images showing the 'cameramanAs6.tif' image scaled using different interpolation methods and scaling factors.
+Top row shows images scaled by X2.0: 'Nearest Neighbouring Pixel' (left) and 'Bilinear Interpolation' (right).
+Bottom image shows 'Linear Interpolation' scaled by X2.0.]
+
+[Figure: Image titled 'Nearest Neighbouring Pixel', showing the cameraman image scaled by X2.0.]
+
+[Figure: Image titled 'Linear Interpolation', showing the cameraman image scaled by X2.0.]
+
+[Figure: Image titled 'Bilinear Interpolation', showing the cameraman image scaled by X2.0.]
+
+[Figure: Grid of images showing the 'cameramanAs6.tif' image scaled by X0.3. Images are labeled 'Nearest Neighbouring Pixel' (left), 'Linear Interpolation' (center), and 'Bilinear Interpolation' (bottom).]
+
+---
+
+MICHAEL TARIKU
+31 MARCH 2019
+ASSIGNMENT 6 | ENSC 180
+X2.0 SCALING
+
+[Figure: 'Nearest Neighbouring Pixel' image. A man with a camera on a tripod.]
+
+[Figure: 'Linear Interpolation' image. A man with a camera on a tripod.]
+
+[Figure: 'Bilinear Interpolation' image. A man with a camera on a tripod.]
+
+---
+
+MICHAEL TARIKU
+31 MARCH 2019
+ASSIGNMENT 6 | ENSC 180
+
+[Figure: 'Nearest Neighbouring Pixel' image of a man with a camera on a tripod.]
+
+---
+
+MICHAEL TARIKU
+31 MARCH 2019
+ASSIGNMENT 6 | ENSC 180
+
+[Figure: 'Linear Interpolation' image of a man with a camera on a tripod.]
+
+---
+
+MICHAEL TARIKU
+31 MARCH 2019
+ASSIGNMENT 6 | ENSC 180
+
+[Figure: 'Bilinear Interpolation' image of a man with a camera on a tripod.]
+
+---
+
+MICHAEL TARIKU
+31 MARCH 2019
+ASSIGNMENT 6 | ENSC 180
+X0.3 SCALING
+
+[Figure: Grid of images showing scaling by X0.3. Top left: 'Nearest Neighbouring Pixel'. Top right: 'Linear Interpolation'. Bottom: 'Bilinear Interpolation'. Each image shows a man with a camera on a tripod.]

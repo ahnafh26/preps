@@ -1,0 +1,706 @@
+# Practice Final Part2
+
+## Summer Semester 2023
+
+### Instructions
+
+This R Markdown file includes the questions, the empty code chunk sections for your code, and the text blocks for
+your responses. Answer the questions below by completing the R Markdown file. You must answer the questions
+using this file. You can change the format from pdf to Word or html and make other slight adjustments to get the
+file to knit but otherwise keep the formatting the same. Once you've finished answering the questions, submit your
+responses in a single knitted file (just like the homework peer assessments).
+
+Partial credit may be given if your code is correct but your conclusion is incorrect or vice versa.
+
+**Next Steps:**
+
+1.  Save this . Rmd file in your R working directory - the same directory where you will download the
+    `atlanta_flights.csv` and `echo.csv` data files into. Having all files in the same directory will help in
+    reading the .csv file.
+2.  Read the question and create the R code necessary within the code chunk section immediately below each
+    question. Knitting this file will generate the output and insert it into the section below the code chunk.
+3.  Type your answer to the questions in the text block provided immediately after the response prompt: This is
+    how the response prompt will be formatted.
+4.  Once you've finished answering all questions, knit this file and submit the knitted file on Canvas.
+
+**Example Question Format:**
+
+(1a) This will be the exam question - each question is already copied from Canvas and inserted into individual text
+blocks below, you do not need to copy/paste the questions from the online Canvas exam.
+
+```r
+# Example code chunk area. Enter your code below the comment
+```
+
+Response to question (1a): This is the section where you type your written answers to the question. Depending
+on the question asked, your typed response may be a number, a list of variables, a few sentences, or a
+combination of these elements.
+
+Ready? Let's begin.
+
+## Part 1: Multiple Linear Regression
+
+### Data Set Background
+
+The data analyzed in the first part of the exam came from a sample of flights leaving the Atlanta Airport in the year
+2015.
+
+The response variable is 'DEPARTURE_DELAY' which is a continuous variable indicating the number of minutes
+a flight was delayed - note that there are negative values, indicating that the flight in question actually departed
+early.
+
+The predicting variables are as follows:
+
+*   DAY\_OF\_WEEK - integer value for day of the week (Sunday=1, Monday=2, ..., Saturday=7)
+*   AIRLINE - factor variable for each airline (AA = American Airlines, AS = Alaska Airlines, DL = Delta, F9 =
+    Frontier Airlines, MQ = American Eagle, NK = Spirit Airlines, OO = SkyWest Airlines, UA = United Airlines,
+    US = US Airways, WN = Southwest Airlines)
+*   DESTINATION\_AIRPORT - factor variable for destination airport (unique 3 letter code for each airport; ie
+    ATL is Atlanta, SFO is San Francisco, LGA is LaGuardia)
+*   SCHEDULED\_DEPARTURE - scheduled departure time, in military time as HHMM (so 1:45pm will appear
+    as 1345)
+*   SCHEDULED\_ARRIVAL - scheduled arrival time, in military time as HHMM (so 1:45pm will appear as
+    1345)
+*   DISTANCE - distance of flight in miles
+
+### Read Data
+
+Read the data and answer the questions below. Assume a significance threshold of 0.05 for hypothesis tests.
+
+```r
+# Read the data set
+atlanta_flights = read.csv('atlanta_flights.csv', header=TRUE, sep=",")
+# Viewing first few rows of data
+head(atlanta_flights)
+```
+
+```
+  DAY_OF_WEEK AIRLINE ORIGIN_AIRPORT DESTINATION_AIRPORT SCHEDULED_DEPARTURE
+##           5      EV            ATL                 HNL                  1050
+##           5      DL            ATL                 HNL                  1050
+##           4      DL            ATL                 SEA                  1050
+##           5      DL            ATL                 SEA                   810
+##           5      DL            ATL                 SEA                   810
+##           7      DL            ATL                 SEA                  1920
+##   DEPARTURE_DELAY DISTANCE SCHEDULED_ARRIVAL
+## 1               5     4502              1604
+## 2               8     4502              1605
+## 3               0     2182              1329
+## 4               0     2182              1049
+## 5               0     2182              1049
+## 6               0     2182              2157
+```
+
+### Short Answer Questions
+
+#### Question 1: Multiple Linear Regression Model Fitting
+
+Fit a model named `model1` with the following explanatory variables: DAY\_OF\_WEEK, DISTANCE, AIRLINE,
+DESTINATION\_AIRPORT, SCHEDULED\_DEPARTURE, SCHEDULED\_ARRIVAL. What is the resulting
+coefficient of determination? What variable(s) might be excluded to reduce the complexity of the model?
+
+```r
+# Code to create model1
+model1 <- lm(DEPARTURE_DELAY~DAY_OF_WEEK+DISTANCE+AIRLINE+DESTINATION_AIRPORT+SCHEDULED_D
+EPARTURE+SCHEDULED_ARRIVAL,data = atlanta_flights )
+summary(model1)
+```
+
+```
+##
+## Call:
+## lm(formula = DEPARTURE_DELAY ~ DAY_OF_WEEK + DISTANCE + AIRLINE +
+##     DESTINATION_AIRPORT + SCHEDULED_DEPARTURE + SCHEDULED_ARRIVAL,
+##     data = atlanta_flights)
+##
+## Residuals:
+##     Min      1Q  Median      3Q     Max
+## -179.87 -11.19   -4.75    2.18  829.04
+##
+## Coefficients: (1 not defined because of singularities)
+##
+##                                    Estimate Std. Error t value Pr(>|t|)
+## (Intercept)                      3.570e+00  5.274e+01   0.068 0.946028
+## DAY_OF_WEEK                     -3.977e-01  1.953e-01  -2.037 0.041705 *
+## DISTANCE                         1.817e-02  8.565e-02   0.212 0.831997
+## AIRLINEAS                       -1.267e+01  1.200e+01  -1.056 0.290911
+## AIRLINEDL                       -1.295e+01  3.387e+00  -3.822 0.000134 ***
+## AIRLINEEV                        5.490e+00  3.503e+00   1.567 0.117126
+## AIRLINEF9                        8.098e-01  5.465e+00   0.148 0.882205
+## AIRLINEMQ                       -5.518e+00  6.227e+00  -0.886 0.375556
+## AIRLINENK                        2.071e-04  4.768e+00   0.000 0.999965
+## AIRLINEOO                       -8.539e+00  4.676e+00  -1.826 0.067886 .
+## AIRLINEUA                        8.779e-01  5.482e+00   0.160 0.872786
+## AIRLINEUS                        1.028e+00  4.449e+00   0.231 0.817353
+## AIRLINEWN                        4.628e+00  3.538e+00   1.308 0.190823
+## DESTINATION_AIRPORTABQ          -1.742e+01  5.801e+01  -0.300 0.763957
+## DESTINATION_AIRPORTABY           4.060e-01  4.057e+01   0.010 0.992015
+## DESTINATION_AIRPORTAEX           2.830e+00  1.293e+01   0.219 0.826684
+## DESTINATION_AIRPORTAGS           6.857e+00  4.056e+01   0.169 0.865753
+## DESTINATION_AIRPORTALB           9.985e+00  2.197e+01   0.455 0.649458
+## DESTINATION_AIRPORTASE          -1.339e+01  5.974e+01  -0.224 0.822666
+## DESTINATION_AIRPORTATW          -2.470e+00  1.617e+01  -0.153 0.878579
+## DESTINATION_AIRPORTAUS          -2.010e+00  1.800e+01  -0.112 0.911113
+## DESTINATION_AIRPORTAVL           2.472e+00  3.879e+01   0.064 0.949188
+## DESTINATION_AIRPORTAVP          -2.178e+00  1.187e+01  -0.183 0.854455
+## DESTINATION_AIRPORTBDL          -7.932e+00  2.182e+01  -0.364 0.716182
+## DESTINATION_AIRPORTBHM           6.812e+00  4.128e+01   0.165 0.868930
+## DESTINATION_AIRPORTBMI          1.910e+01  1.098e+01   1.740 0.081904
+## DESTINATION_AIRPORTBNA          1.254e+01  3.456e+01   0.363 0.716814
+## DESTINATION_AIRPORTBOS           1.875e+00  2.905e+01   0.065 0.948535
+## DESTINATION_AIRPORTBQK           3.209e+00  3.323e+01   0.097 0.923077
+## DESTINATION_AIRPORTBTR           5.814e+00  1.493e+01   0.389 0.697028
+## DESTINATION_AIRPORTBTV          6.011e+01  3.408e+01   1.764 0.077836
+## DESTINATION_AIRPORTBUF          -6.470e+00  1.058e+01  -0.611 0.540929
+## DESTINATION_AIRPORTBWI           3.596e+00  5.683e+00   0.633 0.526896
+## DESTINATION_AIRPORTBZN          -1.964e+01  8.915e+01  -0.220 0.825643
+## DESTINATION_AIRPORTCAE           5.923e+00  3.637e+01   0.163 0.870639
+## DESTINATION_AIRPORTCAK           3.413e+00  9.402e+00   0.363 0.716598
+## DESTINATION_AIRPORTCHA           5.107e+00  4.367e+01   0.117 0.906915
+## DESTINATION_AIRPORTCHO           9.160e+00  1.462e+01   0.627 0.530944
+## DESTINATION_AIRPORTCHS           1.091e+00  3.074e+01   0.035 0.971698
+## DESTINATION_AIRPORTCID           6.024e+00  9.596e+00   0.628 0.530184
+## DESTINATION_AIRPORTCLE          -5.976e-01  7.889e+00  -0.076 0.939613
+## DESTINATION_AIRPORTCLT           5.554e+00  3.343e+01   0.166 0.868060
+## DESTINATION_AIRPORTCMH           2.425e+00  1.501e+01   0.162 0.871667
+## DESTINATION_AIRPORTCOS          1.615e+02  5.036e+01   3.208 0.001344 **
+## DESTINATION_AIRPORTCRW          1.668e+01  2.345e+01   0.711 0.476801
+## DESTINATION_AIRPORTCSG          2.745e+01  4.601e+01   0.597 0.550741
+## DESTINATION_AIRPORTCVG          9.959e-01  2.124e+01   0.047 0.962607
+## DESTINATION_AIRPORTDAB          1.479e+00  2.185e+01   0.068 0.946029
+## DESTINATION_AIRPORTDAL          -3.210e+00  1.062e+01  -0.302 0.762427
+## DESTINATION_AIRPORTDAY          -1.141e+00  1.688e+01  -0.068 0.946116
+## DESTINATION_AIRPORTDCA           6.437e+00  7.217e+00   0.892 0.372438
+## DESTINATION_AIRPORTDEN          -1.191e+00  5.048e+01  -0.024 0.981181
+## DESTINATION_AIRPORTDFW           1.162e+00  1.113e+01   0.104 0.916834
+## DESTINATION_AIRPORTDHN           3.213e+00  3.845e+01   0.084 0.933404
+## DESTINATION_AIRPORTDSM          -5.750e+00  1.306e+01  -0.440 0.659687
+## DESTINATION_AIRPORTDTW           4.440e+00  5.496e+00   0.808 0.419198
+## DESTINATION_AIRPORTEGE          -2.091e+01  6.314e+01  -0.331 0.740530
+## DESTINATION_AIRPORTELM          -1.303e+01  2.950e+01  -0.442 0.658654
+## DESTINATION_AIRPORTELP          -3.554e+00  5.811e+01  -0.061 0.951237
+## DESTINATION_AIRPORTEVV           1.275e+01  2.333e+01   0.546 0.584844
+## DESTINATION_AIRPORTEWN          -1.808e+00  1.868e+01  -0.097 0.922861
+## DESTINATION_AIRPORTEWR           6.969e+00  1.230e+01   0.566 0.571105
+## DESTINATION_AIRPORTEYW          -1.030e+01  9.035e+00  -1.140 0.254455
+## DESTINATION_AIRPORTFAR          -1.910e+00  4.601e+01  -0.042 0.966888
+## DESTINATION_AIRPORTFAY           1.034e+01  2.503e+01   0.413 0.679568
+## DESTINATION_AIRPORTFLL           9.882e-01  5.084e+00   0.194 0.845901
+## DESTINATION_AIRPORTFNT          -7.264e+00  7.651e+00  -0.949 0.342424
+## DESTINATION_AIRPORTFSD           7.810e+00  3.063e+01   0.255 0.798765
+## DESTINATION_AIRPORTFSM          -9.701e-01  7.821e+00  -0.124 0.901288
+## DESTINATION_AIRPORTFWA           1.311e+02  2.951e+01   4.442 9.07e-06 ***
+## DESTINATION_AIRPORTGNV           8.069e+00  2.727e+01   0.296 0.767347
+## DESTINATION_AIRPORTGPT           6.990e+00  2.320e+01   0.301 0.763212
+## DESTINATION_AIRPORTGRB           2.454e+00  1.625e+01   0.151 0.880011
+## DESTINATION_AIRPORTGRK           2.469e+01  1.911e+01   1.292 0.196275
+## DESTINATION_AIRPORTGRR          -1.952e+00  7.095e+00  -0.275 0.783263
+## DESTINATION_AIRPORTGSO           1.319e+01  2.679e+01   0.493 0.622354
+## DESTINATION_AIRPORTGSP           9.303e+00  3.971e+01   0.234 0.814801
+## DESTINATION_AIRPORTGTR           1.798e+01  3.286e+01   0.547 0.584286
+## DESTINATION_AIRPORTHDN          -1.590e+01  6.291e+01  -0.253 0.800448
+## DESTINATION_AIRPORTHNL          -7.496e+01  3.337e+01  -0.225 0.822256
+```
+
+Response to Question 1:
+
+1.  The coefficient of determination ($R^2$) is 0.1339.
+2.  The variable `DESTINATION_AIRPORT` contains a large number of levels (airports), which can lead to overfitting and reduce model interpretability. It might be a candidate for exclusion to reduce model complexity.
+
+#### Question 2: Stepwise Variable Selection
+
+Use the `step` function to perform a stepwise model selection minimizing AIC (using direction = "both") on `model1`.
+What variables are selected?
+
+```r
+# Code to perform stepwise variable selection ...
+set.seed(100)
+minimum<-lm(DEPARTURE_DELAY~1,data = atlanta_flights)
+step=step(model1,scope = list(lower= minimum, upper= model1),direction = "both", trace = FALSE)
+summary(step)
+```
+
+```
+##
+## Call:
+## lm(formula = DEPARTURE_DELAY ~ DAY_OF_WEEK + AIRLINE + DESTINATION_AIRPORT +
+##     SCHEDULED_DEPARTURE, data = atlanta_flights)
+##
+## Residuals:
+##     Min      1Q  Median      3Q     Max
+## -179.86 -11.19   -4.71    2.17  829.02
+##
+## Coefficients:
+##
+##                                    Estimate Std. Error t value Pr(>|t|)
+## (Intercept)                      1.569e+01  8.564e+00   1.832 0.066941 .
+## DAY_OF_WEEK                     -3.908e-01  1.951e-01  -2.003 0.045176 *
+## AIRLINEAS                       -1.266e+01  1.200e+01  -1.055 0.291429
+## AIRLINEDL                       -1.293e+01  3.387e+00  -3.818 0.000136 ***
+## AIRLINEEV                        5.509e+00  3.503e+00   1.573 0.115843
+## AIRLINEF9                        8.108e-01  5.465e+00   0.148 0.882067
+## AIRLINEMQ                       -5.510e+00  6.226e+00  -0.885 0.376201
+## AIRLINENK                        6.002e-02  4.767e+00   0.013 0.989954
+## AIRLINEOO                       -8.452e+00  4.675e+00  -1.808 0.070669 .
+## AIRLINEUA                        8.845e-01  5.482e+00   0.161 0.871832
+## AIRLINEUS                        1.080e+00  4.449e+00   0.243 0.808150
+## AIRLINEWN                        4.639e+00  3.538e+00   1.311 0.189751
+## DESTINATION_AIRPORTABQ          -6.922e+00  1.593e+01  -0.434 0.664020
+## DESTINATION_AIRPORTABY          -9.390e+00  9.259e+00  -1.014 0.310535
+## DESTINATION_AIRPORTAEX          -4.816e-01  1.093e+01  -0.044 0.964855
+## DESTINATION_AIRPORTAGS          -2.990e+00  8.444e+00  -0.354 0.723326
+## DESTINATION_AIRPORTALB           1.284e+01  1.027e+01   1.250 0.211354
+## DESTINATION_AIRPORTASE          -2.223e+00  1.057e+01  -0.210 0.833437
+## DESTINATION_AIRPORTATW          -1.071e+00  1.173e+01  -0.091 0.927255
+## DESTINATION_AIRPORTAUS           2.090e-01  8.733e+00   0.024 0.980910
+## DESTINATION_AIRPORTAVL          -6.978e+00  8.518e+00  -0.819 0.412701
+## DESTINATION_AIRPORTAVP          -1.823e+00  1.057e+01  -0.172 0.863141
+## DESTINATION_AIRPORTBDL          -4.126e+00  8.733e+00  -0.472 0.636586
+## DESTINATION_AIRPORTBHM          -3.033e+00  8.225e+00  -0.369 0.712278
+## DESTINATION_AIRPORTBMI           1.636e+01  1.093e+01   1.496 0.134666
+## DESTINATION_AIRPORTBNA           4.100e+00  8.586e+00   0.478 0.632966
+## DESTINATION_AIRPORTBOS           7.080e+00  8.643e+00   0.819 0.412766
+## DESTINATION_AIRPORTBQK          -4.916e+00  1.094e+01  -0.449 0.653122
+## DESTINATION_AIRPORTBTR           1.553e+00  8.342e+00   0.186 0.852352
+## DESTINATION_AIRPORTBTV          6.485e+01  1.785e+01   3.632 0.000283 ***
+## DESTINATION_AIRPORTBUF          -6.126e+00  9.264e+00  -0.661 0.508491
+```
+
+Response to Question 2:
+
+4 variables were selected: `DAY_OF_WEEK`, `AIRLINE`, `DESTINATION_AIRPORT`, `SCHEDULED_DEPARTURE`.
+
+#### Question 3 - Recreate Model after Variable Selection
+
+Create a model named `model2` using these variables selected from stepwise model selection. Did the adjusted R-squared value increase?
+
+```r
+# Code to create model2...
+model2<- lm(DEPARTURE_DELAY~DAY_OF_WEEK + AIRLINE + DESTINATION_AIRPORT + SCHEDULED_DEPAR
+TURE, data = atlanta_flights)
+summary(model2)
+```
+
+```
+##
+## Call:
+## lm(formula = DEPARTURE_DELAY ~ DAY_OF_WEEK + AIRLINE + DESTINATION_AIRPORT +
+##     SCHEDULED_DEPARTURE, data = atlanta_flights)
+##
+## Residuals:
+##     Min      1Q  Median      3Q     Max
+## -179.86 -11.19   -4.71    2.17  829.02
+##
+## Coefficients:
+##
+##                                    Estimate Std. Error t value Pr(>|t|)
+## (Intercept)                      1.569e+01  8.564e+00   1.832 0.066941 .
+## DAY_OF_WEEK                     -3.908e-01  1.951e-01  -2.003 0.045176 *
+## AIRLINEAS                       -1.266e+01  1.200e+01  -1.055 0.291429
+## AIRLINEDL                       -1.293e+01  3.387e+00  -3.818 0.000136 ***
+## AIRLINEEV                        5.509e+00  3.503e+00   1.573 0.115843
+## AIRLINEF9                        8.108e-01  5.465e+00   0.148 0.882067
+## AIRLINEMQ                       -5.510e+00  6.226e+00  -0.885 0.376201
+## AIRLINENK                        6.002e-02  4.767e+00   0.013 0.989954
+## AIRLINEOO                       -8.452e+00  4.675e+00  -1.808 0.070669 .
+## AIRLINEUA                        8.845e-01  5.482e+00   0.161 0.871832
+## AIRLINEUS                        1.080e+00  4.449e+00   0.243 0.808150
+## AIRLINEWN                        4.639e+00  3.538e+00   1.311 0.189751
+## DESTINATION_AIRPORTABQ          -6.922e+00  1.593e+01  -0.434 0.664020
+## DESTINATION_AIRPORTABY          -9.390e+00  9.259e+00  -1.014 0.310535
+## DESTINATION_AIRPORTAEX          -4.816e-01  1.093e+01  -0.044 0.964855
+## DESTINATION_AIRPORTAGS          -2.990e+00  8.444e+00  -0.354 0.723326
+## DESTINATION_AIRPORTALB           1.284e+01  1.027e+01   1.250 0.211354
+## DESTINATION_AIRPORTASE          -2.223e+00  1.057e+01  -0.210 0.833437
+## DESTINATION_AIRPORTATW          -1.071e+00  1.173e+01  -0.091 0.927255
+## DESTINATION_AIRPORTAUS           2.090e-01  8.733e+00   0.024 0.980910
+## DESTINATION_AIRPORTAVL          -6.978e+00  8.518e+00  -0.819 0.412701
+## DESTINATION_AIRPORTAVP          -1.823e+00  1.057e+01  -0.172 0.863141
+## DESTINATION_AIRPORTBDL          -4.126e+00  8.733e+00  -0.472 0.636586
+## DESTINATION_AIRPORTBHM          -3.033e+00  8.225e+00  -0.369 0.712278
+## DESTINATION_AIRPORTBMI           1.636e+01  1.093e+01   1.496 0.134666
+## DESTINATION_AIRPORTBNA           4.100e+00  8.586e+00   0.478 0.632966
+## DESTINATION_AIRPORTBOS           7.080e+00  8.643e+00   0.819 0.412766
+## DESTINATION_AIRPORTBQK          -4.916e+00  1.094e+01  -0.449 0.653122
+## DESTINATION_AIRPORTBTR           1.553e+00  8.342e+00   0.186 0.852352
+## DESTINATION_AIRPORTBTV          6.485e+01  1.785e+01   3.632 0.000283 ***
+## DESTINATION_AIRPORTBUF          -6.126e+00  9.264e+00  -0.661 0.508491
+```
+
+Response to Question 3:
+
+Both `model1` and `model2`'s adjusted R-squared are the same 0.1122, there is no improvement after stepwise
+selection of variables.
+
+#### Question 4 - Outlier Analysis
+
+Use Cook's distance on `model2` to detect outliers in the data, and remove any observations you may have found
+with Cook's distance greater than 1. Provide the commands used to calculate Cook's distance and remove any
+points from the data.
+
+```r
+# Code to perform outlier analysis using Cook's distance...
+cook= cooks.distance(model2)
+which(cooks.distance(model2)>1)
+## 578
+## 578
+# remove the row 578
+atlanta_flights_new = atlanta_flights[-578,]
+```
+
+Response to Question 4:
+
+The row 578 is the outlier according to Cook's distance, `atlanta_flights_new` is the updated dataset.
+
+#### Question 5 - Recreate the Model after Variable Selection and
+Outlier Removal
+
+Fit a model named `model3` using the variables selected with stepwise model selection, and excluding any points
+you may have removed in the previous problem. Provide the R commands and the resulting residual standard
+error and corresponding degree of freedom for your model. Which variables are statistically significant at the 0.01
+significance level? What is the sum of squared error for this model? What percentage of variation in the response
+is explained by the predicting variables used?
+
+```r
+# Code to create model3...
+model3<- lm(DEPARTURE_DELAY~DAY_OF_WEEK + AIRLINE + DESTINATION_AIRPORT + SCHEDULED_DEPAR
+TURE, data = atlanta_flights_new)
+summary(model3)
+```
+
+```
+##
+## Call:
+## lm(formula = DEPARTURE_DELAY ~ DAY_OF_WEEK + AIRLINE + DESTINATION_AIRPORT +
+##     SCHEDULED_DEPARTURE, data = atlanta_flights_new)
+##
+## Residuals:
+##    Min     1Q Median     3Q    Max
+## -77.90 -11.15  -4.79   2.13 585.74
+##
+## Coefficients:
+##
+##                                    Estimate Std. Error t value Pr(>|t|)
+## (Intercept)                      1.850e+01  7.858e+00   2.354 0.018605 *
+## DAY_OF_WEEK                     -4.691e-01  1.790e-01  -2.621 0.008794 **
+## AIRLINEAS                       -1.503e+01  1.101e+01  -1.365 0.172259
+## AIRLINEDL                       -1.525e+01  3.108e+00  -4.905 9.55e-07 ***
+## AIRLINEEV                        2.471e+00  3.215e+00   0.769 0.442168
+## AIRLINEF9                       -1.575e+00  5.014e+00  -0.314 0.753463
+## AIRLINEMQ                       -7.901e+00  5.713e+00  -1.383 0.166693
+## AIRLINENK                       -2.317e+00  4.374e+00  -0.530 0.596266
+## AIRLINEOO                       -1.083e+01  4.290e+00  -2.524 0.011613 *
+## AIRLINEUA                       -1.550e+00  5.030e+00  -0.308 0.758048
+## AIRLINEUS                       -1.337e+00  4.082e+00  -0.328 0.743205
+## AIRLINEWN                        2.235e+00  3.246e+00   0.689 0.491156
+## DESTINATION_AIRPORTABQ          -7.232e+00  1.462e+01  -0.495 0.620847
+## DESTINATION_AIRPORTABY          -9.552e+00  8.494e+00  -1.124 0.260863
+## DESTINATION_AIRPORTAEX          -4.649e-01  1.003e+01  -0.046 0.963019
+## DESTINATION_AIRPORTAGS          -3.059e+00  7.747e+00  -0.395 0.692972
+## DESTINATION_AIRPORTALB           1.276e+01  9.425e+00   1.354 0.175808
+## DESTINATION_AIRPORTASE          -2.281e+00  9.698e+00  -0.235 0.814093
+## DESTINATION_AIRPORTATW          -1.096e+00  1.076e+01  -0.102 0.918883
+## DESTINATION_AIRPORTAUS           1.831e-01  8.012e+00   0.023 0.981772
+## DESTINATION_AIRPORTAVL          -7.082e+00  7.815e+00  -0.906 0.364848
+## DESTINATION_AIRPORTAVP          -1.992e+00  9.702e+00  -0.205 0.837363
+## DESTINATION_AIRPORTBDL          -4.170e+00  8.012e+00  -0.520 0.602810
+## DESTINATION_AIRPORTBHM          -3.177e+00  7.546e+00  -0.421 0.673724
+## DESTINATION_AIRPORTBMI           1.635e+01  1.003e+01   1.630 0.103069
+## DESTINATION_AIRPORTBNA           4.009e+00  7.877e+00   0.509 0.610798
+## DESTINATION_AIRPORTBOS           7.024e+00  7.930e+00   0.886 0.375761
+## DESTINATION_AIRPORTBQK          -4.964e+00  1.003e+01  -0.495 0.620882
+## DESTINATION_AIRPORTBTR           1.445e+00  7.653e+00   0.189 0.850292
+## DESTINATION_AIRPORTBTV          6.513e+01  1.638e+01   3.976 7.07e-05 ***
+## DESTINATION_AIRPORTBUF          -6.327e+00  8.500e+00  -0.744 0.456708
+## DESTINATION_AIRPORTBWI           1.461e+00  7.604e+00   0.192 0.847652
+## DESTINATION_AIRPORTBZN          -2.705e+00  1.464e+01  -0.185 0.853386
+```
+
+Response to Question 5:
+
+1.  The residual standard error is 25.56 on 6716 degrees of freedom.
+2.  The variables `DAY_OF_WEEK` and `AIRLINE` (specifically the coefficients for each airline level compared to the reference level) and `SCHEDULED_DEPARTURE` are statistically significant at the 0.01 significance level. Several `DESTINATION_AIRPORT` coefficients are also significant at this level.
+3.  SSE = $25.56^2 * 6716 = 4387654.1376$
+4.  12.11% of variation in the response is explained by the predicting variables.
+
+#### Question 6 - Goodness of Fit
+
+Check the model assumptions from `model3` using the appropriate plots. Provide the resulting plots. What can you
+conclude about this model?
+
+```r
+# Code to perform Goodness of Fit Analysis...
+par(mfrow=c(2,2))
+# Linearity Assumption
+plot(atlanta_flights_new$DAY_OF_WEEK,atlanta_flights_new$DEPARTURE_DELAY,
+ylab = "Departure Delay", xlab = "Day of the Week")
+plot(atlanta_flights_new$SCHEDULED_DEPARTURE,atlanta_flights_new$DEPARTURE_DELAY,
+ylab = "Departure Delay", xlab = "Scheduled Departure")
+# test constant variance and unrelated error assumptions
+standardized.residuals = rstandard(model3)
+plot(model3$fitted.values,standardized.residuals,xlab = "Fitted value",ylab="Standardized
+Residuals")
+abline(0,0,col="red")
+# test normality assumption
+hist(standardized.residuals, main= "Histogram of residuals", xlab = "Residuals")
+```
+
+[Figure: Plots for linearity, constant variance, and normality assumptions for model3. The linearity plots show no clear linear or non-linear trend. The plot of fitted values vs. standardized residuals shows clustering and deviation from the zero line. The histogram of residuals is right-skewed.]
+
+```r
+#qqnorm(standardized.residuals)
+library(car)
+## Loading required package: carData
+qqPlot(standardized.residuals, main = 'Normal QQ Plot', ylab = "Standardized Residuals",
+       col = 'gray', col.line = 'red', pch = 16)
+## 3218 6162
+## 3217 6161
+```
+
+[Figure: Normal QQ plot showing a skewed trend and heavy tails, indicating a violation of the normality assumption.]
+
+Response to Question 6:
+
+*   **Linearity:** There is no clear linear or non-linear trend on the plots for `DAY_OF_WEEK` and `SCHEDULED_DEPARTURE`. Therefore, the linearity assumption for these predictors is likely very weak.
+*   **Constant Variance:** There is an obvious cluster in the plot of fitted values vs. standardized residuals. The residuals are not randomly distributed around the zero line, indicating that the constant variance assumption does not hold.
+*   **Normality:** From the histogram and the QQ plot, we can see a skewed trend and heavy tails, which indicates that the normality assumption does not hold.
+
+#### Question 7 - Confidence Interval
+
+What is the 99% confidence interval for the estimated regression coefficient for day of the week?
+
+```r
+confint(model3, parm = "DAY_OF_WEEK",level = 0.99,type="confidence")
+```
+
+```
+##         0.5%     99.5%
+## DAY_OF_WEEK -0.9302243 -0.007901542
+```
+
+Response to Question 7:
+
+The 99% confidence interval for the estimated regression coefficient for `DAY_OF_WEEK` is (-0.9302243, -0.007901542).
+
+#### Question 8 - Conclusion
+
+What can you infer about the reliability of `model3`? What can you conclude about flight delays at the Atlanta airport
+based on this information?
+
+Response to Question 8:
+
+Based on the coefficient of determination, `model3` is not a good model for explaining the variability of flight delays at Atlanta. The flight delays cannot be easily modeled and explained using the current dataset and variables. It is likely that acquiring more relevant variables would be necessary for a more reliable model.
+
+#### Question 9 - Suggestions
+
+What are your suggestions or curiosities about other potential ways to model flight delays at the Atlanta airport?
+
+Response to Question 9:
+
+Try logistic regression, explore other regression techniques, investigate more variables, and consult with domain experts to identify additional factors that might influence flight delays.
+
+## Part 2: Logistic Regression
+
+### Data Set Background
+
+The data analyzed in the second part of the exam is a record for specifications for some vehicles.
+
+The response variable is 'mpg01' which is a binary variable indicating if the vehicle is fuel efficient or not.
+(FALSE=not fuel efficient, TRUE=fuel efficient).
+
+The predicting variables are as follows:
+
+*   `cylinders` - the number of cylinders in the engine.
+*   `displacement` - the measure of the cylinder volume.
+*   `horsepower` - the measure of the power of the engine.
+*   `weight` - how heavy is the vehicle.
+*   `acceleration` - the measure of how quick the vehicle can reach certain speed.
+*   `year` - what year the vehicle was manufactured.
+*   `origin` - where the vehicle was manufactured.
+
+### Read Data
+
+Read the data and answer the questions below. Assume a significance threshold of 0.05 for hypothesis tests.
+
+```r
+# Read the data set
+data = read.csv("Auto.csv", header=TRUE, sep=",")
+mpg01 = I(data$mpg >= mean(data$mpg))
+data = data.frame(mpg01, data[,-1])
+# Convert "origin" into categorical variables.
+data$origin<-as.factor(data$origin)
+# Viewing first few rows of data
+head(data)
+```
+
+```
+  mpg01 cylinders displacement horsepower weight acceleration year origin
+## 1 FALSE         8          307        130   3504         12.0   70      1
+## 2 FALSE         8          350        165   3693         11.5   70      1
+## 3 FALSE         8          318        150   3436         11.0   70      1
+## 4 FALSE         8          304        150   3433         12.0   70      1
+## 5 FALSE         8          302        140   3449         10.5   70      1
+## 6 FALSE         8          429        198   4341         10.0   70      1
+```
+
+### Short Answer Questions
+
+#### Question 1: Exploratory Analysis
+
+Plot the boxplots to describe the relationship between the response (`mpg01`) and the following predicting variables:
+`cylinders`, `displacement`, `horsepower`, `weight`, `acceleration` and `year`.
+
+A. In each of the three cases, does there appear to be a relationship between the predicting variable and the
+response variable? Explain your reasoning.
+B. Would you recommend using multiple linear regression to create a model with `mpg01` as the response
+variable? Why or why not?
+C. If you were to use logistic regression to model `mpg01`, would you model it with or without replications (given
+the data set above)? Why or why not?
+
+```r
+# Code to create the boxplots...
+boxplot(cylinders~ mpg01,data = data,col="purple")
+```
+
+[Figure: Boxplot of cylinders vs. mpg01.]
+
+```r
+boxplot(displacement~ mpg01,data = data,col="purple")
+```
+
+[Figure: Boxplot of displacement vs. mpg01.]
+
+```r
+boxplot(horsepower~ mpg01,data = data,col="purple")
+```
+
+[Figure: Boxplot of horsepower vs. mpg01.]
+
+```r
+boxplot(weight~ mpg01,data = data,col="purple")
+```
+
+[Figure: Boxplot of weight vs. mpg01.]
+
+```r
+boxplot(acceleration~ mpg01,data = data,col="purple")
+```
+
+[Figure: Boxplot of acceleration vs. mpg01.]
+
+```r
+boxplot(year~ mpg01,data = data,col="purple")
+```
+
+[Figure: Boxplot of year vs. mpg01.]
+
+Response to Question 1:
+
+a)  According to the boxplots, there appears to be a relationship between the predicting variables and the response. For most variables (`cylinders`, `displacement`, `horsepower`, `weight`, and `year`), the distribution for fuel-efficient (`TRUE`) vehicles is clearly different from that of non-fuel-efficient (`FALSE`) vehicles. For instance, fuel-efficient cars tend to have fewer cylinders, lower displacement, lower horsepower, lower weight, and are from later model years.
+B.  I do not recommend using MLR to model this problem because the response variable (`mpg01`) is not continuous; it is binary data (yes or no, 0 or 1), which is suitable for logistic regression.
+C.  Since we do not have any replications in our dataset (each row represents a unique vehicle), we would use logistic regression without replications. The predicting variables are unique specifications for each vehicle.
+
+#### Question 2: Model Fitting
+
+Create a model using all the predicting variables. What are the model parameters and what are their estimates?
+Which of them are statistically significant at the 95% confidence level?
+
+```r
+# Code to create the logistic model...
+model_logi<- glm(mpg01 ~., family = binomial,data = data)
+summary(model_logi)
+```
+
+```
+##
+## Call:
+## glm(formula = mpg01 ~ ., family = binomial, data = data)
+##
+## Coefficients:
+##               Estimate Std. Error z value Pr(>|z|)
+## (Intercept)   -23.142731   6.180312  -3.745 0.000181 ***
+## cylinders      -0.045260   0.455534  -0.099 0.920856
+## displacement    0.009946   0.014851   0.670 0.503029
+## horsepower     -0.050440   0.025523  -1.976 0.048128 *
+## weight         -0.005901   0.001445  -4.083 4.45e-05 ***
+## acceleration   -0.061695   0.142356  -0.433 0.664738
+## year            0.566249   0.092175   6.143 8.09e-10 ***
+## origin2         1.873051   0.765349   2.447 0.014392 *
+## origin3         1.218925   0.717349   1.699 0.089280 .
+## ---
+## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+##
+## (Dispersion parameter for binomial family taken to be 1)
+##
+##     Null deviance: 542.41  on 391  degrees of freedom
+## Residual deviance: 144.36  on 383  degrees of freedom
+## AIC: 162.36
+##
+## Number of Fisher Scoring iterations: 8
+```
+
+Response to Question 2:
+
+1.  The model parameters include the intercept and all 8 predicting variables: `cylinders`, `displacement`, `horsepower`, `weight`, `acceleration`, `year`, `origin2`, and `origin3`.
+2.  Their estimates are: -23.142731 (Intercept), -0.045260 (`cylinders`), 0.009946 (`displacement`), -0.050440 (`horsepower`), -0.005901 (`weight`), -0.061695 (`acceleration`), 0.566249 (`year`), 1.873051 (`origin2`), 1.218925 (`origin3`).
+3.  The variables `horsepower`, `weight`, `year`, and `origin2` are statistically significant at the 95% confidence level (p-value < 0.05). `origin3` is significant at the 10% confidence level.
+
+#### Question 3: Parameter Interpretation
+
+Interpret the estimated value of the parameter corresponding to `horsepower` in the context of this problem.
+
+Response to Question 3:
+
+With a 1-unit increase in horsepower, the log-odds of a vehicle being fuel efficient decrease by 0.050440, holding all other predictors constant. This implies that higher horsepower is associated with lower fuel efficiency.
+
+#### Question 4: Model Equation
+
+Provide the equation for the estimated logit transformation of the probability of a vehicle being fuel efficient given the
+predicting variables.
+
+Response to Question 4:
+
+The log-odds of a vehicle being fuel efficient are estimated by:
+$log(\frac{P(mpg01=TRUE)}{1-P(mpg01=TRUE)}) = -23.142731 - 0.045260 \times cylinders + 0.009946 \times displacement - 0.050440 \times horsepower - 0.005901 \times weight - 0.061695 \times acceleration + 0.566249 \times year + 1.873051 \times origin2 + 1.218925 \times origin3$
+
+#### Question 5: Overdispersion
+
+Calculate the estimated dispersion parameter for this model. Is this an overdispersed model?
+
+```r
+# overdispersion can be detected by dividing the residual deviance by the degrees of free
+# dom. if the result is much larger than 2, it means overdispersion is detected.
+144.36/383
+## [1] 0.3769191
+#model_logi$deviance/model_logi$df.residual
+```
+
+Response to Question 5:
+
+The dispersion parameter is approximately 0.377. Since this value is much smaller than 2, there is no evidence of overdispersion in this model.
+
+#### Question 6: Prediction
+
+Suppose there is a vehicle with the following characteristics:(cylinders=6, displacement=200, horsepower=100,
+weight=2900, acceleration=12, year=80, origin="2")
+
+A. Please predict the odds of fuel efficient of the vehicle.
+B. With a cutoff of 0.5, is this vehicle predicted to be fuel efficient?
+
+```r
+data_new<- data.frame(cylinders=6, displacement=200, horsepower=100, weight=2900, acceler
+ation=12, year=80, origin="2")
+new=predict.glm(model_logi, data_new,type = "response")
+new
+##        1
+## 0.9454037
+#odds/(1+odds)=0.9454037
+# so odds = 17.316
+```
+
+Response to Question 6:
+
+A) The predicted probability of the vehicle being fuel efficient is 0.9454037. The odds of fuel efficiency are approximately 17.316.
+B. Yes, since the predicted probability (0.945) is much higher than the cutoff of 0.5, this vehicle is predicted to be fuel efficient.
+
+The End.

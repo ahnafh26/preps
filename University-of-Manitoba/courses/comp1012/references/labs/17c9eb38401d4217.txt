@@ -1,0 +1,189 @@
+# ASSIGNMENT 4
+
+**COURSE NUMBER:** COMP 1012
+**COURSE TITLE:** Computer Programming for Scientists and Engineers
+**TERM:** Winter 2023
+
+## Assignment 4
+
+**DUE DATE:** Friday, April 7th, 2023, 11:59 PM CST
+**Maximum Marks:** 40
+
+### Material Covered:
+* Numpy Arrays (1D and multidimensional arrays)
+* Scatterplot
+
+### Assignment Guidelines:
+* All students in this course must read and meet the expectations described in the Expectations for Individual Work in Computer Science - Department of Computer Science (umanitoba.ca) (Follow the link and read all information provided).
+* Assignments must be completed using the course material. Do not use advanced material we have not covered in the course, even if you have prior programming experience. Assignment 1 should be completed using concepts from Weeks 0-9 as described above.
+* Assignments must follow the programming standards document published on the course website on UM Learn. Marks will be taken off if standards are not followed
+* Submit one .py file per question. Name the files using your name, the assignment number, and the question number, exactly as in this example: LastnameFirstnameA4Q2.py. Use your name exactly as shown in UM Learn (without hyphens, if applicable).
+* Do NOT zip the files that you submit.
+* You may submit the assignment multiple times, but only the most recent version will be marked.
+* After the due date and time, a late penalty of 2% per hour, or a portion of an hour, will be applied.
+* After 49 hours, the penalty is 100% and submissions will no longer be accepted. The date and time of the last file submitted control the mark for the entire assignment.
+* These assignments are your chance to learn the material for the exams. Code your assignments independently. We use software to compare all submitted assignments to each other and pursue academic dishonesty vigorously. You must complete the Honesty Declaration before you are able to submit your assignment.
+
+---
+
+# ASSIGNMENT 2
+
+**DEPARTMENT AND COURSE NUMBER:** COMP 1012
+
+## Question 1 [ 20 MARKS]
+
+### Simulating the Distribution of a Heat using Numpy 2D Array
+
+Heat H in a newly engineered finite 1-D rod-like system of length L depends on 2 parameters, distance (x) from the left end of the rod and time (t). To compute the distribution of heat the in the system over time, we will divide the 1D system of length L into grid points, each of length ∆x. We will also divide the total time of the study, T, into discrete intervals of ∆t.
+
+As the system evolves over time, the distribution of the property within the system can be approximated using the equation given below:
+
+$H_{i,j} = H_{i,j-1} + 0.01 (2 \cdot average(H_{0 \text{ to } i-1, j-1}) + average(H_{i \text{ to } L, j-1}))$
+
+Here $H_{i,j}$ is the heat value at the i-th grid point and j-th time step, ∆t is the time step size, and ∆x is the spacing between grid points along the length. In the above equation, the notation
+
+$average(H_{0 \text{ to } i-1, j-1})$ implies average of values $H_{0,j-1}, H_{1,j-1}, \dots, H_{i-1,j-1}$
+
+[Figure: A diagram showing a 1-dimensional rod divided into grid cells of length $\Delta x$. The cells are colored to represent heat distribution. The left and right ends are red, and interior cells vary in color.]
+
+You will use a Numpy 2D array to simulate the property over distance and time. You can use the rows in a 2D Numpy array to represent the time grid, and columns to represent the length grid. To determine the dimensions of the 2D array, you need to first find the total number of grid points, which depend on total length L, the length of the grid size for ∆x, the total time of the study T, and the time step size of ∆t.
+
+### Initial conditions:
+1. The left end of the rod (x = 0), and the right end of the rod (x = L) have a value of H =100.
+2. At time t = 0, every other point except the endpoints of the rod have H = 0.
+
+---
+
+# ASSIGNMENT 2
+
+**DEPARTMENT AND COURSE NUMBER:** COMP 1012
+
+[Image: A 2D heatmap-like representation of a rod's initial heat distribution. The x-axis is labeled "length (x)" and ranges from 0 to L. The y-axis is labeled "time [t]" and ranges from 0 to T. The left and right ends of the rod show a high heat value (100), while the interior at time t=0 shows a heat value of 0. As time progresses, the heat distribution changes.]
+
+### Assignment Tasks:
+
+1.  Implement a function `initializeHeat` to initialize the Numpy array with the initial conditions of the rod (as demonstrated above). The function should take 4 input arguments: total length L, length grid size ∆x, total time of the study T, and the time grid size for ∆t. It should return an initialized 2D Numpy array. You can use the function `numpy.zeros()` to create the 2D array.
+2.  Implement a function `computeHeat` to compute the distribution of H in the rod over a distance x and time t using the relationship specified in the equation above in blue. The input to this function is the initialized Numpy array returned by the function `initializeHeat`. The return value of this function would be a Numpy array with all the values of the property P computed for all the points in length and time.
+3.  Implement a function `plotHeat` which takes following parameters:
+    1.  NumPy 2D array returned by the function `computeHeat`
+    2.  T (total time)
+    It should generate a scatterplot of heat H values over time at midpoint of rod. In other words, if your array has C columns, then you need to plot the H values in column C/2.
+    The x-axis of the plot will be the time points t, and y-axis will be the heat values H at corresponding t (in seconds). You can use the `linspace()` function to compute the equally spaced grid values for x axis for the total time T.
+    Also add axis labels and title to your plot. These additional lines can be added after `plt.scatter()` to add title and axis labels:
+    ```python
+    ## assuming that matplotlib.pyplot is imported as plt
+    plt.title("Heat over time at x = L/2") # To add title
+    plt.xlabel("time (s)") # x-axis label
+    plt.ylabel("Heat (H)") # y-axis label
+    plt.show() # to show the scatter plot with labels
+    ```
+
+---
+
+# ASSIGNMENT 2
+
+**DEPARTMENT AND COURSE NUMBER:** COMP 1012
+
+3.  Run your functions `initializeHeat`, `computeHeat`, and `plotHeat` in the mainline and also submit the image of your scatter plot for these parameters along with the code.
+
+    L = 1
+    ∆x = 0.01
+    T = 5
+    ∆t = 0.1
+
+    Sample output plot for L = 1.2, T = 10, ∆x = 0.01, and ∆t = 0.1 is given below.
+
+    [Image: A scatter plot titled "Heat over time at x = L/2". The x-axis is labeled "time (s)" and ranges from 0 to 10. The y-axis is labeled "Heat (H)" and ranges from 0 to 100. The plot shows a series of blue dots representing heat values increasing over time, reaching close to 100 at t=10.]
+
+---
+
+# ASSIGNMENT 2
+
+**DEPARTMENT AND COURSE NUMBER:** COMP 1012
+
+3.  Run your functions `initializeHeat`, `computeHeat`, and `plotHeat` in the mainline and also submit the image of your scatter plot for these parameters along with the code.
+
+    L = 1
+    ∆x = 0.01
+    T = 5
+    ∆t = 0.1
+
+    Sample output plot for L = 1.2, T = 10, ∆x = 0.01, and ∆t = 0.1 is given below.
+
+    [Image: A scatter plot titled "Heat over time at x = L/2". The x-axis is labeled "time (s)" and ranges from 0 to 10. The y-axis is labeled "Heat (H)" and ranges from 0 to 100. The plot shows a series of blue dots representing heat values increasing over time, reaching close to 100 at t=10.]
+
+---
+
+# ASSIGNMENT 2
+
+**DEPARTMENT AND COURSE NUMBER:** COMP 1012
+
+## Question 2: Compare experiments [ 20 MARKS]
+
+Three separate testers (say person1, person2 and person3) test a circuit by taking current and voltage measurements. The readings from multiple tests are saved in two separate text files. The first file has the readings of the currents, and the second has readings for the voltages (current.txt and voltage.txt). The structure of both files is as follows:
+
+```
+1 4
+2 96.77507249, 83.49020648, 99.70324493
+3 96.09351679, 80.15227535, 64.7462994
+4 92.84416421, 96.62955063, 87.90968586
+5 87.52474922, 68.34742019, 90.21816411
+```
+
+The first line in each file contains the number of tests (say n). The subsequent n lines will have the readings for each of the n tests. Each line has 3 comma-separated float values, corresponding to each tester (person1, person2 and person3, respectively). Store each of the floats in separate variables or a list of floats.
+
+Both files have the same number of rows as the same row number signifies the same test. You do not need to check for this but can do so by comparing the first line of each file if you choose.
+
+You will need to perform the following steps on the dataset.
+
+1.  Read the data from the two files into two separate Numpy 2D arrays (one for current and the other for voltage).
+    **Note:** Sample text files will be provided with this assignment document, but your code should work with any arbitrary file conforming to the same format.
+2.  Ask the user for an integer input K, which should be a numeric value less than or equal to N (you will need to validate this)
+3.  Extract the K largest voltage value for each person from the given set of voltage observations i.e., K values for each person1, person2 and person3.
+4.  For each set of K voltage observations, extract the corresponding current reading from the same test (same row number in current data). i.e. If the largest 3 voltage values for person1 are found on lines 1,2, and 4, then you must extract the current values for a person1 from lines 1, 2 and 4 from the 'current.txt' file.
+    **Note:** Assume that all values of voltage and current observations will be distinct
+    **Hint:** Boolean indexing! A Boolean index computed from one NumPy array can also be used to filter values in another array of similar size.
+5.  Plot these extracted top K observations on a scatter plot with current values being on x-axis and voltage values on y-axis. Extracted K observations for each person should be in same scatter plot distinguished by color.
+    Apply colours to the scatter plot as follows -
+    *   person1 (first column in the files and in your 2d array) observations are Red
+    *   Person2 (second column in the files and in your 2d array) are blue
+    *   Person3 (third column in the files and in your 2d array) are green.
+
+---
+
+# ASSIGNMENT 2
+
+**DEPARTMENT AND COURSE NUMBER:** COMP 1012
+
+Also add appropriate plot title and axis labels (using the syntax shown in Problem 1).
+In addition, add a legend to your scatter plot using this additional line of code before `plt.show()`:
+```python
+plt.legend(["Person 1", "Person 2", "Person 3"], loc = "upper left")
+```
+Add your name in the plot title and share the plot (for given sample text files) and K = 5 along with your code. It should look something like this:
+
+[Image: A scatter plot titled "Test observations (Japjeet)". The x-axis is labeled "Current" and ranges from 50 to 100. The y-axis is labeled "Voltage" and ranges from 120 to 170. There are three sets of points plotted in different colors: red for "Person 1", blue for "Person 2", and green for "Person 3". A legend in the upper left corner identifies these colors.]
+
+### Sample files:
+Your will be provided with 2 sample files, current.txt and voltage.txt, but your code should run for any arbitrary text file in given format.
+
+---
+
+# ASSIGNMENT 2
+
+**DEPARTMENT AND COURSE NUMBER:** COMP 1012
+
+## Getting stuck?
+
+As for the first assignment, in case you're getting stuck (or you're not sure where to start):
+
+*   Read the problem and highlight the essential information:
+    *   inputs,
+    *   processes, and
+    *   outputs.
+*   Take a top-down approach: what are the steps needed to solve this problem? Then, write the code for each step. Just like how you approached the in-class activities.
+*   Solve one sub-problem at a time.
+*   Consider making a decision tree. Here is an example of what that means:
+    *   Task: Bake a pie! Starting with the main task, break it down into smaller tasks until you hit a task you know how to do (e.g., go to store and get apples). Working your way from the smallest tasks back up to the big one. See the diagram below
+
+[Diagram: A mind map or flowchart for baking a pie. The central task is "Baking a Pie". It branches out to sub-tasks like "Find a good recipe", "Need Over to Bake in", and "Pie Pan". "Find a good recipe" further branches to "Get Sugar", "Cut Apples", and "Get Pie Crust". "Need Over to Bake in" branches to "Preheat" and "Customer service". "Pie Pan" branches to "Grease Pan". The diagram illustrates a hierarchical breakdown of a complex task.]

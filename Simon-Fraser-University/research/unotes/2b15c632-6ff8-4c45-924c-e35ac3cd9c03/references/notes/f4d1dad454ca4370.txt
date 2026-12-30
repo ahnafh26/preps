@@ -1,0 +1,113 @@
+# **MATH308 D100, Spring 2016**
+
+## **2. More modelling examples**
+(based on notes from Dr. J. Hales)
+
+Ladislav Stacho
+
+SFU Burnaby
+
+---
+
+# Modelling
+
+## **Maximum matching in a graph**
+
+Given a graph G. Formulate an LP that computes a maximum matching in G. A matching is a set of edges in G that do not have common end-vertex.
+
+[Diagram of a pentagonal graph with its diagonals, forming a star shape]
+
+*variables*: $x_e = \begin{cases} 1 & \text{if } e \text{ is in } M \\ 0 & \text{otherwise} \end{cases}$ for $\forall e \in E(G)$
+
+*objective func.*: $f = \sum_{e \in E(G)} x_e \rightarrow$ maximize
+
+*constraints*: implied. $\forall e \in E(G), x_e \geq 0$
+
+$\forall v \in V(G), \sum_{u \in N(v)} x_{uv} \leq 1$ at most one edge at $v$ is in $M$
+
+maximize $\sum_{e \in E(G)} x_e$
+s.t. $\forall v \in V(G), \sum_{u \in N(v)} x_{uv} \leq 1$
+$\forall e \in E(G), x_e \geq 0$, only integer solutions
+
+---
+
+# Modelling
+
+## **Network flow problem**
+
+Given a directed graph (network) G with two distinguished vertices s (source) and t (target). The vertex s has incident only outgoing edges, and the vertex t has incident only incoming edges. Every directed edge e has a given maximum capacity c(e). Formulate an LP that computes a maximum flow from s to t in G.
+
+[Diagram of a directed graph with nodes s, p, q, r, t and edges labeled with capacities and flow values]
+
+*variables*: $\forall e \in E(G), x_e =$ value of the flow on $e$
+
+*objective func.*: $\sum_{u \in N^+(s)} x_{su} \rightarrow$ maximize
+
+*constraints*: implied $\forall e \in E(G), x_e \geq 0$
+
+$\forall e \in E(G), x_e \leq c(e)$ capacity of each edge must be respected
+
+Every flow has to satisfy conservation of flow property:
+$\forall v \in V(G), v \neq s, t$: sum of flow on incoming edges to $v$ must equal sum of flow on outgoing edges from $v$
+
+[Diagram of a node with 5 incoming edges and 3 outgoing edges labeled with flow values]
+
+$\forall v \in V(G), \sum_{u \in N^-(v)} x_{uv} = \sum_{u \in N^+(v)} x_{vu}$
+
+maximize $\sum_{u \in N^+(s)} x_{su}$
+s.t. $\forall e \in E(G), x_e \leq c(e)$
+$\forall v \in V(G), \sum_{u \in N^-(v)} x_{uv} - \sum_{u \in N^+(v)} x_{vu} = 0$ ← these constraints are different than others: equality constraints
+$\forall e \in E(G), x_e \geq 0$
+
+They can be turned into inequality constraints using:
+$a=b$ iff $a \leq b$ and $b \leq a$. Disadvantage: 2 constraints for each equality constraint.
+
+---
+
+# Modelling
+
+## **Fitting points problem**
+
+Given a set of points $\{(x_i, y_i)\}_{i=1}^n$. Formulate an LP that computes a line $f(x) = ax + b$ that best fits the points.
+
+[Scatter plot of points with a fitted line]
+
+How to measure "best fit"?
+min $\sum$ errors or min max error
+
+Error between points: $(x_i, f(x_i))$ and $(x_i, y_i)$:
+$E_i = |f(x_i) - y_i| = |ax_i + b - y_i|$ ← not linear
+
+- introduce variables $u_i, v_i$ and
+$u_i - v_i = ax_i + b - y_i$
+$u_i \geq 0, v_i \geq 0$
+
+$u_i$ - "will measure positive part of $|ax_i + b - y_i|$" and
+$v_i$ - the "negative part".
+
+If $ax_i + b - y_i \geq 0$, then $v_i = 0$ and $u_i = ax_i + b - y_i$,
+
+otherwise $u_i=0$ and $v_i = -(ax_i+b-y_i) \geq 0$, so
+$u_i - v_i$ is indeed $|ax_i + b - y_i|$
+
+minimize $\sum_{i=1}^n u_i + v_i$
+s.t. $u_i - v_i = ax_i + b - y_i \quad (i=1..n)$
+$u_i \geq 0, v_i \geq 0 \quad (i=1..n)$
+$a, b$ are unconstrained variables
+
+Minimize max error?
+objective function: min max $(u_i+v_i)$ ← not linear!
+*   introduce variable $M$
+*   add constraints $u_i + v_i \leq M \quad (i=1..n)$
+*   obj. funct. min $M$
+
+minimize $M$
+s.t. $u_i + v_i \leq M \quad (i=1..n)$
+$u_i - v_i = ax_i + b - y_i \quad (i=1..n)$
+$u_i \geq 0, v_i \geq 0 \quad (i=1..n)$
+$a, b$ are unconstrained variables
+
+we already
+know how to rew-
+rite
+constraints

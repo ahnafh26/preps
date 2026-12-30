@@ -1,0 +1,136 @@
+# **University of Victoria**
+## CSC 225 - Unit 13: Graphs
+
+---
+
+### **Graphs:**
+
+A graph $G = (V, E)$ is a set $V$ of vertices (nodes) and a collection $E$ of
+pairs from $V$, called **edges**.
+
+**Consider the following graph:**
+
+$V = \{ \} 37, 41, 55, 60, 71$
+
+[Diagram: A visual representation of a graph with nodes labeled 37, 41, 55, 60, 71 and edges connecting them.]
+
+$E = \{ \} (37, 41), (37, 60), (41, 55), (41, 60), (55, 71), (60, 71)$
+
+The **degree** of a vertex $v \in V$ is denoted $\text{deg}(v)$ and represents the
+number of edges incident on $v$.
+
+**General terminology review:**
+
+Edges incident to 41: $\{37, 41\}, \{41, 55\}, \{41, 60\}$
+
+Degree of each vertex in $V$: $37: 2, 41: 3, 55: 2, 60: 3, 71: 2$
+
+Adjacent vertices to 55: $41, 71$
+
+**New Terminology:**
+
+**Isomorphic:** Two graphs are isomorphic if they have the same
+structure (ignoring vertex names).
+
+$G_1 = (V_1, E_1)$ is isomorphic to $G_2 = (V_2, E_2)$ if there is a one-to-one
+function (bijection) $f$ such that $(u, v) \in E_1$ iff $(f(u), f(v)) \in E_2$.
+
+[Diagram: Two graphs are shown side-by-side. The left graph has nodes labeled 1, 2, 3, 4, 5, 6. The right graph has nodes labeled A, B, C, D, G, H. The question asks to find the mapping for the function f.]
+$f(1) = ?$
+$f(2) = ?$
+$f(3) = ?$
+$f(4) = ?$
+$f(5) = ?$
+$f(6) = ?$
+
+---
+
+## **Graph Implementation: Adjacency Matrix**
+
+Undirected graphs
+are symmetric:
+$M[?, ?] = M[?, ?]$
+
+[Diagram: An adjacency matrix representing an undirected graph with vertices A, B, C, D. The matrix shows connections between vertices.]
+```
+  A B C D
+A 0 1 1 0
+B 1 0 1 0
+C 1 1 0 1
+D 0 0 1 0
+```
+mirrored for
+undirected graphs
+
+---
+
+## **Graph Implementation: Adjacency List**
+
+[Diagram: An adjacency list representing an undirected graph with vertices A, B, C, D. The list shows the neighbors for each vertex.]
+Vertex List
+A: B, C
+B: A, C
+C: A, B, D
+D: C
+
+---
+
+## **Asymptotic Running Times** (given $|V| = n$ and $|E| = m$)
+
+| Operation      | Adj. Matrix | Adj. List |
+| -------------- | ----------- | --------- |
+| Space          | $O(n^2)$    | $O(n+m)$  |
+| listOfVertices | $O(n)$      | $O(n)$    |
+| listOfEdges    | $O(m)$      | $O(n+m)$  |
+| isAdjacent     | $O(1)$      | $O(\text{degree}(v))$ |
+| insertVertex   | $O(n^2)$    | $O(1)$    |
+| removeVertex   | $O(n^2)$    | $O(n)$    |
+| insertEdge     | $O(1)$      | $O(1)$    |
+| removeEdge     | $O(1)$      | $O(\text{degree}(v))$ |
+| incidentEdges  | $O(n)$      | $O(\text{degree}(v))$ |
+
+---
+
+# **University of Victoria**
+## CSC 225 - Unit 13: Graphs
+
+---
+
+## **Graph Traversals**
+
+### **Depth-First Search (DFS):**
+
+A graph traversal algorithm that starts at root vertex and explores as
+far as possible down each branch before backtracking.
+
+**Algorithm DFS(v):**
+    Mark $v$ as visited
+    // Visit $v$ (pre-order)
+    for each neighbour $n$ of $v$ do
+        if $n$ has not already been visited then
+            Label $(v, n)$ as a discovery edge
+            DFS(n)
+        else
+            Label $(v, n)$ as a back edge
+        end if
+    end for
+    // Visit $v$ (post-order)
+end
+
+**DFS Runtime:**
+*   DFS is called recursively on each vertex exactly once.
+*   Every edge is examined at least once, and at most twice.
+
+Therefore, the time complexity of a DFS Traversal for a
+Graph $G = (V, E)$ is:
+
+---
+
+Provide the pre-order and post-order traversals for the following graph,
+beginning the traversal from vertex A.
+
+**Pre-Order:**
+
+**Post-Order:**
+
+[Diagram: A complex graph with vertices labeled A through P. Multiple paths and traversal sequences are shown, likely illustrating DFS steps.]

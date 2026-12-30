@@ -1,0 +1,255 @@
+# **STAT 350**
+
+## Lecture 4: Simple Linear Regression - Interpretation and Estimation
+
+---
+
+## Learning Outcomes
+
+*   For a simple linear regression model:
+    *   Interpret the parameters.
+    *   Estimate the parameters.
+    *   Know which quantities are fixed and which are random.
+    *   Specify the likelihood and error sum of squares.
+
+---
+
+## E.g.: Prenatal Screening
+
+*   Pregnant women typically receive at least one ultrasound during their pregnancy.
+*   Measurements of the babies include:
+    *   Crown-rump length (CRL) in mm.
+    *   Nuchal translucency (NT), in mm, on the logarithmic scale.
+        *   NT is a marker for Down Syndrome.
+*   Consider a sample of 100 women with healthy babies screened at a hospital in 2022.
+*   Of interest is the relationship between NT and CRL.
+
+---
+
+## Scatterplot: NT vs. CRL
+
+[Scatterplot showing Nuchal Translucency on the y-axis and Crown-Rump Length on the x-axis, with data points scattered across the plot.]
+
+---
+
+## Simple Linear Regression Model
+
+*   Let $Y_i$ be the NT of the $i^{th}$ baby.
+*   Let $x_i$ be the CRL of the $i^{th}$ baby.
+*   The simple linear regression model is:
+    $Y_i = \beta_0 + \beta_1x_i + \epsilon_i$
+    [Image: A stamp that says "IMPORTANT"]
+*   $\epsilon_i$ is the error associated with the NT of the $i^{th}$ baby.
+*   Assume that $\epsilon_i \sim N(0, \sigma^2)$ and that the $\epsilon_i$'s are independent.
+
+---
+
+## Alternative Specification
+
+[Image: A diagram illustrating normal distributions along a regression line.]
+
+*   An equivalent specification is $Y_i \sim N(\mu_i, \sigma^2)$, where:
+    *   $\mu_i = \beta_0 + \beta_1x_i$ and
+    *   The $Y_i$'s are independent.
+
+    [Text box on the right]:
+    Understanding
+    this form will help
+    you understand
+    logistic regression
+    later in the course
+
+    [Text box near the bottom right]:
+    For any fixed x, the responses y
+    follow a Normal distribution
+    with standard deviation σ.
+
+    [Text box below the diagram]:
+    $\mu_i = \beta_0 + \beta_1x_i$
+
+---
+
+## Interpretation of the Model
+
+*   Mean NT is linearly related to CRL.
+*   The observations (the $Y_i$'s) are normally distributed with means ($\mu_i$'s) depending on the value of the predictor.
+    *   The means lie on a straight line determined by:
+        $\mu_i = \beta_0 + \beta_1x_i$
+*   E.g., for a CRL of 40 mm, NT is normally distributed with mean $\beta_0 + 40\beta_1$ and SD $\sigma$.
+
+---
+
+## Discussion
+
+[Image: An illustration of diverse people in conversation.]
+
+*   How would you precisely interpret $\beta_0$?
+*   How would you precisely interpret $\beta_1$?
+
+---
+
+## Interpretation of $\beta_1$
+
+[Image: A stamp that says "IMPORTANT"]
+
+*   $\beta_1$ is the **slope**.
+*   Two interpretations:
+    *   A 1 mm increase in CRL is associated with a change of $\beta_1$ in mean NT (in mm, on the log scale).
+    *   Consider two babies, $i$ and $j$, the first with a CRL of 1 mm greater than that of the second. The mean NT of the first is expected to differ from the mean NT (in mm, on the log scale) of the second by $\beta_1$.
+        *   Let $x_i = c + 1$ and let $x_j = c$.
+        *   Then $E[Y_i] - E[Y_j] = (\beta_0 + \beta_1(c+1)) - (\beta_0 + \beta_1c) = \beta_1$.
+
+---
+
+## Interpretation of $\beta_0$
+
+*   $\beta_0$ is the **intercept**.
+*   Not usually of interest.
+*   Technically speaking, $\beta_0$ can be interpreted as the mean NT (in mm, on the log scale) of a baby with CRL of 0 mm (!).
+
+---
+
+## Random vs. Fixed Quantities
+
+Classifying the components of the simple linear regression model.
+
+---
+
+## Discussion
+
+[Image: An illustration of diverse people in conversation.]
+
+*   The simple linear regression model is:
+    $Y_i = \beta_0 + \beta_1x_i + \epsilon_i$
+    $\epsilon_i \sim N(0, \sigma^2)$, and the $\epsilon_i$'s are independent.
+*   Classify each quantity in the model ($\beta_0, \beta_1, x_i, \epsilon_i, \sigma^2$) as fixed or random.
+
+---
+
+## Discussion, Cont.
+
+*   $\epsilon_i$ and $Y_i$ are **random** variables.
+    *   $\epsilon_i$ is random by definition and $Y_i$ is random by implication.
+*   $\beta_0, \beta_1$, and $\sigma^2$ are **fixed** parameters.
+*   $x_i$ is treated as a **fixed** constant.
+
+---
+
+## Random Vs. Fixed Predictors
+
+*   Sometimes the values of the $x_i$'s are fixed by design (e.g., in a RCT).
+    *   We cannot treat these variables as random!
+*   But other times (e.g., observational studies) they are a random sample, in which case we can:
+    1.  Treat them as **fixed** by conditioning on them for the purpose of the analysis, or
+    2.  Treat them as random.
+
+---
+
+## Fixed Predictors
+
+*   We take the conditioning approach when we have a clear **response** variable that we want to model as a **function** of the predictor variable.
+*   The case of interest in STAT 350.
+*   Treat the predictor as **fixed**, regardless of how the data were collected.
+*   Strictly speaking, we model:
+    $Y_i | X_i = x_i \sim N(\beta_0 + \beta_1x_i, \sigma^2)$
+*   This approach leads to simple inference procedures and is the common choice in practice.
+
+---
+
+## Random Predictors
+
+*   Otherwise, we might be interested in the variables' **association** (and would treat both the response and predictor as random).
+    *   Beyond the scope of STAT 350.
+*   Fortunately, the implications of choosing the fixed or random approach on inference are minimal.
+
+---
+
+## Notation
+
+*   I use:
+    *   Capital letters for random variables (e.g., the $i^{th}$ response is $Y_i$).
+    *   Lower case letters for realizations of random variables (e.g., the observed value of the $i^{th}$ response is $y_i$).
+    *   $f_Z$ to represent the pdf of a random variable $Z$.
+    *   $F_Z$ to represent the cdf of $Z$.
+    *   $f_{W,Z}$ to represent the joint pdf of random variables $W$ and $Z$.
+    *   Greek letters to represent parameters.
+        *   Exception: $\epsilon_i$ is a random variable.
+
+---
+
+## Estimation
+
+Using the data to estimate the parameters $\beta_0$ and $\beta_1$.
+
+---
+
+## Notation
+
+*   A parameter **estimator** is a function of the random responses (the $Y_i$'s) and is thus a random variable.
+    *   E.g., $\hat{\mu}_Y = \bar{Y}$
+    *   Think of $Y_i$ as a placeholder for the response of the $i^{th}$ individual that we **will** sample (but haven't yet sampled).
+*   A parameter **estimate** is a function of the observed responses (the $y_i$'s) and is thus fixed.
+    *   E.g., $\bar{y} = \frac{1}{n}\sum_{i=1}^n y_i$
+    *   $y_i$ is the response of the $i^{th}$ individual that we end up sampling.
+*   The statistical literature (including the textbook) is very sloppy about this distinction!
+*   Usually a "hat" is used for both quantities.
+
+---
+
+## Maximum Likelihood Estimation
+
+*   As (I hope!) you've seen in previous courses, **maximum likelihood (ML)** estimators generally have nice asymptotic properties.
+*   ML is the most common method of estimation.
+*   Recall:
+    *   The likelihood function is algebraically equivalent to the joint distribution of the responses (evaluated at the observed values of the responses).
+    *   The ML estimates of the parameters are the values of the parameters that maximize the likelihood for a given dataset.
+
+---
+
+## Likelihood Associated with the Simple Linear Regression Model
+
+[Text box on top right]: By independence of the $Y_i$'s.
+
+[Text box on bottom right]: Recall that $\mu_i = \beta_0 + \beta_1x_i$.
+
+$L(\beta_0, \beta_1, \sigma^2 | y_1, ..., y_n) = \prod_{i=1}^n f_{Y_i}(y_i)$
+$= \prod_{i=1}^n \frac{1}{\sqrt{2\pi\sigma^2}} e^{-\frac{(y_i - \mu_i)^2}{2\sigma^2}}$
+$= (2\pi\sigma^2)^{-n/2} e^{-\frac{1}{2\sigma^2}\sum_{i=1}^n(y_i - \mu_i)^2}$
+
+---
+
+## The Log-Likelihood
+
+*   Recall: The maximizer of the likelihood is also the maximizer of the **log-likelihood**.
+*   The latter is often easier to work with, especially when the responses are independent.
+
+$l(\beta_0, \beta_1, \sigma^2) = \log L(\beta_0, \beta_1, \sigma^2 | y_1, ..., y_n)$
+$= -\frac{n}{2}\log(2\pi\sigma^2) - \frac{1}{2\sigma^2}\sum_{i=1}^n (y_i - \mu_i)^2$
+
+---
+
+## Maximizing the Log-Likelihood
+
+*   To find the ML estimates ($\hat{\beta}_0, \hat{\beta}_1$, and $\hat{\sigma}^2$), we need to maximize $l$ with respect to $\beta_0, \beta_1$, and $\sigma^2$.
+*   The first term doesn't depend on $\beta_0$ or $\beta_1$!
+*   So, to find $\hat{\beta}_0$ and $\hat{\beta}_1$, we need only to maximize the second term, which is equivalent to minimizing:
+    $S = \sum_{i=1}^n (y_i - \mu_i)^2 = \sum_{i=1}^n \epsilon_i^2$
+*   $S$ is called the **error sums of squares (SSE)**.
+
+---
+
+## Least Squares
+
+*   In general, the estimates of $\beta_0$ and $\beta_1$ obtained by minimizing $S$ are called **ordinary least-squares (LS)** estimates.
+*   Least-squares estimation can be used, in principle, to estimate $\beta_0$ and $\beta_1$ even without the assumptions on the $\epsilon_i$'s.
+    *   The estimators may not have nice properties, though!
+*   But, in the special case where the $\epsilon_i$'s are independent and distributed as $N(0, \sigma^2)$, the LS estimators are identical to the ML estimators.
+    *   As we'll see, they do have nice properties in this case - even for finite samples.
+
+---
+
+## To Do List
+
+*   Upload Assignment 1 to Crowdmark by Sept. 26.
+*   Read Section 2.2 of the textbook.
+*   Complete relevant Chapter 2 problems (see list on Canvas).

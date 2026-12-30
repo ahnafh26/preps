@@ -1,0 +1,406 @@
+# MACM 203 Assignment 8
+
+[redacted]
+
+---
+
+## Table of Contents
+
+*   Part (a)..................................................................................................... 1
+*   Part (b)..................................................................................................... 2
+*   Part (c)..................................................................................................... 3
+*   Functions................................................................................................... 5
+
+---
+
+## Part (a)
+
+```matlab
+format compact
+load("a8.mat");
+```
+
+We know that Hill Cipher encrypts a plaintext vector of length b over Z<sub>26</sub> by multiplying it with a b × b secret key matrix over Z<sub>26</sub> mod (modulus) 26. In our case, b=3. So, for a plaintext vector P and secret key matrix K, the corresponding ciphertext vector C is given by:
+
+C = P\*K mod 26
+
+Now, let X be a 3 x 3 matrix whose rows are plaintexts x1, x2, x3 and Y be a 3 x 3 matrix whose rows are the corresponding ciphertexts y1, y2, y3, respectively. Also, let K be the secret key matrix. Then we have:
+
+Y = X\*K mod 26
+
+Multiplying both sides by X<sup>-1</sup> gives:
+
+X<sup>-1</sup> \* Y = K mod 26
+
+So, we can recover the secret key matrix K by calculating X<sup>-1</sup> \* Y mod 26.
+
+However, not all matrices X can be used in this method. X must be an invertible matrix beforehand. In order for X to be invertible, its determinant must not be zero (i.e. det(X) ≠ 0).
+
+Using the given data, we can form the matrices X and Y as follows:
+
+```matlab
+% create X and Y matrices
+X = [l2nb(x1); l2nb(x3); l2nb(x5)]
+```
+
+X = 3x3
+```
+   11    4   23
+    5   21    2
+    7   13   17
+```
+
+```matlab
+Y = [l2nb(y1); l2nb(y3); l2nb(y5)]
+```
+
+Y = 3x3
+```
+    8   16    7
+    2    5    0
+    3   20    6
+```
+
+```matlab
+K = sym(mod(modMatrixInv(X, 26) * mod(Y, 26), 26));
+disp(K);
+```
+
+```
+    17     3    13
+     5    24    11
+    23     3     8
+```
+
+The resulting matrix K is the key.
+
+---
+
+## Part (b)
+
+Yes, we do have enough information for determining the secret key K uniquely, as we have found a unique solution for K in part (a).
+
+```matlab
+d1 = HillEncr(x1,K)
+```
+
+d1 =
+```
+    'igh'
+```
+
+```matlab
+d2 = HillEncr(x2,K)
+```
+
+d2 =
+```
+    'upt'
+```
+
+```matlab
+d3 = HillEncr(x3,K)
+```
+
+d3 =
+```
+    'cfa'
+```
+
+```matlab
+d4 = HillEncr(x4,K)
+```
+
+d4 =
+```
+    'umv'
+```
+
+```matlab
+d5 = HillEncr(x5,K)
+```
+
+d5 =
+```
+    'dug'
+```
+
+```matlab
+d1 == y1
+```
+
+ans = 1x3 logical array
+```
+   1   1   1
+```
+
+```matlab
+d2 == y2
+```
+
+ans = 1x3 logical array
+```
+   1   1   1
+```
+
+```matlab
+d3 == y3
+```
+
+ans = 1x3 logical array
+```
+   1   1   1
+```
+
+```matlab
+d4 == y4
+```
+
+ans = 1x3 logical array
+```
+   1   1   1
+```
+
+```matlab
+d5 == y5
+```
+
+ans = 1x3 logical array
+```
+   1   1   1
+```
+
+All the d values match the y values, thus the key can be determined uniquely.
+
+---
+
+## Part (c)
+
+We have found the secret key matrix in part (a), which is:
+
+```matlab
+disp(K)
+```
+
+```
+    17     3    13
+     5    24    11
+    23     3     8
+```
+
+We can now use this secret key to decrypt the ciphertext provided in the file a8.mat.
+
+```matlab
+if gcd(det(K),26)==1
+    K_inv=modMatrixInv(K,26)
+else
+    disp('key is not invertible mod 26');
+end
+```
+
+K_inv =
+```
+    13    15     7
+     5    19     8
+     9    18     3
+```
+
+We can then use the provided ciphertext and the inverse of K to decrypt it:
+
+```matlab
+decrypted = HillEncr(ciphertext,K_inv);
+A = ceil(length(decrypted)/40)
+```
+
+A = 8
+
+There are a total of 294 characters in the string. Ideally, with a limit of 40 characters per line, the ceil function says we'll need 8 strings to support it.
+
+```matlab
+str1='';
+str2='';
+str3='';
+str4='';
+str5='';
+str6='';
+str7='';
+str8='';
+for i=1:40
+    str1(i)=decrypted(i);
+end
+```
+
+```matlab
+disp('the decrypted message with 40 characters per line: ');
+```
+
+the decrypted message with 40 characters per line:
+
+```matlab
+disp(str1);
+```
+
+ivewalkedthesestreetsavirtualstageitseem
+
+```matlab
+for i=1:40
+    str2(i)=decrypted(i+40);
+end
+disp(str2);
+```
+
+edtomemakeupontheirfacesactorstooktheirp
+
+```matlab
+for i=1:40
+    str3(i)=decrypted(i+40*2);
+end
+disp(str3);
+```
+
+lacesnexttomeivewalkedthesestreetsincarn
+
+```matlab
+for i=1:40
+    str4(i)=decrypted(i+40*3);
+end
+disp(str4);
+```
+
+ivalofsightstoseeallthecheapthrillseeker
+
+```matlab
+for i=1:40
+    str5(i)=decrypted(i+40*4);
+end
+disp(str5);
+```
+
+sthevendorsandthedealerstheycrowdedaroun
+
+```matlab
+for i=1:40
+    str6(i)=decrypted(i+40*5);
+end
+disp(str6);
+```
+
+dmehaveibeenblindhaveibeenlostinsidemyse
+
+```matlab
+for i=1:40
+    str7(i)=decrypted(i+40*6);
+end
+disp(str7);
+```
+
+lfandmyownmindhypnotizedmesmerizedbywhat
+
+```matlab
+for i=1:14
+    str8(i)=decrypted(i+40*7);
+end
+disp(str8);
+```
+
+myeyeshaveseen
+
+---
+
+## Functions
+
+all borrowed from Tutorial 10
+
+```matlab
+function m = l2n(x)
+% convert letter to number
+A='abcdefghijklmnopqrstuvwxyz';
+m=find(A==x)−1;
+end
+```
+
+```matlab
+function m = l2nb(x)
+% convert block of letters to numbers
+n=length(x);
+for i=1:n
+    m(i)=l2n(x(i));
+end
+end
+```
+
+```matlab
+function c = n2l(x)
+% convert number to letter
+A='abcdefghijklmnopqrstuvwxyz';
+c=A(x+1);
+end
+```
+
+```matlab
+function c = n2lb(x)
+% convert block of numbers to letters
+n=length(x);
+for i=1:n
+    c(i)=n2l(x(i));
+end
+end
+```
+
+```matlab
+function aInv = MultInv(n,a)
+%Calculate multiplicative inverse of a in Zn
+%Note: The element a in Zn has a multiplicative inverse
+% if and only if gcd (n, a) == 1.
+%This function uses extended Euclidean algorithm.
+r1=n;
+r2=a;
+t1=0;
+t2=1;
+while(r2>0)
+    q=fix(r1/r2);
+    r=mod(r1,r2);
+    t=t1-q*t2;
+    r1=r2;
+    r2=r;
+    t1=t2;
+    t2=t;
+end
+aInv=t1;
+end
+```
+
+```matlab
+function Ainv = modMatrixInv(A,n)
+%Compute the inverse of matrix A mod n
+md=mod(det(sym(A)),n);
+if gcd(md,n) > 1
+    disp(['The matrix is not invertible mod ' num2str(n) '.']);
+else
+    mdInv=MultInv(n,md);
+    m=size(A,1);
+    for i=1:m
+        for j=1:m
+            Aij=A;
+            Aij([i],:)=[];
+            Aij(:,[j])=[];
+            C(i,j)=(-1)^(i+j)*mod(det(Aij),n);
+        end
+    end
+    Ainv=mod(mdInv*C',n);
+end
+end
+```
+
+```matlab
+function y = HillEncr(x,k)
+% Hill cipher encryption
+for i=1:length(x)/3
+    z=x(3*i-2 : 3*i);
+    % Use sym() for exact computation.
+    v=sym(l2nb(z) );
+    u=mod(v*k,26);
+    y(3*i-2 : 3*i)=n2lb(u);
+end
+end
+```

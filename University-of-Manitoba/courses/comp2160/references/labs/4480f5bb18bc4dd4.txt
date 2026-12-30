@@ -1,0 +1,77 @@
+#include <stdio.h>
+#include <string.h>
+#include <stdlib.h>
+#define SANE_LENGTH 300
+struct STRING
+{
+char *contents;
+int length;
+};
+struct STRING make_string(char *);
+void destruct_string(struct STRING);
+char char_at(struct STRING, int);
+void split(struct STRING my_string, char *delim, struct STRING my_string_parts[]);
+int main(void)
+{
+#define TOKENS 2
+struct STRING my_string;
+struct STRING my_parts[TOKENS];
+printf("Size of String struct is %zu\n", sizeof(my_string));
+my_string = make_string("COMP2160isfun");
+printf("My string is %s\n", my_string.contents);
+split(my_string,"i",my_parts);
+printf("My string is %s\n", my_string.contents);
+for (int i =0; i< TOKENS; i++)
+{
+printf("My split %d is %s\n", i, my_parts[i].contents);
+}
+printf("My string is %s\n", my_string.contents);
+return 0;
+}
+void destruct_string(struct STRING my_string){
+free(my_string.contents);
+}
+void split(struct STRING my_string, char *delim, struct STRING my_string_parts[])
+{
+int index = 0;
+char *split;
+char *copy;
+copy = malloc(sizeof(char) * my_string.length);
+strcpy(copy, my_string.contents);
+split = strtok(copy, delim);
+while (split != NULL)
+{
+struct STRING next_string = make_string(split);
+my_string_parts[index] = next_string;
+index++;
+split = strtok(NULL,delim);
+}
+free(copy);
+}
+char char_at(struct STRING string, int loc)
+{
+// This is worth 0 if you were to answer
+// a test question about strings with something
+// like this...
+return string.contents[loc];
+}
+struct STRING make_string(char *string)
+{
+struct STRING my_string;
+int i = 0;
+while (string[i] != '\0')
+{
+i++;
+}
+my_string.contents = malloc(sizeof(char) * (i + 1));
+i = 0;
+while (string[i] != '\0')
+{
+// copy contents to my_string
+my_string.contents[i] = string[i];
+i++;
+}
+my_string.contents[i] = '\0';
+my_string.length = i;
+return my_string;
+}

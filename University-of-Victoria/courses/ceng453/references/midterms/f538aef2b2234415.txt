@@ -1,0 +1,200 @@
+# **Understanding cc-NUMA Architecture and Cache Line States**
+
+**University of Victoria**
+**Department of Electrical and Computer Engineering**
+**CENG 453/ELEC 553**
+**Section/CRN: (CENG 453) A01/20373 (ELEC 553) A01/21130**
+**Midterm Examination**
+**February 16, 2015**
+
+This exam will be marked out of 25 points.
+There are three bonus points.
+Please answer all the questions completely, and justify your answers.
+Please write legibly.
+
+---
+
+### **1. Cache Line States in cc-NUMA**
+
+**(3 points)**
+**ANSWER**
+
+In a cc-NUMA architecture employing a directory and where a single cache line may exist in multiple copies on several nodes, a cache line can be in one of the following states: UNCACHED, SHARED or MODIFIED (this scheme was employed in the Stanford Dash multiprocessor).
+
+Please state the meaning of each state.
+If a line is marked as MODIFIED, and a write is requested by a node other than the node holding the line, please state the actions employed by the protocol.
+
+*   **UNCACHED**: the line is in the memory of its owner, but not in any of the caches of the system.
+*   **SHARED**: several copies of the line exist in caches, and the copies are consistent with the original in memory.
+*   **MODIFIED**: one of the nodes has a copy of the cache line and this copy is inconsistent with the original. Only one node has cached this (inconsistent) line.
+
+Upon a write, the original copy is invalidated, a new copy of the line is created at the requestor, and the directory is modified to point to the new copy at the requestor. The line remains MODIFIED.
+
+---
+
+### **2. Pipeline Speedup**
+
+**(3 points)**
+**ANSWER**
+
+A 4 stage pipeline is processing 100 items. What is the expected speedup? Further assume that this sequence of items is a sequence of instructions and this sequence includes 15 branches. What is the speedup then? Upon a branch, the pipeline stops accepting new instructions until the branch is resolved (i.e. until the branch instruction has been executed).
+
+The N (=100) items will be processed in $T_{pip} = m+(N-1) = 4+99=103$ cycles.
+The time required in a non-pipelined processor is $T_{sequential} = mN = 400$ cycles.
+
+The speedup is therefore $s = \frac{T_{sequential}}{T_{pip}} = \frac{400}{103} = 3.88$.
+
+To process the sequence of 100 instructions that includes 15 branches, we pay the penalty of stopping the pipeline each time a branch is encountered. That is
+$T'_{pip} = m+(N-1)+(m-1)N_{branch} = 4+99+(3 \times 15) = 148$.
+
+Thus the speedup now is
+$s' = \frac{T_{sequential}}{T'_{pip}} = \frac{400}{148} = 2.7$.
+
+---
+
+### **3. 4D Torus Network**
+
+**(4 points)**
+**ANSWER**
+
+Given the 4D torus $T_{3452}$ where the subscripts denote the dimensional bases (i.e. $M_3=3$, $M_2=4$, $M_1=5$, $M_0=2$) find:
+(a) The number of nodes in the network
+(b) The degree of the network
+(c) The diameter of the network
+(d) The bisection width across dimension 2.
+
+(a) The number of nodes is the product of the dimensional bases involved. That is
+$N = M_3 \times M_2 \times M_1 \times M_0 = 3 \times 4 \times 5 \times 2 = 120$.
+
+(b) The degree is given as
+$d_i = \begin{cases} 2 & \text{if } M_i > 2 \\ 1 & \text{if } M_i = 2 \end{cases}$
+Then $d = d_3 + d_2 + d_1 + d_0 = 2+2+2+1 = 7$.
+
+(c) The diameter is given as
+$D = \sum_{i=0}^{k-1} \lfloor\log_2 M_i\rfloor = \lfloor\log_2 3\rfloor + \lfloor\log_2 4\rfloor + \lfloor\log_2 5\rfloor + \lfloor\log_2 2\rfloor = 1 + 2 + 2 + 1 = 6$.
+
+(d) The bisection width across dimension $x=2$ is given as
+$B_x = \prod_{i \neq x} M_i \times d_x = M_3 \times M_1 \times M_0 \times d_2 = 3 \times 5 \times 2 \times 2 = 60$.
+
+---
+
+### **4. Sequential Consistency**
+
+**(3 points)**
+**ANSWER**
+
+Assume a parallel system where two writers issue the following sequences of writes to the same address.
+Writer A: A1, A2, A3
+Writer B: B1, B2, B3, B4
+
+A number of readers attempt to read. These are some of the results:
+Reader X: A1, A2, A3, B1, B2, B3, B4
+Reader Y: B1, B2, B3, B4, A1, A2, A3
+Reader Z: A1, A2, B1, B2, A3, B3, B4
+Reader W: A1, B1, B2, A3, A2, B3, B4
+Reader Q: A1, B1, A2, B2, A3, B3, B4
+
+Under sequential consistency, does the system operate correctly? If not, why not?
+
+No, the system does not operate correctly. Sequential consistency requires that all the participants see exactly the same sequence of transactions. Thus, although the writes are partially ordered for readers X, Y, Z, and Q, this is not enough since these readers see different sequences. Things are even worse for reader W, which sees a sequence of writes by writer A that has not preserved the ordering imposed by writer A.
+
+---
+
+### **5. Shuffle and Exchange Networks**
+
+**(3 points)**
+**ANSWER**
+
+Assume a network that employs shuffle and exchange operations (Omega networks are examples of such networks, but not the only ones).
+
+(a) Define the shuffle and exchange operations.
+(b) Given the source address 1100 and the destination address 0111, show the sequence of shuffle and exchange operations you would need to employ in order to reach your destination.
+(c) Define a broadcast operation as the set $b(X_{k-1},X_{k-2},...,X_1,X_0) = \{ X_{k-1},X_{k-2},...,X_1,0, X_{k-1},X_{k-2},...,X_1,1 \}$. Now show the sequence of shuffles, exchanges and broadcasts you would employ to reach destinations $0*1*$ from the source 1100. The star (*) in the destination indicates either a 0 or a 1.
+
+(a)
+The shuffle is $S(X_{k-1}X_{k-2}...X_1X_0) = X_{k-2}...X_1X_0X_{k-1}$.
+The exchange is $e(X_{k-1}X_{k-2}...X_1X_0) = X_{k-1}X_{k-2}X_1X_0$.
+
+(b)
+We would employ the following sequence of operations:
+$1100 \rightarrow s(1100) = 1001$
+$1001 \rightarrow e(1001) = 1000$
+$1000 \rightarrow s(1000) = 0100$
+$0100 \rightarrow s(0100) = 0010$
+$0010 \rightarrow e(0010) = 0011$
+$0011 \rightarrow s(0011) = 0110$
+$0110 \rightarrow e(0110) = 0111$
+
+Observe that the tag vector $t_3t_2t_1t_0 = 1100 \oplus 0111 = 1011$ specifies the sequence of exchange operations we need to perform, i.e., $e \cdot e \cdot s \cdot e \cdot s \cdot e \cdot s$.
+
+(c)
+Obtain the tag vector where a $*$ XORed with any bit results to $*$ and implies a broadcast. Thus $t_3t_2t_1t_0 = 1100 \oplus 0*1* = 1*1*$. This implies the sequence of shuffle, exchange, shuffle, broadcast, shuffle, exchange and shuffle, broadcast. Or:
+$1100 \rightarrow s(1100) = 1001$
+$1001 \rightarrow e(1001) = 1000$
+$1000 \rightarrow s(1000) = 0100$
+$0100 \rightarrow b(0100) = 0100, 0101$
+$0100, 0101 \rightarrow s(0100, 0101) = 1000, 1010$
+$1000, 1010 \rightarrow e(1000, 1010) = 1001, 1011$
+$1001, 1011 \rightarrow s(1001, 1011) = 0011, 0111$
+$0011, 0111 \rightarrow b(0011, 0111) = 0010, 0011, 0110, 0111$
+
+---
+
+### **6. TOP500 Benchmark**
+
+**(2 points)**
+**ANSWER**
+
+With reference to the TOP500:
+(a) What is the benchmark used to obtain the performance listed in the TOP500 lists?
+(b) What are the definition of max and peak FLOPS?
+
+(a)
+The benchmark used is Linpack.
+
+(b)
+The **max** is the performance obtained while running the Linpack benchmark, while the **peak** is the theoretical maximum performance of the given machine. It is calculated by considering how many operations it can perform per cycle and multiplying this by the number of cycles per second. The peak rate does not account for things like cache misses, branch penalties, etc.
+
+---
+
+### **7. Cluster Interconnect Design**
+
+**(4 points)**
+**ANSWER**
+
+You are to design a large cluster comprising a total of 1280 nodes each containing 2 sockets of 12 cores each for a total of $1280 \times 24 = 30720$ cores. The nodes are assembled in chassis each holding 16 nodes, and then into cabinets each holding 4 chassis. You will need therefore a total of 80 chassis and 20 cabinets to assemble your compute nodes. You will need to interconnect them, and you have decided that you would need an interconnect providing a 1:1 blocking factor (on a per node basis). You have elected to use FDR Infiniband to do so. You have searched the market and you have found that the largest FDR switch you can have can only support a maximum of 320 ports. You can also have smaller switches, and those can support 32 FDR ports. With the above constraints, please design the interconnect by choosing the number of large and small switches you would employ and providing a diagram depicting the structure of the system and its connectivity.
+
+HINT: You'd need to employ a multi-rooted tree (the multi-rooted tree you'd need, has more than two roots!)
+
+**ANSWER**
+
+There are a total of 1280 ports (one per node). For a 1:1 non-blocking interconnect, we would need a switch providing in excess of 1280 ports. Such a switch does not exist. The alternate strategy would be to provide a multi-root tree structure. The given switch with 320 ports would imply a configuration with $1280 / 320 = 4$ switches at the root (i.e., a 4-rooted tree) and smaller 32 port switches configured as 16x16 ports to multiplex the single-chassis ports. The configuration would be as per the figure below.
+
+[Diagram: A 4-rooted tree interconnect structure. The top level shows four 320-port FDR switches. Each of these connects to multiple 16x16 port switches at the next level. These 16x16 switches are connected to 16-node chassis. The diagram labels CHASSIS 0 (nodes 0-15), CHASSIS 1 (nodes 16-31), and indicates continuation up to CHASSIS 79 (nodes 1264-1279). This visually represents the described multi-rooted tree architecture.]
+
+---
+
+### **8. Wormhole Routing**
+
+**(4 points)**
+**ANSWER**
+
+With reference to wormhole routing, assume that you have a message that is 32 bytes long (including the header of one byte). Assume that a flit is 10 bits long and it accommodates a payload of 8 bits and a virtual channel designation of 2 bits, find the message delay if you need to cross 4 links, and assume that the link propagation delay is 5 ns and the transmission delay is 1 ns. It is assumed that any switching overhead has been absorbed in the link propagation delay.
+
+The first flit will reach the destination node after 5 steps. Each step involves a propagation delay of 5 ns plus a transmission delay of $10 \times 1$ ns $= 10$ ns. Thus the total delay for the first flit to arrive at the destination node is $5 \times (5ns + 10ns) = 75$ ns.
+
+Afterwards, the remaining 31 flits or $31 \times 10 = 310$ bits will be delivered one bit per transmission delay or after $310 / 10 = 31$ ns.
+
+The total delay is therefore $310 + 65 = 375$ ns.
+We assume that because the propagation delay is shorter than the transmission delay of a single flit, at the destination node there will be no interruption of the bits and they will be delivered at 1 ns per bit.
+
+---
+
+### **9. Parallel Application Decomposition**
+
+**(2 points)**
+**ANSWER**
+
+Given an application that includes a 3-dimensional, $10 \times 1000 \times 10000$ array, you have decided to parallelize it (the application) and proceeded through domain decomposition to partition the application to primitive tasks and you are in the stage of considering agglomerating the primitive tasks so as to obtain a 3-dimensional decomposition of which of the three dimensions will you choose to agglomerate your primitive tasks at, and why?
+
+We shall agglomerate along the largest dimension i.e. $d$. This would allow us to scale the application better as larger systems become available.

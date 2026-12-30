@@ -1,0 +1,252 @@
+# How to Determine if a Number is a Multiple
+
+Here's a breakdown of how to determine if a number is a multiple of another, along with Python code examples.
+
+## Core Concept: The Modulo Operator
+
+The most straightforward way to determine if a number `n1` is a multiple of another number `n2` is to use the modulo operator (`%`). The modulo operator returns the remainder of a division.
+
+If `n1 % n2` equals 0, it means that `n1` can be divided by `n2` with no remainder, and therefore `n1` is a multiple of `n2`.
+
+**Special Cases:**
+
+*   **Dividing by Zero:** Division by zero is undefined. In the context of multiples, if `n2` is 0, it's generally considered that no number (except 0 itself) is a multiple of 0.
+*   **Zero as a Multiple:** 0 is considered a multiple of any integer.
+
+## Python Implementation: `is_multiple` Function
+
+```python
+import doctest
+
+def is_multiple(n1: int, n2: int) -> bool:
+    '''determines whether n1 is a multiple of n2
+    >>> is_multiple(0, 0)
+    True
+    >>> is_multiple(0, 7)
+    True
+    >>> is_multiple(13, 0)
+    False
+    >>> is_multiple(45, 5)
+    True
+    >>> is_multiple(21, 8)
+    False
+    >>> is_multiple(12, 4)
+    True
+    '''
+    if n1 == 0:
+        result = True
+    elif n2 != 0 and n1 % n2 == 0:
+        result = True
+    else:
+        result = False
+    return result
+```
+
+**Explanation:**
+
+1.  **`if n1 == 0:`**: Handles the case where the first number is 0. 0 is a multiple of any number, so it returns `True`.
+2.  **`elif n2 != 0 and n1 % n2 == 0:`**: This is the core logic. It checks if `n2` is not zero (to avoid division by zero errors) AND if the remainder of `n1` divided by `n2` is 0. If both are true, `n1` is a multiple of `n2`.
+3.  **`else: result = False`**: If neither of the above conditions is met, `n1` is not a multiple of `n2`.
+
+### Running the doctests:
+
+```python
+import doctest
+doctest.testmod()
+```
+
+This will execute the examples within the docstring and verify that the function behaves as expected.
+
+## Related Functions
+
+The following functions are included in the provided PDF and demonstrate other useful mathematical operations and visual output.
+
+### `get_factors` Function
+
+This function returns all factors of a given number `n`, from smallest to largest.
+
+```python
+def get_factors(n: float) -> str:
+    '''returns all factors of n from smallest to largest
+    Preconditon: n>0
+    >>> get_factors(1)
+    '1'
+    >>> get_factors(2)
+    '1,2'
+    >>> get_factors(9)
+    '1,3,9'
+    >>> get_factors(13)
+    '1,13'
+    >>> get_factors(20)
+    '1,2,4,5,10,20'
+    >>> get_factors(50)
+    '1,2,5,10,25,50'
+    '''
+    string = '1'
+    for count in range(2, n+1):
+        if is_multiple(n, count):
+            string += ',' + str(count)
+    return string
+```
+
+### `sum_fibonacci_sequence` Function
+
+This function calculates the sum of the first `n` digits of the Fibonacci sequence.
+
+```python
+def sum_fibonacci_sequence(n: int) -> int:
+    '''returns n digits of the fibonacci sequence
+    Precondition: n >= 0
+    >>> sum_fibonacci_sequence(0)
+    0
+    >>> sum_fibonacci_sequence(1)
+    0
+    >>> sum_fibonacci_sequence(5)
+    7
+    >>> sum_fibonacci_sequence(7)
+    20
+    >>> sum_fibonacci_sequence(12)
+    232
+    >>> sum_fibonacci_sequence (20)
+    10945
+    '''
+    last_num = 0
+    current_num = 1
+    if n > 1:
+        for index in range(1,n):
+            next_num = current_num + last_num
+            last_num = current_num
+            current_num = next_num
+        result = last_num + next_num - 1 # Correction based on likely intended logic for sum
+        return result
+    else:
+        return 0
+```
+
+### `factorial` Function
+
+This function computes and returns the factorial of a non-negative integer `n`.
+
+```python
+def factorial(n: int) -> int:
+    '''computes and returns n factorial
+    Precondition: n >= 0
+    >>> factorial(0)
+    1
+    >>> factorial(1)
+    1
+    >>> factorial(3)
+    6
+    >>> factorial(5)
+    120
+    >>> factorial(7)
+    5040
+    >>> factorial(13)
+    6227020800
+    '''
+    result = 1
+    if n > 1:
+        for count in range(n, 0, -1):
+            result *= count
+        return result
+    else:
+        return 1
+```
+
+### Drawing Functions
+
+The following functions are for drawing graphical elements, likely representing a clock tower.
+
+#### `draw_base` Function
+
+```python
+def draw_base(size: int, levels: int) -> None:
+    '''prints clocktower base with given size and levels
+    Precondition: size >= 0 and levels >= 0
+    '''
+    width = size + 5
+    height = size + 4
+    top = width * 2 + 1
+    leading_spaces = ' '
+    row1 = leading_spaces + '_' * top
+    row2 = '' + '|' + '*' * top + '|'
+    column_width1 = width * '|'
+    column_width2 = '|' + width * '|'
+
+    for count in range(levels):
+        print(row1, row2, sep='\n')
+        for row in range(height):
+            print(leading_spaces + column_width1 + column_width2)
+```
+
+#### `draw_face` Function
+
+```python
+def draw_face(size: int) -> None:
+    '''prints the clock face of given size
+    Precondition: size >= 0
+    '''
+    inner_top = '|' + '-' * 11 + '|'
+    top = '' + '-' * (len(inner_top) + size * 2) + ''
+    inner2 = '|@' + ' ' * 9 + '@' + '|'
+    inner3 = '|' + ' ' * 11 + '|'
+    inner4 = '|*' + '*' * 9 + '*' + '|'
+    inner5 = '|' + '*' * 11 + '|'
+    inner6 = '|@' + '*' * 9 + '@' + '|'
+    edge1 = '|' + '~' * size
+    edge2 = '~' * size + '|'
+    edge = '~' * size
+
+    print(top)
+    for row in range(size):
+        row2 = '|' + '~' * (len(inner_top) + size * 2) + '|'
+        print(row2)
+    print(edge1 + inner_top + edge2)
+    print(edge1 + inner2 + edge2)
+    print(edge1 + inner3 + edge2)
+    print(edge1 + inner4 + edge2)
+    print(edge1 + inner5 + edge2)
+    print(edge1 + inner6 + edge2)
+    print(edge1 + inner_top + edge2)
+    for row in range(size):
+        row2 = '|' + '~' * (len(inner_top) + size * 2) + '|'
+        print(row2)
+    print(top)
+```
+
+#### `draw_top` Function
+
+```python
+def draw_top(size: int) -> None:
+    '''prints the top of the clocktower
+    Precondition: size >= 0
+    '''
+    half_width = size + 3
+    num_rows = size + 3
+    leading_spaces = ' '
+    num_spaces = '*' * (size + 2)
+    half_top_row = '' + '|' + '*' * half_width
+    other_half_top_row = '*' * half_width + '|'
+
+    print(leading_spaces + half_top_row + other_half_top_row)
+    count = size + 2
+    for row in range(1, num_rows + 1):
+        first_half = leading_spaces + '|' + count * '|' + row * '/'
+        second_half = row * '\\' + count * '|' + ''
+        print(first_half, second_half, sep=' ')
+        count = 1
+```
+
+#### `draw_clock_tower` Function
+
+This function orchestrates the drawing of the entire clock tower by calling the other drawing functions.
+
+```python
+def draw_clock_tower(size: int, levels: int) -> None:
+    '''prints a clock tower of given size and number of levels
+    Precondition: size >= 0 and floors >= 0
+    '''
+    draw_face(size)
+    draw_top(size)
+    draw_base(size, levels)
+```

@@ -1,0 +1,199 @@
+# **Assignment**
+## Evolution, Phylogenetics, Nextgen Sequencing
+
+**Date Due:** Friday, March. , @ : pm **Total Marks:**
+
+---
+
+## General Instructions
+
+*   Compress solutions to questions in this assignment and compress all the files into one .zip file called asn.zip.
+*   Only submit the .zip file.
+*   To complete this assignment you can use tuxworld.usask.ca.
+*   **This assignment is individual work.** You may discuss questions and problems with anyone, but the work you hand in for this assignment must be your own work.
+*   Assignments must be submitted to Canvas.
+[redacted]
+*   Text document submissions for non-programming questions must be one of these file formats: text-only (.txt), rich text (.rtf), or PDF (.pdf).
+*   If the question specification says to submit a file whose name ends in .txt, make sure to submit a plain ASCII text file. Do not submit Microsoft Word files.
+*   Canvas will not let you submit work after the assignment deadline. It is advisable to hand in each answer that you are happy with as you go. You can always revise and resubmit as many times as you like before the deadline; only your most recent submission will be graded.
+
+---
+
+# **Question 1 ( points)**
+
+**Purpose:** Synonymous and non-synonymous mutations, building pipelines to automate tedious tasks
+**Degree of Difficulty:** Moderate
+
+The following sequence is that of the first codons from the human gene for preproinsulin. Using the standard genetic code determines what fraction of single mutations in the first and second positions of these codons are synonymous.
+
+```
+ATG GCC CTG TGG ATG CGC CTC CTG CCC CTG CTG GCG CTG CTG GCC
+CTC TGG GGA CCT GAC CCA GCC GCA GCC TTT GTG AAC CAA CAC CTG
+TGC GGC TCA CAC CTG GTG GAA GCT CTC TAC CTA GTG TGC GGG GAA
+```
+
+It is known that among all the possible substitutions at the third position in the above codons, about **%** are synonymous and **.** % are non-synonymous.
+
+Knowing this, and the percentage of synonymous substitutions you have calculated for the first and second positions above, answer the following question: "At which codon position is natural selection likely to have the greatest effect and are nucleotides most likely to be conserved?"
+
+Place your answer, and a description of how you arrived at your answers, in a file named `a4q1.txt`.
+
+**Hints:**
+
+This is the type of question upon which students can expend a great deal of tedious effort if they follow a brute-force approach to the solution. Instead, a "work smarter, not harder" approach is advised. To this end, consider the following hints:
+
+a)  The file `genetic_code.txt` contains the genetic code in a form that is easy to manipulate using UNIX commands.
+b)  Instead of working through each of the codons in the genetic sequence, notice that some of the codons are repeated. Therefore, once you have determined how many possible substitutions are synonymous for one codon, you can avoid re-calculating those values if the codon appears again. In fact, what would be most useful in answering the question is to know how often each codon appears in the sequence above.
+    To this end, consider constructing a UNIX pipeline that will start with the list of codons above and produce a file with two columns. The second column is a list of codons that appear in the genetic sequence. For each codon, the value in the first column is the number of times that the codon appears. You can call this file `gene_counts+codons.txt`. Use a combination of `sort` and `uniq` commands in your pipeline.
+c)  To determine the fraction of single mutations in the first position of the given codons that are synonymous, we first need to determine what mutations in the first position of all possible codons are synonymous and which are non-synonymous. The output from the following bash command will help you do this. Each group of codons indicates what amino acids are produced by making a substitution in the first position. The command uses the file `genetic_code.txt` from hint a).
+
+```bash
+for j in A C G T
+do
+  for k in A C G T
+  do
+    grep "\.${j}${k}" genetic_code.txt | sort -k2
+    echo
+  done
+done
+```
+
+Do you understand how the command operates?
+
+d)  Once you have the output from hints b) and c)), a `grep` or `egrep` command can help you quickly arrive at the values you need to perform the calculation to answer the question, "what fraction of single mutations in the first positions of the codons will be synonymous?"
+e)  A command analogous to that in hint c) can be used to determine the substitutions in the second position of each synonymous codon. The command only needs a small modification.
+
+**What to Hand In:**
+
+*   A plain text file named `a4q1.txt` containing your answers.
+*   An annotated log file of any UNIX commands/pipelines you used to determine the answers named `a4q1_log.txt`.
+
+**Evaluation:**
+
+*   pt for submitting nothing and/or files that cannot be opened.
+*   pt for not including identification as comments in the solution.
+*   pt: Correctly identifying the number of synonymous mutations in the first position
+*   pt: Correctly identifying the number of synonymous mutations in the second position
+*   pt: Correctly identifying at which codon position natural selection is likely to have the greatest effect
+*   pt: Correctly identifying at which codon position nucleotides most likely to be conserved
+*   pts: For your solution strategy; note if a brute force approach is used you will only receive a maximum of marks.
+
+---
+
+# **Question 2 ( points)**
+
+**Purpose:** Molecular Clock Hypothesis
+**Degree of Difficulty:** Easy
+
+It is suggested that all living humans are descended from a common ancestor called Eve who lived approximately **to** years ago.
+
+a)  Assuming six generations per century, how many generations have there been between the lifetime of Eve and the present? Your answer will be a range.
+b)  If a bacterial cell divides every **minutes**, how long would be required for that bacterium to go through the same number of generations? Your answer will be a range, in units of either days or years.
+
+For each of the parts to this question, not only give your final answer but also show how you arrived at that answer; i.e., show your work.
+
+**What to Hand In:**
+
+*   A plain text file named `a4q2.txt` containing your answers.
+
+**Evaluation:**
+
+*   pt for submitting nothing and/or files that cannot be opened.
+*   pt for not including identification as comments in the solution.
+*   pts: for part a ( pt for the lower bound calculation, pt for the upper bound calculation, pt for the final range)
+*   pts: for part b (pt for the lower bound calculation, pt for the upper bound calculation, pt for the final range)
+
+---
+
+# **Question 3 ( points)**
+
+**Purpose:** Construct phylogenetic tree
+**Degree of Difficulty:** Moderate
+
+Consider the following sequences coming from four different species:
+
+*   species I, TAGG;
+*   species II, TACG;
+*   species III, AAGC;
+*   species IV, AGCC.
+
+a)  Taking the number of differences as a measure of distance, use UPGMA to construct a scaled phylogenetic tree. Follow the example from class or in the Momand & McCurdy textbook as a model. Submit a file beginning with `a4q3` that contains your calculation steps.
+b)  Then create a specification of your tree in Newick format. Note that the specification of the tree should be terminated by a semi-colon (';'). You need only specify the nodes I, II, III, and IV in the Newick notation. Place the tree in this format in a file named `a4q3_tree.txt`.
+c)  Finally, use `a4q3_tree.txt` as input to the `drawgram` program (from the PHYLIP package) to generate the tree in PostScript or PDF form. Name the resultant file `a4q3_tree.ps` or `a4q3_tree.pdf`.
+
+**Hints:**
+
+*   The `drawgram` program needs a "font file" in your current working directory. The easiest way to do this is to either copy, or make a symbolic link to, one of the font files under `/student/binfo/phylip-3.696/lib`; e.g.
+    ```bash
+    cp /student/binfo/phylip-3.696/lib/font3 ./fontfile
+    ```
+    or
+    ```bash
+    ln -s /student/binfo/phylip-3.696/lib/font3 ./fontfile
+    ```
+    See `/student/binfo/phylip-3.696/doc/draw.html` or `/student/binfo/phylip-3.696/doc/main.html` for a description of the various font files available.
+*   Note that there is a small error in the example on page **of the Momand & McCurdy textbook**. In Panel D of Figure **, the distance between nodes F and I should be** rather than **.
+
+**What to Hand In:**
+
+*   A `a4q3.txt` that contains your calculation steps for the constructed tree.
+*   `a4q3_tree.txt` and a `a4q3.pdf`
+
+**Evaluation:**
+
+*   pt for submitting nothing and/or files that cannot be opened.
+*   pt for not including identification as comments in the solution.
+*   pts: for tree building with UPGMA in `a4q3.txt`, if you do not show your work you will receive a maximum of points.
+*   pt: for the Newick format in `a4q3_tree.txt`
+*   pts: for the tree in `a4q3.pdf`
+
+---
+
+# **Question 4 ( points)**
+
+**Purpose:** Understand Nextgen Sequencing data, Python programming
+**Degree of Difficulty:** Moderate
+
+When a segment of DNA is sequenced by a sequencing machine (i.e. Nanopore sequencer), the result is often placed in a FASTQ file. FASTQ files are similar to FASTA files, but also contain information about the "quality" of each base. The "quality" of a given base indicates the level of confidence that the base is actually correct. (Sequencing machines are not **%** accurate!).
+
+High-quality scores indicate confidence that the base is correct, while low-quality scores indicate a higher likelihood that the base is incorrect. Quality scores range from **to** . However, in a FASTQ file, each quality score is in fact represented by a single character.
+
+To get the quality score associated with each character, **33** is subtracted from the ASCII value of that character (type `man ascii` or visit `http://en.wikipedia.org/wiki/ASCII` for tables of ASCII values). Thus, a quality score of **0** is represented by the character '!' (ASCII value **33**), while a quality score of **15** is represented by the character 'l' (ASCII value **48**).
+
+An example of a FASTQ file is as follows:
+
+```
+@my_sequence
+GCCAGCAGCCGCGGTAACACGTAGGCACCA
++
+DD;?BDCCC=CBC>CB
+```
+
+The first line of the file begins with an @ sign and contains the name of the sequence. The second line contains the sequence in its entirety (the sequence may not be spread over more than one line, as in a FASTA file). The third line consists only of a + sign. The fourth line contains characters representing the quality score associated with each corresponding base.
+
+There is one quality score for each base in the sequence. In this example, the quality scores of the first five nucleotides (G, C, C, A, and G) are **13**, **12**, **12**, **11**, and **13**, respectively.
+
+In this question, you will write a Python script called `quality_checker.py`. The first argument to the script will be the name of a FASTQ file, while the second argument will be a quality score threshold. Your script is to perform the following tasks:
+
+a)  Read in the FASTQ file. Although FASTQ files in general may contain more than one sequence, you may assume that the input file contains only a single sequence. Here are some example fastq files that can be used to test your script: `example1.fastq`, `example2.fastq`, `example3.fastq`.
+b)  Check to make sure that all of the bases in the sequence portion of the file are valid. Valid characters are `[acgtACGT]`. If any of the characters are not valid, your script should print a message to this effect to the standard output, and then exit.
+c)  Check to make sure that all of the characters in the quality score portion of the file are valid. A character is NOT valid if (ASCII value of character minus **33**) is less than **0** or greater than **40**. If any characters are not valid, your script should print a message to this effect to the standard output, and then exit.
+d)  If both the sequence and the quality scores are valid, then your script is to check whether the average quality value is equal to or greater than the quality score threshold specified by the user. If the average is less than the threshold, then your script should output
+    `<name of input file> does not meet the specified quality threshold`
+    where `<name of input file>` is replaced by the first argument to the script. Otherwise, your script should output
+    `<name of input file> meets the specified quality threshold`
+
+**What to Hand In:**
+
+*   `quality_checker.py`
+*   A `a4q_log.txt` showing at least three testing cases.
+
+**Evaluation:**
+
+*   pt for submitting nothing and/or files that cannot be opened.
+*   pt for not including identification as comments in the solution.
+*   pt: open the file specified in the first argument. If the file does not exist, report an error.
+*   pts: check that the characters in the sequence are valid.
+*   pts: check that the characters in the quality score portion are valid.
+*   pts: check whether the average quality value meets the threshold specified in the second argument.
+*   pt: the log file shows the execution of the script for different testing cases.

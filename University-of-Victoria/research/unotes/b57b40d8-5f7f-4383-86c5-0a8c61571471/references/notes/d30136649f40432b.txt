@@ -1,0 +1,396 @@
+# Bayesian Battle of the Sexes
+
+CSCI 1440/2440
+2023-02-01
+
+We present an example of a Bayesian game. This set of notes is par- tially based on this video.
+
+## 1 Where Should Alice and Bob See a Movie Tonight?
+
+Two roommates, Alice and Bob, are planning to see a movie tonight, at one of two possible locations: the cinema (C), or at home (H).¹ Alice is interested in Bob, and would like to be in the same place as Bob, but she prefers to go to the cinema. Bob comes in two flavors; he may be Bob interested (I) or uninterested (U) in Alice, each with equal probability. If Bob turns out to also be interested in Alice, then he receives positive payoff for being with Alice, but prefers staying home to going to the cinema.² Conversely, if Bob turns out not to be interested in Alice, then he receives positive payoff for avoiding Alice, but still prefers staying home.
+
+If Bob is interested in Alice, the utility Alice and Bob receive are given by Figure 1, where Alice is the row player, and Bob is the col- umn player.
+
+|   | C     | H     |
+|---|-------|-------|
+| C | 10, 5 | 0, 0  |
+| H | 0, 0  | 5, 10 |
+
+Pr(I) = $\frac{1}{2}$
+
+On the other and, if Bob is not interested in Alice, the utility Alice and Bob receive are given by Figure 2, where Alice is again the row player, and Bob, the column player.
+
+|   | C     | H     |
+|---|-------|-------|
+| C | 10, 0 | 0, 10 |
+| H | 0, 5  | 5, 0  |
+
+Pr(U) = $\frac{1}{2}$
+
+## 2 Representing this Bayesian Game in the Normal Form
+
+The ex-ante expected utility of player i assuming strategy profile s is:
+
+E [$u_i(s)$] = $\sum_{t \in T} Pr(t) u_i(s;t)$ (1)
+
+### Figure 1: The payoff matrix describing the payoffs Alice and Bob receive for attending C or H, if Bob is interested in Alice. Alice is the row player.
+
+### Figure 2: The payoff matrix describing the payoffs Alice and Bob receive for attending C or H, if Bob is not interested in Alice. Alice is the row player.
+
+---
+
+### Page 2
+
+Using this formula, we can describe ex-ante expected utilities for any strategy profile in our Bayesian game, which leads to a representation of this game as a complete-information normal form game, as hinted at in Figure 3, complete with expected utilities in Figure 4.
+
+|   | CC | CH | HC | HH |
+|---|----|----|----|----|
+| C |    |    |    |    |
+| H |    |    |    |    |
+
+### Figure 3: The expected payoffs in Bayesian Battle of the Sexes.
+
+For example, suppose Alice plays C, and Bob plays C if he has type I, and H if he has type U. We use the notation CH as shorthand to describe Bob's strategy, where the first letter C indicates Bob's action when his type is I, and the second letter H indicates his action when his type is U.
+
+Now Alice's expected utility is:
+
+E [$u_A$(C,CH)] = $\sum_{t \in T} Pr(t) u_A$(C($t_A$), CH($t_B$); t) (2)
+
+= Pr(I) $u_A$(C, CH(I); I) + Pr(U) $u_A$(C, CH(U); U) (3)
+
+= Pr(I) $u_A$(C, C; I) + Pr(U) $u_A$(C, H; U) (4)
+
+= $\frac{1}{2}(10) + \frac{1}{2}(0)$ (5)
+
+= 5. (6)
+
+And, Bob's expected utility is:
+
+E [$u_B$(CH,C)] = $\sum_{t \in T} Pr(t) u_B$(CH($t_B$), C($t_A$); t) (7)
+
+= Pr(I) $u_B$(CH(I), C; I) + Pr(U) $u_B$(CH(U), C; U) (8)
+
+= Pr(I) $u_B$(C, C; I) + Pr(U) $u_B$(H, C; U) (9)
+
+= $\frac{1}{2}(5) + \frac{1}{2}(10)$ (10)
+
+= $\frac{15}{2}$ (11)
+
+We can continue in this fashion to compute all the ex-ante expected utilities in this Bayesian version of Battle of the Sexes, which yields the following normal-form representation of the Bayesian game:
+
+|   | CC           | CH            | HC        | HH      |
+|---|--------------|---------------|-----------|---------|
+| C | (10, 5/2)    | (5, 15/2)*    | (5, 0)    | (0, 5)  |
+| H | (0, 5/2)     | (5/2, 0)      | (5/2, 15/2)| (5, 0)  |
+
+There are no dominated strategies in this game. Still, this game has one pure-strategy Nash equilibria, (C, CH), indicated by a *, which leads to payoffs of 5 for Alice and 15/2 for Bob.
+
+### Figure 4: The expected payoffs in Bayesian Battle of the Sexes.
+
+---
+
+### Page 3
+
+## 3 Finding Mixed Strategy Nash Equilibria
+
+In addition to the one pure-strategy Nash equilibrium, there, are potentially more equilibria, namely mixed-strategy Nash equilibria.
+
+* Let $p$ be the probability that Alice plays C.
+* Let $q_I$ be the probability that Bob plays C, if Bob is interested in Alice.
+* Let $q_U$ be the probability that Bob plays C, if Bob is uninterested in Alice.
+
+If Alice uses the mixed strategy $p$, how should Bob respond? Well, this depends on whether Bob has type I or Type U. We will derive two mixed-strategy Nash equilibria, each one corresponding to whether we start by assuming Bob has type I or type U.
+
+### 3.1 Starting Point: If Bob is Interested
+
+If Bob is interested in Alice, his payoff for playing C is:
+
+$5p + 0(1-p) = 5p$. (12)
+
+His payoff for playing H is:
+
+$0p + 10(1-p) = 10 - 10p$. (13)
+
+What value of $p$ for Alice makes Bob indifferent between his two actions? Equating the payoffs, and solving for $p$ yields:
+
+$5p = 10 - 10p$ (14)
+$15p = 10$ (15)
+$p = \frac{2}{3}$ (16)
+
+Therefore, the mixed strategy ($\frac{2}{3}$, $\frac{1}{3}$) for Alice makes Bob indiffer- ent between his two actions, if Bob has type I.
+
+If Bob is uninterested in Alice, his payoff for playing C is:
+
+$0p + 5(1-p) = 5(1-p)$. (17)
+
+His payoff for playing H is:
+
+$10p + 0(1-p) = 10p$. (18)
+
+Plugging in Alice's strategy yields a payoff of $5 \cdot \frac{2}{3} = \frac{10}{3}$ for playing C, and $10(\frac{1}{3}) = \frac{10}{3}$ for playing H. Bob's payoff if he has type U is strictly greater when playing H, so $q_U = 0$.
+
+---
+
+### Page 4
+
+Alice's payoff for playing C, when $q_U = 0$, is:
+
+Pr(I) [$10q_I + 0(1-q_I)$] + Pr(U) [$10q_U + 0(1-q_U)$] (19)
+
+= $\frac{1}{2} [10q_I] + \frac{1}{2} [10q_U]$ (20)
+
+= $\frac{1}{2} [10q_I] + \frac{1}{2} [10(0)]$ (21)
+
+= $5q_I$. (22)
+
+Her payoff for playing H, when $q_U = 0$, is:
+
+Pr(I) [$0q_I + 5(1-q_I)$] + Pr(U) [$0q_U + 5(1-q_U)$] (23)
+
+= $\frac{1}{2} [5(1-q_I)] + \frac{1}{2} [5(1-q_U)]$ (24)
+
+= $\frac{1}{2} [5(1-q_I)] + \frac{1}{2} [5(1)]$ (25)
+
+= $\frac{5}{2}(1-q_I) + \frac{5}{2}$. (26)
+
+What value of $q_I$ for Bob makes Alice indifferent between her two actions? Equating the payoffs, and solving for $q_I$ yields:
+
+$5q_I = \frac{5}{2}(1-q_I) + \frac{5}{2}$ (27)
+
+$10q_I = 5(1-q_I) + 5$ (28)
+
+$15q_I = 10$ (29)
+
+$q_I = \frac{2}{3}$ (30)
+
+Putting it all together:
+
+1. Alice plays C with probability $p = \frac{2}{3}$, and H with probability $1 - p = \frac{1}{3}$.
+2. If Bob has type I, then he plays C with probability $q_I = \frac{2}{3}$, and H with probability $1 - q_I = \frac{1}{3}$.
+3. If Bob has type U, then he plays C with probability $q_U = 0$, and H with probability $1 - q_U = 1$.
+
+We summarize this mixed strategy as follows:
+
+[Figure: A game theory payoff matrix showing mixed strategies for Alice and Bob.]
+
+### Figure 5: The joint probabilities at this mixed-strategy Nash equilibirum.
+
+---
+
+### Page 5
+
+|   | CC | CH | HC | HH |
+|---|----|----|----|----|
+| C | 0  | 4/9| 0  | 2/9|
+| H | 0  | 2/9| 0  | 1/9|
+
+So Bob plays strategy CH with probability $\frac{2}{3}$, and strategy HH with probability $\frac{1}{3}$. Mixing in Alice's strategy yields the following joint distribution over Alice's and Bob's strategies at this equilibrium:
+
+At this equilibrium, Alice's utility is $\frac{30}{9}$ and Bob's is $\frac{35}{9}$.
+
+Verification We now verify that this mixed strategy is in fact a Bayes- Nash equilibrium. Fixing Alice's (Bob's) strategy, it should be the case that Bob (Alice) cannot employ an alternative mixed strategy that yields strictly more utility.
+
+Alice The expected utility Alice receives for playing C is:
+
+$u_A(C) = Pr(I)[10(q_I) + 0(1-q_I)] + Pr(U)[10(q_U) + 0(1-q_U)]$ (32)
+
+= $\frac{1}{2} \cdot \frac{2}{3} \cdot 10 + \frac{1}{2} \cdot \frac{2}{3} \cdot 0 + \frac{1}{2} \cdot 0 \cdot 10 + \frac{1}{2} \cdot 1 \cdot 0$ (33)
+
+= $\frac{10}{3}$. (34)
+
+The expected utility Alice receives for playing H is:
+
+$u_A(H) = Pr(I)[0(q_I) + 5(1-q_I)] + Pr(U)[0(q_U) + 5(1-q_U)]$ (35)
+
+= $\frac{1}{2} \cdot \frac{2}{3} \cdot 0 + \frac{1}{2} \cdot \frac{1}{3} \cdot 5 + \frac{1}{2} \cdot 0 \cdot 0 + \frac{1}{2} \cdot 1 \cdot 5$ (36)
+
+= $\frac{10}{3}$. (37)
+
+Since the expected utilities are equal, Alice is indifferent between playing C and H, and cannot improve her expected utility by mixing.
+
+Bob (type I) The expected utility Bob (type I) receives for playing C is:
+
+$u_B(C) = 5(p) + 0(1-p)$ (38)
+
+= $5p$ (39)
+
+= $\frac{10}{3}$. (40)
+
+The expected utility Bob (type I) receives for playing H is:
+
+$u_B(H) = 0(p) + 10(1-p)$ (41)
+
+---
+
+### Page 6
+
+= $10(1-p)$ (42)
+
+= $\frac{10}{3}$. (43)
+
+Since the expected utilities are equal, Bob is indifferent between play- ing C and H, and cannot improve his expected utility by mixing.
+
+Bob (type U) The expected utility Bob (type U) receives for playing C is:
+
+$u_B(C) = 0(p) + 5(1-p)$ (44)
+
+= $5(1-p)$ (45)
+
+= $\frac{5}{3}$. (46)
+
+The expected utility Bob (type U) receives for playing H is:
+
+$u_B(H) = 10(p) + 0(1-p)$ (47)
+
+= $10(p)$ (48)
+
+= $\frac{20}{3}$. (49)
+
+Since the expected utility of playing H is strictly larger than the ex- pected utility of playing C, Bob will play H.
+
+### 3.2 Starting Point: If Bob is Uninterested
+
+If Bob is uninterested in Alice, his payoff for playing C is:
+
+$0p + 5(1-p) = 5(1-p)$. (50)
+
+His payoff for playing H is:
+
+$10p + 0(1-p) = 10p$. (51)
+
+What value of $p$ for Alice makes Bob indifferent between his two actions? Equating the payoffs, and solving for $p$ yields:
+
+$5 - 5p = 10p$ (52)
+$5 = 15p$ (53)
+$p = \frac{1}{3}$ (54)
+
+Therefore, the mixed strategy ($\frac{1}{3}$, $\frac{2}{3}$) for Alice makes Bob indiffer- ent between his two actions, if Bob has type U.
+
+If Bob is interested in Alice, his payoff for playing C is:
+
+$5p + 0(1-p) = 5p$. (55)
+
+---
+
+### Page 7
+
+His payoff for playing H is:
+
+$0p + 10(1-p) = 10(1-p)$. (56)
+
+Plugging in Alice's strategy yields a payoff of $5 \cdot \frac{1}{3} = \frac{5}{3}$ for playing C, and $10 (\frac{2}{3}) = \frac{20}{3}$ for playing H. Bob's payoff if he has type I is strictly greater when playing H, so $q_I = 0$.
+
+Alice's payoff Alice for playing C, when $q_I = 0$, is:
+
+Pr(I) [$10q_I + 0(1-q_I)$] + Pr(U) [$10q_U + 0(1-q_U)$] (57)
+
+= $\frac{1}{2} [10q_I] + \frac{1}{2} [10q_U]$ (58)
+
+= $\frac{1}{2} [10(0)] + \frac{1}{2} [10q_U]$ (59)
+
+= $5q_U$. (60)
+
+Her payoff for playing H, when $q_I = 0$, is:
+
+Pr(I) [$0q_I + 5(1-q_I)$] + Pr(U) [$0q_U + 5(1-q_U)$] (61)
+
+= $\frac{1}{2} [5(1-q_I)] + \frac{1}{2} [5(1-q_U)]$ (62)
+
+= $\frac{1}{2} [5(1)] + \frac{1}{2} [5(1-q_U)]$ (63)
+
+= $\frac{5}{2} + \frac{5}{2}(1-q_U)$. (64)
+
+Equating the payoffs, we solve for $q_U$:
+
+$5q_U = \frac{5}{2} + \frac{5}{2}(1-q_U)$ (65)
+
+$10q_U = 5 + 5(1-q_U)$ (66)
+
+$15q_U = 10$ (67)
+
+$q_U = \frac{2}{3}$. (68)
+
+Putting it all together:
+
+1. Alice plays C with probability $p = \frac{1}{3}$, and H with probability $1-p = \frac{2}{3}$.
+2. If Bob has type I, then he plays C with probability $q_I = 0$, and H with probability $1 - q_I = 1$.
+3. If Bob has type U, then he plays C with probability $q_U = \frac{2}{3}$, and H with probability $1 - q_U = \frac{1}{3}$.
+
+---
+
+### Page 8
+
+We summarize this mixed strategy as follows:
+
+[Figure: A game theory payoff matrix showing mixed strategies for Alice and Bob, with types indicated.]
+
+So Bob plays strategy HC with probability $\frac{2}{3}$, and strategy HH with probability $\frac{1}{3}$. Mixing in Alice's strategy yields the following joint distribution over Alice's and Bob's strategies at this equilibrium:
+
+|   | CC | CH | HC | HH |
+|---|----|----|----|----|
+| C | 0  | 0  | 2/9| 1/9|
+| H | 0  | 0  | 4/9| 2/9|
+
+At this equilibrium, Alice's utility is $\frac{30}{9}$ and Bob's is $\frac{35}{9}$.
+
+Verification We now verify that this mixed strategy is in fact a Bayes- Nash equilibrium. Fixing Alice's (Bob's) strategy, it should be the case that Bob (Alice) cannot employ an alternative mixed strategy that yields strictly more utility.
+
+Alice The expected utility Alice receives for playing C is:
+
+$u_A(C) = Pr(I)[10(q_I) + 0(1-q_I)] + Pr(U)[10(q_U) + 0(1-q_U)]$ (70)
+
+= $\frac{1}{2}[10(0) + 0(1)] + \frac{1}{2}[10 \cdot \frac{2}{3} + 0 \cdot \frac{1}{3}]$ (71)
+
+= $\frac{10}{3}$. (72)
+
+The expected utility Alice receives for playing H is:
+
+$u_A(H) = Pr(I)[0(q_I) + 5(1-q_I)] + Pr(U)[0(q_U) + 5(1-q_U)]$ (73)
+
+= $\frac{1}{2}[0(0) + 5(1)] + \frac{1}{2}[0 \cdot \frac{2}{3} + 5 \cdot \frac{1}{3}]$ (74)
+
+= $\frac{10}{3}$. (75)
+
+Since the expected utilities are equal, Alice is indifferent between playing C and H, and cannot improve her expected utility by mixing.
+
+### Figure 6: The joint probabilities at this mixed-strategy Nash equilibrium.
+
+---
+
+### Page 9
+
+Bob (type I) The expected utility Bob (type I) receives for playing C is:
+
+$u_B(C) = 5(p) + 0(1-p)$ (76)
+
+= $5p$ (77)
+
+= $\frac{5}{3}$. (78)
+
+The expected utility Bob (type I) receives for playing H is:
+
+$u_B(H) = 0(p) + 10(1-p)$ (79)
+
+= $10(1-p)$ (80)
+
+= $\frac{20}{3}$. (81)
+
+Since the expected utility of playing H is strictly larger than the ex- pected utility of playing C, Bob will play H.
+
+Bob (type U) The expected utility Bob (type U) receives for playing C is:
+
+$u_B(C) = 0(p) + 5(1-p)$ (82)
+
+= $5(1-p)$ (83)
+
+= $\frac{10}{3}$. (84)
+
+The expected utility Bob (type U) receives for playing H is:
+
+$u_B(H) = 10(p) + 0(1-p)$ (85)
+
+= $10(p)$ (86)
+
+= $\frac{10}{3}$. (87)
+
+Since the expected utilities are equal, Bob is indifferent between play- ing C and H, and cannot improve his expected utility by mixing.

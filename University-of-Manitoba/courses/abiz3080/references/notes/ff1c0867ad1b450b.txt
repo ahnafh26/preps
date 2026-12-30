@@ -1,0 +1,268 @@
+# ABIZ 3080 LECTURE 8
+
+## Lecture 8
+### Further Inference in The MR Model
+
+ABIZ 3080
+Introduction to Econometrics
+Dr. J.G. Carlberg
+
+---
+
+## Topics Covered in this Lecture
+
+* testing multiple hypotheses jointly: the F-test
+* model specification
+    - omitting a relevant variable
+    - including an irrelevant variable
+* multicollinearity
+
+---
+
+## Testing Multiple Hypotheses Jointly: The F-test
+
+* so far we have learned to test a single hypothesis
+    - used the t-test for this: usually to test whether a parameter differs statistically from zero
+* there will be occasions where we need to test multiple hypotheses jointly
+    - remember our yield response equations that included both nitrogen and nitrogen squared?
+
+---
+
+* suppose we have the following form of our total revenue function
+    $tr_t = \beta_1 + \beta_2 \times p_t + \beta_3 \times a_t + \beta_4 \times a_t^2 + e_t$
+    where tr is total revenue, p is price and a is advertising
+
+* now to test whether advertising affects revenue, we have to test two hypotheses
+    $H_0: \beta_3 = 0, \beta_4 = 0$
+    vs $H_A: \beta_3 \neq 0$ or $\beta_4 \neq 0$ or both $\neq 0$
+
+---
+
+* to test these two hypotheses jointly, we need an F-test: can no longer use a t-test
+
+* the form of the F-statistic is
+    $F = \frac{(SSE_R - SSE_U)/J}{SSE_U/(T - K)} \sim F_{(J, T-K)}$ if the null is true
+
+    $SSE_R$: sum of squared errors from restricted model
+    $SSE_U$: sum of squared errors from unrestricted model
+    $J$: number of restrictions
+    $T$: number of observations
+    $K$: number of parameters in unrestricted model
+
+---
+
+* we define the **unrestricted model** as the "full" model—before we impose restrictions
+
+* the **restricted model** is the one we obtain if our null hypothesis is true
+    - in our example, if advertising does not affect total revenue then we have $tr_t = \beta_1 + \beta_2 \times p_t + e_t$
+    - in this case $J = 2$ (we are saying $\beta_3 = \beta_4 = 0$)
+
+* $SSE_R$ and $SSE_U$ are just our $\sum \hat{e}_t^2$ from our restricted and unrestricted models
+
+---
+
+* similar decision rule for the F-test that we used for the t-test
+    - if $F > F_c$; reject null in favour of alternative
+    - conclude at least one parameter being tested $\neq 0$
+
+[Figure: A graph showing a probability density function with a critical value $F_c$ marked on the x-axis. The area to the right of $F_c$ is shaded and labeled ".05".]
+
+---
+
+## Testing Overall Model Significance
+
+* a special use of the F-test is to test a model's overall significance
+    - test whether any dependent variable parameters in the model are statistically significant
+    - model sure would suck if no variables are significant!
+
+* so if our general model is
+    $y_t = \beta_1 + x_{t2}\beta_2 + x_{t3}\beta_3 + ... + x_{tK}\beta_K + e_t$
+
+* to test overall model significance we have
+    $H_0: \beta_2 = 0, \beta_3 = 0, ..., \beta_K = 0$
+    $H_1:$ at least one of the $\beta_k$ is nonzero
+
+---
+
+* so if the restrictions are true our model is
+    $y_t = \beta_1 + e_t$
+
+* and in this case our LS estimator of $\beta_1$ is
+    $b_1^* = \frac{\sum y_t}{T} = \bar{y}$
+
+* so our $SSE_R$ reduces to
+    $SSE_R = \sum (y_t - b_1^*)^2 = \sum (y_t - \bar{y})^2 = SST$
+    where SST is our total sum of squares as before. Thus, our F-statistic reduces to
+    $F = \frac{(SST - SSE)/(K - 1)}{SSE/(T - K)}$
+    used to test overall model significance
+
+---
+
+* it is natural to wonder why we don't just use a series of t-tests instead of an F-test
+    - the F-test takes account of the fact that the least squares estimators $b_1, b_2, ..., b_K$ are correlated
+
+* so the F-test is a test of whether the set of values $b_2 = 0, b_3 = 0, ..., b_K = 0$ are consistent with the data
+    - by contrast, t-tests are considered in isolation
+        - i.e. testing $b_2 = 0$ does not tell us anything about the possibility that $b_3 = 0$
+
+---
+
+## Model Specification
+
+* **specifying** a model is the process of deciding which variables & functional form to use
+    - assessing whether our assumptions MR1-MR6 hold is also an important part of specification
+
+* we usually run a battery of **misspecification tests** to decide if our assumptions hold
+    - there are many types of such tests, depending upon the misspecification you are diagnosing
+
+---
+
+## Misspecification Testing
+
+* there are many types of misspecification that can occur in our models
+    - two common types are **omission of a relevant variable** and **inclusion of an irrelevant variable**
+
+* **omission of a relevant variable**: variable that should be included in a model is left out
+    - e.g. suppose in our revenue model we estimate $tr_t = \beta_1 + \beta_2 \times p_t + e_t$ instead of
+    $tr_t = \beta_1 + \beta_2 \times p_t + \beta_3 \times a_t + \beta_4 \times a_t^2 + e_t$
+
+---
+
+* now we have imposed a restriction:
+    $\beta_3 = 0, \beta_4 = 0$
+    even though we have no evidence such a restriction is reasonable
+
+* this generally leads to **bias in the least squares estimators**
+    - the consequence is that $E[b_2] \neq \beta_2$
+
+* this might lead us to **pretest variables**
+    - run a regression to see what's significant, then run the model again without insignificant vars.
+    - we are hesitant to do this—should rely on theory for model specification
+
+---
+
+* **inclusion of an irrelevant variable**: putting a variable in our model that should be left out
+
+* suppose we estimate the following model:
+    $Y_t = \beta_1 + \beta_2 N_t + \beta_3 R_t + \beta_4 H_t + e_t$
+    where $Y_t =$ crop yield per acre
+    $N_t =$ pounds of nitrogen per acre
+    $R_t =$ rainfall
+    $H_t =$ hopper capacity of harvester
+
+* but $\beta_4 = 0$ in reality and so it should not be in the model
+
+---
+
+* by including the irrelevant variable, we risk inflating the variances of our estimates
+    - especially if the improperly included variable is correlated with the other regressors
+
+* this leads to larger standard errors, resulting in poor t-test results & confidence intervals
+
+* yet another reason why model specification should be based on economic theory!
+
+---
+
+## Misspecification Testing
+
+* besides the ways to screw up your model we just looked at, there are many others
+    - most of econometrics is about detecting and correcting specification errors (misspecification)
+
+* for each of these many types of specification errors, there can be several different tests
+    - so you choose the test most appropriate given the circumstances
+
+---
+
+## The RESET Test
+
+* one type of specification test: very simple compared to most we will do
+    - "RESET" means "regression specification error test"
+
+* RESET designed to detect omitted relevant variables and/or incorrect functional form
+    - works by testing significance of polynomial functions of our predicted values
+
+---
+
+* suppose we have the following model:
+    $y_t = \beta_1 + \beta_2 x_{t2} + \beta_3 x_{t3} + e_t$
+
+* then our predicted values are:
+    $\hat{y}_t = b_1 + b_2 x_{t2} + b_3 x_{t3}$
+
+* now the RESET requires us to formulate the following "artificial" model:
+    $y_t = \beta_1 + \beta_2 x_{t2} + \beta_3 x_{t3} + \gamma_1 \hat{y}_t^2 + \gamma_2 \hat{y}_t^3 + e_t$
+
+---
+
+* the test for misspecification is:
+    $H_0: \gamma_1 = \gamma_2 = 0$ vs. $H_1: \gamma_1 \neq 0$ or $\gamma_2 \neq 0$ or both $\neq 0$
+
+* we use an F-test where $SSE_U$ is from the model augmented with polynomial functions
+    - accordingly $SSE_R$ is from the "original" model
+    - rejecting $H_0$ implies the model is inadequate
+    - failing to reject $H_0$ implies the model may be properly specified
+
+---
+
+* $\hat{y}_t^2$ and $\hat{y}_t^3$ are polynomial functions of the independent variables
+    - so if the original model is inadequate in some way (omitted a relevant variable or used an incorrect functional form), including these functions improves it
+        - this is detected through non-zero values for $\gamma_1$ and $\gamma_2$
+
+* in general, RESET says if we can improve the model by including "powers" of the $\hat{y}_t$, then the original model may be inadequate
+
+---
+
+## Multicollinearity
+
+* multicollinearity occurs when values of variables move together in systematic ways
+
+* suppose we have a house pricing model:
+    $P_t = \beta_1 + \beta_2 \text{sqft}_t + \beta_3 \text{bedrooms}_t + e_t$
+
+* expect a strong positive correlation between house size & number of bedrooms
+    - makes it difficult to separate the effects of those two variables upon house price
+
+---
+
+## Consequences of Multicollinearity
+
+* there are two main consequences of MC:
+    (1) if **exact multicollinearity** exists, our regression model will "break down": can't calculate betas
+        - there is an exact linear relationship between one or more of the variables
+    (2) if collinearity is **nearly exact**, there could be inflated standard errors of the estimators
+        - this can reduce t-ratios and lead to Type II errors; can also widen our confidence intervals
+
+---
+
+## Detecting Multicollinearity
+
+* two common ways to detect MC:
+    (1) look at correlation coefficients between independent variables
+        - if $|\rho| > 0.8$ or so, there may be cause for concern
+    (2) can run **auxiliary regressions**: model one indep. variable as a function of all others
+        - if $R^2 > 0.8$ a large portion of the variation in one indep. var. is explained by variation in the others
+            - may be an indication of multicollinearity
+
+---
+
+## Correcting Multicollinearity
+
+* couple of ways this problem can be handled:
+    (1) get better data/more information
+        - might be possible to build the same or a similar model using a new data source or additional information that is not collinear
+    (2) drop a variable
+        - but if the variable is relevant, there could be consequences to this as discussed previously
+
+---
+
+## Next Lecture
+
+* Chapter 9: Dummy Variables
+    - reasons to use binary (dummy) variables
+    - intercept-shifting
+    - slope-shifting dummy variables
+    - models with both intercept and slope shifters
+    - interactions between qualitative variables
+    - qualitative variables with several categories
+    - the dummy variable trap
+    - the Chow test

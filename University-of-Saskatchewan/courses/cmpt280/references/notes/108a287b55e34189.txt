@@ -1,0 +1,241 @@
+# **Intermediate Data Structures and Algorithms**
+## **Lists, Testing**
+
+---
+
+### **Intermediate Data Structures and Algorithms**
+Mark Eramian
+Course readings for CMPT 280
+
+---
+
+Copyright c 2014 Mark Eramian
+PRODUCED BY THE AUTHOR FOR STUDENTS IN CMPT 280.
+CS.USASK.CA
+
+LaTeX style files used under the Creative Commons Attribution-NonCommercial 3.0 Unported License, Mathias Legrand ([redacted]) downloaded from WWW.LATEXTEMPLATES.COM.
+Chapter heading image reproduced with permission, downloaded from www.FREEDIGITALPHOTOS.NET.
+Licensed under the Creative Commons Attribution-NonCommercial 3.0 Unported License (the "License"). You may not use this file except in compliance with the License. You may obtain a copy of the License at http://creativecommons.org/licenses/by-nc/3.0. Unless required by applicable law or agreed to in writing, software distributed under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License.
+
+First edition, January 2014
+
+---
+
+## **Contents**
+
+[Figure: Image of electronic components on a circuit board with the word "Contents" overlaid.]
+
+**1 Lists** . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . **5**
+1.1 Abstract Data Type: List . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . **5**
+1.2 List Implementations . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . **6**
+1.2.1 Array-based Lists . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . **6**
+1.2.2 Linked Lists . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . **7**
+1.3 Linked List Variants . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . **8**
+
+**2 Testing** . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . **11**
+2.1 Regression Testing . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . **11**
+2.1.1 Characteristics of a Good Regression Test . . . . . . . . . . . . . . . . . . . . . . . . . . . . **11**
+2.1.2 Test Cases . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . **12**
+2.1.3 Steps for Creating an Individual Test Case . . . . . . . . . . . . . . . . . . . . . . . . . . . . **12**
+2.2 Techniques to Identify Test Cases . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . **13**
+2.2.1 Black-box Testing . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . **13**
+2.2.2 White-box Testing . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . **13**
+2.2.3 Black or White-Box Testing? . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . **14**
+2.2.4 Things to focus on when generating test cases . . . . . . . . . . . . . . . . . . . . . . . . . **14**
+2.2.5 Things that don't need to be tested . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . **14**
+2.3 Regression Test Programs in Java . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . **14**
+2.3.1 Testing Methods that Return a Value . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . **15**
+2.3.2 Testing Methods that Change the State . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . **15**
+2.3.3 Testing Methods that Throw Exceptions . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . **16**
+
+**3 Cursors and Iterators** . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . **19**
+3.1 Postion and Iteration . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . **19**
+3.2 Cursors . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . **19**
+3.3 A Cursor Interface . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . **20**
+3.3.1 Implementing Cursors in a List . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . **21**
+3.3.2 Linear Iteration with Cursors . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . **22**
+3.4 Iterators . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . **22**
+
+**4 Timing Analysis** . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . **25**
+4.1 Algorithm Analysis . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . **25**
+4.2 Counting Out Time . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . **26**
+4.2.1 Statement Counting . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . **26**
+4.2.2 The Active Operation Approach . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . **27**
+4.2.3 OPTIONAL READING: Counting Primitive Operations . . . . . . . . . . . . . . . . . . . . . **28**
+4.3 Big-Oh Notation . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . **28**
+4.4 Big-Theta Notation . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . **30**
+4.5 Obtaining Tight Upper Bounds (Big-Oh) By Inspection . . . . . . . . . . . . . . . . . . . . . . . **30**
+4.6 Putting It All Together . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . **31**
+4.7 Interlude: Summation Notation and Common Closed Forms . . . . . . . . . . . . . . . . . . . . . **32**
+4.7.1 Manipulating Summation Notation . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . **32**
+4.7.2 Closed Forms of Common Summations . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . **32**
+
+**5 Abstract Data Types** . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . **35**
+5.1 Data Structures . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . **35**
+5.1.1 Data Type vs Data Structure . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . **36**
+5.2 Abstract Data Types . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . **36**
+5.2.1 Why do we use ADTS? . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . **37**
+5.2.2 Why do we encapsulate the implementation of an ADT? . . . . . . . . . . . . . . . . . . . **37**
+5.3 ADT Specification . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . **37**
+5.3.1 Set-based Specification . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . **38**
+5.3.2 Components of the Specification . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . **38**
+5.3.3 Specifying the Sets used in the Specification . . . . . . . . . . . . . . . . . . . . . . . . . . **38**
+5.3.4 Specifying the Name of the ADT . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . **39**
+5.3.5 Specifying the Signatures of Operations . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . **39**
+5.3.6 Specifying the Preconditions . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . **40**
+5.3.7 Specifying the Semantics . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . **41**
+5.3.8 More Examples? . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . **41**
+
+**6 Trees** . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . **43**
+6.1 Properties of Trees . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . **43**
+6.2 Object-Oriented Design for a Binary Tree ADT . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . **45**
+6.2.1 A SimpleTree280 Interface . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . **46**
+6.2.2 Implmenting the SimpleTree280<I> Interface . . . . . . . . . . . . . . . . . . . . . . . . . . . **47**
+
+**7 Cloning ADTs** . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . **49**
+7.1 Cloning . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . **49**
+7.2 Shallow Clones . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . **49**
+7.3 Deep Clones . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . **50**
+7.4 Cloning in Java . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . **50**
+
+**8 Tree Traversals** . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . **53**
+8.1 Tree Traversals . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . **53**
+8.1.1 Traversals for General Trees . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . **53**
+8.1.2 Traversals for Binary Trees . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . **55**
+8.2 Visits . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . **56**
+
+**9 Ordered Binary Trees** . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . **57**
+9.1 Ordered Binary Trees . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . **57**
+9.1.1 Review: Searching an Ordered Binary Tree . . . . . . . . . . . . . . . . . . . . . . . . . . . . **58**
+9.1.2 Review: Insertion into a binary search tree . . . . . . . . . . . . . . . . . . . . . . . . . . . **58**
+9.2 A Full-featured Ordered Binary Tree . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . **60**
+
+**10 Deletion from Ordered Binary Trees** . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . **63**
+10.1 Deletion of Elements from Ordered Binary Trees . . . . . . . . . . . . . . . . . . . . . . . . . . . **63**
+10.1.1 Deleting a Node with Zero Children . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . **64**
+10.1.2 Deleting a Node with One Child . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . **64**
+10.1.3 Deleting a Node with Two Children . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . **64**
+
+**11 AVL Trees** . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . **69**
+11.1 Balanced Trees . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . **69**
+11.1.1 Imbalance and Maximum Imbalance . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . **71**
+11.2 AVL Trees . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . **71**
+11.2.1 AVL Imbalance Cases . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . **72**
+11.2.2 Repairing Imbalance . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . **73**
+
+---
+
+**11 - AVL Trees**
+
+**Learning Objectives**
+
+After studying this chapter, a student should be able to:
+*   explain what the imbalance of a tree node is;
+*   explain the maximum imbalance of a tree is;
+*   define the AVL tree property;
+*   recognize four situations of imbalance (which violate the AVL property) can arise from insertion of an element into an AVL tree
+
+**11.1 Balanced Trees**
+
+We have previously observed that searching in an ordered binary tree requires one comparison per tree level in the worst case. Furthermore, we have observed that in the worst case, a tree could be degenerate and have the same number of levels as nodes, like the tree in Figure 11.1. Thus we concluded that searching for an element in a degenerate ordered binary tree is O(n) in the worst case.
+
+A perfectly balanced binary tree is one in which there are n levels and every level is complete, that is, there are as many nodes as possible on each level. In such a tree there are exactly log(n+1) levels, which means we can conclude that searching in a perfectly balanced tree is O(logn). An example of a perfectly balanced ordered binary tree is given in Figure 11.2; note that it contains exactly the same elements as the degenerate tree in Figure 11.1.
+
+From this we might conclude that if we could find some way to keep an ordered tree perfectly balanced, we could reduce the worst-case time complexity for searching to O(logn) in general. The bad news is that we can't keep a tree perfectly balanced simply because perfectly balanced binary trees have exactly n = 2^i – 1 nodes for some i ≥ 0. By definition, you can't have a perfectly balanced tree with 6 nodes because there would have to be some level that doesn't have as many nodes as possible. But you could easily have an ordered binary tree with 6 nodes, so what are we to do?
+
+This problem can be solved by just... relaxing. We don't need a perfectly balanced tree to guarantee O(logn) searches, we just need an almost perfectly balanced tree. But this means we need a way to measure just how balanced or unbalanced a binary tree is.
+
+---
+
+70 AVL Trees
+
+[Figure: A diagram of a degenerate ordered binary tree with nodes labeled 1, 2, 4, 10, 20, 15, 42.]
+**Figure 11.1: A degenerate ordered binary tree.**
+
+[Figure: A diagram of a perfectly balanced binary tree with nodes labeled 1, 2, 4, 10, 15, 20, 42.]
+**Figure 11.2: A perfectly balanced binary tree.**
+
+---
+
+71 AVL Trees
+
+### **11.2 AVL Trees**
+
+**11.1.1 Imbalance and Maximum Imbalance**
+
+**Definition 11.1** The imbalance of a node of a binary tree is the difference between the height of it's two subtrees.
+
+The maximum imbalance of a tree is the largest imbalance of all of the nodes in the tree.
+
+It is important to note that imbalance is a property of a node in the tree, while maximum imbalance is a property of an entire binary tree. It turns out that it is quite possible to modify the insertion and deletion algorithms of an ordered binary tree such that we can guarantee that the maximum imbalance of the tree is at most 1. It also turns out that a guaranteed maximum imbalance of 1 is enough to guarantee O(logn) searches. A classic way of doing this is with AVL trees.
+
+**11.2 AVL Trees**
+
+The AVL tree is a classic example of one of many so-called height-balanced or self-balancing search trees that have been devised over the years. It is named for its creators, G. M. Adelson-Velskii and E. M. Landis, who published it in a 1962 paper.
+
+**Definition 11.2** An AVL tree is an ordered binary tree such that, every node in the tree has the property:
+
+|height of left subtree – height of right subtree| ≤ 1.
+
+In other words, an AVL tree is an ordered binary tree where every node has an imbalance of at most 1. In still other words, an AVL tree is an ordered binary tree where the maximum imbalance is no greater than 1. The trick is to figure out a way to make the insertion and deletion algorithms preserve this property, preferably in such a way that the insertion and deletion operations remain O(logn) time. If we can do this we will definitely succeed in guaranteeing an O(logn) search time because an AVL tree with n nodes has height < 2logn (proof omitted).
+
+We can see that there is hope that we can restore the AVL property after an insertion or deletion from an AVL tree if we make the following observation: insertion or deletion in an ordered binary tree will increase or decrease the height of any given subtree by at most 1. Consider the following more concrete example:
+
+Suppose we have an AVL tree with a root node A that has child nodes B and C which are roots of subtrees of heights H₁ and H₂ respectively:
+
+```
+    A
+   / \
+  B   C
+ H₁  H₂
+```
+
+Now let's suppose that we are inserting a new element e into this tree that happens to belong in the right subtree of node A, that is, the subtree rooted at C. Since this is an AVL tree, we know that H₁
+
+---
+
+72 AVL Trees
+
+[Figure: A diagram illustrating an RR imbalance in an AVL tree. Node A has children B and C. Node C has children D and E. Heights are indicated as H₁, H₁, and H1+1.]
+**Figure 11.3: An RR imbalance. A is a critical node, because its imbalance is 2. The right subtree of A is heavier than its left, and the right subtree of C is heavier than its left, so we call this an RR imbalance.**
+
+and H2 differ by at most 1. There are three cases to consider:
+
+**Case 1:** H2 = H₁ – 1 before insertion. In this case, the height of H2 is one less than that of H1, so if we insert into the subtree rooted at C, either it's height doesn't change, or is increased by 1. That means that the height of the subtree rooted at C after insertion becomes at most H2 = H1 – 1+1=H1, so the AVL property is maintained without any extra work.
+
+**Case 2:** H2 = H₁ before insertion. In this case the height of the subtree rooted at C again either doesn't change or is increased by 1, which means that, after insertion, H2 = H1 +1 at most, and again, the AVL property is maintained without any extra work.
+
+**Case 3:** H2 = H₁ + 1 before insertion. In this case, still the height of the subtree rooted at C either doesn't change or increases by 1. If it does increase by 1, then we have a problem because after insertion we will have that H2 = H1+2, which means that A's imbalance is 2 and that violates the AVL property!
+
+We can easily imagine the symmetric cases for when e is being inserted into the left subtree of A.
+
+**11.2.1 AVL Imbalance Cases**
+
+In general there are four situations that arise that require the AVL property to be restored. The first two arise from case 3 in the previous section. When H2 = H1+ 1 and e gets inserted into the right subtree of A, there are two cases depending on which subtree of C the element ends up in. In Figure 11.3 we see that the new element e ended up in the right subtree of C making C's right subtree "heavier" than its left. Also, A's subtree is heavier than its left subtree. Since both A and C are right-heavy, we will call this an RR imbalance. As long as the only node in the entire tree with an imbalance greater than 1 is A, we can fix this easily. A is called a critical node because it is the root of an imbalanced tree in which all subtrees are sufficiently well balanced. It is important to note that A is not necessarily the root of an entire tree. All of these situations also apply when A is the root of a subtree of some larger tree.
+
+If instead e ends up in the right subtree of A but the left subtree of C then we have the situation where A is right-heavy, but C is left heavy, or an RL imbalance. Again A is a critical node???it has an imbalance of 2 and its descendants have an imbalance of no more than 1. This is illustrated in Figure 11.4.
+
+---
+
+73 AVL Trees
+
+[Figure: A diagram illustrating an RL imbalance in an AVL tree. Node A has children B and C. Node C has children D and E. Heights are indicated as H₁, H1+1, and H1.]
+**Figure 11.4: An RL imbalance. A is a critical node, because its imbalance is 2. The right subtree of A is heavier than its left, and the left subtree of C is heavier than its right, so we call this an RL imbalance.**
+
+[Figure: A diagram illustrating an LL imbalance in an AVL tree. Node A has children B and C. Node B has children D and E. Heights are indicated as H1, H2, and H2+1.]
+**Figure 11.5: An LL imbalance. A is a critical node, because its imbalance is 2. The left subtree of A is heavier than its right, and the left subtree of B is heavier than its right, so we call this an LL imbalance.**
+
+The other two situations that arise occur when the element e is smaller than the element stored in node A and the element ends up in a subtree of B, and, after insertion, H₁ == H2 +2. We could end up in the situation shown in Figure 11.5 where both A and B are left-heavy because e ended up in the left subtree of B. This is an LL imbalance, and A is a critical node.
+
+When e ends up in the left subtree of A and the right subtree of B we get the situation depicted in Figure 11.6 in which A is left-heavy, and B is right-heavy. A is once again a critical node. Unsurprisingly, we call this an LR imbalance.
+
+**11.2.2 Repairing Imbalance**
+
+Having enumerated different ways in which an AVL tree might become imbalanced, we need to address the algorithms for repairing those imbalances. Repairing the AVL properties for the entire tree are accomplished using local adjustments to the tree called rotations. There is one kind of rotation for each of the four imbalance situations that were presented in the previous section. We will examine these in detail in class.
+
+---
+
+74 AVL Trees
+
+[Figure: A diagram illustrating an LR imbalance in an AVL tree. Node A has children B and C. Node B has children D and E. Heights are indicated as H2, H2+1, and H2.]
+**Figure 11.6: An LR imbalance. A is a critical node, because its imbalance is 2. The left subtree of A is heavier than it's right, and the right subtree of B is heavier than it's left, so we call this an LR imbalance.**

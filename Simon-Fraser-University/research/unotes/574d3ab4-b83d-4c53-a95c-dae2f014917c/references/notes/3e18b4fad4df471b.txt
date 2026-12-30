@@ -1,0 +1,187 @@
+# CMPT 295
+
+**Unit - Machine-Level Programming**
+Lecture 8 Introduction
+
+Compilation process: C -> assembly code -> machine level code
+
+## Last Lecture
+
+Most fractional decimal numbers cannot be exactly encoded using
+IEEE floating point representation -> rounding
+
+### Denormalized values
+
+Condition: exp = 00000000
+0 <= denormalized values < 1, equidistant because all have same 2<sup>E</sup>
+
+### Special values
+
+Condition: exp = 11111111
+Case 1: frac = 000...0 (infinity)
+Case 2: frac != 000...0 (NaN)
+
+### Impact on C
+
+Conversion/casting, rounding
+Arithmetic operators:
+Behaviour not the same as for real arithmetic => violates associativity
+
+## Today's Menu
+
+### Introduction
+
+C program -> assembly code -> machine level code
+Assembly language basics: data, move operation
+Operation leaq and Arithmetic & logical operations
+Conditional Statement Condition Code + cmovX
+Loops
+Function call Stack
+Array
+Buffer Overflow
+Floating-point data & operations
+
+## What could these 32 bits represent?
+## What kind of information could they encode?
+
+00011000 11101100 10000011 01001000<sub>2</sub>
+18 48
+
+### Answer:
+
+Aside from characters, integers or floating point numbers, etc...
+
+Review: We saw that all modern computers, designed based on the
+von Neumann architecture, store their programs in memory
+
+Data and instructions of our C program are in main memory together
+(but in different locations)
+
+So, these bits could represent code, for example:
+
+Assembly code: sub $0x18, %rsp
+Machine code: 48 83 ec 18
+
+## C program in memory?
+
+We have just spent a few lectures looking at how our data
+can be represented as a series of 0s and 1s, now...
+
+1.  **Question:** How does our C program end up being represented
+    as a series of 0s and 1s (i.e. machine code)?
+2.  **Question:** Then, how does our C program (once it is
+    represented as a series of 0s and 1s being stored in
+    memory?
+3.  **Question:** Then, how does our C program (once it is
+    represented as a series of 0s and 1s and it is stored in
+    memory) end up being executed by the microprocessor
+    (CPU)?
+
+## Demo program: sum_store.c
+
+1.  **Question:** How does our C program end up being
+    represented as a series of 0s and 1s as machine
+    code?
+
+Let's answer these questions with a demo
+
+## Turning C into machine code - gcc
+
+### The Big Picture
+
+[Diagram showing the compilation process from C program to executable and then to CPU executing it. The steps include C Preprocessor, C Compiler, Assembler, and Linker.]
+
+## Snapshot of compiled code
+
+| C code             | Assembly code                                             |
+| :----------------- | :-------------------------------------------------------- |
+| \*dest = sum;      | movq %rax, (%rbx)                                         |
+|                    | Move an 8-byte value to memory                            |
+|                    | Quad words in x86-64 parlance                             |
+|                    | **Operands:**                                             |
+|                    | sum: Register %rax                                        |
+|                    | dest: Register %rbx                                       |
+|                    | \*dest: Memory M[%rbx]                                    |
+| 0x40059e: 48 89 03 | Machine code (0s and 1s)                                  |
+|                    | 3-byte instruction                                        |
+|                    | Stored at address 0x40059e                                |
+
+Memory address
+of this byte is
+0x40059f
+
+Memory address
+of this byte
+
+Memory address
+of this byte is
+0x400500
+
+## Fetch-Execute Cycle
+
+[Diagram illustrating the components of the Fetch-Execute Cycle with PC, IR, and a register containing address/copy of instruction.]
+
+**PC:** program counter
+
+**Defn:** register
+containing
+address of
+instruction of
+that is currently
+executing
+
+**IR:** instruction
+register
+
+**Def":** register
+containing
+copy of
+instruction of
+that is currently
+executing
+
+**Question:** How does our C program (once it is represented as a
+series of 0s and 1s and it is stored in memory) being
+executed by the microprocessor (CPU)?
+
+**Answer:** The microprocessor executes the machine code
+version of our C program by executing the following simple loop:
+
+DO FOREVER:
+fetch next instruction from memory into CPU
+update the program counter
+decode the instruction
+execute the instruction
+
+## Summary
+
+Review: von Neumann architecture
+Data and code are both stored in memory during program execution
+
+1.  **Question:** How does our C program end up being represented as a
+    series of 0s and 1s as machine code)?
+    Compiler: C program -> assembly code -> machine level code
+    gcc: 1) C preprocessor, 2) C compiler, 3) assembler, 4) linker
+
+2.  **Question:** How does our C program (once it is represented as a series of
+    0s and 1s being stored in memory?
+    When C program is executed (e.g. from our demo: ./ss 5 6 )
+
+3.  **Question:** How does our C program (once it is represented as a series of
+    0s and 1s and it is stored in memory) being executed by the
+    microprocessor (CPU)?
+    CPU executes C program by looping through the fetch-execute cycle
+
+## Next Lecture
+
+Introduction
+C program -> assembly code -> machine level code
+Assembly language basics: data, move operation
+Memory addressing modes
+Operation leaq and Arithmetic & logical operations
+Conditional Statement Condition Code + cmov*
+Loops
+Function call Stack
+Array
+Buffer Overflow
+Floating-point operations
